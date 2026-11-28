@@ -72,6 +72,10 @@ class Configuration {
         get { return emu?.get(.RTC_MODEL) ?? 0 }
         set { emu?.setAsync(.RTC_MODEL, value: newValue) }
     }
+    var ramseyRev: Int {
+        get { return emu?.get(.RAMSEY_REVISION) ?? 0 }
+        set { emu?.setAsync(.RAMSEY_REVISION, value: newValue) }
+    }
     var filterType: Int {
         get { return emu?.get(.AUD_FILTER_TYPE) ?? 0 }
         set { emu?.setAsync(.AUD_FILTER_TYPE, value: newValue) }
@@ -91,6 +95,10 @@ class Configuration {
     var fastRam: Int {
         get { return emu?.get(.MEM_FAST_RAM) ?? 0 }
         set { emu?.setAsync(.MEM_FAST_RAM, value: newValue) }
+    }
+    var moboRam: Int {
+        get { return emu?.get(.MEM_MOBO_RAM) ?? 0 }
+        set { emu?.setAsync(.MEM_MOBO_RAM, value: newValue) }
     }
     var bankMap: Int {
         get { return emu?.get(.MEM_BANKMAP) ?? 0 }

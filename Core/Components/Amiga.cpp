@@ -868,12 +868,12 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::AMIGA_VIDEO_FORMAT,  (i64)TV::PAL },
                 { Opt::CIA_REVISION,        (i64)CIARev::MOS_8520_DIP },
                 { Opt::RTC_MODEL,           (i64)RTCRevision::RICOH },
-                { Opt::RAMSEY_REVISION,     (i64)RamseyRevision::NONE },
+                { Opt::RAMSEY_REVISION,     (i64)RamseyRevision::REV04 },
                 { Opt::MEM_BUS_WIDTH,       32 },
                 { Opt::MEM_CHIP_RAM,        1024 },
                 { Opt::MEM_SLOW_RAM,        0 },
-                { Opt::MEM_FAST_RAM,        1024 },
-                { Opt::MEM_MOBO_RAM,        0 },
+                { Opt::MEM_FAST_RAM,        0 },
+                { Opt::MEM_MOBO_RAM,        1024 },
                 { Opt::MEM_BANKMAP,         (i64)BankMap::A2000B },
                 { Opt::MON_FLICKER_FIXER,   true }
             });

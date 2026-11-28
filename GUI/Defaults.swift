@@ -759,6 +759,7 @@ extension DefaultsProxy {
         remove(.DENISE_REVISION)
         remove(.CIA_REVISION, [0, 1])
         remove(.RTC_MODEL)
+        remove(.RAMSEY_REVISION)
     }
 }
 
@@ -780,6 +781,7 @@ extension Configuration {
         deniseRev = defaults.get(.DENISE_REVISION)
         ciaRev = defaults.get(.CIA_REVISION)
         rtClock = defaults.get(.RTC_MODEL)
+        ramseyRev = defaults.get(.RAMSEY_REVISION)
         
         emu?.resume()
     }
@@ -799,6 +801,7 @@ extension Configuration {
         defaults.set(.DENISE_REVISION, deniseRev)
         defaults.set(.CIA_REVISION, [0,1], ciaRev)
         defaults.set(.RTC_MODEL, rtClock)
+        defaults.set(.RAMSEY_REVISION, ramseyRev)
         defaults.save()
         
         emu?.resume()
@@ -826,6 +829,7 @@ extension DefaultsProxy {
         remove(.MEM_CHIP_RAM)
         remove(.MEM_SLOW_RAM)
         remove(.MEM_FAST_RAM)
+        remove(.MEM_MOBO_RAM)
         remove(.MEM_RAM_INIT_PATTERN)
         remove(.MEM_BANKMAP)
         remove(.MEM_UNMAPPING_TYPE)
@@ -846,6 +850,7 @@ extension Configuration {
         defaults.set(.MEM_CHIP_RAM, chipRam)
         defaults.set(.MEM_SLOW_RAM, slowRam)
         defaults.set(.MEM_FAST_RAM, fastRam)
+        defaults.set(.MEM_MOBO_RAM, moboRam)
         defaults.set(.MEM_RAM_INIT_PATTERN, ramInitPattern)
         defaults.set(.MEM_BANKMAP, bankMap)
         defaults.set(.MEM_UNMAPPING_TYPE, unmappingType)
@@ -865,6 +870,7 @@ extension Configuration {
         chipRam = defaults.get(.MEM_CHIP_RAM)
         slowRam = defaults.get(.MEM_SLOW_RAM)
         fastRam = defaults.get(.MEM_FAST_RAM)
+        moboRam = defaults.get(.MEM_MOBO_RAM)
         ramInitPattern = defaults.get(.MEM_RAM_INIT_PATTERN)
         bankMap = defaults.get(.MEM_BANKMAP)
         unmappingType = defaults.get(.MEM_UNMAPPING_TYPE)

@@ -65,6 +65,7 @@ typealias PaulaInfo = vamiga.PaulaInfo
 typealias Probe = vamiga.Probe
 typealias ProfilePreset = vamiga.ProfilePreset
 typealias RemoteServerInfo = vamiga.RemoteServerInfo
+typealias RamseyRevision = vamiga.RamseyRevision
 typealias RTCRevision = vamiga.RTCRevision
 typealias SamplingMethod = vamiga.SamplingMethod
 typealias SerialPortDevice = vamiga.SerialPortDevice

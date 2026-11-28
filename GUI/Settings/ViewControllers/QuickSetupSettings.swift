@@ -214,6 +214,7 @@ class QuickSetupSettingsViewController: SettingsViewController {
         features.append("\(memory(value(.MEM_CHIP_RAM))) Chip RAM")
         if value(.MEM_SLOW_RAM) > 0 { features.append("\(memory(value(.MEM_SLOW_RAM))) Slow RAM") }
         if value(.MEM_FAST_RAM) > 0 { features.append("\(memory(value(.MEM_FAST_RAM))) Fast RAM") }
+        if value(.MEM_MOBO_RAM) > 0 { features.append("\(memory(value(.MEM_MOBO_RAM))) Motherboard RAM") }
 
         var drives: [String: Int] = [:]
         var order: [String] = []

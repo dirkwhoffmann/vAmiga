@@ -37,6 +37,12 @@ class HardwareSettingsViewController: SettingsViewController {
     @IBOutlet weak var rtcInfo2: NSTextField!
     @IBOutlet weak var rtcIcon: NSButton!
 
+    // Ramsey
+    @IBOutlet weak var ramseyRevision: NSPopUpButton!
+    @IBOutlet weak var ramseyInfo1: NSTextField!
+    @IBOutlet weak var ramseyInfo2: NSTextField!
+    @IBOutlet weak var ramseyIcon: NSButton!
+
     override var showLock: Bool { true }
     
     override func viewDidLoad() {
@@ -163,11 +169,37 @@ class HardwareSettingsViewController: SettingsViewController {
             rtcIcon.isHidden = true
         }
 
+        // Ramsey
+        ramseyRevision.selectItem(withTag: config.ramseyRev)
+        switch RamseyRevision(rawValue: config.ramseyRev) {
+
+        case .NONE:
+            ramseyInfo1.stringValue = ""
+            ramseyInfo2.stringValue = ""
+            ramseyIcon.isHidden = true
+
+        case .REV04:
+            ramseyInfo1.stringValue = "MOS 390544-04"
+            ramseyInfo2.stringValue = "A3000"
+            ramseyIcon.isHidden = false
+
+        case .REV07:
+            ramseyInfo1.stringValue = "MOS 390544-07"
+            ramseyInfo2.stringValue = "A3000, A4000"
+            ramseyIcon.isHidden = false
+
+        default:
+            ramseyInfo1.stringValue = "Invalid"
+            ramseyInfo2.stringValue = ""
+            ramseyIcon.isHidden = true
+        }
+
         // Disable some controls if emulator is powered on
         agnusRevision.isEnabled = poweredOff
         deniseRevision.isEnabled = poweredOff
         ciaRevision.isEnabled = poweredOff
         rtcRevision.isEnabled = poweredOff
+        ramseyRevision.isEnabled = poweredOff
     }
 
     override func preset(tag: Int) {
@@ -281,5 +313,10 @@ class HardwareSettingsViewController: SettingsViewController {
     @IBAction func realTimeClockAction(_ sender: NSPopUpButton!) {
 
         config?.rtClock = sender.selectedTag()
+    }
+
+    @IBAction func ramseyRevAction(_ sender: NSPopUpButton!) {
+
+        config?.ramseyRev = sender.selectedTag()
     }
 }

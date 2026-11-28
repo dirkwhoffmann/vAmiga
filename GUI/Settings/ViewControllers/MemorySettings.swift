@@ -26,6 +26,12 @@ class MemorySettingsViewController: SettingsViewController {
     @IBOutlet weak var fastRamInfo2: NSTextField!
     @IBOutlet weak var fastRamIcon: NSButton!
 
+    // Motherboard RAM
+    @IBOutlet weak var moboRamPopup: NSPopUpButton!
+    @IBOutlet weak var moboRamInfo1: NSTextField!
+    @IBOutlet weak var moboRamInfo2: NSTextField!
+    @IBOutlet weak var moboRamIcon: NSButton!
+
     // Memory Properties
     @IBOutlet weak var busWidth: NSPopUpButton!
     @IBOutlet weak var ramInitPattern: NSPopUpButton!
@@ -97,6 +103,27 @@ class MemorySettingsViewController: SettingsViewController {
         fastRamInfo1.isHidden = config.fastRam == 0
         fastRamInfo2.isHidden = config.fastRam == 0
 
+        // Motherboard RAM
+        let moboEnd = 0x08000000
+        let moboStart = moboEnd - config.moboRam * 1024
+        let cpu = CPURevision(rawValue: config.cpuRev)
+        let cpu24 = cpu == ._68000 || cpu == ._68010 || cpu == ._68EC020
+        let ramsey = config.ramseyRev != RamseyRevision.NONE.rawValue
+        moboRamPopup.selectItem(withTag: config.moboRam)
+        if !ramsey {
+            moboRamInfo1.stringValue = "Not accessible"
+            moboRamInfo2.stringValue = "Requires Ramsey"
+        } else if cpu24 {
+            moboRamInfo1.stringValue = "Not accessible"
+            moboRamInfo2.stringValue = "Requires a 32-bit CPU"
+        } else {
+            moboRamInfo1.stringValue = "DRAM"
+            moboRamInfo2.stringValue = String(format: "%08X - %08X", moboStart, moboEnd - 1)
+        }
+        moboRamIcon.isHidden = config.moboRam == 0
+        moboRamInfo1.isHidden = config.moboRam == 0
+        moboRamInfo2.isHidden = config.moboRam == 0
+
         // Memory properties
         busWidth.selectItem(withTag: config.busWidth)
         ramInitPattern.selectItem(withTag: config.ramInitPattern)
@@ -107,6 +134,7 @@ class MemorySettingsViewController: SettingsViewController {
         chipRamPopup.isEnabled = poweredOff
         slowRamPopup.isEnabled = poweredOff
         fastRamPopup.isEnabled = poweredOff
+        moboRamPopup.isEnabled = poweredOff
         ramInitPattern.isEnabled = poweredOff
         bankMap.isEnabled = poweredOff
         unmappingType.isEnabled = poweredOff
@@ -191,6 +219,11 @@ class MemorySettingsViewController: SettingsViewController {
     @IBAction func fastRamAction(_ sender: NSPopUpButton!) {
 
         config?.fastRam = sender.selectedTag()
+    }
+
+    @IBAction func moboRamAction(_ sender: NSPopUpButton!) {
+
+        config?.moboRam = sender.selectedTag()
     }
 
     @IBAction func busWidthAction(_ sender: NSPopUpButton!) {
