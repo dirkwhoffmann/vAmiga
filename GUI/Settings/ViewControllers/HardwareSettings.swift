@@ -49,12 +49,14 @@ class HardwareSettingsViewController: SettingsViewController {
     @IBOutlet weak var motherboard: NSPopUpButton!
 
     // Ramsey
+    @IBOutlet weak var ramseyLabel: NSTextField!
     @IBOutlet weak var ramseyRevision: NSPopUpButton!
     @IBOutlet weak var ramseyInfo1: NSTextField!
     @IBOutlet weak var ramseyInfo2: NSTextField!
     @IBOutlet weak var ramseyIcon: NSButton!
 
     // SuperDMAC
+    @IBOutlet weak var sdmacLabel: NSTextField!
     @IBOutlet weak var sdmacRevision: NSPopUpButton!
     @IBOutlet weak var sdmacInfo1: NSTextField!
     @IBOutlet weak var sdmacInfo2: NSTextField!
@@ -300,6 +302,17 @@ class HardwareSettingsViewController: SettingsViewController {
         default:
             sdmacInfo1.stringValue = "Invalid"
             sdmacInfo2.stringValue = ""
+            sdmacIcon.isHidden = true
+        }
+
+        // Show the A3000 controllers on the A3000 motherboard, only
+        let isA3000 = config.motherboard == Motherboard.A3000.rawValue
+        for view: NSView in [ramseyLabel, ramseyRevision, ramseyInfo1, ramseyInfo2,
+                             sdmacLabel, sdmacRevision, sdmacInfo1, sdmacInfo2] {
+            view.isHidden = !isA3000
+        }
+        if !isA3000 {
+            ramseyIcon.isHidden = true
             sdmacIcon.isHidden = true
         }
 
