@@ -2105,9 +2105,6 @@
                                                 <outlet property="ramseyInfo2" destination="ejs-be-Tn8" id="acf-RJ-nIV"/>
                                                 <outlet property="ramseyRevision" destination="jTR-sR-nKg" id="j5K-xI-rx2"/>
                                                 <outlet property="sdmacIcon" destination="jDv-Fc-IgS" id="GMx-sH-DkD"/>
-                                                <outlet property="sdmacInfo1" destination="dtj-Wa-aFS" id="fEN-I9-WiK"/>
-                                                <outlet property="sdmacInfo2" destination="n4W-PE-ANL" id="8KN-Bf-FrF"/>
-                                                <outlet property="sdmacRevision" destination="RTI-0r-LIx" id="Z3s-XB-iaJ"/>
                                             </connections>
                                         </button>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BCd-a6-UvB">
@@ -2457,7 +2454,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="wkm-96-NNn">
-                                <rect key="frame" x="30" y="323" width="45" height="17"/>
+                                <rect key="frame" x="30" y="287" width="45" height="17"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" alignment="right" title="CP:" id="i38-N8-Ohf">
                                     <font key="font" metaFont="system"/>
@@ -2497,7 +2494,7 @@
                                 </textFieldCell>
                             </textField>
                             <popUpButton fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="rzx-TX-aFq" userLabel="System">
-                                <rect key="frame" x="78" y="319" width="156" height="25"/>
+                                <rect key="frame" x="78" y="283" width="156" height="25"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <popUpButtonCell key="cell" type="push" title="None" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" selectedItem="nqK-yi-2y4" id="jur-9U-8u5" userLabel="System">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -2514,6 +2511,58 @@
                                     <action selector="cpRevAction:" target="Fvs-sb-K8m" id="dZx-dg-Cvh"/>
                                 </connections>
                             </popUpButton>
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="8P8-I1-a7D">
+                                <rect key="frame" x="120" y="335" width="180" height="16"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <textFieldCell key="cell" lineBreakMode="clipping" title="Lorem Ipsum" id="UWh-1C-GNO">
+                                    <font key="font" usesAppearanceFont="YES"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Q0m-qW-3aS">
+                                <rect key="frame" x="120" y="318" width="180" height="14"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" title="Lorem Ipsum" id="FB7-8b-7HW">
+                                    <font key="font" metaFont="smallSystem"/>
+                                    <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="v9n-cs-0fs">
+                                <rect key="frame" x="82" y="318" width="40" height="33"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="rom_medium" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="Tqh-3W-Y2p">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell>
+                            </button>
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="DUf-Ug-nrW">
+                                <rect key="frame" x="120" y="263" width="180" height="16"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <textFieldCell key="cell" lineBreakMode="clipping" title="Lorem Ipsum" id="byx-zg-9M9">
+                                    <font key="font" usesAppearanceFont="YES"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="AJK-TK-lRu">
+                                <rect key="frame" x="120" y="246" width="180" height="14"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" title="Lorem Ipsum" id="JiJ-WV-bij">
+                                    <font key="font" metaFont="smallSystem"/>
+                                    <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="tsg-o5-US4">
+                                <rect key="frame" x="82" y="246" width="40" height="33"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="rom_medium" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="pIt-DQ-aXV">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell>
+                            </button>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="mou-PE-7XF">
                                 <rect key="frame" x="312" y="82" width="60" height="16"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
@@ -2595,7 +2644,7 @@
                                 </connections>
                             </popUpButton>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="dtj-Wa-aFS">
-                                <rect key="frame" x="125" y="55" width="180" height="16"/>
+                                <rect key="frame" x="120" y="55" width="180" height="16"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" title="Lorem Ipsum" id="Nkh-ab-KFi">
                                     <font key="font" usesAppearanceFont="YES"/>
@@ -2604,7 +2653,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="n4W-PE-ANL">
-                                <rect key="frame" x="125" y="39" width="180" height="14"/>
+                                <rect key="frame" x="120" y="39" width="180" height="14"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" title="Lorem Ipsum" id="nxJ-Fu-oBd">
                                     <font key="font" metaFont="smallSystem"/>
@@ -2613,7 +2662,7 @@
                                 </textFieldCell>
                             </textField>
                             <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="jDv-Fc-IgS">
-                                <rect key="frame" x="87" y="38" width="40" height="33"/>
+                                <rect key="frame" x="82" y="38" width="40" height="33"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="rom_medium" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="VAF-BW-leJ">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -2631,9 +2680,15 @@
                         <outlet property="ciaInfo1" destination="XbH-EN-dYp" id="PpF-HS-weg"/>
                         <outlet property="ciaInfo2" destination="FBl-Zz-Om5" id="Chb-eq-r4f"/>
                         <outlet property="ciaRevision" destination="sa4-1t-GfK" id="v62-zD-6H8"/>
+                        <outlet property="cpIcon" destination="tsg-o5-US4" id="3nC-2z-bEU"/>
+                        <outlet property="cpInfo1" destination="DUf-Ug-nrW" id="3MX-rs-3Fq"/>
+                        <outlet property="cpInfo2" destination="AJK-TK-lRu" id="utA-QO-4q9"/>
                         <outlet property="cpLabel" destination="wkm-96-NNn" id="z4D-GZ-qCk"/>
-                        <outlet property="cpRevision" destination="rzx-TX-aFq" id="B3L-dh-4pW"/>
-                        <outlet property="cpuRevision" destination="nnM-oD-oh9" id="blQ-vq-c79"/>
+                        <outlet property="cpRevision" destination="rzx-TX-aFq" id="cOf-ye-OJq"/>
+                        <outlet property="cpuIcon" destination="v9n-cs-0fs" id="HR9-uH-s7b"/>
+                        <outlet property="cpuInfo1" destination="8P8-I1-a7D" id="6Gm-y9-fnE"/>
+                        <outlet property="cpuInfo2" destination="Q0m-qW-3aS" id="9Se-sB-1zL"/>
+                        <outlet property="cpuRevision" destination="nnM-oD-oh9" id="Woo-PH-Ewk"/>
                         <outlet property="cpuSpeed" destination="AoV-n0-N1W" id="dqN-HS-JmI"/>
                         <outlet property="deniseInfo1" destination="cnZ-sv-h6D" id="tGh-l2-hBI"/>
                         <outlet property="deniseInfo2" destination="Ae0-54-J80" id="n4K-5s-pM5"/>
@@ -2652,9 +2707,9 @@
                         <outlet property="rtcInfo2" destination="uSO-5S-ftR" id="KsJ-OP-wic"/>
                         <outlet property="rtcRevision" destination="lyw-Dz-Y4p" id="nsd-eK-xhj"/>
                         <outlet property="sdmacIcon" destination="jDv-Fc-IgS" id="ooA-Hf-hA6"/>
-                        <outlet property="sdmacInfo1" destination="dtj-Wa-aFS" id="U2w-4F-T5I"/>
-                        <outlet property="sdmacInfo2" destination="n4W-PE-ANL" id="3co-5v-j3y"/>
-                        <outlet property="sdmacRevision" destination="RTI-0r-LIx" id="Me8-lA-el6"/>
+                        <outlet property="sdmacInfo1" destination="dtj-Wa-aFS" id="3Mm-N2-DcM"/>
+                        <outlet property="sdmacInfo2" destination="n4W-PE-ANL" id="b93-82-xM7"/>
+                        <outlet property="sdmacRevision" destination="RTI-0r-LIx" id="hWY-QG-31h"/>
                     </connections>
                 </viewController>
                 <customObject id="leA-G2-lrm" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
@@ -7231,7 +7286,7 @@
         <image name="relocated" width="276" height="276"/>
         <image name="rom_medium" width="129" height="157"/>
         <image name="rom_missing" width="129" height="157"/>
-        <image name="square.and.arrow.down" catalog="system" width="15" height="17"/>
+        <image name="square.and.arrow.down" catalog="system" width="19" height="22"/>
         <image name="steeringwheel" catalog="system" width="20" height="20"/>
         <image name="trash" catalog="system" width="19" height="22"/>
         <image name="wifi.circle.fill" catalog="system" width="15" height="15"/>

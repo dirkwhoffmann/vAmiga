@@ -12,8 +12,16 @@ class HardwareSettingsViewController: SettingsViewController {
     // CPU
     @IBOutlet weak var cpuRevision: NSPopUpButton!
     @IBOutlet weak var cpuSpeed: NSPopUpButton!
+    @IBOutlet weak var cpuInfo1: NSTextField!
+    @IBOutlet weak var cpuInfo2: NSTextField!
+    @IBOutlet weak var cpuIcon: NSButton!
+
+    // Coprocessor
     @IBOutlet weak var cpRevision: NSPopUpButton!
     @IBOutlet weak var cpLabel: NSTextField!
+    @IBOutlet weak var cpInfo1: NSTextField!
+    @IBOutlet weak var cpInfo2: NSTextField!
+    @IBOutlet weak var cpIcon: NSButton!
     
     // Agnus
     @IBOutlet weak var agnusRevision: NSPopUpButton!
@@ -86,9 +94,73 @@ class HardwareSettingsViewController: SettingsViewController {
         // CPU
         cpuRevision.selectItem(withTag: config.cpuRev)
         cpuSpeed.selectItem(withTag: config.cpuSpeed)
-        
+        switch CPURevision(rawValue: config.cpuRev) {
+
+        case ._68000:
+            cpuInfo1.stringValue = "MC68000"
+            cpuInfo2.stringValue = "A500, A1000, A2000"
+
+        case ._68010:
+            cpuInfo1.stringValue = "MC68010"
+            cpuInfo2.stringValue = "CPU upgrade"
+
+        case ._68EC020:
+            cpuInfo1.stringValue = "MC68EC020"
+            cpuInfo2.stringValue = "A1200"
+
+        case ._68020:
+            cpuInfo1.stringValue = "MC68020"
+            cpuInfo2.stringValue = "A2620 accelerator"
+
+        case ._68EC030:
+            cpuInfo1.stringValue = "MC68EC030"
+            cpuInfo2.stringValue = "A4000/030"
+
+        case ._68030:
+            cpuInfo1.stringValue = "MC68030"
+            cpuInfo2.stringValue = "A3000"
+
+        case ._68EC040:
+            cpuInfo1.stringValue = "MC68EC040"
+            cpuInfo2.stringValue = "CPU upgrade"
+
+        case ._68LC040:
+            cpuInfo1.stringValue = "MC68LC040"
+            cpuInfo2.stringValue = "CPU upgrade"
+
+        case ._68040:
+            cpuInfo1.stringValue = "MC68040"
+            cpuInfo2.stringValue = "A4000/040"
+
+        default:
+            cpuInfo1.stringValue = "Invalid"
+            cpuInfo2.stringValue = ""
+        }
+
         // Coprocessor
         cpRevision.selectItem(withTag: config.copro)
+        switch CPRevision(rawValue: config.copro) {
+
+        case .CP_NONE:
+            cpInfo1.stringValue = ""
+            cpInfo2.stringValue = ""
+            cpIcon.isHidden = true
+
+        case .CP_68881:
+            cpInfo1.stringValue = "MC68881"
+            cpInfo2.stringValue = "Floating-point unit"
+            cpIcon.isHidden = false
+
+        case .CP_68882:
+            cpInfo1.stringValue = "MC68882"
+            cpInfo2.stringValue = "Floating-point unit"
+            cpIcon.isHidden = false
+
+        default:
+            cpInfo1.stringValue = "Invalid"
+            cpInfo2.stringValue = ""
+            cpIcon.isHidden = true
+        }
         
         // Agnus
         machineType.selectItem(withTag: config.machineType)
