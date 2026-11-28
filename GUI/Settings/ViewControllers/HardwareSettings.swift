@@ -45,6 +45,9 @@ class HardwareSettingsViewController: SettingsViewController {
     @IBOutlet weak var rtcInfo2: NSTextField!
     @IBOutlet weak var rtcIcon: NSButton!
 
+    // Motherboard
+    @IBOutlet weak var motherboard: NSPopUpButton!
+
     // Ramsey
     @IBOutlet weak var ramseyRevision: NSPopUpButton!
     @IBOutlet weak var ramseyInfo1: NSTextField!
@@ -247,6 +250,9 @@ class HardwareSettingsViewController: SettingsViewController {
             rtcIcon.isHidden = true
         }
 
+        // Motherboard
+        motherboard.selectItem(withTag: config.motherboard)
+
         // Ramsey
         ramseyRevision.selectItem(withTag: config.ramseyRev)
         switch RamseyRevision(rawValue: config.ramseyRev) {
@@ -302,6 +308,7 @@ class HardwareSettingsViewController: SettingsViewController {
         deniseRevision.isEnabled = poweredOff
         ciaRevision.isEnabled = poweredOff
         rtcRevision.isEnabled = poweredOff
+        motherboard.isEnabled = poweredOff
         ramseyRevision.isEnabled = poweredOff
         sdmacRevision.isEnabled = poweredOff
     }
@@ -319,6 +326,7 @@ class HardwareSettingsViewController: SettingsViewController {
         case 0:
 
             // Amiga 500
+            defaults.set(.AMIGA_MOTHERBOARD, Motherboard.A500.rawValue)
             defaults.set(.CPU_REVISION, CPURevision._68000.rawValue)
             defaults.set(.CPU_OVERCLOCKING, 0)
             defaults.set(.AGNUS_REVISION, AgnusRevision.ECS_1MB.rawValue)
@@ -328,6 +336,7 @@ class HardwareSettingsViewController: SettingsViewController {
         case 1:
 
             // Amiga 1000
+            defaults.set(.AMIGA_MOTHERBOARD, Motherboard.A1000.rawValue)
             defaults.set(.CPU_REVISION, CPURevision._68000.rawValue)
             defaults.set(.CPU_OVERCLOCKING, 0)
             defaults.set(.AGNUS_REVISION, AgnusRevision.OCS_OLD.rawValue)
@@ -337,6 +346,7 @@ class HardwareSettingsViewController: SettingsViewController {
         case 2:
 
             // Amiga 2000
+            defaults.set(.AMIGA_MOTHERBOARD, Motherboard.A2000B.rawValue)
             defaults.set(.CPU_REVISION, CPURevision._68000.rawValue)
             defaults.set(.CPU_OVERCLOCKING, 0)
             defaults.set(.AGNUS_REVISION, AgnusRevision.ECS_2MB.rawValue)
@@ -346,6 +356,7 @@ class HardwareSettingsViewController: SettingsViewController {
         case 3:
 
             // Amiga 500+
+            defaults.set(.AMIGA_MOTHERBOARD, Motherboard.A500P.rawValue)
             defaults.set(.CPU_REVISION, CPURevision._68000.rawValue)
             defaults.set(.CPU_OVERCLOCKING, 0)
             defaults.set(.AGNUS_REVISION, AgnusRevision.ECS_2MB.rawValue)
@@ -355,6 +366,7 @@ class HardwareSettingsViewController: SettingsViewController {
         case 4:
 
             // Amiga 1200
+            defaults.set(.AMIGA_MOTHERBOARD, Motherboard.A1200.rawValue)
             defaults.set(.CPU_REVISION, CPURevision._68EC020.rawValue)
             defaults.set(.CPU_OVERCLOCKING, 2)
             defaults.set(.AGNUS_REVISION, AgnusRevision.AGA.rawValue)
@@ -417,6 +429,11 @@ class HardwareSettingsViewController: SettingsViewController {
     @IBAction func realTimeClockAction(_ sender: NSPopUpButton!) {
 
         config?.rtClock = sender.selectedTag()
+    }
+
+    @IBAction func motherboardAction(_ sender: NSPopUpButton!) {
+
+        config?.motherboard = sender.selectedTag()
     }
 
     @IBAction func ramseyRevAction(_ sender: NSPopUpButton!) {

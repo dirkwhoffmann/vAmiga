@@ -758,6 +758,7 @@ extension DefaultsProxy {
         remove(.AGNUS_REVISION)
         remove(.DENISE_REVISION)
         remove(.CIA_REVISION, [0, 1])
+        remove(.AMIGA_MOTHERBOARD)
         remove(.RTC_MODEL)
         remove(.RAMSEY_REVISION)
         remove(.SDMAC_REVISION)
@@ -781,6 +782,7 @@ extension Configuration {
         agnusRev = defaults.get(.AGNUS_REVISION)
         deniseRev = defaults.get(.DENISE_REVISION)
         ciaRev = defaults.get(.CIA_REVISION)
+        motherboard = defaults.get(.AMIGA_MOTHERBOARD)
         rtClock = defaults.get(.RTC_MODEL)
         ramseyRev = defaults.get(.RAMSEY_REVISION)
         sdmacRev = defaults.get(.SDMAC_REVISION)
@@ -802,6 +804,7 @@ extension Configuration {
         defaults.set(.AGNUS_REVISION, agnusRev)
         defaults.set(.DENISE_REVISION, deniseRev)
         defaults.set(.CIA_REVISION, [0,1], ciaRev)
+        defaults.set(.AMIGA_MOTHERBOARD, motherboard)
         defaults.set(.RTC_MODEL, rtClock)
         defaults.set(.RAMSEY_REVISION, ramseyRev)
         defaults.set(.SDMAC_REVISION, sdmacRev)
@@ -828,13 +831,11 @@ extension DefaultsProxy {
         
         loginfo(.defaults)
         
-        remove(.MEM_BUS_WIDTH)
         remove(.MEM_CHIP_RAM)
         remove(.MEM_SLOW_RAM)
         remove(.MEM_FAST_RAM)
         remove(.MEM_MOBO_RAM)
         remove(.MEM_RAM_INIT_PATTERN)
-        remove(.MEM_BANKMAP)
         remove(.MEM_UNMAPPING_TYPE)
     }
 }
@@ -849,13 +850,11 @@ extension Configuration {
         
         emu?.suspend()
         
-        defaults.set(.MEM_BUS_WIDTH, busWidth)
         defaults.set(.MEM_CHIP_RAM, chipRam)
         defaults.set(.MEM_SLOW_RAM, slowRam)
         defaults.set(.MEM_FAST_RAM, fastRam)
         defaults.set(.MEM_MOBO_RAM, moboRam)
         defaults.set(.MEM_RAM_INIT_PATTERN, ramInitPattern)
-        defaults.set(.MEM_BANKMAP, bankMap)
         defaults.set(.MEM_UNMAPPING_TYPE, unmappingType)
         defaults.save()
         
@@ -869,13 +868,11 @@ extension Configuration {
         
         emu?.suspend()
         
-        busWidth = defaults.get(.MEM_BUS_WIDTH)
         chipRam = defaults.get(.MEM_CHIP_RAM)
         slowRam = defaults.get(.MEM_SLOW_RAM)
         fastRam = defaults.get(.MEM_FAST_RAM)
         moboRam = defaults.get(.MEM_MOBO_RAM)
         ramInitPattern = defaults.get(.MEM_RAM_INIT_PATTERN)
-        bankMap = defaults.get(.MEM_BANKMAP)
         unmappingType = defaults.get(.MEM_UNMAPPING_TYPE)
         
         emu?.resume()

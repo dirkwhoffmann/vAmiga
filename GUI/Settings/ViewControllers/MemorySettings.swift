@@ -33,9 +33,7 @@ class MemorySettingsViewController: SettingsViewController {
     @IBOutlet weak var moboRamIcon: NSButton!
 
     // Memory Properties
-    @IBOutlet weak var busWidth: NSPopUpButton!
     @IBOutlet weak var ramInitPattern: NSPopUpButton!
-    @IBOutlet weak var bankMap: NSPopUpButton!
     @IBOutlet weak var unmappingType: NSPopUpButton!
 
     // Warning
@@ -125,9 +123,7 @@ class MemorySettingsViewController: SettingsViewController {
         moboRamInfo2.isHidden = config.moboRam == 0
 
         // Memory properties
-        busWidth.selectItem(withTag: config.busWidth)
         ramInitPattern.selectItem(withTag: config.ramInitPattern)
-        bankMap.selectItem(withTag: config.bankMap)
         unmappingType.selectItem(withTag: config.unmappingType)
 
         // Disable some controls if emulator is powered on
@@ -136,7 +132,6 @@ class MemorySettingsViewController: SettingsViewController {
         fastRamPopup.isEnabled = poweredOff
         moboRamPopup.isEnabled = poweredOff
         ramInitPattern.isEnabled = poweredOff
-        bankMap.isEnabled = poweredOff
         unmappingType.isEnabled = poweredOff
 
         // Memory warning
@@ -156,37 +151,27 @@ class MemorySettingsViewController: SettingsViewController {
         case 0:
 
             // Amiga 500
-            defaults.set(.MEM_BUS_WIDTH, 16);
             defaults.set(.MEM_CHIP_RAM, 512);
-            defaults.set(.MEM_BANKMAP, BankMap.A500.rawValue)
 
         case 1:
 
             // Amiga 1000
-            defaults.set(.MEM_BUS_WIDTH, 16);
             defaults.set(.MEM_CHIP_RAM, 512);
-            defaults.set(.MEM_BANKMAP, BankMap.A1000.rawValue)
 
         case 2:
 
             // Amiga 2000
-            defaults.set(.MEM_BUS_WIDTH, 16);
             defaults.set(.MEM_CHIP_RAM, 512);
-            defaults.set(.MEM_BANKMAP, BankMap.A2000B.rawValue)
 
         case 3:
 
             // Amiga 500+
-            defaults.set(.MEM_BUS_WIDTH, 16);
             defaults.set(.MEM_CHIP_RAM, 1024);
-            defaults.set(.MEM_BANKMAP, BankMap.A500.rawValue)
 
         case 4:
 
             // Amiga 1200
-            defaults.set(.MEM_BUS_WIDTH, 32);
             defaults.set(.MEM_CHIP_RAM, 2048);
-            defaults.set(.MEM_BANKMAP, BankMap.A1200.rawValue)
 
         default:
             fatalError()
@@ -224,16 +209,6 @@ class MemorySettingsViewController: SettingsViewController {
     @IBAction func moboRamAction(_ sender: NSPopUpButton!) {
 
         config?.moboRam = sender.selectedTag()
-    }
-
-    @IBAction func busWidthAction(_ sender: NSPopUpButton!) {
-
-        config?.busWidth = sender.selectedTag()
-    }
-
-    @IBAction func bankMapAction(_ sender: NSPopUpButton!) {
-
-        config?.bankMap = sender.selectedTag()
     }
 
     @IBAction func unmappingTypeAction(_ sender: NSPopUpButton!) {

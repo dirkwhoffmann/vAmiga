@@ -132,7 +132,6 @@ Memory::getOption(Opt option) const
 {
     switch (option) {
             
-        case Opt::MEM_BUS_WIDTH:         return config.busWidth;
         case Opt::MEM_CHIP_RAM:          return config.chipSize / KB(1);
         case Opt::MEM_SLOW_RAM:          return config.slowSize / KB(1);
         case Opt::MEM_FAST_RAM:          return config.fastSize / KB(1);
@@ -140,7 +139,6 @@ Memory::getOption(Opt option) const
         case Opt::MEM_EXT_START:         return config.extStart;
         case Opt::MEM_SLOW_RAM_DELAY:    return config.slowRamDelay;
         case Opt::MEM_SLOW_RAM_MIRROR:   return config.slowRamMirror;
-        case Opt::MEM_BANKMAP:           return (i64)config.bankMap;
         case Opt::MEM_UNMAPPING_TYPE:    return (i64)config.unmappingType;
         case Opt::MEM_RAM_INIT_PATTERN:  return (i64)config.ramInitPattern;
         case Opt::MEM_SAVE_ROMS:         return config.saveRoms;
@@ -155,13 +153,6 @@ Memory::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
 
-        case Opt::MEM_BUS_WIDTH:
-
-            if (value != 16 && value != 32) {
-                throw CoreError(CoreError::OPT_INV_ARG, "16 or 32");
-            }
-            return;
-            
         case Opt::MEM_CHIP_RAM:
 
             if (!isPoweredOff()) {
@@ -217,13 +208,6 @@ Memory::checkOption(Opt opt, i64 value)
 
             return;
 
-        case Opt::MEM_BANKMAP:
-
-            if (!BankMapEnum::isValid(value)) {
-                throw CoreError(CoreError::OPT_INV_ARG, BankMapEnum::keyList());
-            }
-            return;
-
         case Opt::MEM_UNMAPPING_TYPE:
 
             if (!UnmappedMemoryEnum::isValid(value)) {
@@ -252,11 +236,6 @@ void
 Memory::setOption(Opt option, i64 value)
 {
     switch (option) {
-
-        case Opt::MEM_BUS_WIDTH:
-
-            config.busWidth = (u8)value;
-            return;
 
         case Opt::MEM_CHIP_RAM:
 
@@ -293,12 +272,6 @@ Memory::setOption(Opt option, i64 value)
         case Opt::MEM_SLOW_RAM_MIRROR:
 
             config.slowRamMirror = value;
-            return;
-
-        case Opt::MEM_BANKMAP:
-
-            config.bankMap = (BankMap)value;
-            updateMemSrcTables();
             return;
 
         case Opt::MEM_UNMAPPING_TYPE:
@@ -968,7 +941,8 @@ Memory::updateCpuMemSrcTable()
     isize slowRamPages = config.slowSize / 0x10000;
     
     bool ovl = ciaa.getPA() & 1;
-    bool old = config.bankMap == BankMap::A1000 || config.bankMap == BankMap::A2000A;
+    auto board = amiga.getConfig().motherboard;
+    bool old = board == Motherboard::A1000 || board == Motherboard::A2000A;
 
     // Start from scratch
     for (isize i = 0x00; i <= 0xFF; i++) {
@@ -1011,12 +985,12 @@ Memory::updateCpuMemSrcTable()
     if (ramsey.isPresent()) {
         cpuMemSrc[0xDE] = MemSrc::RAMSEY;
     } else {
-        cpuMemSrc[0xDE] = config.bankMap == BankMap::A1200 ? MemSrc::NONE : MemSrc::CUSTOM;
+        cpuMemSrc[0xDE] = board == Motherboard::A1200 ? MemSrc::NONE : MemSrc::CUSTOM;
     }
     cpuMemSrc[0xDF] = MemSrc::CUSTOM;
     
     // Kickstart mirror, unmapped, or Extended Rom
-    if (config.bankMap != BankMap::A1000) {
+    if (board != Motherboard::A1000) {
         for (isize i = 0xE0; i <= 0xE7; i++) {
             cpuMemSrc[i] = mem_rom_mirror;
         }
@@ -1865,7 +1839,10 @@ Memory::dsack(u32 addr) const
         return getHiMemSrc(addr) == MemSrc::MOBO ? moira::DSACK_32 : moira::DSACK_16;
     }
 
-    if (config.busWidth == 32) {
+    // Only the A1200 and the A3000 have a 32 bit data bus
+    auto board = amiga.getConfig().motherboard;
+
+    if (board == Motherboard::A1200 || board == Motherboard::A3000) {
         
         switch (cpuMemSrc[addr >> 16]) {
                 

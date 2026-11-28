@@ -133,7 +133,6 @@ class Memory final : public SubComponent {
 
     Options options = {
 
-        Opt::MEM_BUS_WIDTH,
         Opt::MEM_CHIP_RAM,
         Opt::MEM_SLOW_RAM,
         Opt::MEM_FAST_RAM,
@@ -141,7 +140,6 @@ class Memory final : public SubComponent {
         Opt::MEM_EXT_START,
         Opt::MEM_SLOW_RAM_DELAY,
         Opt::MEM_SLOW_RAM_MIRROR,
-        Opt::MEM_BANKMAP,
         Opt::MEM_UNMAPPING_TYPE,
         Opt::MEM_RAM_INIT_PATTERN,
         Opt::MEM_SAVE_ROMS
@@ -333,7 +331,6 @@ public:
         << config.saveRoms
         << config.slowRamDelay
         << config.slowRamMirror
-        << config.bankMap
         << config.ramInitPattern
         << config.unmappingType;
     }

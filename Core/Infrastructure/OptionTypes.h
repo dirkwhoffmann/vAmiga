@@ -30,6 +30,7 @@ enum class Opt : long
     
     // Amiga
     AMIGA_VIDEO_FORMAT,     ///< Machine type (PAL or NTSC)
+    AMIGA_MOTHERBOARD,      ///< Motherboard
     AMIGA_WARP_BOOT,        ///< Warp-boot time in seconds
     AMIGA_WARP_MODE,        ///< Warp activation mode
     AMIGA_VSYNC,            ///< Derive the frame rate to the VSYNC signal
@@ -147,7 +148,6 @@ enum class Opt : long
     SDMAC_REVISION,         ///< Chip revision
     
     // Memory
-    MEM_BUS_WIDTH,          ///< Data bus width
     MEM_CHIP_RAM,           ///< Chip RAM size
     MEM_SLOW_RAM,           ///< Slow RAM size
     MEM_FAST_RAM,           ///< Fast RAM size
@@ -155,7 +155,6 @@ enum class Opt : long
     MEM_EXT_START,          ///< Extension ROM location
     MEM_SLOW_RAM_DELAY,     ///< Emulate slow RAM bus delays
     MEM_SLOW_RAM_MIRROR,    ///< ECS memory mirroring
-    MEM_BANKMAP,            ///< Memory mapping scheme
     MEM_UNMAPPING_TYPE,     ///< Unmapped memory behavior
     MEM_RAM_INIT_PATTERN,   ///< RAM initialization pattern
     MEM_SAVE_ROMS,          ///< Include ROMs in snapshots
@@ -264,6 +263,7 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt>
             case Opt::HOST_FRAMEBUF_HEIGHT:     return "HOST.FRAMEBUF_HEIGHT";
                 
             case Opt::AMIGA_VIDEO_FORMAT:       return "AMIGA.VIDEO_FORMAT";
+            case Opt::AMIGA_MOTHERBOARD:        return "AMIGA.MOTHERBOARD";
             case Opt::AMIGA_WARP_BOOT:          return "AMIGA.WARP_BOOT";
             case Opt::AMIGA_WARP_MODE:          return "AMIGA.WARP_MODE";
             case Opt::AMIGA_VSYNC:              return "AMIGA.VSYNC";
@@ -366,7 +366,6 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt>
 
             case Opt::SDMAC_REVISION:           return "SDMAC.REVISION";
                 
-            case Opt::MEM_BUS_WIDTH:            return "MEM.BUS_WIDTH";
             case Opt::MEM_CHIP_RAM:             return "MEM.CHIP_RAM";
             case Opt::MEM_SLOW_RAM:             return "MEM.SLOW_RAM";
             case Opt::MEM_FAST_RAM:             return "MEM.FAST_RAM";
@@ -374,7 +373,6 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt>
             case Opt::MEM_EXT_START:            return "MEM.EXT_START";
             case Opt::MEM_SLOW_RAM_DELAY:       return "MEM.SLOW_RAM_DELAY";
             case Opt::MEM_SLOW_RAM_MIRROR:      return "MEM.SLOW_RAM_MIRROR";
-            case Opt::MEM_BANKMAP:              return "MEM.BANKMAP";
             case Opt::MEM_UNMAPPING_TYPE:       return "MEM.UNMAPPING_TYPE";
             case Opt::MEM_RAM_INIT_PATTERN:     return "MEM.RAM_INIT_PATTERN";
             case Opt::MEM_SAVE_ROMS:            return "MEM.SAVE_ROMS";
@@ -466,6 +464,7 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt>
             case Opt::HOST_FRAMEBUF_HEIGHT:     return "Window height";
                 
             case Opt::AMIGA_VIDEO_FORMAT:       return "Video format";
+            case Opt::AMIGA_MOTHERBOARD:        return "Motherboard";
             case Opt::AMIGA_WARP_BOOT:          return "Warp-boot duration";
             case Opt::AMIGA_WARP_MODE:          return "Warp activation";
             case Opt::AMIGA_VSYNC:              return "VSYNC mode";
@@ -566,7 +565,6 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt>
             case Opt::RAMSEY_REVISION:          return "Chip revision";
             case Opt::SDMAC_REVISION:           return "Chip revision";
                 
-            case Opt::MEM_BUS_WIDTH:            return "Data bus width";
             case Opt::MEM_CHIP_RAM:             return "Chip RAM size";
             case Opt::MEM_SLOW_RAM:             return "Slow RAM size";
             case Opt::MEM_FAST_RAM:             return "Fast RAM size";
@@ -574,7 +572,6 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt>
             case Opt::MEM_EXT_START:            return "Extension ROM location";
             case Opt::MEM_SLOW_RAM_DELAY:       return "Emulate slow RAM bus delays";
             case Opt::MEM_SLOW_RAM_MIRROR:      return "ECS memory mirroring";
-            case Opt::MEM_BANKMAP:              return "Memory mapping scheme";
             case Opt::MEM_UNMAPPING_TYPE:       return "Unmapped memory behavior";
             case Opt::MEM_RAM_INIT_PATTERN:     return "RAM initialization pattern";
             case Opt::MEM_SAVE_ROMS:            return "Include ROMs in snapshots";

@@ -141,47 +141,6 @@ struct AccessorEnum : utl::Reflectable<AccessorEnum, Accessor>
     }
 };
 
-/// Memory bank layout of an Amiga model.
-enum class BankMap : long
-{
-    A500,
-    A1000,
-    A2000A,
-    A2000B,
-    A1200
-};
-
-struct BankMapEnum : utl::Reflectable<BankMapEnum, BankMap>
-{
-    static constexpr long minVal = 0;
-    static constexpr long maxVal = long(BankMap::A1200);
-    
-    static const char *_key(BankMap value)
-    {
-        switch (value) {
-                
-            case BankMap::A500:    return "A500";
-            case BankMap::A1000:   return "A1000";
-            case BankMap::A2000A:  return "A2000A";
-            case BankMap::A2000B:  return "A2000B";
-            case BankMap::A1200:   return "A1200";
-        }
-        return "???";
-    }
-    static const char *help(BankMap value)
-    {
-        switch (value) {
-                
-            case BankMap::A500:    return "Amiga 500 memory layout";
-            case BankMap::A1000:   return "Amiga 1000 memory layout";
-            case BankMap::A2000A:  return "Amiga 2000A memory layout";
-            case BankMap::A2000B:  return "Amiga 2000B memory layout";
-            case BankMap::A1200:   return "Amiga 1200 memory layout";
-        }
-        return "???";
-    }
-};
-
 /// Pattern that RAM is initialized with.
 enum class RamInitPattern
 {
@@ -274,9 +233,6 @@ typedef struct
     /// First memory page where the extended ROM is blended it
     u32 extStart;
     
-    /// Data bus width (16 or 32)
-    u8 busWidth;
-    
     /// Indicates if snapshots should contain Roms
     bool saveRoms;
     
@@ -285,9 +241,6 @@ typedef struct
     
     /// Special ECS feature
     bool slowRamMirror;
-    
-    /// Memory layout
-    BankMap bankMap;
     
     /// Ram contents on startup
     RamInitPattern ramInitPattern;

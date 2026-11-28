@@ -182,12 +182,22 @@ class MyDocument: NSDocument {
         
         var dictionary: [String: Any] = [:]
         
-        let bankMap = BankMap(rawValue: emu.get(.MEM_BANKMAP))
+        let board = Motherboard(rawValue: emu.get(.AMIGA_MOTHERBOARD))
         let agnusRev = AgnusRevision(rawValue: emu.get(.AGNUS_REVISION))
         let deniseRev = DeniseRevision(rawValue: emu.get(.DENISE_REVISION))
         let agnusType = agnusRev == .OCS || agnusRev == .OCS_OLD ? "OCS" : "ECS"
         let deniseType = deniseRev == .OCS ? "OCS" : "ECS"
-        let model = "Commodore Amiga " + (bankMap == .A500 ? "500" : bankMap == .A1000 ? "1000" : "2000")
+        let name: String
+        switch board {
+        case .A500:             name = "500"
+        case .A500P:            name = "500+"
+        case .A600:             name = "600"
+        case .A1000:            name = "1000"
+        case .A1200:            name = "1200"
+        case .A3000:            name = "3000"
+        default:                name = "2000"
+        }
+        let model = "Commodore Amiga " + name
         
         // Collect some info about the emulated machine
         dictionary["Model"] = model

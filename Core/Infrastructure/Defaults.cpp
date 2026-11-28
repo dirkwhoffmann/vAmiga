@@ -44,6 +44,7 @@ Defaults::fallbacks()
     registerDefault(Opt::HOST_FRAMEBUF_HEIGHT,      0);
 
     registerDefault(Opt::AMIGA_VIDEO_FORMAT,        (i64)TV::PAL);
+    registerDefault(Opt::AMIGA_MOTHERBOARD,         (i64)Motherboard::A2000B);
     registerDefault(Opt::AMIGA_WARP_BOOT,           0);
     registerDefault(Opt::AMIGA_WARP_MODE,           (i64)Warp::NEVER);
     registerDefault(Opt::AMIGA_VSYNC,               false);
@@ -141,7 +142,6 @@ Defaults::fallbacks()
 
     registerDefault(Opt::SDMAC_REVISION,            (i64)SDMACRevision::NONE);
 
-    registerDefault(Opt::MEM_BUS_WIDTH,             16);
     registerDefault(Opt::MEM_CHIP_RAM,              512);
     registerDefault(Opt::MEM_SLOW_RAM,              512);
     registerDefault(Opt::MEM_FAST_RAM,              0);
@@ -149,7 +149,6 @@ Defaults::fallbacks()
     registerDefault(Opt::MEM_EXT_START,             0xE0);
     registerDefault(Opt::MEM_SLOW_RAM_DELAY,        true);
     registerDefault(Opt::MEM_SLOW_RAM_MIRROR,       true);
-    registerDefault(Opt::MEM_BANKMAP,               (i64)BankMap::A2000B);
     registerDefault(Opt::MEM_UNMAPPING_TYPE,        (i64)UnmappedMemory::FLOATING);
     registerDefault(Opt::MEM_RAM_INIT_PATTERN,      (i64)RamInitPattern::ALL_ZEROES);
     registerDefault(Opt::MEM_SAVE_ROMS,             true);

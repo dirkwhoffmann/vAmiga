@@ -210,6 +210,7 @@ Amiga::getOption(Opt option) const
     switch (option) {
             
         case Opt::AMIGA_VIDEO_FORMAT:    return (i64)config.type;
+        case Opt::AMIGA_MOTHERBOARD:     return (i64)config.motherboard;
         case Opt::AMIGA_WARP_BOOT:       return (i64)config.warpBoot;
         case Opt::AMIGA_WARP_MODE:       return (i64)config.warpMode;
         case Opt::AMIGA_VSYNC:           return (i64)config.vsync;
@@ -230,6 +231,16 @@ Amiga::checkOption(Opt opt, i64 value)
             
             if (!TVEnum::isValid(value)) {
                 throw CoreError(CoreError::OPT_INV_ARG, TVEnum::keyList());
+            }
+            return;
+
+        case Opt::AMIGA_MOTHERBOARD:
+
+            if (!isPoweredOff()) {
+                throw CoreError(CoreError::OPT_LOCKED);
+            }
+            if (!MotherboardEnum::isValid(value)) {
+                throw CoreError(CoreError::OPT_INV_ARG, MotherboardEnum::keyList());
             }
             return;
             
@@ -280,6 +291,12 @@ Amiga::setOption(Opt option, i64 value)
                 config.type = TV(value);
                 agnus.setVideoFormat(config.type);
             }
+            return;
+
+        case Opt::AMIGA_MOTHERBOARD:
+
+            config.motherboard = Motherboard(value);
+            mem.updateMemSrcTables();
             return;
             
         case Opt::AMIGA_WARP_BOOT:
@@ -733,12 +750,11 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::RTC_MODEL,           (i64)RTCRevision::NONE },
                 { Opt::RAMSEY_REVISION,     (i64)RamseyRevision::NONE },
                 { Opt::SDMAC_REVISION,      (i64)SDMACRevision::NONE },
-                { Opt::MEM_BUS_WIDTH,       16 },
+                { Opt::AMIGA_MOTHERBOARD,   (i64)Motherboard::A500 },
                 { Opt::MEM_CHIP_RAM,        512 },
                 { Opt::MEM_SLOW_RAM,        512 },
                 { Opt::MEM_FAST_RAM,        0 },
                 { Opt::MEM_MOBO_RAM,        0 },
-                { Opt::MEM_BANKMAP,         (i64)BankMap::A500 },
                 { Opt::MON_FLICKER_FIXER,   false }
             });
             break;
@@ -757,12 +773,11 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::RTC_MODEL,           (i64)RTCRevision::NONE },
                 { Opt::RAMSEY_REVISION,     (i64)RamseyRevision::NONE },
                 { Opt::SDMAC_REVISION,      (i64)SDMACRevision::NONE },
-                { Opt::MEM_BUS_WIDTH,       16 },
+                { Opt::AMIGA_MOTHERBOARD,   (i64)Motherboard::A1000 },
                 { Opt::MEM_CHIP_RAM,        512 },
                 { Opt::MEM_SLOW_RAM,        512 },
                 { Opt::MEM_FAST_RAM,        0 },
                 { Opt::MEM_MOBO_RAM,        0 },
-                { Opt::MEM_BANKMAP,         (i64)BankMap::A1000 },
                 { Opt::MON_FLICKER_FIXER,   false }
             });
             break;
@@ -781,12 +796,11 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::RTC_MODEL,           (i64)RTCRevision::OKI },
                 { Opt::RAMSEY_REVISION,     (i64)RamseyRevision::NONE },
                 { Opt::SDMAC_REVISION,      (i64)SDMACRevision::NONE },
-                { Opt::MEM_BUS_WIDTH,       16 },
+                { Opt::AMIGA_MOTHERBOARD,   (i64)Motherboard::A2000B },
                 { Opt::MEM_CHIP_RAM,        512 },
                 { Opt::MEM_SLOW_RAM,        512 },
                 { Opt::MEM_FAST_RAM,        0 },
                 { Opt::MEM_MOBO_RAM,        0 },
-                { Opt::MEM_BANKMAP,         (i64)BankMap::A2000B },
                 { Opt::MON_FLICKER_FIXER,   false }
             });
             break;
@@ -805,12 +819,11 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::RTC_MODEL,           (i64)RTCRevision::OKI },
                 { Opt::RAMSEY_REVISION,     (i64)RamseyRevision::NONE },
                 { Opt::SDMAC_REVISION,      (i64)SDMACRevision::NONE },
-                { Opt::MEM_BUS_WIDTH,       16 },
+                { Opt::AMIGA_MOTHERBOARD,   (i64)Motherboard::A500P },
                 { Opt::MEM_CHIP_RAM,        1024 },
                 { Opt::MEM_SLOW_RAM,        0 },
                 { Opt::MEM_FAST_RAM,        0 },
                 { Opt::MEM_MOBO_RAM,        0 },
-                { Opt::MEM_BANKMAP,         (i64)BankMap::A500 },
                 { Opt::MON_FLICKER_FIXER,   false }
             });
             break;
@@ -829,12 +842,11 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::RTC_MODEL,           (i64)RTCRevision::NONE },
                 { Opt::RAMSEY_REVISION,     (i64)RamseyRevision::NONE },
                 { Opt::SDMAC_REVISION,      (i64)SDMACRevision::NONE },
-                { Opt::MEM_BUS_WIDTH,       16 },
+                { Opt::AMIGA_MOTHERBOARD,   (i64)Motherboard::A600 },
                 { Opt::MEM_CHIP_RAM,        1024 },
                 { Opt::MEM_SLOW_RAM,        0 },
                 { Opt::MEM_FAST_RAM,        0 },
                 { Opt::MEM_MOBO_RAM,        0 },
-                { Opt::MEM_BANKMAP,         (i64)BankMap::A500 },
                 { Opt::MON_FLICKER_FIXER,   false }
             });
             break;
@@ -853,12 +865,11 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::RTC_MODEL,           (i64)RTCRevision::NONE },
                 { Opt::RAMSEY_REVISION,     (i64)RamseyRevision::NONE },
                 { Opt::SDMAC_REVISION,      (i64)SDMACRevision::NONE },
-                { Opt::MEM_BUS_WIDTH,       32 },
+                { Opt::AMIGA_MOTHERBOARD,   (i64)Motherboard::A1200 },
                 { Opt::MEM_CHIP_RAM,        2048 },
                 { Opt::MEM_SLOW_RAM,        0 },
                 { Opt::MEM_FAST_RAM,        0 },
                 { Opt::MEM_MOBO_RAM,        0 },
-                { Opt::MEM_BANKMAP,         (i64)BankMap::A1200 },
                 { Opt::MON_FLICKER_FIXER,   false }
             });
             break;
@@ -877,12 +888,11 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::RTC_MODEL,           (i64)RTCRevision::RICOH },
                 { Opt::RAMSEY_REVISION,     (i64)RamseyRevision::REV04 },
                 { Opt::SDMAC_REVISION,      (i64)SDMACRevision::REV04 },
-                { Opt::MEM_BUS_WIDTH,       32 },
+                { Opt::AMIGA_MOTHERBOARD,   (i64)Motherboard::A3000 },
                 { Opt::MEM_CHIP_RAM,        1024 },
                 { Opt::MEM_SLOW_RAM,        0 },
                 { Opt::MEM_FAST_RAM,        0 },
                 { Opt::MEM_MOBO_RAM,        1024 },
-                { Opt::MEM_BANKMAP,         (i64)BankMap::A2000B },
                 { Opt::MON_FLICKER_FIXER,   true }
             });
             break;

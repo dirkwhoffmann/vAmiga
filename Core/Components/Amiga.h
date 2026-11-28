@@ -79,6 +79,7 @@ class Amiga final : public CoreComponent {
     Options options = {
 
         Opt::AMIGA_VIDEO_FORMAT,
+        Opt::AMIGA_MOTHERBOARD,
         Opt::AMIGA_WARP_BOOT,
         Opt::AMIGA_WARP_MODE,
         Opt::AMIGA_VSYNC,
@@ -296,6 +297,7 @@ public:
         worker
 
         << config.type
+        << config.motherboard
         << config.warpMode
         << config.warpBoot
         << config.vsync
