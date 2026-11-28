@@ -876,6 +876,17 @@ Console::initDebuggerCommands(RSCommand &root)
             dump(os, ramsey, Category::Registers);
         }
     });
+
+    root.add({
+
+        .tokens = { "r", "sdmac" },
+        .chelp  = { "SCSI controller" },
+
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            dump(os, sdmac, Category::Registers);
+        }
+    });
     
     root.add({
         
@@ -1132,6 +1143,17 @@ Console::initDebuggerCommands(RSCommand &root)
         .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
             dump(os, ramsey, Category::State );
+        }
+    });
+
+    root.add({
+
+        .tokens = { "?", "sdmac" },
+        .ghelp  = { "SCSI controller" },
+        .chelp  = { "Inspect the internal state" },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            dump(os, sdmac, Category::State );
         }
     });
     

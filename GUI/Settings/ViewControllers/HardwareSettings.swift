@@ -43,6 +43,12 @@ class HardwareSettingsViewController: SettingsViewController {
     @IBOutlet weak var ramseyInfo2: NSTextField!
     @IBOutlet weak var ramseyIcon: NSButton!
 
+    // SuperDMAC
+    @IBOutlet weak var sdmacRevision: NSPopUpButton!
+    @IBOutlet weak var sdmacInfo1: NSTextField!
+    @IBOutlet weak var sdmacInfo2: NSTextField!
+    @IBOutlet weak var sdmacIcon: NSButton!
+
     override var showLock: Bool { true }
     
     override func viewDidLoad() {
@@ -194,12 +200,38 @@ class HardwareSettingsViewController: SettingsViewController {
             ramseyIcon.isHidden = true
         }
 
+        // SuperDMAC
+        sdmacRevision.selectItem(withTag: config.sdmacRev)
+        switch SDMACRevision(rawValue: config.sdmacRev) {
+
+        case .NONE:
+            sdmacInfo1.stringValue = ""
+            sdmacInfo2.stringValue = ""
+            sdmacIcon.isHidden = true
+
+        case .REV02:
+            sdmacInfo1.stringValue = "MOS 390537-02"
+            sdmacInfo2.stringValue = "A3000 (with WD33C93)"
+            sdmacIcon.isHidden = false
+
+        case .REV04:
+            sdmacInfo1.stringValue = "MOS 390537-04"
+            sdmacInfo2.stringValue = "A3000 (with WD33C93)"
+            sdmacIcon.isHidden = false
+
+        default:
+            sdmacInfo1.stringValue = "Invalid"
+            sdmacInfo2.stringValue = ""
+            sdmacIcon.isHidden = true
+        }
+
         // Disable some controls if emulator is powered on
         agnusRevision.isEnabled = poweredOff
         deniseRevision.isEnabled = poweredOff
         ciaRevision.isEnabled = poweredOff
         rtcRevision.isEnabled = poweredOff
         ramseyRevision.isEnabled = poweredOff
+        sdmacRevision.isEnabled = poweredOff
     }
 
     override func preset(tag: Int) {
@@ -318,5 +350,10 @@ class HardwareSettingsViewController: SettingsViewController {
     @IBAction func ramseyRevAction(_ sender: NSPopUpButton!) {
 
         config?.ramseyRev = sender.selectedTag()
+    }
+
+    @IBAction func sdmacRevAction(_ sender: NSPopUpButton!) {
+
+        config?.sdmacRev = sender.selectedTag()
     }
 }

@@ -60,6 +60,7 @@ public:
     class RetroShell &rpcShell;
     class RTC &rtc;
     class SerialPort &serialPort;
+    class SuperDMAC &sdmac;
     class UART &uart;
     class VideoPort &videoPort;
     class ZorroManager &zorro;

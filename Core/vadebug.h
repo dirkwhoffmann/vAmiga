@@ -174,6 +174,9 @@ using utl::isize;
     /* Memory controller */                                                   \
     E(LOG_RMY,            LOG_OFF,  "Ramsey")                                 \
                                                                               \
+    /* SCSI controller */                                                     \
+    E(LOG_SDM,            LOG_OFF,  "SuperDMAC")                              \
+                                                                              \
     /* Keyboard */                                                            \
     E(LOG_KBD,            LOG_OFF,  "Keyboard")                               \
     E(LOG_KEY,            LOG_OFF,  "Keyboard key events")                    \

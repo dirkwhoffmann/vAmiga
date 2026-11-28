@@ -20,6 +20,7 @@
 #include "Paula.h"
 #include "RomFile.h"
 #include "Ramsey.h"
+#include "SuperDMAC.h"
 #include "RTC.h"
 #include "ZorroManager.h"
 #include "MediaError.h"
@@ -1003,8 +1004,8 @@ Memory::updateCpuMemSrcTable()
     // Real-time clock (newer Amigas)
     cpuMemSrc[0xDC] = old ? MemSrc::CUSTOM : MemSrc::RTC;
     
-    // Reserved
-    cpuMemSrc[0xDD] = MemSrc::NONE;
+    // Reserved or SCSI controller
+    cpuMemSrc[0xDD] = sdmac.isPresent() ? MemSrc::SDMAC : MemSrc::NONE;
 
     // Custom chip set or Ramsey registers
     if (ramsey.isPresent()) {
@@ -1540,6 +1541,26 @@ Memory::spypeek16 <Accessor::CPU, MemSrc::RAMSEY> (u32 addr) const
 }
 
 template<> u8
+Memory::peek8 <Accessor::CPU, MemSrc::SDMAC> (u32 addr)
+{
+    dataBus = u16(sdmac.peek8(addr));
+    return u8(dataBus);
+}
+
+template<> u16
+Memory::peek16 <Accessor::CPU, MemSrc::SDMAC> (u32 addr)
+{
+    dataBus = sdmac.peek16(addr);
+    return dataBus;
+}
+
+template<> u16
+Memory::spypeek16 <Accessor::CPU, MemSrc::SDMAC> (u32 addr) const
+{
+    return sdmac.spypeek16(addr);
+}
+
+template<> u8
 Memory::peek8 <Accessor::CPU, MemSrc::ROM> (u32 addr)
 {
     ASSERT_ROM_ADDR(addr);
@@ -1653,6 +1674,7 @@ Memory::peek8 <Accessor::CPU> (u32 addr)
         case MemSrc::WOM:           return peek8 <Accessor::CPU, MemSrc::WOM>      (addr);
         case MemSrc::EXT:           return peek8 <Accessor::CPU, MemSrc::EXT>      (addr);
         case MemSrc::RAMSEY:        return peek8 <Accessor::CPU, MemSrc::RAMSEY>   (addr);
+        case MemSrc::SDMAC:         return peek8 <Accessor::CPU, MemSrc::SDMAC>    (addr);
 
         default:
             fatalError;
@@ -1683,6 +1705,7 @@ Memory::peek16 <Accessor::CPU> (u32 addr)
         case MemSrc::WOM:           return peek16 <Accessor::CPU, MemSrc::WOM>      (addr);
         case MemSrc::EXT:           return peek16 <Accessor::CPU, MemSrc::EXT>      (addr);
         case MemSrc::RAMSEY:        return peek16 <Accessor::CPU, MemSrc::RAMSEY>   (addr);
+        case MemSrc::SDMAC:         return peek16 <Accessor::CPU, MemSrc::SDMAC>    (addr);
 
         default:
             fatalError;
@@ -1713,6 +1736,7 @@ Memory::spypeek16 <Accessor::CPU> (u32 addr) const
         case MemSrc::WOM:           return spypeek16 <Accessor::CPU, MemSrc::WOM>      (addr);
         case MemSrc::EXT:           return spypeek16 <Accessor::CPU, MemSrc::EXT>      (addr);
         case MemSrc::RAMSEY:        return spypeek16 <Accessor::CPU, MemSrc::RAMSEY>   (addr);
+        case MemSrc::SDMAC:         return spypeek16 <Accessor::CPU, MemSrc::SDMAC>    (addr);
 
         default:
             fatalError;
@@ -2255,6 +2279,20 @@ Memory::poke16 <Accessor::CPU, MemSrc::RAMSEY> (u32 addr, u16 value)
 }
 
 template <> void
+Memory::poke8 <Accessor::CPU, MemSrc::SDMAC> (u32 addr, u8 value)
+{
+    dataBus = value;
+    sdmac.poke8(addr, value);
+}
+
+template <> void
+Memory::poke16 <Accessor::CPU, MemSrc::SDMAC> (u32 addr, u16 value)
+{
+    dataBus = value;
+    sdmac.poke16(addr, value);
+}
+
+template <> void
 Memory::poke8 <Accessor::CPU, MemSrc::ROM> (u32 addr, u8 value)
 {
     ASSERT_ROM_ADDR(addr);
@@ -2344,6 +2382,7 @@ Memory::poke8 <Accessor::CPU> (u32 addr, u8 value)
         case MemSrc::WOM:           poke8 <Accessor::CPU, MemSrc::WOM>      (addr, value); return;
         case MemSrc::EXT:           poke8 <Accessor::CPU, MemSrc::EXT>      (addr, value); return;
         case MemSrc::RAMSEY:        poke8 <Accessor::CPU, MemSrc::RAMSEY>   (addr, value); return;
+        case MemSrc::SDMAC:         poke8 <Accessor::CPU, MemSrc::SDMAC>    (addr, value); return;
 
         default:
             fatalError;
@@ -2374,6 +2413,7 @@ Memory::poke16 <Accessor::CPU> (u32 addr, u16 value)
         case MemSrc::WOM:           poke16 <Accessor::CPU, MemSrc::WOM>      (addr, value); return;
         case MemSrc::EXT:           poke16 <Accessor::CPU, MemSrc::EXT>      (addr, value); return;
         case MemSrc::RAMSEY:        poke16 <Accessor::CPU, MemSrc::RAMSEY>   (addr, value); return;
+        case MemSrc::SDMAC:         poke16 <Accessor::CPU, MemSrc::SDMAC>    (addr, value); return;
 
         default:
             fatalError;

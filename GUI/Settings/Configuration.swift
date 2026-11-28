@@ -76,6 +76,10 @@ class Configuration {
         get { return emu?.get(.RAMSEY_REVISION) ?? 0 }
         set { emu?.setAsync(.RAMSEY_REVISION, value: newValue) }
     }
+    var sdmacRev: Int {
+        get { return emu?.get(.SDMAC_REVISION) ?? 0 }
+        set { emu?.setAsync(.SDMAC_REVISION, value: newValue) }
+    }
     var filterType: Int {
         get { return emu?.get(.AUD_FILTER_TYPE) ?? 0 }
         set { emu?.setAsync(.AUD_FILTER_TYPE, value: newValue) }

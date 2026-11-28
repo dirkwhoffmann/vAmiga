@@ -760,6 +760,7 @@ extension DefaultsProxy {
         remove(.CIA_REVISION, [0, 1])
         remove(.RTC_MODEL)
         remove(.RAMSEY_REVISION)
+        remove(.SDMAC_REVISION)
     }
 }
 
@@ -782,6 +783,7 @@ extension Configuration {
         ciaRev = defaults.get(.CIA_REVISION)
         rtClock = defaults.get(.RTC_MODEL)
         ramseyRev = defaults.get(.RAMSEY_REVISION)
+        sdmacRev = defaults.get(.SDMAC_REVISION)
         
         emu?.resume()
     }
@@ -802,6 +804,7 @@ extension Configuration {
         defaults.set(.CIA_REVISION, [0,1], ciaRev)
         defaults.set(.RTC_MODEL, rtClock)
         defaults.set(.RAMSEY_REVISION, ramseyRev)
+        defaults.set(.SDMAC_REVISION, sdmacRev)
         defaults.save()
         
         emu?.resume()

@@ -221,6 +221,7 @@ Headless::reportSize()
     printf("       PixelEngine : %zu bytes\n", sizeof(PixelEngine));
     printf("     RemoteManager : %zu bytes\n", sizeof(RemoteManager));
     printf("            Ramsey : %zu bytes\n", sizeof(Ramsey));
+    printf("         SuperDMAC : %zu bytes\n", sizeof(SuperDMAC));
     printf("               RTC : %zu bytes\n", sizeof(RTC));
     printf("        RetroShell : %zu bytes\n", sizeof(RetroShell));
     printf("           Sampler : %zu bytes\n", sizeof(Sampler));
@@ -505,6 +506,11 @@ Headless::smokeTestScript[] = {
     "ramsey set REVISION REV04",
     "ramsey set REVISION REV07",
 
+    "sdmac",
+    "sdmac set REVISION NONE",
+    "sdmac set REVISION REV02",
+    "sdmac set REVISION REV04",
+
     "keyboard",
     "keyboard set ACCURACY 0",
     "keyboard set ACCURACY 1",
@@ -726,6 +732,9 @@ Headless::smokeTestScript[] = {
 
     "",
     "? ramsey",
+
+    "",
+    "? sdmac",
 
     "",
     "? zorro",

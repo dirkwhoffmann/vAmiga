@@ -485,6 +485,13 @@ Console::initCommanderCommands(RSCommand &root)
     //
 
     cmd = registerComponent(ramsey);
+
+
+    //
+    // Components (SuperDMAC)
+    //
+
+    cmd = registerComponent(sdmac);
     
     
     //

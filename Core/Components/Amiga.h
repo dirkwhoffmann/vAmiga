@@ -23,6 +23,7 @@
 #include "Paula.h"
 #include "Ramsey.h"
 #include "RTC.h"
+#include "SuperDMAC.h"
 
 // Ports
 #include "AudioPort.h"
@@ -114,6 +115,7 @@ public:
     Paula paula = Paula(*this);
     RTC rtc = RTC(*this);
     Ramsey ramsey = Ramsey(*this);
+    SuperDMAC sdmac = SuperDMAC(*this);
 
     // Ports
     AudioPort audioPort = AudioPort(*this);
@@ -242,6 +244,7 @@ public:
         CLONE(videoPort)
         CLONE(rtc)
         CLONE(ramsey)
+        CLONE(sdmac)
         CLONE(denise)
         CLONE(paula)
         CLONE(zorro)

@@ -67,6 +67,7 @@ typealias ProfilePreset = vamiga.ProfilePreset
 typealias RemoteServerInfo = vamiga.RemoteServerInfo
 typealias RamseyRevision = vamiga.RamseyRevision
 typealias RTCRevision = vamiga.RTCRevision
+typealias SDMACRevision = vamiga.SDMACRevision
 typealias SamplingMethod = vamiga.SamplingMethod
 typealias SerialPortDevice = vamiga.SerialPortDevice
 typealias SerialPortInfo = vamiga.SerialPortInfo

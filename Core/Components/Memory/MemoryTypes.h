@@ -41,13 +41,14 @@ enum class MemSrc : long
     MOBO,
     ZOR3_AUTOCONF,
     ZOR3,
-    RAMSEY
+    RAMSEY,
+    SDMAC
 };
 
 struct MemSrcEnum : utl::Reflectable<MemSrcEnum, MemSrc>
 {
     static constexpr long minVal = 0;
-    static constexpr long maxVal = (long)MemSrc::RAMSEY;
+    static constexpr long maxVal = (long)MemSrc::SDMAC;
     
     static const char *_key(long value) { return _key(MemSrc(value)); }
     static const char *_key(MemSrc value)
@@ -75,6 +76,7 @@ struct MemSrcEnum : utl::Reflectable<MemSrcEnum, MemSrc>
             case MemSrc::ZOR3_AUTOCONF:  return "ZOR3_AUTOCONF";
             case MemSrc::ZOR3:           return "ZOR3";
             case MemSrc::RAMSEY:         return "RAMSEY";
+            case MemSrc::SDMAC:          return "SDMAC";
         }
         return "???";
     }
@@ -104,6 +106,7 @@ struct MemSrcEnum : utl::Reflectable<MemSrcEnum, MemSrc>
             case MemSrc::ZOR3_AUTOCONF:  return "Zorro III auto config";
             case MemSrc::ZOR3:           return "Zorro III boards";
             case MemSrc::RAMSEY:         return "Ramsey registers";
+            case MemSrc::SDMAC:          return "SCSI controller";
         }
         return "???";
     }

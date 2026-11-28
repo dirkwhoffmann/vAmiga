@@ -54,6 +54,7 @@ enum class Class : long
     RetroShell,
     Sequencer,
     StateMachine,
+    SuperDMAC,
     RTC,
     TOD,
     UART,

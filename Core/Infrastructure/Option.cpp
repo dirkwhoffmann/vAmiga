@@ -132,6 +132,8 @@ OptionParser::create(Opt opt, i64 arg)
 
         case Opt::RAMSEY_REVISION:          return enumParser.template operator()<RamseyRevisionEnum,RamseyRevision>();
 
+        case Opt::SDMAC_REVISION:           return enumParser.template operator()<SDMACRevisionEnum,SDMACRevision>();
+
         case Opt::MEM_BUS_WIDTH:            return numParser();
         case Opt::MEM_CHIP_RAM:             return numParser();
         case Opt::MEM_SLOW_RAM:             return numParser();

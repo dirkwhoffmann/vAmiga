@@ -142,6 +142,9 @@ enum class Opt : long
 
     // Memory controller
     RAMSEY_REVISION,        ///< Chip revision
+
+    // SCSI controller
+    SDMAC_REVISION,         ///< Chip revision
     
     // Memory
     MEM_BUS_WIDTH,          ///< Data bus width
@@ -360,6 +363,8 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt>
             case Opt::RTC_MODEL:                return "RTC.MODEL";
 
             case Opt::RAMSEY_REVISION:          return "RAMSEY.REVISION";
+
+            case Opt::SDMAC_REVISION:           return "SDMAC.REVISION";
                 
             case Opt::MEM_BUS_WIDTH:            return "MEM.BUS_WIDTH";
             case Opt::MEM_CHIP_RAM:             return "MEM.CHIP_RAM";
@@ -559,6 +564,7 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt>
             case Opt::CPU_COPROCESSOR:          return "Coprocessor revision";
             case Opt::RTC_MODEL:                return "Chip revision";
             case Opt::RAMSEY_REVISION:          return "Chip revision";
+            case Opt::SDMAC_REVISION:           return "Chip revision";
                 
             case Opt::MEM_BUS_WIDTH:            return "Data bus width";
             case Opt::MEM_CHIP_RAM:             return "Chip RAM size";
