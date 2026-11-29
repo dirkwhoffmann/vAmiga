@@ -90,7 +90,7 @@ Defaults::fallbacks()
     registerDefault(Opt::MON_FLICKER_FIXER,         false);
     registerDefault(Opt::MON_FLICKER_JITTER,        250);
 
-    registerDefault(Opt::XRAY_MODE,                 (i64)XRayMode::XRAY_NONE);
+    registerDefault(Opt::XRAY_MODE,                 (i64)XRayMode::NONE);
     registerDefault(Opt::XRAY_OVERLAY,              false);
     registerDefault(Opt::XRAY_OVERLAY_STYLE,        (i64)DmaDisplayMode::FG_LAYER);
     registerDefault(Opt::XRAY_OVERLAY_OPACITY,      50);
@@ -126,9 +126,9 @@ Defaults::fallbacks()
 
     registerDefault(Opt::VID_WHITE_NOISE,           true);
 
-    registerDefault(Opt::CPU_REVISION,              (i64)CPURev::CPU_68000);
-    registerDefault(Opt::CPU_COPROCESSOR,           (i64)Copro::CP_NONE);
-    registerDefault(Opt::CPU_DASM_REVISION,         (i64)CPURev::CPU_68000);
+    registerDefault(Opt::CPU_REVISION,              (i64)CPURev::M68000);
+    registerDefault(Opt::CPU_COPROCESSOR,           (i64)Copro::NONE);
+    registerDefault(Opt::CPU_DASM_REVISION,         (i64)CPURev::M68000);
     registerDefault(Opt::CPU_DASM_SYNTAX,           (i64)DasmSyntax::MOIRA);
     registerDefault(Opt::CPU_DASM_NUMBERS,          (i64)DasmNumbers::HEX);
     registerDefault(Opt::CPU_OVERCLOCKING,          0);

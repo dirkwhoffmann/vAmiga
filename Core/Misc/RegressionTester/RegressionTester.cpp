@@ -55,7 +55,7 @@ RegressionTester::apply(RegressionScheme scheme)
             
         case RegressionScheme::A1000_OCS_1MB:
             
-            amiga.set(Opt::CPU_REVISION, (i64)CPURev::CPU_68000);
+            amiga.set(Opt::CPU_REVISION, (i64)CPURev::M68000);
             amiga.set(Opt::CPU_OVERCLOCKING, 0);
             amiga.set(Opt::AGNUS_REVISION, (i64)AgnusRevision::OCS_OLD);
             amiga.set(Opt::DENISE_REVISION, (i64)DeniseRev::OCS);
@@ -67,7 +67,7 @@ RegressionTester::apply(RegressionScheme scheme)
             
         case RegressionScheme::A500_OCS_1MB:
             
-            amiga.set(Opt::CPU_REVISION, (i64)CPURev::CPU_68000);
+            amiga.set(Opt::CPU_REVISION, (i64)CPURev::M68000);
             amiga.set(Opt::CPU_OVERCLOCKING, 0);
             amiga.set(Opt::AGNUS_REVISION, (i64)AgnusRevision::OCS);
             amiga.set(Opt::DENISE_REVISION, (i64)DeniseRev::OCS);
@@ -79,7 +79,7 @@ RegressionTester::apply(RegressionScheme scheme)
             
         case RegressionScheme::A500_ECS_1MB:
             
-            amiga.set(Opt::CPU_REVISION, (i64)CPURev::CPU_68000);
+            amiga.set(Opt::CPU_REVISION, (i64)CPURev::M68000);
             amiga.set(Opt::CPU_OVERCLOCKING, 0);
             amiga.set(Opt::AGNUS_REVISION, (i64)AgnusRevision::ECS_1MB);
             amiga.set(Opt::DENISE_REVISION, (i64)DeniseRev::OCS);
@@ -91,7 +91,7 @@ RegressionTester::apply(RegressionScheme scheme)
             
         case RegressionScheme::A500_PLUS_1MB:
             
-            amiga.set(Opt::CPU_REVISION, (i64)CPURev::CPU_68000);
+            amiga.set(Opt::CPU_REVISION, (i64)CPURev::M68000);
             amiga.set(Opt::CPU_OVERCLOCKING, 0);
             amiga.set(Opt::AGNUS_REVISION, (i64)AgnusRevision::ECS_2MB);
             amiga.set(Opt::DENISE_REVISION, (i64)DeniseRev::ECS);
@@ -103,7 +103,7 @@ RegressionTester::apply(RegressionScheme scheme)
  
         case RegressionScheme::A1200_2MB:
             
-            amiga.set(Opt::CPU_REVISION, (i64)CPURev::CPU_68EC020);
+            amiga.set(Opt::CPU_REVISION, (i64)CPURev::M68EC020);
             amiga.set(Opt::CPU_OVERCLOCKING, 2);
             amiga.set(Opt::AGNUS_REVISION, (i64)AgnusRevision::AGA);
             amiga.set(Opt::DENISE_REVISION, (i64)DeniseRev::AGA);

@@ -111,7 +111,7 @@ class MemorySettingsViewController: SettingsViewController {
         let moboEnd = 0x08000000
         let moboStart = moboEnd - config.moboRam * 1024
         let cpu = CPURevision(rawValue: config.cpuRev)
-        let cpu24 = cpu == ._68000 || cpu == ._68010 || cpu == ._68EC020
+        let cpu24 = cpu == .M68000 || cpu == .M68010 || cpu == .M68EC020
         let board = MotherboardModel(rawValue: config.motherboard)
         let ramsey = board == .A3000 || board == .A4000
         moboRamPopup.selectItem(withTag: config.moboRam)

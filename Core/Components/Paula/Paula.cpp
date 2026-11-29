@@ -140,8 +140,8 @@ Paula::checkInterrupt()
 
     switch (cpu.getConfig().revision) {
             
-        case CPURev::CPU_68000:
-        case CPURev::CPU_68010:
+        case CPURev::M68000:
+        case CPURev::M68010:
             
             if ((iplPipe & 0xFF) != level) {
                 

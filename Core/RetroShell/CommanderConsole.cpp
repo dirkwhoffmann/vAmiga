@@ -1054,7 +1054,7 @@ Console::initCommanderCommands(RSCommand &root)
         .chelp  = { "Opens the DMA debugger" },
         .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
             
-            emulator.set(Opt::XRAY_MODE, (i64)XRayMode::XRAY_DMA);
+            emulator.set(Opt::XRAY_MODE, (i64)XRayMode::DMA);
         }
     });
     
@@ -1064,7 +1064,7 @@ Console::initCommanderCommands(RSCommand &root)
         .chelp  = { "Closes the DMA debugger" },
         .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
             
-            emulator.set(Opt::XRAY_MODE, (i64)XRayMode::XRAY_NONE);
+            emulator.set(Opt::XRAY_MODE, (i64)XRayMode::NONE);
         }
     });
     

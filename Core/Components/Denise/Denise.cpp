@@ -1654,7 +1654,7 @@ Denise::hsyncHandler(isize vpos)
         pixelEngine.colorize(vpos);
 
         // Cut out certain graphics layers if requested
-        if (agnus.xray.getConfig().mode == XRayMode::XRAY_LAYERS) {
+        if (agnus.xray.getConfig().mode == XRayMode::LAYERS) {
             pixelEngine.hide(vpos, config.hiddenLayers);
         }
         

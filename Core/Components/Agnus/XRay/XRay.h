@@ -167,7 +167,7 @@ public:
     // Cleans by Agnus at the end of each frame
     void vSyncHandler();
 
-    /* Recomputes the xray texture for XRayMode::XRAY_CROSSHAIRS. The texture
+    /* Recomputes the xray texture for XRayMode::CROSSHAIRS. The texture
      * is filled with black and a crosshair is drawn, centered at the beam
      * position found in the current AgnusInfo. 'xray' points to the first
      * texel of the texture.
@@ -181,7 +181,7 @@ private:
      * PixelEngine::xrayTexture) -- never touches the emulator texture.
      * Opacity/display-mode blending no longer happens here: PixelEngine::
      * mergeXray applies that once for the whole frame, after both this and
-     * XRayMode::XRAY_LAYERS (PixelEngine::hide) have finished building
+     * XRayMode::LAYERS (PixelEngine::hide) have finished building
      * their xray texture for every line.
      *
      * Dispatches once (per call, not per pixel) to the templated overload

@@ -276,7 +276,7 @@ XRay::setOption(Opt option, i64 value)
 
         case Opt::XRAY_COLOR8:
 
-            // No BusOwner backs this slot -- it's XRayMode::XRAY_LAYERS'
+            // No BusOwner backs this slot -- it's XRayMode::LAYERS'
             // playfield 1 color (see PixelEngine::hide), not a DMA channel.
             config.debugColor[8] = u32(value);
             return;
@@ -350,7 +350,7 @@ XRay::setColor(BusOwner owner, u32 rgba)
 void
 XRay::eolHandler()
 {
-    if (config.mode == XRayMode::XRAY_DMA) {
+    if (config.mode == XRayMode::DMA) {
         
         // Copy Agnus arrays before they get deleted
         std::memcpy(busOwner, agnus.busOwner, sizeof(agnus.busOwner));
@@ -367,7 +367,7 @@ XRay::hsyncHandler(isize vpos)
 {
     assert(agnus.pos.h == 0x12);
 
-    if (config.mode == XRayMode::XRAY_DMA) {
+    if (config.mode == XRayMode::DMA) {
 
         // Draw first chunk (data from previous DMA line)
         auto *dma1 = pixelEngine.xrayWorkingPtr(vpos);
@@ -425,7 +425,7 @@ XRay::computeOverlay(Texel *dmaPtr, isize first, isize last, BusOwner *own, u16 
 void
 XRay::_pause()
 {
-    if (config.mode != XRayMode::XRAY_CROSSHAIRS) return;
+    if (config.mode != XRayMode::CROSSHAIRS) return;
 
     // Show the position the emulator has stopped at
     emulator.lockTexture();
@@ -455,14 +455,14 @@ void
 XRay::vSyncHandler()
 {
     // In crosshairs mode, start the new frame with a fresh texture
-    if (config.mode == XRayMode::XRAY_CROSSHAIRS) {
+    if (config.mode == XRayMode::CROSSHAIRS) {
 
         computeCrosshairs(pixelEngine.xrayWorkingPtr());
         return;
     }
 
     // Only proceed if the debugger is enabled
-    if (config.mode != XRayMode::XRAY_DMA) return;
+    if (config.mode != XRayMode::DMA) return;
 
     // Clear old data in the VBLANK area of the next frame
     auto cnt = agnus.isPAL() ? PAL::VBLANK_CNT : NTSC::VBLANK_CNT;

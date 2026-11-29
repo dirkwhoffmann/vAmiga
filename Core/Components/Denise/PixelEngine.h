@@ -58,8 +58,8 @@ private:
 
     /* Parallel ring buffer holding the X-Ray debugger's raw, unblended
      * visualization -- either XRay::computeOverlay's per-channel DMA
-     * colors (XRayMode::XRAY_DMA) or hide()'s cut-out layers
-     * (XRayMode::XRAY_LAYERS). Kept separate from emuTexture so the Layers
+     * colors (XRayMode::DMA) or hide()'s cut-out layers
+     * (XRayMode::LAYERS). Kept separate from emuTexture so the Layers
      * inspector's preview can show it on its own, independent of whether it
      * is also blended into the real picture (XRAY_OVERLAY) -- mirrors
      * VICII's own emuTexture/xrayTexture split in the C64 core. Indexed by
@@ -440,8 +440,8 @@ public:
 
     /* Merges the active xray texture into the active emulator texture for
      * the entire frame in one pass, called once from swapBuffers right
-     * before the frame is presented -- now that both XRayMode::XRAY_DMA
-     * (XRay::computeOverlay) and XRayMode::XRAY_LAYERS (hide) build
+     * before the frame is presented -- now that both XRayMode::DMA
+     * (XRay::computeOverlay) and XRayMode::LAYERS (hide) build
      * their xray texture in full over the course of the frame without
      * touching the emulator texture themselves, there's no need to merge
      * line-by-line/chunk-by-chunk as each was computed.
@@ -455,7 +455,7 @@ public:
      * (zero -- a no-op -- unless XRAY_OVERLAY_STYLE is BG_LAYER or
      * ODD_EVEN_LAYERS). This is exactly the blending XRay::
      * computeOverlay used to do internally; moving it here is what makes
-     * XRayMode::XRAY_LAYERS' cutout respect the opacity slider too.
+     * XRayMode::LAYERS' cutout respect the opacity slider too.
      *
      * Dispatches once (per call, not per pixel) to the templated overload
      * below, matching the host's current HOST_TEX_FORMAT -- see
@@ -475,9 +475,9 @@ private:
 public:
 
     /* Cuts out certain graphics layers (see DENISE_HIDDEN_LAYERS), only
-     * active in XRayMode::XRAY_LAYERS. Draws a checkerboard for each cut
+     * active in XRayMode::LAYERS. Draws a checkerboard for each cut
      * cycle via Texture::clear, using that layer's assigned Opt::XRAY_COLORn
-     * (the same palette slots XRayMode::XRAY_DMA's channels use) instead of
+     * (the same palette slots XRayMode::DMA's channels use) instead of
      * a fixed grey -- e.g. a yellow playfield 1 color makes its cutout a
      * yellowish checkerboard. Mirrors XRay::computeOverlay: paints
      * only into the xray texture (see xrayTexture), so the Layers

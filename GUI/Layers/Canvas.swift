@@ -222,7 +222,7 @@ class Canvas: Layer {
         
         let gpu = emu.get(.XRAY_COMPOSITOR) == Int(XRayCompositor.GPU.rawValue)
         let overlay = emu.get(.XRAY_OVERLAY) != 0
-        let enabled = emu.get(.XRAY_MODE) != XRayMode.XRAY_NONE.rawValue
+        let enabled = emu.get(.XRAY_MODE) != XRayMode.NONE.rawValue
         
         xrayActive = gpu && overlay && enabled
         

@@ -723,8 +723,8 @@ Amiga::presetOptions(ModelPreset model)
 
             result.insert(result.end(), {
 
-                { Opt::CPU_REVISION,        (i64)CPURev::CPU_68000 },
-                { Opt::CPU_COPROCESSOR,     (i64)Copro::CP_NONE },
+                { Opt::CPU_REVISION,        (i64)CPURev::M68000 },
+                { Opt::CPU_COPROCESSOR,     (i64)Copro::NONE },
                 { Opt::CPU_OVERCLOCKING,    0 },
                 { Opt::AGNUS_REVISION,      (i64)AgnusRevision::OCS },
                 { Opt::DENISE_REVISION,     (i64)DeniseRev::OCS },
@@ -745,8 +745,8 @@ Amiga::presetOptions(ModelPreset model)
 
             result.insert(result.end(), {
 
-                { Opt::CPU_REVISION,        (i64)CPURev::CPU_68000 },
-                { Opt::CPU_COPROCESSOR,     (i64)Copro::CP_NONE },
+                { Opt::CPU_REVISION,        (i64)CPURev::M68000 },
+                { Opt::CPU_COPROCESSOR,     (i64)Copro::NONE },
                 { Opt::CPU_OVERCLOCKING,    0 },
                 { Opt::AGNUS_REVISION,      (i64)AgnusRevision::OCS_OLD },
                 { Opt::DENISE_REVISION,     (i64)DeniseRev::OCS },
@@ -767,8 +767,8 @@ Amiga::presetOptions(ModelPreset model)
 
             result.insert(result.end(), {
 
-                { Opt::CPU_REVISION,        (i64)CPURev::CPU_68000 },
-                { Opt::CPU_COPROCESSOR,     (i64)Copro::CP_NONE },
+                { Opt::CPU_REVISION,        (i64)CPURev::M68000 },
+                { Opt::CPU_COPROCESSOR,     (i64)Copro::NONE },
                 { Opt::CPU_OVERCLOCKING,    0 },
                 { Opt::AGNUS_REVISION,      (i64)AgnusRevision::ECS_1MB },
                 { Opt::DENISE_REVISION,     (i64)DeniseRev::OCS },
@@ -789,8 +789,8 @@ Amiga::presetOptions(ModelPreset model)
 
             result.insert(result.end(), {
 
-                { Opt::CPU_REVISION,        (i64)CPURev::CPU_68000 },
-                { Opt::CPU_COPROCESSOR,     (i64)Copro::CP_NONE },
+                { Opt::CPU_REVISION,        (i64)CPURev::M68000 },
+                { Opt::CPU_COPROCESSOR,     (i64)Copro::NONE },
                 { Opt::CPU_OVERCLOCKING,    0 },
                 { Opt::AGNUS_REVISION,      (i64)AgnusRevision::ECS_2MB },
                 { Opt::DENISE_REVISION,     (i64)DeniseRev::ECS },
@@ -811,8 +811,8 @@ Amiga::presetOptions(ModelPreset model)
 
             result.insert(result.end(), {
 
-                { Opt::CPU_REVISION,        (i64)CPURev::CPU_68000 },
-                { Opt::CPU_COPROCESSOR,     (i64)Copro::CP_NONE },
+                { Opt::CPU_REVISION,        (i64)CPURev::M68000 },
+                { Opt::CPU_COPROCESSOR,     (i64)Copro::NONE },
                 { Opt::CPU_OVERCLOCKING,    0 },
                 { Opt::AGNUS_REVISION,      (i64)AgnusRevision::ECS_2MB },
                 { Opt::DENISE_REVISION,     (i64)DeniseRev::ECS },
@@ -833,8 +833,8 @@ Amiga::presetOptions(ModelPreset model)
 
             result.insert(result.end(), {
 
-                { Opt::CPU_REVISION,        (i64)CPURev::CPU_68EC020 },
-                { Opt::CPU_COPROCESSOR,     (i64)Copro::CP_NONE },
+                { Opt::CPU_REVISION,        (i64)CPURev::M68EC020 },
+                { Opt::CPU_COPROCESSOR,     (i64)Copro::NONE },
                 { Opt::CPU_OVERCLOCKING,    2 },
                 { Opt::AGNUS_REVISION,      (i64)AgnusRevision::AGA },
                 { Opt::DENISE_REVISION,     (i64)DeniseRev::AGA },
@@ -855,8 +855,8 @@ Amiga::presetOptions(ModelPreset model)
 
             result.insert(result.end(), {
 
-                { Opt::CPU_REVISION,        (i64)CPURev::CPU_68030 },
-                { Opt::CPU_COPROCESSOR,     (i64)Copro::CP_68882 },
+                { Opt::CPU_REVISION,        (i64)CPURev::M68030 },
+                { Opt::CPU_COPROCESSOR,     (i64)Copro::M68882 },
                 { Opt::CPU_OVERCLOCKING,    4 },
                 { Opt::AGNUS_REVISION,      (i64)AgnusRevision::ECS_2MB },
                 { Opt::DENISE_REVISION,     (i64)DeniseRev::ECS },
@@ -877,8 +877,8 @@ Amiga::presetOptions(ModelPreset model)
 
             result.insert(result.end(), {
 
-                { Opt::CPU_REVISION,        (i64)CPURev::CPU_68EC030 },
-                { Opt::CPU_COPROCESSOR,     (i64)Copro::CP_68882 },
+                { Opt::CPU_REVISION,        (i64)CPURev::M68EC030 },
+                { Opt::CPU_COPROCESSOR,     (i64)Copro::M68882 },
                 { Opt::CPU_OVERCLOCKING,    4 },
                 { Opt::AGNUS_REVISION,      (i64)AgnusRevision::AGA },
                 { Opt::DENISE_REVISION,     (i64)DeniseRev::AGA },

@@ -84,7 +84,7 @@ typedef struct
     /// Hides certain sprites
     u8 hiddenSprites;
     
-    /// Hides certain graphics layers (only takes effect in XRayMode::XRAY_LAYERS,
+    /// Hides certain graphics layers (only takes effect in XRayMode::LAYERS,
     /// see Agnus::xray)
     u16 hiddenLayers;
 

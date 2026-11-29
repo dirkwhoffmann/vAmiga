@@ -87,39 +87,39 @@ class HardwareSettingsViewController: SettingsViewController {
         cpuSpeed.selectItem(withTag: config.cpuSpeed)
         switch CPURevision(rawValue: config.cpuRev) {
 
-        case ._68000:
+        case .M68000:
             cpuInfo1.stringValue = "MC68000"
             cpuInfo2.stringValue = "A500, A1000, A2000"
 
-        case ._68010:
+        case .M68010:
             cpuInfo1.stringValue = "MC68010"
             cpuInfo2.stringValue = "CPU upgrade"
 
-        case ._68EC020:
+        case .M68EC020:
             cpuInfo1.stringValue = "MC68EC020"
             cpuInfo2.stringValue = "A1200"
 
-        case ._68020:
+        case .M68020:
             cpuInfo1.stringValue = "MC68020"
             cpuInfo2.stringValue = "A2620 accelerator"
 
-        case ._68EC030:
+        case .M68EC030:
             cpuInfo1.stringValue = "MC68EC030"
             cpuInfo2.stringValue = "A4000/030"
 
-        case ._68030:
+        case .M68030:
             cpuInfo1.stringValue = "MC68030"
             cpuInfo2.stringValue = "A3000"
 
-        case ._68EC040:
+        case .M68EC040:
             cpuInfo1.stringValue = "MC68EC040"
             cpuInfo2.stringValue = "CPU upgrade"
 
-        case ._68LC040:
+        case .M68LC040:
             cpuInfo1.stringValue = "MC68LC040"
             cpuInfo2.stringValue = "CPU upgrade"
 
-        case ._68040:
+        case .M68040:
             cpuInfo1.stringValue = "MC68040"
             cpuInfo2.stringValue = "A4000/040"
 
@@ -132,17 +132,17 @@ class HardwareSettingsViewController: SettingsViewController {
         cpRevision.selectItem(withTag: config.copro)
         switch CPRevision(rawValue: config.copro) {
 
-        case .CP_NONE:
+        case .NONE:
             cpInfo1.stringValue = ""
             cpInfo2.stringValue = ""
             cpIcon.isHidden = true
 
-        case .CP_68881:
+        case .M68881:
             cpInfo1.stringValue = "MC68881"
             cpInfo2.stringValue = "Floating-point unit"
             cpIcon.isHidden = false
 
-        case .CP_68882:
+        case .M68882:
             cpInfo1.stringValue = "MC68882"
             cpInfo2.stringValue = "Floating-point unit"
             cpIcon.isHidden = false
@@ -263,7 +263,7 @@ class HardwareSettingsViewController: SettingsViewController {
 
             // Amiga 500
             defaults.set(.MOBO_MODEL, MotherboardModel.A500.rawValue)
-            defaults.set(.CPU_REVISION, CPURevision._68000.rawValue)
+            defaults.set(.CPU_REVISION, CPURevision.M68000.rawValue)
             defaults.set(.CPU_OVERCLOCKING, 0)
             defaults.set(.AGNUS_REVISION, AgnusRevision.ECS_1MB.rawValue)
             defaults.set(.DENISE_REVISION, DeniseRevision.OCS.rawValue)
@@ -273,7 +273,7 @@ class HardwareSettingsViewController: SettingsViewController {
 
             // Amiga 1000
             defaults.set(.MOBO_MODEL, MotherboardModel.A1000.rawValue)
-            defaults.set(.CPU_REVISION, CPURevision._68000.rawValue)
+            defaults.set(.CPU_REVISION, CPURevision.M68000.rawValue)
             defaults.set(.CPU_OVERCLOCKING, 0)
             defaults.set(.AGNUS_REVISION, AgnusRevision.OCS_OLD.rawValue)
             defaults.set(.DENISE_REVISION, DeniseRevision.OCS.rawValue)
@@ -283,7 +283,7 @@ class HardwareSettingsViewController: SettingsViewController {
 
             // Amiga 2000
             defaults.set(.MOBO_MODEL, MotherboardModel.A2000B.rawValue)
-            defaults.set(.CPU_REVISION, CPURevision._68000.rawValue)
+            defaults.set(.CPU_REVISION, CPURevision.M68000.rawValue)
             defaults.set(.CPU_OVERCLOCKING, 0)
             defaults.set(.AGNUS_REVISION, AgnusRevision.ECS_2MB.rawValue)
             defaults.set(.DENISE_REVISION, DeniseRevision.OCS.rawValue)
@@ -293,7 +293,7 @@ class HardwareSettingsViewController: SettingsViewController {
 
             // Amiga 500+
             defaults.set(.MOBO_MODEL, MotherboardModel.A500P.rawValue)
-            defaults.set(.CPU_REVISION, CPURevision._68000.rawValue)
+            defaults.set(.CPU_REVISION, CPURevision.M68000.rawValue)
             defaults.set(.CPU_OVERCLOCKING, 0)
             defaults.set(.AGNUS_REVISION, AgnusRevision.ECS_2MB.rawValue)
             defaults.set(.DENISE_REVISION, DeniseRevision.ECS.rawValue)
@@ -303,7 +303,7 @@ class HardwareSettingsViewController: SettingsViewController {
 
             // Amiga 1200
             defaults.set(.MOBO_MODEL, MotherboardModel.A1200.rawValue)
-            defaults.set(.CPU_REVISION, CPURevision._68EC020.rawValue)
+            defaults.set(.CPU_REVISION, CPURevision.M68EC020.rawValue)
             defaults.set(.CPU_OVERCLOCKING, 2)
             defaults.set(.AGNUS_REVISION, AgnusRevision.AGA.rawValue)
             defaults.set(.DENISE_REVISION, DeniseRevision.AGA.rawValue)

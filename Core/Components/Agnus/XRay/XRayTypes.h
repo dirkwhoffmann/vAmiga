@@ -19,27 +19,27 @@ namespace vamiga {
 //
 
 /// X-Ray visualization mode.
-enum class XRayMode
+enum class XRayMode : long
 {
-    XRAY_NONE,
-    XRAY_DMA,
-    XRAY_LAYERS,
-    XRAY_CROSSHAIRS
+    NONE,
+    DMA,
+    LAYERS,
+    CROSSHAIRS
 };
 
 struct XRayModeEnum : utl::Reflectable<XRayModeEnum, XRayMode>
 {
     static constexpr long minVal = 0;
-    static constexpr long maxVal = long(XRayMode::XRAY_CROSSHAIRS);
+    static constexpr long maxVal = long(XRayMode::CROSSHAIRS);
 
     static const char *_key(XRayMode value)
     {
         switch (value) {
 
-            case XRayMode::XRAY_NONE:   return "XRAY_NONE";
-            case XRayMode::XRAY_DMA:    return "XRAY_DMA";
-            case XRayMode::XRAY_LAYERS: return "XRAY_LAYERS";
-            case XRayMode::XRAY_CROSSHAIRS: return "XRAY_CROSSHAIRS";
+            case XRayMode::NONE:       return "NONE";
+            case XRayMode::DMA:        return "DMA";
+            case XRayMode::LAYERS:     return "LAYERS";
+            case XRayMode::CROSSHAIRS: return "CROSSHAIRS";
         }
         return "???";
     }
@@ -47,10 +47,10 @@ struct XRayModeEnum : utl::Reflectable<XRayModeEnum, XRayMode>
     {
         switch (value) {
 
-            case XRayMode::XRAY_NONE:   return "Off";
-            case XRayMode::XRAY_DMA:    return "DMA debugger";
-            case XRayMode::XRAY_LAYERS: return "Layer inspector";
-            case XRayMode::XRAY_CROSSHAIRS: return "Crosshairs";
+            case XRayMode::NONE:       return "Off";
+            case XRayMode::DMA:        return "DMA debugger";
+            case XRayMode::LAYERS:     return "Layer inspector";
+            case XRayMode::CROSSHAIRS: return "Crosshairs";
         }
         return "???";
     }
@@ -176,9 +176,9 @@ struct DmaChannelEnum : utl::Reflectable<DmaChannelEnum, DmaChannel>
     }
 };
 
-/** Number of persisted Opt::XRAY_COLORn slots. XRayMode::XRAY_DMA uses the
+/** Number of persisted Opt::XRAY_COLORn slots. XRayMode::DMA uses the
  * first isize(DmaChannel::COUNT) of these, indexed by DmaChannel.
- * XRayMode::XRAY_LAYERS (see PixelEngine::hide) uses all of them, indexed
+ * XRayMode::LAYERS (see PixelEngine::hide) uses all of them, indexed
  * by sprite number 0-7, then playfield 1 and playfield 2 -- both modes
  * share the same palette.
  */

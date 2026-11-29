@@ -157,7 +157,7 @@ extension Inspector {
         // DMA debugger
         //
         
-        let bus = emu.get(.XRAY_MODE) == XRayMode.XRAY_DMA.rawValue
+        let bus = emu.get(.XRAY_MODE) == XRayMode.DMA.rawValue
         let opacity = emu.get(.XRAY_OVERLAY_OPACITY)
         let mode = emu.get(.XRAY_OVERLAY_STYLE)
         let info = emu.xray.info
@@ -324,7 +324,7 @@ extension Inspector {
 
     @IBAction func busEnableAction(_ sender: NSButton!) {
         
-        emu.setAsync(.XRAY_MODE, value: Int(sender.state == .on ? XRayMode.XRAY_DMA.rawValue : XRayMode.XRAY_NONE.rawValue))
+        emu.setAsync(.XRAY_MODE, value: Int(sender.state == .on ? XRayMode.DMA.rawValue : XRayMode.NONE.rawValue))
         emu.setAsync(.XRAY_OVERLAY, enable: sender.state == .on)
         fullRefresh()
     }

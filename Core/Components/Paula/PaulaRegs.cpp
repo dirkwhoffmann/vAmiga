@@ -69,8 +69,8 @@ Paula::pokeINTREQ(u16 value)
 
     switch (cpu.getConfig().revision) {
             
-        case CPURev::CPU_68000:
-        case CPURev::CPU_68010:
+        case CPURev::M68000:
+        case CPURev::M68010:
             
             agnus.recordRegisterChange(DMA_CYCLES(1), Reg::INTREQ, value);
             break;
