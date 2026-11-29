@@ -48,6 +48,13 @@ namespace MOIRA_NAMESPACE {
  * miss translates the address, which also reveals the cache-inhibit attribute
  * of the page. Inhibited accesses bypass the caches.
  *
+ * External cache inhibit
+ *
+ * On the 68030, a device can inhibit caching by asserting the CIIN input during
+ * a read cycle (see Moira::ciin). A miss consults it before filling the cache.
+ * If it is asserted, the access bypasses the cache like an access to a
+ * cache-inhibited page. Writes ignore CIIN. The 68020 has no CIIN input.
+ *
  * Cache control
  *
  * The Cache Control Register (CACR) controls the caches:
@@ -204,6 +211,9 @@ protected:
 
     // Fetches the missing longwords of a line right behind the longword that has just been loaded
     void burstFill(u32 logical, u32 physical, bool supervisor);
+
+    // Indicates whether the device at a physical address inhibits caching (CIIN, 68030 only)
+    bool externallyInhibited(u32 physical) const;
     
     
     //

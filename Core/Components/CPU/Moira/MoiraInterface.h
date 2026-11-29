@@ -143,6 +143,22 @@ MOIRA_REQUIRED(void write32(u32 addr, u32 val) const)
  */
 MOIRA_DEFAULT(u8 dsack(u32 addr) const, return DSACK_16;)
 
+/** @brief Indicates whether the addressed device inhibits caching (68030)
+ *
+ * The 68030 samples the cache inhibit input (CIIN) during read cycles. If a
+ * device asserts it, the fetched data is not cached. Systems assert CIIN for
+ * memory that other bus masters may change behind the CPU's back (e.g., DMA
+ * memory) and for I/O registers. Writes ignore CIIN. A cache hit is served
+ * regardless of CIIN, as on the real chip.
+ *
+ * The CPU calls this function on an instruction or data cache miss of a 68030
+ * model, before the fill. Cache-inhibited pages of the MMU bypass the caches,
+ * too. The default implementation never inhibits caching.
+ *
+ * @param addr  The physical address of the bus cycle
+ */
+MOIRA_DEFAULT(bool ciin(u32 addr) const, return false;)
+
 /** @brief Answers an interrupt acknowledge cycle
  *
  * The CPU calls this function when it processes an interrupt, after it has

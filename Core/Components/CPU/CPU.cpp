@@ -135,6 +135,12 @@ Moira::dsack(u32 addr) const
     return mem.dsack(addr);
 }
 
+bool
+Moira::ciin(u32 addr) const
+{
+    return mem.ciin(addr);
+}
+
 IrqMode
 Moira::readIrqVector(u8 level, u8 *vector) const
 {

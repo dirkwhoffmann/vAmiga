@@ -609,7 +609,7 @@
             endingColumnNumber = "9223372036854775807"
             startingLineNumber = "196"
             endingLineNumber = "196"
-            landmarkName = "Moira::willAccessBus(addr, size, write)"
+            landmarkName = "Moira::didExecute(func, I, M, S, opcode)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>

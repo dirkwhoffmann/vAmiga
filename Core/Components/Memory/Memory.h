@@ -560,6 +560,9 @@ public:
     // Returns the DSACK bits the CPU sees at the given address
     u8 dsack(u32 addr) const;
 
+    // Indicates whether the system inhibits caching at the given address (CIIN)
+    bool ciin(u32 addr) const;
+
 private:
 
     // Accesses an address above the 24-bit space (32-bit CPUs only)

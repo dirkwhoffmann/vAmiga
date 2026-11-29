@@ -1889,6 +1889,36 @@ Memory::dsack(u32 addr) const
     return moira::DSACK_16;
 }
 
+bool
+Memory::ciin(u32 addr) const
+{
+    /* A 68030 caches every read cycle unless the system asserts CIIN. Amigas
+     * assert it for memory that DMA may change behind the CPU's back and for
+     * I/O registers. Only RAM that is private to the CPU and the ROMs remain
+     * cacheable. Without it, a data cache that is enabled without the MMU
+     * (e.g., on a 68EC030) would serve stale Chip RAM contents.
+     */
+    auto src = (addr >> 24) ? getHiMemSrc(addr) : cpuMemSrc[addr >> 16];
+
+    switch (src) {
+
+        case MemSrc::SLOW:
+        case MemSrc::SLOW_MIRROR:
+        case MemSrc::FAST:
+        case MemSrc::ROM:
+        case MemSrc::ROM_MIRROR:
+        case MemSrc::WOM:
+        case MemSrc::EXT:
+        case MemSrc::MOBO:
+
+            return false;
+
+        default:
+
+            return true;
+    }
+}
+
 template<> u32
 Memory::peek32 <Accessor::CPU> (u32 addr)
 {
