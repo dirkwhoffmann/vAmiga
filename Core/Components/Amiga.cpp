@@ -897,13 +897,39 @@ Amiga::presetOptions(ModelPreset model)
             });
             break;
 
+        case ModelPreset::A4000:
+
+            result.insert(result.end(), {
+
+                { Opt::CPU_REVISION,        (i64)CPURev::CPU_68EC030 },
+                { Opt::CPU_COPROCESSOR,     (i64)Copro::CP_68882 },
+                { Opt::CPU_OVERCLOCKING,    4 },
+                { Opt::AGNUS_REVISION,      (i64)AgnusRevision::AGA },
+                { Opt::DENISE_REVISION,     (i64)DeniseRev::AGA },
+                { Opt::AMIGA_VIDEO_FORMAT,  (i64)TV::PAL },
+                { Opt::CIA_REVISION,        (i64)CIARev::MOS_8520_DIP },
+                { Opt::RTC_MODEL,           (i64)RTCRevision::RICOH },
+                { Opt::RAMSEY_REVISION,     (i64)RamseyRevision::REV07 },
+                { Opt::SDMAC_REVISION,      (i64)SDMACRevision::NONE },
+                { Opt::AMIGA_MOTHERBOARD,   (i64)Motherboard::A4000 },
+                { Opt::MEM_CHIP_RAM,        2048 },
+                { Opt::MEM_SLOW_RAM,        0 },
+                { Opt::MEM_FAST_RAM,        0 },
+                { Opt::MEM_MOBO_RAM,        2048 },
+                { Opt::MON_FLICKER_FIXER,   false }
+            });
+            break;
+
         default:
             fatalError;
     }
 
     // Peripherals
     auto floppies = model == ModelPreset::A500 || model == ModelPreset::A1000 ? 1 : 2;
-    auto hardDrives = model == ModelPreset::A600 || model == ModelPreset::A3000 ? 1 : 0;
+    auto hardDrives =
+    model == ModelPreset::A600 ||
+    model == ModelPreset::A3000 ||
+    model == ModelPreset::A4000 ? 1 : 0;
 
     for (isize i = 0; i < 4; i++) {
 

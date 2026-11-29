@@ -195,6 +195,7 @@ class MyDocument: NSDocument {
         case .A1000:            name = "1000"
         case .A1200:            name = "1200"
         case .A3000:            name = "3000"
+        case .A4000:            name = "4000"
         default:                name = "2000"
         }
         let model = "Commodore Amiga " + name

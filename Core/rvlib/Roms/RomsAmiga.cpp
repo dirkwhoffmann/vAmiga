@@ -300,6 +300,14 @@ RomManager::registerAmigaRoms()
         .vendor     = RomVendor::COMMODORE,
         .type       = RomType::AMIGA_KICKSTART
     },{
+        .crc        = CRC32_KICK31_40_070_A4000,
+        .title      = "Kickstart 3.1",
+        .revision   = "Rev 40.070",
+        .released   = { 1994, 2 },
+        .platform   = RomPlatform::Amiga,
+        .vendor     = RomVendor::COMMODORE,
+        .type       = RomType::AMIGA_KICKSTART
+    },{
         .crc        = CRC32_KICK31_40_070_A4000T,
         .title      = "Kickstart 3.1",
         .revision   = "Rev 40.070",

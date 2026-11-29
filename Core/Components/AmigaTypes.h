@@ -126,13 +126,14 @@ enum class Motherboard : long
     A2000A,     ///< Amiga 2000 (A1000-style address map)
     A2000B,     ///< Amiga 2000 (A500-style address map)
     A1200,      ///< Amiga 1200
-    A3000       ///< Amiga 3000
+    A3000,      ///< Amiga 3000
+    A4000       ///< Amiga 4000
 };
 
 struct MotherboardEnum : utl::Reflectable<MotherboardEnum, Motherboard>
 {
     static constexpr long minVal = 0;
-    static constexpr long maxVal = long(Motherboard::A3000);
+    static constexpr long maxVal = long(Motherboard::A4000);
 
     static const char *_key(Motherboard value)
     {
@@ -146,6 +147,7 @@ struct MotherboardEnum : utl::Reflectable<MotherboardEnum, Motherboard>
             case Motherboard::A2000B:  return "A2000B";
             case Motherboard::A1200:   return "A1200";
             case Motherboard::A3000:   return "A3000";
+            case Motherboard::A4000:   return "A4000";
         }
         return "???";
     }
@@ -161,6 +163,7 @@ struct MotherboardEnum : utl::Reflectable<MotherboardEnum, Motherboard>
             case Motherboard::A2000B:  return "Amiga 2000 (revision B)";
             case Motherboard::A1200:   return "Amiga 1200";
             case Motherboard::A3000:   return "Amiga 3000";
+            case Motherboard::A4000:   return "Amiga 4000";
         }
         return "???";
     }
@@ -175,13 +178,14 @@ enum class ModelPreset : long
     A500P,      ///< Amiga 500+
     A600,       ///< Amiga 600
     A1200,      ///< Amiga 1200
-    A3000       ///< Amiga 3000
+    A3000,      ///< Amiga 3000
+    A4000       ///< Amiga 4000
 };
 
 struct ModelPresetEnum : utl::Reflectable<ModelPresetEnum, ModelPreset>
 {
     static constexpr long minVal = 0;
-    static constexpr long maxVal = long(ModelPreset::A3000);
+    static constexpr long maxVal = long(ModelPreset::A4000);
 
     static const char *_key(ModelPreset value)
     {
@@ -194,6 +198,7 @@ struct ModelPresetEnum : utl::Reflectable<ModelPresetEnum, ModelPreset>
             case ModelPreset::A600:   return "A600";
             case ModelPreset::A1200:  return "A1200";
             case ModelPreset::A3000:  return "A3000";
+            case ModelPreset::A4000:  return "A4000";
         }
         return "???";
     }
@@ -208,6 +213,7 @@ struct ModelPresetEnum : utl::Reflectable<ModelPresetEnum, ModelPreset>
             case ModelPreset::A600:   return "Amiga 600";
             case ModelPreset::A1200:  return "Amiga 1200";
             case ModelPreset::A3000:  return "Amiga 3000";
+            case ModelPreset::A4000:  return "Amiga 4000";
         }
         return "???";
     }

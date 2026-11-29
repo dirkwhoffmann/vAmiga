@@ -31,7 +31,8 @@ class QuickSetupSettingsViewController: SettingsViewController {
         (ModelPreset.A500P.rawValue, "Amiga 500+"),
         (ModelPreset.A600.rawValue, "Amiga 600"),
         (ModelPreset.A1200.rawValue, "Amiga 1200"),
-        (ModelPreset.A3000.rawValue, "Amiga 3000")
+        (ModelPreset.A3000.rawValue, "Amiga 3000"),
+        (ModelPreset.A4000.rawValue, "Amiga 4000")
     ]
 
     let monitorItems: [(tag: Int, title: String)] = [
@@ -105,6 +106,10 @@ class QuickSetupSettingsViewController: SettingsViewController {
         case .A3000:
             return [retro.vault.CRC32_KICK204_37_175_A3000,
                     retro.vault.CRC32_KICK202_36_207_A3000]
+        case .A4000:
+            return [retro.vault.CRC32_KICK31_40_068_A4000,
+                    retro.vault.CRC32_KICK31_40_070_A4000,
+                    retro.vault.CRC32_KICK30_39_106_A4000]
         default:
             return []
         }

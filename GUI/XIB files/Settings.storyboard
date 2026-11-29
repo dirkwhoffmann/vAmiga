@@ -2100,14 +2100,6 @@
                                             </buttonCell>
                                             <connections>
                                                 <action selector="unlockAction:" target="Fvs-sb-K8m" id="ZiF-ok-Vb2"/>
-                                                <outlet property="motherboard" destination="p7a-iK-byc" id="prY-7M-5ua"/>
-                                                <outlet property="ramseyIcon" destination="zHI-R7-hIQ" id="UnV-BP-yPX"/>
-                                                <outlet property="ramseyInfo1" destination="Dvt-fF-tsm" id="Mt4-oS-EQy"/>
-                                                <outlet property="ramseyInfo2" destination="ejs-be-Tn8" id="acf-RJ-nIV"/>
-                                                <outlet property="ramseyLabel" destination="mou-PE-7XF" id="GzJ-7a-F5z"/>
-                                                <outlet property="ramseyRevision" destination="jTR-sR-nKg" id="j5K-xI-rx2"/>
-                                                <outlet property="sdmacIcon" destination="jDv-Fc-IgS" id="GMx-sH-DkD"/>
-                                                <outlet property="sdmacLabel" destination="rP9-g3-6MJ" id="z2F-MZ-dZr"/>
                                             </connections>
                                         </button>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BCd-a6-UvB">
@@ -2310,6 +2302,7 @@
                                             <menuItem title="Amiga 2000B" tag="5" id="D6t-4z-neM"/>
                                             <menuItem title="Amiga 1200" tag="6" id="QZt-ZE-Bc8"/>
                                             <menuItem title="Amiga 3000" tag="7" id="2pB-N1-k6H"/>
+                                            <menuItem title="Amiga 4000" tag="8" id="Kq4-A4-0aB"/>
                                         </items>
                                     </menu>
                                 </popUpButtonCell>

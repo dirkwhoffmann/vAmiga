@@ -1839,10 +1839,12 @@ Memory::dsack(u32 addr) const
         return getHiMemSrc(addr) == MemSrc::MOBO ? moira::DSACK_32 : moira::DSACK_16;
     }
 
-    // Only the A1200 and the A3000 have a 32 bit data bus
+    // Only the A1200, the A3000, and the A4000 have a 32 bit data bus
     auto board = amiga.getConfig().motherboard;
 
-    if (board == Motherboard::A1200 || board == Motherboard::A3000) {
+    if (board == Motherboard::A1200 ||
+        board == Motherboard::A3000 ||
+        board == Motherboard::A4000) {
         
         switch (cpuMemSrc[addr >> 16]) {
                 

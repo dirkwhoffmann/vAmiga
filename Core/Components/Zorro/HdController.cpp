@@ -203,6 +203,7 @@ HdController::isCompatible(u32 crc32) const
         case CRC32_KICK31_40_068_A1200:
         case CRC32_KICK31_40_068_A3000:
         case CRC32_KICK31_40_068_A4000:
+        case CRC32_KICK31_40_070_A4000:
         case CRC32_KICK31_40_070_A4000T:
             return true;
             

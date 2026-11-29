@@ -305,16 +305,18 @@ class HardwareSettingsViewController: SettingsViewController {
             sdmacIcon.isHidden = true
         }
 
-        // Show the A3000 controllers on the A3000 motherboard, only
-        let isA3000 = config.motherboard == Motherboard.A3000.rawValue
-        for view: NSView in [ramseyLabel, ramseyRevision, ramseyInfo1, ramseyInfo2,
-                             sdmacLabel, sdmacRevision, sdmacInfo1, sdmacInfo2] {
-            view.isHidden = !isA3000
+        // Show the controllers only on the motherboards that carry them
+        let board = Motherboard(rawValue: config.motherboard)
+        let hasRamsey = board == .A3000 || board == .A4000
+        let hasSdmac = board == .A3000
+        for view: NSView in [ramseyLabel, ramseyRevision, ramseyInfo1, ramseyInfo2] {
+            view.isHidden = !hasRamsey
         }
-        if !isA3000 {
-            ramseyIcon.isHidden = true
-            sdmacIcon.isHidden = true
+        for view: NSView in [sdmacLabel, sdmacRevision, sdmacInfo1, sdmacInfo2] {
+            view.isHidden = !hasSdmac
         }
+        if !hasRamsey { ramseyIcon.isHidden = true }
+        if !hasSdmac { sdmacIcon.isHidden = true }
 
         // Disable some controls if emulator is powered on
         agnusRevision.isEnabled = poweredOff
