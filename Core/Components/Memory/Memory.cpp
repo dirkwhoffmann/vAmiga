@@ -73,6 +73,8 @@ Memory::_dump(Category category, std::ostream &os) const
         os << hex(Hashable::crc32(fast, config.fastSize)) << " (CRC32)  " << std::endl;
         os << tab("Motherboard Ram");
         os << hex(Hashable::crc32(mobo, config.moboSize)) << " (CRC32)  " << std::endl;
+        os << tab("Zorro III Ram");
+        os << hex(Hashable::crc32(z3, config.z3Size)) << " (CRC32)  " << std::endl;
 
         os << std::endl;
         os << tab("Data bus");
@@ -135,6 +137,7 @@ Memory::getOption(Opt option) const
         case Opt::MEM_SLOW_RAM:          return config.slowSize / KB(1);
         case Opt::MEM_FAST_RAM:          return config.fastSize / KB(1);
         case Opt::MEM_MOBO_RAM:          return config.moboSize / KB(1);
+        case Opt::MEM_Z3_RAM:            return config.z3Size / KB(1);
         case Opt::MEM_EXT_START:         return config.extStart;
         case Opt::MEM_SLOW_RAM_DELAY:    return config.slowRamDelay;
         case Opt::MEM_SLOW_RAM_MIRROR:   return config.slowRamMirror;
@@ -189,6 +192,17 @@ Memory::checkOption(Opt opt, i64 value)
             }
             if (value % 1024 != 0 || value < 0 || value > 16384) {
                 throw CoreError(CoreError::OPT_INV_ARG, "0, 1024, 2048, ..., 16384");
+            }
+            return;
+
+        case Opt::MEM_Z3_RAM:
+
+            if (!isPoweredOff()) {
+                throw CoreError(CoreError::OPT_LOCKED);
+            }
+            if (value != 0 && value != 16384 && value != 32768 && value != 65536 &&
+                value != 131072 && value != 262144) {
+                throw CoreError(CoreError::OPT_INV_ARG, "0, 16384, 32768, 65536, 131072, 262144");
             }
             return;
 
@@ -254,6 +268,11 @@ Memory::setOption(Opt option, i64 value)
         case Opt::MEM_MOBO_RAM:
 
             mem.allocMobo((i32)KB(value));
+            return;
+
+        case Opt::MEM_Z3_RAM:
+
+            mem.allocZ3((i32)KB(value));
             return;
             
         case Opt::MEM_EXT_START:
@@ -341,6 +360,9 @@ Memory::operator << (SerChecker &worker)
     if (config.moboSize) {
         for (isize i = 0; i < config.moboSize; i++) worker << mobo[i];
     }
+    if (config.z3Size) {
+        for (isize i = 0; i < config.z3Size; i++) worker << z3[i];
+    }
     if (config.saveRoms) {
 
         if (romAllocator.size) {
@@ -366,6 +388,7 @@ Memory::operator << (SerCounter &worker)
     i32 slowSize = config.slowSize;
     i32 fastSize = config.fastSize;
     i32 moboSize = config.moboSize;
+    i32 z3Size = config.z3Size;
 
     serialize(worker);
 
@@ -376,7 +399,8 @@ Memory::operator << (SerCounter &worker)
     << chipSize
     << slowSize
     << fastSize
-    << moboSize;
+    << moboSize
+    << z3Size;
 
     worker.count += romSize;
     worker.count += womSize;
@@ -385,12 +409,13 @@ Memory::operator << (SerCounter &worker)
     worker.count += slowSize;
     worker.count += fastSize;
     worker.count += moboSize;
+    worker.count += z3Size;
 }
 
 void
 Memory::operator << (SerReader &worker)
 {
-    i32 romSize, womSize, extSize, chipSize, slowSize, fastSize, moboSize;
+    i32 romSize, womSize, extSize, chipSize, slowSize, fastSize, moboSize, z3Size;
 
     serialize(worker);
     
@@ -402,7 +427,8 @@ Memory::operator << (SerReader &worker)
     << chipSize
     << slowSize
     << fastSize
-    << moboSize;
+    << moboSize
+    << z3Size;
 
     // Check the integrity of the new values before allocating memory
     if (romSize > KB(512)) throw MediaError(MediaError::SNAP_CORRUPTED);
@@ -412,6 +438,7 @@ Memory::operator << (SerReader &worker)
     if (slowSize > KB(1792)) throw MediaError(MediaError::SNAP_CORRUPTED);
     if (fastSize > MB(8)) throw MediaError(MediaError::SNAP_CORRUPTED);
     if (moboSize > MB(16)) throw MediaError(MediaError::SNAP_CORRUPTED);
+    if (z3Size > MB(256)) throw MediaError(MediaError::SNAP_CORRUPTED);
 
     // Allocate ROM space
     if (config.saveRoms) {
@@ -426,6 +453,7 @@ Memory::operator << (SerReader &worker)
     allocSlow(slowSize, false);
     allocFast(fastSize, false);
     allocMobo(moboSize, false);
+    allocZ3(z3Size, false);
 
     // Load memory contents
     worker.copy(rom, romSize);
@@ -438,6 +466,7 @@ Memory::operator << (SerReader &worker)
     worker.copy(slow, slowSize);
     worker.copy(fast, fastSize);
     worker.copy(mobo, moboSize);
+    worker.copy(z3, z3Size);
 }
 
 void
@@ -453,6 +482,7 @@ Memory::operator << (SerWriter &worker)
     i32 slowSize = config.slowSize;
     i32 fastSize = config.fastSize;
     i32 moboSize = config.moboSize;
+    i32 z3Size = config.z3Size;
 
     // Save memory size information
     worker
@@ -462,7 +492,8 @@ Memory::operator << (SerWriter &worker)
     << chipSize
     << slowSize
     << fastSize
-    << moboSize;
+    << moboSize
+    << z3Size;
 
     // Save memory contents
     worker.copy(rom, romSize);
@@ -472,6 +503,7 @@ Memory::operator << (SerWriter &worker)
     worker.copy(slow, slowSize);
     worker.copy(fast, fastSize);
     worker.copy(mobo, moboSize);
+    worker.copy(z3, z3Size);
 }
 
 MemInfo
@@ -582,6 +614,13 @@ Memory::allocMobo(i32 bytes, bool update)
 }
 
 void
+Memory::allocZ3(i32 bytes, bool update)
+{
+    config.z3Size = bytes;
+    alloc(z3Allocator, bytes, update);
+}
+
+void
 Memory::allocRom(i32 bytes, bool update)
 {
     config.romSize = bytes;
@@ -639,6 +678,7 @@ Memory::fillRamWithInitPattern()
             if (slow) std::memset(slow, 0x00, config.slowSize);
             if (fast) std::memset(fast, 0x00, config.fastSize);
             if (mobo) std::memset(mobo, 0x00, config.moboSize);
+            if (z3) std::memset(z3, 0x00, config.z3Size);
             break;
             
         case RamInitPattern::ALL_ONES:
@@ -647,6 +687,7 @@ Memory::fillRamWithInitPattern()
             if (slow) std::memset(slow, 0xFF, config.slowSize);
             if (fast) std::memset(fast, 0xFF, config.fastSize);
             if (mobo) std::memset(mobo, 0xFF, config.moboSize);
+            if (z3) std::memset(z3, 0xFF, config.z3Size);
             break;
             
         case RamInitPattern::RANDOMIZED:
@@ -656,6 +697,7 @@ Memory::fillRamWithInitPattern()
             if (slow) for (isize i = 0; i < config.slowSize; i++) slow[i] = (u8)rand();
             if (fast) for (isize i = 0; i < config.fastSize; i++) fast[i] = (u8)rand();
             if (mobo) for (isize i = 0; i < config.moboSize; i++) mobo[i] = (u8)rand();
+            if (z3) for (isize i = 0; i < config.z3Size; i++) z3[i] = (u8)rand();
             break;
 
         default:
@@ -903,7 +945,8 @@ Memory::getHiMemSrc(u32 addr) const
     // Motherboard RAM (managed by Ramsey)
     if (addr < MOBO_RAM_END && addr >= MOBO_RAM_STRT && ramsey.isPresent()) return MemSrc::MOBO;
 
-    // Zorro III boards
+    // Zorro III boards (checking the RAM expansion first speeds up the common case)
+    if (z3RamExpansion.mappedInRam(addr)) return MemSrc::ZOR3;
     if (zorro.zorro3Device(addr)) return MemSrc::ZOR3;
 
     // Zorro III auto config space (unused, see ZorroManager)
@@ -1342,9 +1385,20 @@ Memory::spypeek16 <Accessor::CPU, MemSrc::MOBO> (u32 addr) const
     return READ_MOBO_16(addr);
 }
 
+/* Zorro III space
+ *
+ * The Zorro III RAM expansion is accessed directly. All other Zorro III boards
+ * are accessed via the Zorro manager.
+ */
+
 template<> u8
 Memory::peek8 <Accessor::CPU, MemSrc::ZOR3> (u32 addr)
 {
+    if (z3RamExpansion.mappedInRam(addr)) {
+
+        metrics.value.fastReads.raw++;
+        return READ_Z3_8(addr);
+    }
     dataBus = u16(zorro.peek8(addr));
     return u8(dataBus);
 }
@@ -1352,6 +1406,11 @@ Memory::peek8 <Accessor::CPU, MemSrc::ZOR3> (u32 addr)
 template<> u16
 Memory::peek16 <Accessor::CPU, MemSrc::ZOR3> (u32 addr)
 {
+    if (z3RamExpansion.mappedInRam(addr)) {
+
+        metrics.value.fastReads.raw++;
+        return READ_Z3_16(addr);
+    }
     dataBus = zorro.peek16(addr);
     return dataBus;
 }
@@ -1359,6 +1418,11 @@ Memory::peek16 <Accessor::CPU, MemSrc::ZOR3> (u32 addr)
 template<> u32
 Memory::peek32 <Accessor::CPU, MemSrc::ZOR3> (u32 addr)
 {
+    if (z3RamExpansion.mappedInRam(addr)) {
+
+        metrics.value.fastReads.raw++;
+        return READ_Z3_32(addr);
+    }
     auto result = zorro.peek32(addr);
     dataBus = LO_WORD(result);
     return result;
@@ -1367,6 +1431,7 @@ Memory::peek32 <Accessor::CPU, MemSrc::ZOR3> (u32 addr)
 template<> u16
 Memory::spypeek16 <Accessor::CPU, MemSrc::ZOR3> (u32 addr) const
 {
+    if (z3RamExpansion.mappedInRam(addr)) return READ_Z3_16(addr);
     return zorro.spypeek16(addr);
 }
 
@@ -2217,6 +2282,12 @@ Memory::poke32 <Accessor::CPU, MemSrc::MOBO> (u32 addr, u32 value)
 template <> void
 Memory::poke8 <Accessor::CPU, MemSrc::ZOR3> (u32 addr, u8 value)
 {
+    if (z3RamExpansion.mappedInRam(addr)) {
+
+        metrics.value.fastWrites.raw++;
+        WRITE_Z3_8(addr, value);
+        return;
+    }
     dataBus = value;
     zorro.poke8(addr, value);
 }
@@ -2224,6 +2295,12 @@ Memory::poke8 <Accessor::CPU, MemSrc::ZOR3> (u32 addr, u8 value)
 template <> void
 Memory::poke16 <Accessor::CPU, MemSrc::ZOR3> (u32 addr, u16 value)
 {
+    if (z3RamExpansion.mappedInRam(addr)) {
+
+        metrics.value.fastWrites.raw++;
+        WRITE_Z3_16(addr, value);
+        return;
+    }
     dataBus = value;
     zorro.poke16(addr, value);
 }
@@ -2231,6 +2308,12 @@ Memory::poke16 <Accessor::CPU, MemSrc::ZOR3> (u32 addr, u16 value)
 template <> void
 Memory::poke32 <Accessor::CPU, MemSrc::ZOR3> (u32 addr, u32 value)
 {
+    if (z3RamExpansion.mappedInRam(addr)) {
+
+        metrics.value.fastWrites.raw++;
+        WRITE_Z3_32(addr, value);
+        return;
+    }
     dataBus = LO_WORD(value);
     zorro.poke32(addr, value);
 }

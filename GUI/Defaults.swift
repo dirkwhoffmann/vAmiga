@@ -829,6 +829,7 @@ extension DefaultsProxy {
         remove(.MEM_SLOW_RAM)
         remove(.MEM_FAST_RAM)
         remove(.MEM_MOBO_RAM)
+        remove(.MEM_Z3_RAM)
         remove(.MEM_RAM_INIT_PATTERN)
         remove(.MEM_UNMAPPING_TYPE)
     }
@@ -848,6 +849,7 @@ extension Configuration {
         defaults.set(.MEM_SLOW_RAM, slowRam)
         defaults.set(.MEM_FAST_RAM, fastRam)
         defaults.set(.MEM_MOBO_RAM, moboRam)
+        defaults.set(.MEM_Z3_RAM, z3Ram)
         defaults.set(.MEM_RAM_INIT_PATTERN, ramInitPattern)
         defaults.set(.MEM_UNMAPPING_TYPE, unmappingType)
         defaults.save()
@@ -866,6 +868,7 @@ extension Configuration {
         slowRam = defaults.get(.MEM_SLOW_RAM)
         fastRam = defaults.get(.MEM_FAST_RAM)
         moboRam = defaults.get(.MEM_MOBO_RAM)
+        z3Ram = defaults.get(.MEM_Z3_RAM)
         ramInitPattern = defaults.get(.MEM_RAM_INIT_PATTERN)
         unmappingType = defaults.get(.MEM_UNMAPPING_TYPE)
         

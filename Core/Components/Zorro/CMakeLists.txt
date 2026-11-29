@@ -5,6 +5,7 @@ target_sources(VACore PRIVATE
 ZorroManager.cpp
 ZorroBoard.cpp
 RamExpansion.cpp
+Z3RamExpansion.cpp
 HdController.cpp
 DiagBoard.cpp
 

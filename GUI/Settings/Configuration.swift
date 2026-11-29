@@ -96,6 +96,10 @@ class Configuration {
         get { return emu?.get(.MEM_MOBO_RAM) ?? 0 }
         set { emu?.setAsync(.MEM_MOBO_RAM, value: newValue) }
     }
+    var z3Ram: Int {
+        get { return emu?.get(.MEM_Z3_RAM) ?? 0 }
+        set { emu?.setAsync(.MEM_Z3_RAM, value: newValue) }
+    }
     var ramInitPattern: Int {
         get { return emu?.get(.MEM_RAM_INIT_PATTERN) ?? 0 }
         set { emu?.setAsync(.MEM_RAM_INIT_PATTERN, value: newValue) }

@@ -32,6 +32,12 @@ class MemorySettingsViewController: SettingsViewController {
     @IBOutlet weak var moboRamInfo2: NSTextField!
     @IBOutlet weak var moboRamIcon: NSButton!
 
+    // Zorro III RAM
+    @IBOutlet weak var z3RamPopup: NSPopUpButton!
+    @IBOutlet weak var z3RamInfo1: NSTextField!
+    @IBOutlet weak var z3RamInfo2: NSTextField!
+    @IBOutlet weak var z3RamIcon: NSButton!
+
     // Memory Properties
     @IBOutlet weak var ramInitPattern: NSPopUpButton!
     @IBOutlet weak var unmappingType: NSPopUpButton!
@@ -123,6 +129,25 @@ class MemorySettingsViewController: SettingsViewController {
         moboRamInfo1.isHidden = config.moboRam == 0
         moboRamInfo2.isHidden = config.moboRam == 0
 
+        // Zorro III RAM (Kickstart usually maps the board at $40000000)
+        let z3Start = 0x40000000
+        let z3End = z3Start + config.z3Ram * 1024
+        let zorro3 = board == .A3000 || board == .A4000
+        z3RamPopup.selectItem(withTag: config.z3Ram)
+        if !zorro3 {
+            z3RamInfo1.stringValue = "Not accessible"
+            z3RamInfo2.stringValue = "Requires an A3000 or A4000"
+        } else if cpu24 {
+            z3RamInfo1.stringValue = "Not accessible"
+            z3RamInfo2.stringValue = "Requires a 32-bit CPU"
+        } else {
+            z3RamInfo1.stringValue = "DRAM"
+            z3RamInfo2.stringValue = String(format: "%08X - %08X", z3Start, z3End - 1)
+        }
+        z3RamIcon.isHidden = config.z3Ram == 0
+        z3RamInfo1.isHidden = config.z3Ram == 0
+        z3RamInfo2.isHidden = config.z3Ram == 0
+
         // Memory properties
         ramInitPattern.selectItem(withTag: config.ramInitPattern)
         unmappingType.selectItem(withTag: config.unmappingType)
@@ -132,6 +157,7 @@ class MemorySettingsViewController: SettingsViewController {
         slowRamPopup.isEnabled = poweredOff
         fastRamPopup.isEnabled = poweredOff
         moboRamPopup.isEnabled = poweredOff
+        z3RamPopup.isEnabled = poweredOff
         ramInitPattern.isEnabled = poweredOff
         unmappingType.isEnabled = poweredOff
 
@@ -210,6 +236,11 @@ class MemorySettingsViewController: SettingsViewController {
     @IBAction func moboRamAction(_ sender: NSPopUpButton!) {
 
         config?.moboRam = sender.selectedTag()
+    }
+
+    @IBAction func z3RamAction(_ sender: NSPopUpButton!) {
+
+        config?.z3Ram = sender.selectedTag()
     }
 
     @IBAction func unmappingTypeAction(_ sender: NSPopUpButton!) {

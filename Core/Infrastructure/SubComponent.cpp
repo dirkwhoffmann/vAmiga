@@ -64,6 +64,7 @@ sdmac(ref.motherboard.sdmac),
 ide(ref.motherboard.ide),
 uart(ref.paula.uart),
 videoPort(ref.videoPort),
+z3RamExpansion(ref.z3RamExpansion),
 zorro(ref.zorro)
 {
 };

@@ -11,6 +11,7 @@
 
 #include "SubComponent.h"
 #include "RamExpansion.h"
+#include "Z3RamExpansion.h"
 #include "HdController.h"
 #include "DiagBoard.h"
 
@@ -33,13 +34,14 @@ class ZorroManager final : public SubComponent {
 public:
 
     // Number of emulated Zorro slots
-    static constexpr isize slotCount = 6;
+    static constexpr isize slotCount = 7;
     
 private:
     
     ZorroBoard *slots[slotCount + 1] = {
         
         &ramExpansion,
+        &z3RamExpansion,
         &hd0con,
         &hd1con,
         &hd2con,

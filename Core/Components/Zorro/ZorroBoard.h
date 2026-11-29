@@ -88,7 +88,7 @@ public:
     // Checks whether this is a Zorro III board (derived from the type field)
     bool zorro3() const { return (type() & 0xC0) == ERT_ZORROIII; }
 
-    // Checks whether the motherboard provides the bus this board requires
+    // Checks whether the system provides the bus this board requires
     bool supported() const;
 
     // Checks whether the CPU may cache the board's address space (CIIN)

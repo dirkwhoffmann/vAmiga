@@ -142,6 +142,7 @@ public:
     HdController hd2con = HdController(*this, hd2);
     HdController hd3con = HdController(*this, hd3);
     RamExpansion ramExpansion = RamExpansion(*this);
+    Z3RamExpansion z3RamExpansion = Z3RamExpansion(*this);
     DiagBoard diagBoard= DiagBoard(*this);
 
     // Other Peripherals
@@ -262,6 +263,7 @@ public:
         CLONE(hd2con)
         CLONE(hd3con)
         CLONE(ramExpansion)
+        CLONE(z3RamExpansion)
         CLONE(diagBoard)
         CLONE(ciaA)
         CLONE(ciaB)

@@ -11,6 +11,7 @@
 #include "ZorroBoard.h"
 #include "Memory.h"
 #include "Motherboard.h"
+#include "CPU.h"
 #include "utl/io.h"
 
 namespace vamiga {
@@ -146,7 +147,11 @@ ZorroBoard::peekACF8(u32 addr) const
 bool
 ZorroBoard::supported() const
 {
-    return !zorro3() || motherboard.hasZorro3();
+    // Zorro II boards work everywhere
+    if (!zorro3()) return true;
+
+    // Zorro III boards need a Zorro III bus and a CPU with a 32 bit address bus
+    return motherboard.hasZorro3() && cpu.getAddrMask() == 0xFFFFFFFF;
 }
 
 bool

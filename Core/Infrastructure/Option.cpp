@@ -136,6 +136,7 @@ OptionParser::create(Opt opt, i64 arg)
         case Opt::MEM_SLOW_RAM:             return numParser();
         case Opt::MEM_FAST_RAM:             return numParser();
         case Opt::MEM_MOBO_RAM:             return numParser();
+        case Opt::MEM_Z3_RAM:               return numParser();
         case Opt::MEM_EXT_START:            return numParser();
         case Opt::MEM_SLOW_RAM_DELAY:       return boolParser();
         case Opt::MEM_SLOW_RAM_MIRROR:      return boolParser();

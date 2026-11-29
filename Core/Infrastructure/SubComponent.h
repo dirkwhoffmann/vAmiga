@@ -66,6 +66,7 @@ public:
     class IDEController &ide;
     class UART &uart;
     class VideoPort &videoPort;
+    class Z3RamExpansion &z3RamExpansion;
     class ZorroManager &zorro;
 
     class FloppyDrive *df[4] = { &df0, &df1, &df2, &df3 };

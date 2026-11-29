@@ -85,6 +85,7 @@ Amiga::Amiga(class Emulator& ref, isize id) : CoreComponent(ref, id)
         &hd2con,
         &hd3con,
         &ramExpansion,
+        &z3RamExpansion,
         &diagBoard,
         &ciaA,
         &ciaB,
@@ -735,6 +736,7 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::MEM_SLOW_RAM,        512 },
                 { Opt::MEM_FAST_RAM,        0 },
                 { Opt::MEM_MOBO_RAM,        0 },
+                { Opt::MEM_Z3_RAM,          0 },
                 { Opt::MON_FLICKER_FIXER,   false }
             });
             break;
@@ -756,6 +758,7 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::MEM_SLOW_RAM,        512 },
                 { Opt::MEM_FAST_RAM,        0 },
                 { Opt::MEM_MOBO_RAM,        0 },
+                { Opt::MEM_Z3_RAM,          0 },
                 { Opt::MON_FLICKER_FIXER,   false }
             });
             break;
@@ -777,6 +780,7 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::MEM_SLOW_RAM,        512 },
                 { Opt::MEM_FAST_RAM,        0 },
                 { Opt::MEM_MOBO_RAM,        0 },
+                { Opt::MEM_Z3_RAM,          0 },
                 { Opt::MON_FLICKER_FIXER,   false }
             });
             break;
@@ -798,6 +802,7 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::MEM_SLOW_RAM,        0 },
                 { Opt::MEM_FAST_RAM,        0 },
                 { Opt::MEM_MOBO_RAM,        0 },
+                { Opt::MEM_Z3_RAM,          0 },
                 { Opt::MON_FLICKER_FIXER,   false }
             });
             break;
@@ -819,6 +824,7 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::MEM_SLOW_RAM,        0 },
                 { Opt::MEM_FAST_RAM,        0 },
                 { Opt::MEM_MOBO_RAM,        0 },
+                { Opt::MEM_Z3_RAM,          0 },
                 { Opt::MON_FLICKER_FIXER,   false }
             });
             break;
@@ -840,6 +846,7 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::MEM_SLOW_RAM,        0 },
                 { Opt::MEM_FAST_RAM,        0 },
                 { Opt::MEM_MOBO_RAM,        0 },
+                { Opt::MEM_Z3_RAM,          0 },
                 { Opt::MON_FLICKER_FIXER,   false }
             });
             break;
@@ -861,6 +868,7 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::MEM_SLOW_RAM,        0 },
                 { Opt::MEM_FAST_RAM,        0 },
                 { Opt::MEM_MOBO_RAM,        1024 },
+                { Opt::MEM_Z3_RAM,          0 },
                 { Opt::MON_FLICKER_FIXER,   true }
             });
             break;
@@ -882,6 +890,7 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::MEM_SLOW_RAM,        0 },
                 { Opt::MEM_FAST_RAM,        0 },
                 { Opt::MEM_MOBO_RAM,        2048 },
+                { Opt::MEM_Z3_RAM,          0 },
                 { Opt::MON_FLICKER_FIXER,   false }
             });
             break;

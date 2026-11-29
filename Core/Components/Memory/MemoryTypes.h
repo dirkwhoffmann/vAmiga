@@ -227,6 +227,7 @@ typedef struct
     i32 slowSize;                           ///< Slow RAM size (in bytes)
     i32 fastSize;                           ///< Fast RAM size (in bytes)
     i32 moboSize;                           ///< Motherboard RAM size (in bytes)
+    i32 z3Size;                             ///< Zorro III RAM size (in bytes)
     
     /// ROM size in bytes
     i32 romSize;

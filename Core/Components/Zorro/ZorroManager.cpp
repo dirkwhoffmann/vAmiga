@@ -100,7 +100,7 @@ ZorroManager::poke32(u32 addr, u32 value)
  * and both answer at $E80000. The Zorro III specification provides a separate
  * configuration space at $FF000000, but Kickstart doesn't use it (as observed
  * by UAE). A Zorro III board only takes part if the motherboard provides a
- * Zorro III bus.
+ * Zorro III bus and the CPU has a 32 bit address bus (see ZorroBoard::supported).
  */
 
 ZorroBoard *

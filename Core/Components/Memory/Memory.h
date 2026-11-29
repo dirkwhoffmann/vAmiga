@@ -25,6 +25,7 @@ using utl::Buffer;
 #define FAST_RAM_STRT ramExpansion.getBaseAddr()
 #define MOBO_RAM_END  0x08000000
 #define MOBO_RAM_STRT (MOBO_RAM_END - u32(config.moboSize))
+#define Z3_RAM_STRT   z3RamExpansion.getBaseAddr()
 
 // Verifies address ranges
 #define ASSERT_CHIP_ADDR(x) \
@@ -35,6 +36,8 @@ assert(((x) - FAST_RAM_STRT) < (u32)config.fastSize);
 assert(((x) - SLOW_RAM_STRT) < (u32)config.slowSize);
 #define ASSERT_MOBO_ADDR(x) \
 assert(((x) - MOBO_RAM_STRT) < (u32)config.moboSize);
+#define ASSERT_Z3_ADDR(x) \
+assert(((x) - Z3_RAM_STRT) < (u32)config.z3Size);
 #define ASSERT_ROM_ADDR(x) \
 assert(((x) % config.romSize) == ((x) & romMask));
 #define ASSERT_WOM_ADDR(x) \
@@ -72,6 +75,9 @@ assert((x) >= 0xE80000 && (x) <= 0xE8FFFF);
 #define READ_MOBO_8(x)      R8BE (mobo + ((x) - MOBO_RAM_STRT))
 #define READ_MOBO_16(x)     R16BE(mobo + ((x) - MOBO_RAM_STRT))
 #define READ_MOBO_32(x)     R32BE(mobo + ((x) - MOBO_RAM_STRT))
+#define READ_Z3_8(x)        R8BE (z3 + ((x) - Z3_RAM_STRT))
+#define READ_Z3_16(x)       R16BE(z3 + ((x) - Z3_RAM_STRT))
+#define READ_Z3_32(x)       R32BE(z3 + ((x) - Z3_RAM_STRT))
 
 // Reads a value from Boot ROM or Kickstart ROM in big endian format
 #define READ_ROM_8(x)       R8BE (rom + ((x) & romMask))
@@ -109,6 +115,9 @@ assert((x) >= 0xE80000 && (x) <= 0xE8FFFF);
 #define WRITE_MOBO_8(x,y)   W8BE (mobo + ((x) - MOBO_RAM_STRT), (y))
 #define WRITE_MOBO_16(x,y)  W16BE(mobo + ((x) - MOBO_RAM_STRT), (y))
 #define WRITE_MOBO_32(x,y)  W32BE(mobo + ((x) - MOBO_RAM_STRT), (y))
+#define WRITE_Z3_8(x,y)     W8BE (z3 + ((x) - Z3_RAM_STRT), (y))
+#define WRITE_Z3_16(x,y)    W16BE(z3 + ((x) - Z3_RAM_STRT), (y))
+#define WRITE_Z3_32(x,y)    W32BE(z3 + ((x) - Z3_RAM_STRT), (y))
 
 /* Writes a value into Boot ROM, Kickstart ROM, Kickstart WOM or Extended ROM
  * in big endian format. Each write invalidates the cached Rom traits.
@@ -137,6 +146,7 @@ class Memory final : public SubComponent {
         Opt::MEM_SLOW_RAM,
         Opt::MEM_FAST_RAM,
         Opt::MEM_MOBO_RAM,
+        Opt::MEM_Z3_RAM,
         Opt::MEM_EXT_START,
         Opt::MEM_SLOW_RAM_DELAY,
         Opt::MEM_SLOW_RAM_MIRROR,
@@ -199,6 +209,11 @@ public:
      *          managed by Ramsey. It occupies the top of the 16 MB window
      *          $07000000 - $07FFFFFF and is visible to 32-bit CPUs only.
      *
+     *      z3: Zorro III Ram
+     *          32-bit Fast Ram on a Zorro III expansion board. It requires a
+     *          motherboard with a Zorro III bus (A3000, A4000). Kickstart maps
+     *          it into the Zorro III space, usually at $40000000.
+     *
      * Each memory type is represented by three variables:
      *
      *    A pointer to the allocates memory.
@@ -218,6 +233,7 @@ public:
     u8 *slow;
     u8 *fast;
     u8 *mobo;
+    u8 *z3;
 
     Buffer<u8> romAllocator = Buffer(&rom);
     Buffer<u8> womAllocator = Buffer(&wom);
@@ -226,6 +242,7 @@ public:
     Buffer<u8> slowAllocator = Buffer(&slow);
     Buffer<u8> fastAllocator = Buffer(&fast);
     Buffer<u8> moboAllocator = Buffer(&mobo);
+    Buffer<u8> z3Allocator = Buffer(&z3);
 
     u32 romMask = 0;
     u32 womMask = 0;
@@ -402,11 +419,13 @@ public:
     void allocSlow(i32 bytes, bool update = true);
     void allocFast(i32 bytes, bool update = true);
     void allocMobo(i32 bytes, bool update = true);
+    void allocZ3(i32 bytes, bool update = true);
 
     void deleteChip() { allocChip(0); }
     void deleteSlow() { allocSlow(0); }
     void deleteFast() { allocFast(0); }
     void deleteMobo() { allocMobo(0); }
+    void deleteZ3() { allocZ3(0); }
 
     void allocRom(i32 bytes, bool update = true);
     void allocWom(i32 bytes, bool update = true);
@@ -433,13 +452,15 @@ public:
     bool hasSlowRam() const { return slow != nullptr; }
     bool hasFastRam() const { return fast != nullptr; }
     bool hasMoboRam() const { return mobo != nullptr; }
+    bool hasZ3Ram() const { return z3 != nullptr; }
 
     // Returns the size of a certain Ram in bytes
     isize chipRamSize() const { return config.chipSize; }
     isize slowRamSize() const { return config.slowSize; }
     isize fastRamSize() const { return config.fastSize; }
     isize moboRamSize() const { return config.moboSize; }
-    isize ramSize() const { return config.chipSize + config.slowSize + config.fastSize + config.moboSize; }
+    isize z3RamSize() const { return config.z3Size; }
+    isize ramSize() const { return config.chipSize + config.slowSize + config.fastSize + config.moboSize + config.z3Size; }
 
 private:
     

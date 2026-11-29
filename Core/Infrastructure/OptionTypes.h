@@ -148,6 +148,7 @@ enum class Opt : long
     MEM_SLOW_RAM,           ///< Slow RAM size
     MEM_FAST_RAM,           ///< Fast RAM size
     MEM_MOBO_RAM,           ///< Motherboard RAM size
+    MEM_Z3_RAM,             ///< Zorro III RAM size
     MEM_EXT_START,          ///< Extension ROM location
     MEM_SLOW_RAM_DELAY,     ///< Emulate slow RAM bus delays
     MEM_SLOW_RAM_MIRROR,    ///< ECS memory mirroring
@@ -363,6 +364,7 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt>
             case Opt::MEM_SLOW_RAM:             return "MEM.SLOW_RAM";
             case Opt::MEM_FAST_RAM:             return "MEM.FAST_RAM";
             case Opt::MEM_MOBO_RAM:             return "MEM.MOBO_RAM";
+            case Opt::MEM_Z3_RAM:               return "MEM.Z3_RAM";
             case Opt::MEM_EXT_START:            return "MEM.EXT_START";
             case Opt::MEM_SLOW_RAM_DELAY:       return "MEM.SLOW_RAM_DELAY";
             case Opt::MEM_SLOW_RAM_MIRROR:      return "MEM.SLOW_RAM_MIRROR";
@@ -560,6 +562,7 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt>
             case Opt::MEM_SLOW_RAM:             return "Slow RAM size";
             case Opt::MEM_FAST_RAM:             return "Fast RAM size";
             case Opt::MEM_MOBO_RAM:             return "Motherboard RAM size";
+            case Opt::MEM_Z3_RAM:               return "Zorro III RAM size";
             case Opt::MEM_EXT_START:            return "Extension ROM location";
             case Opt::MEM_SLOW_RAM_DELAY:       return "Emulate slow RAM bus delays";
             case Opt::MEM_SLOW_RAM_MIRROR:      return "ECS memory mirroring";

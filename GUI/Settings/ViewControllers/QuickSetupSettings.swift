@@ -220,6 +220,7 @@ class QuickSetupSettingsViewController: SettingsViewController {
         if value(.MEM_SLOW_RAM) > 0 { features.append("\(memory(value(.MEM_SLOW_RAM))) Slow RAM") }
         if value(.MEM_FAST_RAM) > 0 { features.append("\(memory(value(.MEM_FAST_RAM))) Fast RAM") }
         if value(.MEM_MOBO_RAM) > 0 { features.append("\(memory(value(.MEM_MOBO_RAM))) Motherboard RAM") }
+        if value(.MEM_Z3_RAM) > 0 { features.append("\(memory(value(.MEM_Z3_RAM))) Zorro III RAM") }
 
         var drives: [String: Int] = [:]
         var order: [String] = []
