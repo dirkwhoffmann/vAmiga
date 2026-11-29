@@ -116,8 +116,12 @@ Moira::availabilityMask(Instr I) const
 
             return AV::M68040;
 
-        case Instr::PFLUSH: case Instr::PFLUSHA: case Instr::PFLUSHAN: case Instr::PFLUSHN: case Instr::PLOAD:
-        case Instr::PMOVE: case Instr::PTEST:
+        case Instr::PFLUSH: case Instr::PFLUSHA: case Instr::PLOAD: case Instr::PMOVE: case Instr::PTEST:
+
+            // The 68EC030 decodes the MMU instructions of the 68030 (see execPGen())
+            return AV::MMU | 1 << int(CPUModel::M68EC030);
+
+        case Instr::PFLUSHAN: case Instr::PFLUSHN:
 
             return AV::MMU;
 

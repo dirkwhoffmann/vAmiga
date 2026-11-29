@@ -2026,7 +2026,8 @@ Moira::createJumpTable12(CPUModel model, bool regExec, bool regDasm)
         // Memory management unit
         //
 
-        if (model == CPUModel::M68030) {
+        // The 68EC030 has no MMU, but decodes the MMU instructions like the 68030 (see execPGen())
+        if (model == CPUModel::M68030 || model == CPUModel::M68EC030) {
 
             opcode = parse("1111 0000 00-- ----");
             __________XXXXXX(opcode, Instr::cpGEN, Mode::IP, Unsized, PGen, CIMS)
