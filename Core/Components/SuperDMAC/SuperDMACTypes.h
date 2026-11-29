@@ -21,21 +21,19 @@ namespace vamiga {
 /// SuperDMAC chip revision.
 enum class SDMACRevision : long
 {
-    NONE,
     REV02,
     REV04
 };
 
 struct SDMACRevisionEnum : utl::Reflectable<SDMACRevisionEnum, SDMACRevision>
 {
-    static constexpr auto minVal = (long)SDMACRevision::NONE;
+    static constexpr auto minVal = (long)SDMACRevision::REV02;
     static constexpr auto maxVal = (long)SDMACRevision::REV04;
 
     static const char *_key(SDMACRevision value)
     {
         switch (value) {
 
-            case SDMACRevision::NONE:   return "NONE";
             case SDMACRevision::REV02:  return "REV02";
             case SDMACRevision::REV04:  return "REV04";
         }
@@ -45,7 +43,6 @@ struct SDMACRevisionEnum : utl::Reflectable<SDMACRevisionEnum, SDMACRevision>
     {
         switch (value) {
 
-            case SDMACRevision::NONE:   return "No SCSI controller";
             case SDMACRevision::REV02:  return "SDMAC-02";
             case SDMACRevision::REV04:  return "SDMAC-04";
         }

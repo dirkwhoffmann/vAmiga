@@ -21,21 +21,19 @@ namespace vamiga {
 /// Ramsey chip revision.
 enum class RamseyRevision : long
 {
-    NONE,
     REV04,
     REV07
 };
 
 struct RamseyRevisionEnum : utl::Reflectable<RamseyRevisionEnum, RamseyRevision>
 {
-    static constexpr auto minVal = (long)RamseyRevision::NONE;
+    static constexpr auto minVal = (long)RamseyRevision::REV04;
     static constexpr auto maxVal = (long)RamseyRevision::REV07;
 
     static const char *_key(RamseyRevision value)
     {
         switch (value) {
 
-            case RamseyRevision::NONE:   return "NONE";
             case RamseyRevision::REV04:  return "REV04";
             case RamseyRevision::REV07:  return "REV07";
         }
@@ -45,7 +43,6 @@ struct RamseyRevisionEnum : utl::Reflectable<RamseyRevisionEnum, RamseyRevision>
     {
         switch (value) {
 
-            case RamseyRevision::NONE:   return "No Ramsey";
             case RamseyRevision::REV04:  return "Ramsey-04";
             case RamseyRevision::REV07:  return "Ramsey-07";
         }

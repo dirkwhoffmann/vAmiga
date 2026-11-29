@@ -259,64 +259,46 @@ class HardwareSettingsViewController: SettingsViewController {
         ramseyRevision.selectItem(withTag: config.ramseyRev)
         switch RamseyRevision(rawValue: config.ramseyRev) {
 
-        case .NONE:
-            ramseyInfo1.stringValue = ""
-            ramseyInfo2.stringValue = ""
-            ramseyIcon.isHidden = true
-
         case .REV04:
             ramseyInfo1.stringValue = "MOS 390544-04"
             ramseyInfo2.stringValue = "A3000"
-            ramseyIcon.isHidden = false
 
         case .REV07:
             ramseyInfo1.stringValue = "MOS 390544-07"
             ramseyInfo2.stringValue = "A3000, A4000"
-            ramseyIcon.isHidden = false
 
         default:
             ramseyInfo1.stringValue = "Invalid"
             ramseyInfo2.stringValue = ""
-            ramseyIcon.isHidden = true
         }
 
         // SuperDMAC
         sdmacRevision.selectItem(withTag: config.sdmacRev)
         switch SDMACRevision(rawValue: config.sdmacRev) {
 
-        case .NONE:
-            sdmacInfo1.stringValue = ""
-            sdmacInfo2.stringValue = ""
-            sdmacIcon.isHidden = true
-
         case .REV02:
             sdmacInfo1.stringValue = "MOS 390537-02"
             sdmacInfo2.stringValue = "A3000 (with WD33C93)"
-            sdmacIcon.isHidden = false
 
         case .REV04:
             sdmacInfo1.stringValue = "MOS 390537-04"
             sdmacInfo2.stringValue = "A3000 (with WD33C93)"
-            sdmacIcon.isHidden = false
 
         default:
             sdmacInfo1.stringValue = "Invalid"
             sdmacInfo2.stringValue = ""
-            sdmacIcon.isHidden = true
         }
 
         // Show the controllers only on the motherboards that carry them
         let board = Motherboard(rawValue: config.motherboard)
         let hasRamsey = board == .A3000 || board == .A4000
         let hasSdmac = board == .A3000
-        for view: NSView in [ramseyLabel, ramseyRevision, ramseyInfo1, ramseyInfo2] {
+        for view: NSView in [ramseyLabel, ramseyRevision, ramseyIcon, ramseyInfo1, ramseyInfo2] {
             view.isHidden = !hasRamsey
         }
-        for view: NSView in [sdmacLabel, sdmacRevision, sdmacInfo1, sdmacInfo2] {
+        for view: NSView in [sdmacLabel, sdmacRevision, sdmacIcon, sdmacInfo1, sdmacInfo2] {
             view.isHidden = !hasSdmac
         }
-        if !hasRamsey { ramseyIcon.isHidden = true }
-        if !hasSdmac { sdmacIcon.isHidden = true }
 
         // Disable some controls if emulator is powered on
         agnusRevision.isEnabled = poweredOff

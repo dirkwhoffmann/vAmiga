@@ -138,9 +138,9 @@ Defaults::fallbacks()
     
     registerDefault(Opt::RTC_MODEL,                 (i64)RTCRevision::OKI);
 
-    registerDefault(Opt::RAMSEY_REVISION,           (i64)RamseyRevision::NONE);
+    registerDefault(Opt::RAMSEY_REVISION,           (i64)RamseyRevision::REV07);
 
-    registerDefault(Opt::SDMAC_REVISION,            (i64)SDMACRevision::NONE);
+    registerDefault(Opt::SDMAC_REVISION,            (i64)SDMACRevision::REV04);
 
     registerDefault(Opt::MEM_CHIP_RAM,              512);
     registerDefault(Opt::MEM_SLOW_RAM,              512);

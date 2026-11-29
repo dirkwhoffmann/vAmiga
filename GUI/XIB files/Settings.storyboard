@@ -2612,14 +2612,13 @@
                             <popUpButton fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="jTR-sR-nKg" userLabel="System">
                                 <rect key="frame" x="398" y="214" width="156" height="25"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <popUpButtonCell key="cell" type="push" title="None" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" selectedItem="fNv-yG-Kd0" id="iJN-bz-V9E" userLabel="System">
+                                <popUpButtonCell key="cell" type="push" title="Ramsey-07" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" selectedItem="Hwu-SE-dwT" id="iJN-bz-V9E" userLabel="System">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="message"/>
                                     <menu key="menu" id="LYH-J1-Ysq">
                                         <items>
-                                            <menuItem title="None" state="on" id="fNv-yG-Kd0"/>
-                                            <menuItem title="Ramsey-04" tag="1" id="1ev-Fz-7Zf"/>
-                                            <menuItem title="Ramsey-07" tag="2" id="Hwu-SE-dwT"/>
+                                            <menuItem title="Ramsey-04" id="1ev-Fz-7Zf"/>
+                                            <menuItem title="Ramsey-07" state="on" tag="1" id="Hwu-SE-dwT"/>
                                         </items>
                                     </menu>
                                 </popUpButtonCell>
@@ -2665,14 +2664,13 @@
                             <popUpButton fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="RTI-0r-LIx" userLabel="System">
                                 <rect key="frame" x="397" y="139" width="156" height="25"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <popUpButtonCell key="cell" type="push" title="None" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" selectedItem="spw-cA-pRC" id="LL7-iL-dlf" userLabel="System">
+                                <popUpButtonCell key="cell" type="push" title="SDMAC-04" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" selectedItem="1Oe-AV-Gs8" id="LL7-iL-dlf" userLabel="System">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="message"/>
                                     <menu key="menu" id="mxR-Fs-n8M">
                                         <items>
-                                            <menuItem title="None" state="on" id="spw-cA-pRC"/>
-                                            <menuItem title="SDMAC-02" tag="1" id="HZT-0g-IuO"/>
-                                            <menuItem title="SDMAC-04" tag="2" id="1Oe-AV-Gs8"/>
+                                            <menuItem title="SDMAC-02" id="HZT-0g-IuO"/>
+                                            <menuItem title="SDMAC-04" state="on" tag="1" id="1Oe-AV-Gs8"/>
                                         </items>
                                     </menu>
                                 </popUpButtonCell>

@@ -107,12 +107,11 @@ class MemorySettingsViewController: SettingsViewController {
         let cpu = CPURevision(rawValue: config.cpuRev)
         let cpu24 = cpu == ._68000 || cpu == ._68010 || cpu == ._68EC020
         let board = Motherboard(rawValue: config.motherboard)
-        let ramseyBoard = board == .A3000 || board == .A4000
-        let ramsey = ramseyBoard && config.ramseyRev != RamseyRevision.NONE.rawValue
+        let ramsey = board == .A3000 || board == .A4000
         moboRamPopup.selectItem(withTag: config.moboRam)
         if !ramsey {
             moboRamInfo1.stringValue = "Not accessible"
-            moboRamInfo2.stringValue = "Requires Ramsey"
+            moboRamInfo2.stringValue = "Requires an A3000 or A4000"
         } else if cpu24 {
             moboRamInfo1.stringValue = "Not accessible"
             moboRamInfo2.stringValue = "Requires a 32-bit CPU"

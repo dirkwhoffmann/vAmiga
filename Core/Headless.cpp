@@ -509,12 +509,10 @@ Headless::smokeTestScript[] = {
     "rtc set MODEL RICOH",
 
     "ramsey",
-    "ramsey set REVISION NONE",
     "ramsey set REVISION REV04",
     "ramsey set REVISION REV07",
 
     "sdmac",
-    "sdmac set REVISION NONE",
     "sdmac set REVISION REV02",
     "sdmac set REVISION REV04",
 

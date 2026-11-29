@@ -98,8 +98,6 @@ Ramsey::_dump(Category category, std::ostream &os) const
 bool
 Ramsey::isPresent() const
 {
-    if (config.revision == RamseyRevision::NONE) return false;
-
     auto board = amiga.getConfig().motherboard;
     return board == Motherboard::A3000 || board == Motherboard::A4000;
 }
@@ -111,10 +109,8 @@ Ramsey::revisionId() const
 
         case RamseyRevision::REV04:  return 0x0D;
         case RamseyRevision::REV07:  return 0x0F;
-
-        default:
-            return 0x00;
     }
+    return 0x00;
 }
 
 u8
