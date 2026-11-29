@@ -48,6 +48,7 @@ public:
     class LogicAnalyzer &logicAnalyzer;
     class Memory &mem;
     class Monitor &monitor;
+    class Motherboard &motherboard;
     class MsgQueue &msgQueue;
     class OSDebugger &osDebugger;
     class Paula &paula;

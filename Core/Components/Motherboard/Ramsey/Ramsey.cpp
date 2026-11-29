@@ -14,68 +14,16 @@
 
 namespace vamiga {
 
-i64
-Ramsey::getOption(Opt option) const
-{
-    switch (option) {
-
-        case Opt::RAMSEY_REVISION:  return (long)config.revision;
-
-        default:
-            fatalError;
-    }
-}
-
-void
-Ramsey::checkOption(Opt option, i64 value)
-{
-    switch (option) {
-
-        case Opt::RAMSEY_REVISION:
-
-            if (!isPoweredOff()) {
-                throw CoreError(CoreError::OPT_LOCKED);
-            }
-            if (!RamseyRevisionEnum::isValid(value)) {
-                throw CoreError(CoreError::OPT_INV_ARG, RamseyRevisionEnum::keyList());
-            }
-            return;
-
-        default:
-            throw CoreError(CoreError::OPT_UNSUPPORTED);
-    }
-}
-
-void
-Ramsey::setOption(Opt option, i64 value)
-{
-    switch (option) {
-
-        case Opt::RAMSEY_REVISION:
-
-            config.revision = (RamseyRevision)value;
-            mem.updateMemSrcTables();
-            return;
-
-        default:
-            fatalError;
-    }
-}
-
 void
 Ramsey::_dump(Category category, std::ostream &os) const
 {
     using namespace utl;
 
-    if (category == Category::Config) {
-
-        dumpConfig(os);
-    }
-
     if (category == Category::State || category == Category::Registers) {
 
         os << tab("Revision");
-        os << hex(revisionId()) << std::endl;
+        os << RamseyRevisionEnum::help(getRevision());
+        os << " (" << hex(revisionId()) << ")" << std::endl;
         os << tab("Control");
         os << hex(control) << std::endl;
         os << tab("Page mode");
@@ -98,14 +46,19 @@ Ramsey::_dump(Category category, std::ostream &os) const
 bool
 Ramsey::isPresent() const
 {
-    auto board = amiga.getConfig().motherboard;
-    return board == Motherboard::A3000 || board == Motherboard::A4000;
+    return motherboard.hasRamsey();
+}
+
+RamseyRevision
+Ramsey::getRevision() const
+{
+    return motherboard.ramseyRevision();
 }
 
 u8
 Ramsey::revisionId() const
 {
-    switch (config.revision) {
+    switch (getRevision()) {
 
         case RamseyRevision::REV04:  return 0x0D;
         case RamseyRevision::REV07:  return 0x0F;

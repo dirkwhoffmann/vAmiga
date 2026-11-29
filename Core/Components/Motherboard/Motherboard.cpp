@@ -1,0 +1,128 @@
+// -----------------------------------------------------------------------------
+// This file is part of vAmiga
+//
+// Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
+// Licensed under the Mozilla Public License v2
+//
+// See https://mozilla.org/MPL/2.0 for license information
+// -----------------------------------------------------------------------------
+
+#include "vaconfig.h"
+#include "Motherboard.h"
+#include "Amiga.h"
+#include "utl/io.h"
+
+namespace vamiga {
+
+Motherboard::Motherboard(Amiga& ref) : SubComponent(ref)
+{
+    subComponents = std::vector<CoreComponent *> {
+
+        &ramsey,
+        &sdmac,
+        &ide
+    };
+}
+
+i64
+Motherboard::getOption(Opt option) const
+{
+    switch (option) {
+
+        case Opt::MOBO_MODEL:  return (i64)config.model;
+
+        default:
+            fatalError;
+    }
+}
+
+void
+Motherboard::checkOption(Opt option, i64 value)
+{
+    switch (option) {
+
+        case Opt::MOBO_MODEL:
+
+            if (!isPoweredOff()) {
+                throw CoreError(CoreError::OPT_LOCKED);
+            }
+            if (!MotherboardModelEnum::isValid(value)) {
+                throw CoreError(CoreError::OPT_INV_ARG, MotherboardModelEnum::keyList());
+            }
+            return;
+
+        default:
+            throw CoreError(CoreError::OPT_UNSUPPORTED);
+    }
+}
+
+void
+Motherboard::setOption(Opt option, i64 value)
+{
+    switch (option) {
+
+        case Opt::MOBO_MODEL:
+
+            config.model = MotherboardModel(value);
+            mem.updateMemSrcTables();
+            return;
+
+        default:
+            fatalError;
+    }
+}
+
+void
+Motherboard::_dump(Category category, std::ostream &os) const
+{
+    using namespace utl;
+
+    if (category == Category::Config) {
+
+        dumpConfig(os);
+    }
+
+    if (category == Category::State) {
+
+        os << tab("Model");
+        os << MotherboardModelEnum::help(config.model) << std::endl;
+        os << tab("Ramsey");
+        os << (hasRamsey() ? RamseyRevisionEnum::help(ramseyRevision()) : "-") << std::endl;
+        os << tab("SuperDMAC");
+        os << (hasSdmac() ? SDMACRevisionEnum::help(sdmacRevision()) : "-") << std::endl;
+        os << tab("IDE controller");
+        os << (hasIde() ? "Yes" : "-") << std::endl;
+    }
+}
+
+bool
+Motherboard::hasRamsey() const
+{
+    return config.model == MotherboardModel::A3000 || config.model == MotherboardModel::A4000;
+}
+
+bool
+Motherboard::hasSdmac() const
+{
+    return config.model == MotherboardModel::A3000;
+}
+
+bool
+Motherboard::hasIde() const
+{
+    return config.model == MotherboardModel::A4000;
+}
+
+RamseyRevision
+Motherboard::ramseyRevision() const
+{
+    return config.model == MotherboardModel::A4000 ? RamseyRevision::REV07 : RamseyRevision::REV04;
+}
+
+SDMACRevision
+Motherboard::sdmacRevision() const
+{
+    return SDMACRevision::REV04;
+}
+
+}

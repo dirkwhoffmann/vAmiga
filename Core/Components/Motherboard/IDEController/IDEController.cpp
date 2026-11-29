@@ -50,7 +50,7 @@ IDEController::_dump(Category category, std::ostream &os) const
 bool
 IDEController::isPresent() const
 {
-    return amiga.getConfig().motherboard == Motherboard::A4000;
+    return motherboard.hasIde();
 }
 
 isize

@@ -19,9 +19,7 @@
 #include "MsgQueue.h"
 #include "Paula.h"
 #include "RomFile.h"
-#include "Ramsey.h"
-#include "SuperDMAC.h"
-#include "IDEController.h"
+#include "Motherboard.h"
 #include "RTC.h"
 #include "ZorroManager.h"
 #include "MediaError.h"
@@ -942,8 +940,8 @@ Memory::updateCpuMemSrcTable()
     isize slowRamPages = config.slowSize / 0x10000;
     
     bool ovl = ciaa.getPA() & 1;
-    auto board = amiga.getConfig().motherboard;
-    bool old = board == Motherboard::A1000 || board == Motherboard::A2000A;
+    auto board = motherboard.getModel();
+    bool old = board == MotherboardModel::A1000 || board == MotherboardModel::A2000A;
 
     // Start from scratch
     for (isize i = 0x00; i <= 0xFF; i++) {
@@ -988,12 +986,12 @@ Memory::updateCpuMemSrcTable()
     if (ramsey.isPresent()) {
         cpuMemSrc[0xDE] = MemSrc::RAMSEY;
     } else {
-        cpuMemSrc[0xDE] = board == Motherboard::A1200 ? MemSrc::NONE : MemSrc::CUSTOM;
+        cpuMemSrc[0xDE] = board == MotherboardModel::A1200 ? MemSrc::NONE : MemSrc::CUSTOM;
     }
     cpuMemSrc[0xDF] = MemSrc::CUSTOM;
     
     // Kickstart mirror, unmapped, or Extended Rom
-    if (board != Motherboard::A1000) {
+    if (board != MotherboardModel::A1000) {
         for (isize i = 0xE0; i <= 0xE7; i++) {
             cpuMemSrc[i] = mem_rom_mirror;
         }
@@ -1866,11 +1864,11 @@ Memory::dsack(u32 addr) const
     }
 
     // Only the A1200, the A3000, and the A4000 have a 32 bit data bus
-    auto board = amiga.getConfig().motherboard;
+    auto board = motherboard.getModel();
 
-    if (board == Motherboard::A1200 ||
-        board == Motherboard::A3000 ||
-        board == Motherboard::A4000) {
+    if (board == MotherboardModel::A1200 ||
+        board == MotherboardModel::A3000 ||
+        board == MotherboardModel::A4000) {
         
         switch (cpuMemSrc[addr >> 16]) {
                 

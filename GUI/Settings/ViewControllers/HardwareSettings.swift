@@ -48,20 +48,6 @@ class HardwareSettingsViewController: SettingsViewController {
     // Motherboard
     @IBOutlet weak var motherboard: NSPopUpButton!
 
-    // Ramsey
-    @IBOutlet weak var ramseyLabel: NSTextField!
-    @IBOutlet weak var ramseyRevision: NSPopUpButton!
-    @IBOutlet weak var ramseyInfo1: NSTextField!
-    @IBOutlet weak var ramseyInfo2: NSTextField!
-    @IBOutlet weak var ramseyIcon: NSButton!
-
-    // SuperDMAC
-    @IBOutlet weak var sdmacLabel: NSTextField!
-    @IBOutlet weak var sdmacRevision: NSPopUpButton!
-    @IBOutlet weak var sdmacInfo1: NSTextField!
-    @IBOutlet weak var sdmacInfo2: NSTextField!
-    @IBOutlet weak var sdmacIcon: NSButton!
-
     override var showLock: Bool { true }
     
     override func viewDidLoad() {
@@ -255,59 +241,12 @@ class HardwareSettingsViewController: SettingsViewController {
         // Motherboard
         motherboard.selectItem(withTag: config.motherboard)
 
-        // Ramsey
-        ramseyRevision.selectItem(withTag: config.ramseyRev)
-        switch RamseyRevision(rawValue: config.ramseyRev) {
-
-        case .REV04:
-            ramseyInfo1.stringValue = "MOS 390544-04"
-            ramseyInfo2.stringValue = "A3000"
-
-        case .REV07:
-            ramseyInfo1.stringValue = "MOS 390544-07"
-            ramseyInfo2.stringValue = "A3000, A4000"
-
-        default:
-            ramseyInfo1.stringValue = "Invalid"
-            ramseyInfo2.stringValue = ""
-        }
-
-        // SuperDMAC
-        sdmacRevision.selectItem(withTag: config.sdmacRev)
-        switch SDMACRevision(rawValue: config.sdmacRev) {
-
-        case .REV02:
-            sdmacInfo1.stringValue = "MOS 390537-02"
-            sdmacInfo2.stringValue = "A3000 (with WD33C93)"
-
-        case .REV04:
-            sdmacInfo1.stringValue = "MOS 390537-04"
-            sdmacInfo2.stringValue = "A3000 (with WD33C93)"
-
-        default:
-            sdmacInfo1.stringValue = "Invalid"
-            sdmacInfo2.stringValue = ""
-        }
-
-        // Show the controllers only on the motherboards that carry them
-        let board = Motherboard(rawValue: config.motherboard)
-        let hasRamsey = board == .A3000 || board == .A4000
-        let hasSdmac = board == .A3000
-        for view: NSView in [ramseyLabel, ramseyRevision, ramseyIcon, ramseyInfo1, ramseyInfo2] {
-            view.isHidden = !hasRamsey
-        }
-        for view: NSView in [sdmacLabel, sdmacRevision, sdmacIcon, sdmacInfo1, sdmacInfo2] {
-            view.isHidden = !hasSdmac
-        }
-
         // Disable some controls if emulator is powered on
         agnusRevision.isEnabled = poweredOff
         deniseRevision.isEnabled = poweredOff
         ciaRevision.isEnabled = poweredOff
         rtcRevision.isEnabled = poweredOff
         motherboard.isEnabled = poweredOff
-        ramseyRevision.isEnabled = poweredOff
-        sdmacRevision.isEnabled = poweredOff
     }
 
     override func preset(tag: Int) {
@@ -323,7 +262,7 @@ class HardwareSettingsViewController: SettingsViewController {
         case 0:
 
             // Amiga 500
-            defaults.set(.AMIGA_MOTHERBOARD, Motherboard.A500.rawValue)
+            defaults.set(.MOBO_MODEL, MotherboardModel.A500.rawValue)
             defaults.set(.CPU_REVISION, CPURevision._68000.rawValue)
             defaults.set(.CPU_OVERCLOCKING, 0)
             defaults.set(.AGNUS_REVISION, AgnusRevision.ECS_1MB.rawValue)
@@ -333,7 +272,7 @@ class HardwareSettingsViewController: SettingsViewController {
         case 1:
 
             // Amiga 1000
-            defaults.set(.AMIGA_MOTHERBOARD, Motherboard.A1000.rawValue)
+            defaults.set(.MOBO_MODEL, MotherboardModel.A1000.rawValue)
             defaults.set(.CPU_REVISION, CPURevision._68000.rawValue)
             defaults.set(.CPU_OVERCLOCKING, 0)
             defaults.set(.AGNUS_REVISION, AgnusRevision.OCS_OLD.rawValue)
@@ -343,7 +282,7 @@ class HardwareSettingsViewController: SettingsViewController {
         case 2:
 
             // Amiga 2000
-            defaults.set(.AMIGA_MOTHERBOARD, Motherboard.A2000B.rawValue)
+            defaults.set(.MOBO_MODEL, MotherboardModel.A2000B.rawValue)
             defaults.set(.CPU_REVISION, CPURevision._68000.rawValue)
             defaults.set(.CPU_OVERCLOCKING, 0)
             defaults.set(.AGNUS_REVISION, AgnusRevision.ECS_2MB.rawValue)
@@ -353,7 +292,7 @@ class HardwareSettingsViewController: SettingsViewController {
         case 3:
 
             // Amiga 500+
-            defaults.set(.AMIGA_MOTHERBOARD, Motherboard.A500P.rawValue)
+            defaults.set(.MOBO_MODEL, MotherboardModel.A500P.rawValue)
             defaults.set(.CPU_REVISION, CPURevision._68000.rawValue)
             defaults.set(.CPU_OVERCLOCKING, 0)
             defaults.set(.AGNUS_REVISION, AgnusRevision.ECS_2MB.rawValue)
@@ -363,7 +302,7 @@ class HardwareSettingsViewController: SettingsViewController {
         case 4:
 
             // Amiga 1200
-            defaults.set(.AMIGA_MOTHERBOARD, Motherboard.A1200.rawValue)
+            defaults.set(.MOBO_MODEL, MotherboardModel.A1200.rawValue)
             defaults.set(.CPU_REVISION, CPURevision._68EC020.rawValue)
             defaults.set(.CPU_OVERCLOCKING, 2)
             defaults.set(.AGNUS_REVISION, AgnusRevision.AGA.rawValue)
@@ -431,15 +370,5 @@ class HardwareSettingsViewController: SettingsViewController {
     @IBAction func motherboardAction(_ sender: NSPopUpButton!) {
 
         config?.motherboard = sender.selectedTag()
-    }
-
-    @IBAction func ramseyRevAction(_ sender: NSPopUpButton!) {
-
-        config?.ramseyRev = sender.selectedTag()
-    }
-
-    @IBAction func sdmacRevAction(_ sender: NSPopUpButton!) {
-
-        config?.sdmacRev = sender.selectedTag()
     }
 }

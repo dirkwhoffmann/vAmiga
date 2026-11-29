@@ -1178,6 +1178,17 @@ Console::initDebuggerCommands(RSCommand &root)
             dump(os, ide, Category::State);
         }
     });
+
+    root.add({
+
+        .tokens = { "?", "motherboard" },
+        .ghelp  = { "Motherboard" },
+        .chelp  = { "List the model specific chips" },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            dump(os, motherboard, Category::State);
+        }
+    });
     
     root.add({
         

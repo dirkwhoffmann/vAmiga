@@ -116,59 +116,6 @@ struct WarpEnum : utl::Reflectable<WarpEnum, Warp>
     }
 };
 
-/// Motherboard of the emulated Amiga.
-enum class Motherboard : long
-{
-    A500,       ///< Amiga 500
-    A500P,      ///< Amiga 500+
-    A600,       ///< Amiga 600
-    A1000,      ///< Amiga 1000
-    A2000A,     ///< Amiga 2000 (A1000-style address map)
-    A2000B,     ///< Amiga 2000 (A500-style address map)
-    A1200,      ///< Amiga 1200
-    A3000,      ///< Amiga 3000
-    A4000       ///< Amiga 4000
-};
-
-struct MotherboardEnum : utl::Reflectable<MotherboardEnum, Motherboard>
-{
-    static constexpr long minVal = 0;
-    static constexpr long maxVal = long(Motherboard::A4000);
-
-    static const char *_key(Motherboard value)
-    {
-        switch (value) {
-
-            case Motherboard::A500:    return "A500";
-            case Motherboard::A500P:   return "A500P";
-            case Motherboard::A600:    return "A600";
-            case Motherboard::A1000:   return "A1000";
-            case Motherboard::A2000A:  return "A2000A";
-            case Motherboard::A2000B:  return "A2000B";
-            case Motherboard::A1200:   return "A1200";
-            case Motherboard::A3000:   return "A3000";
-            case Motherboard::A4000:   return "A4000";
-        }
-        return "???";
-    }
-    static const char *help(Motherboard value)
-    {
-        switch (value) {
-
-            case Motherboard::A500:    return "Amiga 500";
-            case Motherboard::A500P:   return "Amiga 500+";
-            case Motherboard::A600:    return "Amiga 600";
-            case Motherboard::A1000:   return "Amiga 1000";
-            case Motherboard::A2000A:  return "Amiga 2000 (revision A)";
-            case Motherboard::A2000B:  return "Amiga 2000 (revision B)";
-            case Motherboard::A1200:   return "Amiga 1200";
-            case Motherboard::A3000:   return "Amiga 3000";
-            case Motherboard::A4000:   return "Amiga 4000";
-        }
-        return "???";
-    }
-};
-
 /// Predefined Amiga model.
 enum class ModelPreset : long
 {
@@ -459,9 +406,6 @@ typedef struct
 {
     //! Machine type (PAL or NTSC)
     TV type;
-
-    //! Motherboard
-    Motherboard motherboard;
 
     //! After a reset, the emulator runs in warp mode for this amout of seconds
     isize warpBoot;

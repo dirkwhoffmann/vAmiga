@@ -46,11 +46,7 @@ class Ramsey final : public SubComponent {
 
     Options options = {
 
-        Opt::RAMSEY_REVISION
     };
-
-    // The current configuration
-    RamseyConfig config = {};
 
     // The control register
     u8 control = 0;
@@ -67,7 +63,6 @@ public:
     Ramsey& operator= (const Ramsey& other) {
 
         CLONE(control)
-        CLONE(config)
 
         return *this;
     }
@@ -87,12 +82,6 @@ private:
         worker
 
         << control;
-
-        if (isResetter(worker)) return;
-
-        worker
-
-        << config.revision;
     }
 
     void operator << (SerResetter &worker) override { serialize(worker); }
@@ -121,11 +110,7 @@ private:
 
 public:
 
-    const RamseyConfig &getConfig() const { return config; }
     const Options &getOptions() const override { return options; }
-    i64 getOption(Opt option) const override;
-    void checkOption(Opt option, i64 value) override;
-    void setOption(Opt option, i64 value) override;
 
 
     //
@@ -134,8 +119,11 @@ public:
 
 public:
 
-    // Checks whether Ramsey is installed (A3000 and A4000 motherboards, only)
+    // Checks whether Ramsey is installed (decided by the motherboard)
     bool isPresent() const;
+
+    // Returns the chip revision (decided by the motherboard)
+    RamseyRevision getRevision() const;
 
     // Returns the value of the revision register
     u8 revisionId() const;

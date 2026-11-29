@@ -758,10 +758,8 @@ extension DefaultsProxy {
         remove(.AGNUS_REVISION)
         remove(.DENISE_REVISION)
         remove(.CIA_REVISION, [0, 1])
-        remove(.AMIGA_MOTHERBOARD)
+        remove(.MOBO_MODEL)
         remove(.RTC_MODEL)
-        remove(.RAMSEY_REVISION)
-        remove(.SDMAC_REVISION)
     }
 }
 
@@ -782,10 +780,8 @@ extension Configuration {
         agnusRev = defaults.get(.AGNUS_REVISION)
         deniseRev = defaults.get(.DENISE_REVISION)
         ciaRev = defaults.get(.CIA_REVISION)
-        motherboard = defaults.get(.AMIGA_MOTHERBOARD)
+        motherboard = defaults.get(.MOBO_MODEL)
         rtClock = defaults.get(.RTC_MODEL)
-        ramseyRev = defaults.get(.RAMSEY_REVISION)
-        sdmacRev = defaults.get(.SDMAC_REVISION)
         
         emu?.resume()
     }
@@ -804,10 +800,8 @@ extension Configuration {
         defaults.set(.AGNUS_REVISION, agnusRev)
         defaults.set(.DENISE_REVISION, deniseRev)
         defaults.set(.CIA_REVISION, [0,1], ciaRev)
-        defaults.set(.AMIGA_MOTHERBOARD, motherboard)
+        defaults.set(.MOBO_MODEL, motherboard)
         defaults.set(.RTC_MODEL, rtClock)
-        defaults.set(.RAMSEY_REVISION, ramseyRev)
-        defaults.set(.SDMAC_REVISION, sdmacRev)
         defaults.save()
         
         emu?.resume()

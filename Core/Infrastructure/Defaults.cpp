@@ -44,7 +44,6 @@ Defaults::fallbacks()
     registerDefault(Opt::HOST_FRAMEBUF_HEIGHT,      0);
 
     registerDefault(Opt::AMIGA_VIDEO_FORMAT,        (i64)TV::PAL);
-    registerDefault(Opt::AMIGA_MOTHERBOARD,         (i64)Motherboard::A2000B);
     registerDefault(Opt::AMIGA_WARP_BOOT,           0);
     registerDefault(Opt::AMIGA_WARP_MODE,           (i64)Warp::NEVER);
     registerDefault(Opt::AMIGA_VSYNC,               false);
@@ -138,9 +137,7 @@ Defaults::fallbacks()
     
     registerDefault(Opt::RTC_MODEL,                 (i64)RTCRevision::OKI);
 
-    registerDefault(Opt::RAMSEY_REVISION,           (i64)RamseyRevision::REV07);
-
-    registerDefault(Opt::SDMAC_REVISION,            (i64)SDMACRevision::REV04);
+    registerDefault(Opt::MOBO_MODEL,                (i64)MotherboardModel::A2000B);
 
     registerDefault(Opt::MEM_CHIP_RAM,              512);
     registerDefault(Opt::MEM_SLOW_RAM,              512);

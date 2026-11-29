@@ -30,7 +30,6 @@ enum class Opt : long
     
     // Amiga
     AMIGA_VIDEO_FORMAT,     ///< Machine type (PAL or NTSC)
-    AMIGA_MOTHERBOARD,      ///< Motherboard
     AMIGA_WARP_BOOT,        ///< Warp-boot time in seconds
     AMIGA_WARP_MODE,        ///< Warp activation mode
     AMIGA_VSYNC,            ///< Derive the frame rate to the VSYNC signal
@@ -141,11 +140,8 @@ enum class Opt : long
     // Real-time clock
     RTC_MODEL,              ///< Chip revision
 
-    // Memory controller
-    RAMSEY_REVISION,        ///< Chip revision
-
-    // SCSI controller
-    SDMAC_REVISION,         ///< Chip revision
+    // Motherboard
+    MOBO_MODEL,             ///< Motherboard model
     
     // Memory
     MEM_CHIP_RAM,           ///< Chip RAM size
@@ -263,7 +259,6 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt>
             case Opt::HOST_FRAMEBUF_HEIGHT:     return "HOST.FRAMEBUF_HEIGHT";
                 
             case Opt::AMIGA_VIDEO_FORMAT:       return "AMIGA.VIDEO_FORMAT";
-            case Opt::AMIGA_MOTHERBOARD:        return "AMIGA.MOTHERBOARD";
             case Opt::AMIGA_WARP_BOOT:          return "AMIGA.WARP_BOOT";
             case Opt::AMIGA_WARP_MODE:          return "AMIGA.WARP_MODE";
             case Opt::AMIGA_VSYNC:              return "AMIGA.VSYNC";
@@ -362,9 +357,7 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt>
                             
             case Opt::RTC_MODEL:                return "RTC.MODEL";
 
-            case Opt::RAMSEY_REVISION:          return "RAMSEY.REVISION";
-
-            case Opt::SDMAC_REVISION:           return "SDMAC.REVISION";
+            case Opt::MOBO_MODEL:               return "MOBO.MODEL";
                 
             case Opt::MEM_CHIP_RAM:             return "MEM.CHIP_RAM";
             case Opt::MEM_SLOW_RAM:             return "MEM.SLOW_RAM";
@@ -464,7 +457,6 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt>
             case Opt::HOST_FRAMEBUF_HEIGHT:     return "Window height";
                 
             case Opt::AMIGA_VIDEO_FORMAT:       return "Video format";
-            case Opt::AMIGA_MOTHERBOARD:        return "Motherboard";
             case Opt::AMIGA_WARP_BOOT:          return "Warp-boot duration";
             case Opt::AMIGA_WARP_MODE:          return "Warp activation";
             case Opt::AMIGA_VSYNC:              return "VSYNC mode";
@@ -562,8 +554,7 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt>
                 
             case Opt::CPU_COPROCESSOR:          return "Coprocessor revision";
             case Opt::RTC_MODEL:                return "Chip revision";
-            case Opt::RAMSEY_REVISION:          return "Chip revision";
-            case Opt::SDMAC_REVISION:           return "Chip revision";
+            case Opt::MOBO_MODEL:               return "Motherboard model";
                 
             case Opt::MEM_CHIP_RAM:             return "Chip RAM size";
             case Opt::MEM_SLOW_RAM:             return "Slow RAM size";

@@ -60,7 +60,7 @@ RegressionTester::apply(RegressionScheme scheme)
             amiga.set(Opt::AGNUS_REVISION, (i64)AgnusRevision::OCS_OLD);
             amiga.set(Opt::DENISE_REVISION, (i64)DeniseRev::OCS);
             amiga.set(Opt::AMIGA_VIDEO_FORMAT, (i64)TV::PAL);
-            amiga.set(Opt::AMIGA_MOTHERBOARD, (i64)Motherboard::A1000);
+            amiga.set(Opt::MOBO_MODEL, (i64)MotherboardModel::A1000);
             amiga.set(Opt::MEM_CHIP_RAM, 512);
             amiga.set(Opt::MEM_SLOW_RAM, 512);
             break;
@@ -72,7 +72,7 @@ RegressionTester::apply(RegressionScheme scheme)
             amiga.set(Opt::AGNUS_REVISION, (i64)AgnusRevision::OCS);
             amiga.set(Opt::DENISE_REVISION, (i64)DeniseRev::OCS);
             amiga.set(Opt::AMIGA_VIDEO_FORMAT, (i64)TV::PAL);
-            amiga.set(Opt::AMIGA_MOTHERBOARD, (i64)Motherboard::A500);
+            amiga.set(Opt::MOBO_MODEL, (i64)MotherboardModel::A500);
             amiga.set(Opt::MEM_CHIP_RAM, 512);
             amiga.set(Opt::MEM_SLOW_RAM, 512);
             break;
@@ -84,7 +84,7 @@ RegressionTester::apply(RegressionScheme scheme)
             amiga.set(Opt::AGNUS_REVISION, (i64)AgnusRevision::ECS_1MB);
             amiga.set(Opt::DENISE_REVISION, (i64)DeniseRev::OCS);
             amiga.set(Opt::AMIGA_VIDEO_FORMAT, (i64)TV::PAL);
-            amiga.set(Opt::AMIGA_MOTHERBOARD, (i64)Motherboard::A500);
+            amiga.set(Opt::MOBO_MODEL, (i64)MotherboardModel::A500);
             amiga.set(Opt::MEM_CHIP_RAM, 512);
             amiga.set(Opt::MEM_SLOW_RAM, 512);
             break;
@@ -96,7 +96,7 @@ RegressionTester::apply(RegressionScheme scheme)
             amiga.set(Opt::AGNUS_REVISION, (i64)AgnusRevision::ECS_2MB);
             amiga.set(Opt::DENISE_REVISION, (i64)DeniseRev::ECS);
             amiga.set(Opt::AMIGA_VIDEO_FORMAT, (i64)TV::PAL);
-            amiga.set(Opt::AMIGA_MOTHERBOARD, (i64)Motherboard::A500P);
+            amiga.set(Opt::MOBO_MODEL, (i64)MotherboardModel::A500P);
             amiga.set(Opt::MEM_CHIP_RAM, 512);
             amiga.set(Opt::MEM_SLOW_RAM, 512);
             break;
@@ -108,7 +108,7 @@ RegressionTester::apply(RegressionScheme scheme)
             amiga.set(Opt::AGNUS_REVISION, (i64)AgnusRevision::AGA);
             amiga.set(Opt::DENISE_REVISION, (i64)DeniseRev::AGA);
             amiga.set(Opt::AMIGA_VIDEO_FORMAT, (i64)TV::PAL);
-            amiga.set(Opt::AMIGA_MOTHERBOARD, (i64)Motherboard::A1200);
+            amiga.set(Opt::MOBO_MODEL, (i64)MotherboardModel::A1200);
             amiga.set(Opt::MEM_CHIP_RAM, 2048);
             amiga.set(Opt::MEM_SLOW_RAM, 0);
             break;

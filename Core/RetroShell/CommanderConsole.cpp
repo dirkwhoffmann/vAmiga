@@ -46,7 +46,7 @@ Console::commanderSummary()
     // ss << "RetroShell Commander" << std::endl << std::endl;
     
     ss << "Model   Chip    Slow    Fast    Agnus   Denise  ROM" << std::endl;
-    ss << std::setw(8) << std::left << MotherboardEnum::key(Motherboard(amiga.get(Opt::AMIGA_MOTHERBOARD)));
+    ss << std::setw(8) << std::left << MotherboardModelEnum::key(MotherboardModel(amiga.get(Opt::MOBO_MODEL)));
     ss << std::setw(8) << std::left << (std::to_string(amiga.get(Opt::MEM_CHIP_RAM)) + " MB");
     ss << std::setw(8) << std::left << (std::to_string(amiga.get(Opt::MEM_SLOW_RAM)) + " MB");
     ss << std::setw(8) << std::left << (std::to_string(amiga.get(Opt::MEM_FAST_RAM)) + " MB");
@@ -77,7 +77,7 @@ Console::initCommanderCommands(RSCommand &root)
         .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
             os << "Model   Chip    Slow    Fast    Agnus   Denise  ROM" << std::endl;
-            os << std::setw(8) << std::left << MotherboardEnum::key(Motherboard(amiga.get(Opt::AMIGA_MOTHERBOARD)));
+            os << std::setw(8) << std::left << MotherboardModelEnum::key(MotherboardModel(amiga.get(Opt::MOBO_MODEL)));
             os << std::setw(8) << std::left << (std::to_string(amiga.get(Opt::MEM_CHIP_RAM)) + " MB");
             os << std::setw(8) << std::left << (std::to_string(amiga.get(Opt::MEM_SLOW_RAM)) + " MB");
             os << std::setw(8) << std::left << (std::to_string(amiga.get(Opt::MEM_FAST_RAM)) + " MB");
@@ -481,17 +481,10 @@ Console::initCommanderCommands(RSCommand &root)
 
 
     //
-    // Components (Ramsey)
+    // Components (Motherboard)
     //
 
-    cmd = registerComponent(ramsey);
-
-
-    //
-    // Components (SuperDMAC)
-    //
-
-    cmd = registerComponent(sdmac);
+    cmd = registerComponent(motherboard);
     
     
     //

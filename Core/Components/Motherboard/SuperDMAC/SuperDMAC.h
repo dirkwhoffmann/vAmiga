@@ -50,7 +50,6 @@ class SuperDMAC final : public SubComponent {
 
     Options options = {
 
-        Opt::SDMAC_REVISION
     };
 
     // Control register bits
@@ -85,9 +84,6 @@ class SuperDMAC final : public SubComponent {
     static constexpr u8 WD_ST_RESET_EAF = 0x01; // Reset completed (advanced)
     static constexpr u8 WD_ST_INVALID   = 0x40; // Invalid command
     static constexpr u8 WD_ST_TIMEOUT   = 0x42; // Selection timeout
-
-    // The current configuration
-    SuperDMACConfig config = {};
 
     // SuperDMAC registers
     u16 dawr = 0;
@@ -134,8 +130,6 @@ public:
         CLONE(wd.sasr)
         CLONE(wd.intrq)
 
-        CLONE(config)
-
         return *this;
     }
 
@@ -162,12 +156,6 @@ private:
         << wd.regs
         << wd.sasr
         << wd.intrq;
-
-        if (isResetter(worker)) return;
-
-        worker
-
-        << config.revision;
     }
 
     void operator << (SerResetter &worker) override { serialize(worker); }
@@ -196,11 +184,7 @@ private:
 
 public:
 
-    const SuperDMACConfig &getConfig() const { return config; }
     const Options &getOptions() const override { return options; }
-    i64 getOption(Opt option) const override;
-    void checkOption(Opt option, i64 value) override;
-    void setOption(Opt option, i64 value) override;
 
 
     //
@@ -209,8 +193,11 @@ public:
 
 public:
 
-    // Checks whether a SuperDMAC is installed (A3000 motherboard, only)
+    // Checks whether a SuperDMAC is installed (decided by the motherboard)
     bool isPresent() const;
+
+    // Returns the chip revision (decided by the motherboard)
+    SDMACRevision getRevision() const;
 
 private:
 

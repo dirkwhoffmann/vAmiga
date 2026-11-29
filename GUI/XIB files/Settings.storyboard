@@ -2600,110 +2600,6 @@
                                     <font key="font" metaFont="system"/>
                                 </buttonCell>
                             </button>
-                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="mou-PE-7XF">
-                                <rect key="frame" x="335" y="221" width="60" height="16"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <textFieldCell key="cell" lineBreakMode="clipping" alignment="right" title="Ramsey:" id="xwc-yo-2u3">
-                                    <font key="font" metaFont="system"/>
-                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
-                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                </textFieldCell>
-                            </textField>
-                            <popUpButton fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="jTR-sR-nKg" userLabel="System">
-                                <rect key="frame" x="398" y="214" width="156" height="25"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <popUpButtonCell key="cell" type="push" title="Ramsey-07" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" selectedItem="Hwu-SE-dwT" id="iJN-bz-V9E" userLabel="System">
-                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                    <font key="font" metaFont="message"/>
-                                    <menu key="menu" id="LYH-J1-Ysq">
-                                        <items>
-                                            <menuItem title="Ramsey-04" id="1ev-Fz-7Zf"/>
-                                            <menuItem title="Ramsey-07" state="on" tag="1" id="Hwu-SE-dwT"/>
-                                        </items>
-                                    </menu>
-                                </popUpButtonCell>
-                                <connections>
-                                    <action selector="ramseyRevAction:" target="Fvs-sb-K8m" id="v2v-Tm-Shj"/>
-                                </connections>
-                            </popUpButton>
-                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Dvt-fF-tsm">
-                                <rect key="frame" x="445" y="194" width="180" height="16"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <textFieldCell key="cell" lineBreakMode="clipping" title="Lorem Ipsum" id="Wj0-Tf-oKY">
-                                    <font key="font" usesAppearanceFont="YES"/>
-                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
-                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                </textFieldCell>
-                            </textField>
-                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ejs-be-Tn8">
-                                <rect key="frame" x="445" y="178" width="180" height="14"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" title="Lorem Ipsum" id="que-Qj-g8r">
-                                    <font key="font" metaFont="smallSystem"/>
-                                    <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
-                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                </textFieldCell>
-                            </textField>
-                            <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="zHI-R7-hIQ">
-                                <rect key="frame" x="407" y="177" width="40" height="33"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="rom_medium" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="3uH-MV-Tu4">
-                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                    <font key="font" metaFont="system"/>
-                                </buttonCell>
-                            </button>
-                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="rP9-g3-6MJ">
-                                <rect key="frame" x="334" y="146" width="60" height="16"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <textFieldCell key="cell" lineBreakMode="clipping" alignment="right" title="SCSI:" id="rNN-v0-cyO">
-                                    <font key="font" metaFont="system"/>
-                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
-                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                </textFieldCell>
-                            </textField>
-                            <popUpButton fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="RTI-0r-LIx" userLabel="System">
-                                <rect key="frame" x="397" y="139" width="156" height="25"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <popUpButtonCell key="cell" type="push" title="SDMAC-04" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" selectedItem="1Oe-AV-Gs8" id="LL7-iL-dlf" userLabel="System">
-                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                    <font key="font" metaFont="message"/>
-                                    <menu key="menu" id="mxR-Fs-n8M">
-                                        <items>
-                                            <menuItem title="SDMAC-02" id="HZT-0g-IuO"/>
-                                            <menuItem title="SDMAC-04" state="on" tag="1" id="1Oe-AV-Gs8"/>
-                                        </items>
-                                    </menu>
-                                </popUpButtonCell>
-                                <connections>
-                                    <action selector="sdmacRevAction:" target="Fvs-sb-K8m" id="P2W-1I-F8q"/>
-                                </connections>
-                            </popUpButton>
-                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="dtj-Wa-aFS">
-                                <rect key="frame" x="439" y="119" width="180" height="16"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <textFieldCell key="cell" lineBreakMode="clipping" title="Lorem Ipsum" id="Nkh-ab-KFi">
-                                    <font key="font" usesAppearanceFont="YES"/>
-                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
-                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                </textFieldCell>
-                            </textField>
-                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="n4W-PE-ANL">
-                                <rect key="frame" x="439" y="103" width="180" height="14"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" title="Lorem Ipsum" id="nxJ-Fu-oBd">
-                                    <font key="font" metaFont="smallSystem"/>
-                                    <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
-                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                </textFieldCell>
-                            </textField>
-                            <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="jDv-Fc-IgS">
-                                <rect key="frame" x="401" y="102" width="40" height="33"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="rom_medium" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="VAF-BW-leJ">
-                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                    <font key="font" metaFont="system"/>
-                                </buttonCell>
-                            </button>
                             <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="k0g-Gv-Xe2">
                                 <rect key="frame" x="24" y="299" width="200" height="17"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
@@ -2743,20 +2639,10 @@
                         <outlet property="machineType" destination="wOW-z9-ocw" id="utk-Vk-yFp"/>
                         <outlet property="motherboard" destination="p7a-iK-byc" id="Wnu-b5-gbs"/>
                         <outlet property="presetPopup" destination="q7f-oT-loi" id="6yM-Kv-POr"/>
-                        <outlet property="ramseyIcon" destination="zHI-R7-hIQ" id="OuR-Ql-5kM"/>
-                        <outlet property="ramseyInfo1" destination="Dvt-fF-tsm" id="cWm-u2-n6I"/>
-                        <outlet property="ramseyInfo2" destination="ejs-be-Tn8" id="d5X-kS-GOl"/>
-                        <outlet property="ramseyLabel" destination="mou-PE-7XF" id="cWf-SI-ppb"/>
-                        <outlet property="ramseyRevision" destination="jTR-sR-nKg" id="3iy-eo-a3B"/>
                         <outlet property="rtcIcon" destination="7xc-HP-4Ri" id="RL0-Em-pqa"/>
                         <outlet property="rtcInfo1" destination="Vzx-lr-m0E" id="jmo-df-iM3"/>
                         <outlet property="rtcInfo2" destination="uSO-5S-ftR" id="KsJ-OP-wic"/>
                         <outlet property="rtcRevision" destination="lyw-Dz-Y4p" id="nsd-eK-xhj"/>
-                        <outlet property="sdmacIcon" destination="jDv-Fc-IgS" id="ooA-Hf-hA6"/>
-                        <outlet property="sdmacInfo1" destination="dtj-Wa-aFS" id="3Mm-N2-DcM"/>
-                        <outlet property="sdmacInfo2" destination="n4W-PE-ANL" id="b93-82-xM7"/>
-                        <outlet property="sdmacLabel" destination="rP9-g3-6MJ" id="uNg-Jm-I4M"/>
-                        <outlet property="sdmacRevision" destination="RTI-0r-LIx" id="hWY-QG-31h"/>
                     </connections>
                 </viewController>
                 <customObject id="leA-G2-lrm" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>

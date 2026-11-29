@@ -182,7 +182,7 @@ class MyDocument: NSDocument {
         
         var dictionary: [String: Any] = [:]
         
-        let board = Motherboard(rawValue: emu.get(.AMIGA_MOTHERBOARD))
+        let board = MotherboardModel(rawValue: emu.get(.MOBO_MODEL))
         let agnusRev = AgnusRevision(rawValue: emu.get(.AGNUS_REVISION))
         let deniseRev = DeniseRevision(rawValue: emu.get(.DENISE_REVISION))
         let agnusType = agnusRev == .OCS || agnusRev == .OCS_OLD ? "OCS" : "ECS"

@@ -220,6 +220,7 @@ Headless::reportSize()
     printf("             Paula : %zu bytes\n", sizeof(Paula));
     printf("       PixelEngine : %zu bytes\n", sizeof(PixelEngine));
     printf("     RemoteManager : %zu bytes\n", sizeof(RemoteManager));
+    printf("       Motherboard : %zu bytes\n", sizeof(Motherboard));
     printf("            Ramsey : %zu bytes\n", sizeof(Ramsey));
     printf("         SuperDMAC : %zu bytes\n", sizeof(SuperDMAC));
     printf("     IDEController : %zu bytes\n", sizeof(IDEController));
@@ -301,15 +302,6 @@ Headless::smokeTestScript[] = {
     "amiga defaults",
     "amiga set VIDEO_FORMAT PAL",
     "amiga set VIDEO_FORMAT NTSC",
-    "amiga set MOTHERBOARD A500",
-    "amiga set MOTHERBOARD A500P",
-    "amiga set MOTHERBOARD A600",
-    "amiga set MOTHERBOARD A1000",
-    "amiga set MOTHERBOARD A2000A",
-    "amiga set MOTHERBOARD A2000B",
-    "amiga set MOTHERBOARD A1200",
-    "amiga set MOTHERBOARD A3000",
-    "amiga set MOTHERBOARD A4000",
     "amiga set WARP_BOOT 0",
     "amiga set WARP_BOOT 10",
     "amiga set WARP_MODE ALWAYS",
@@ -508,13 +500,16 @@ Headless::smokeTestScript[] = {
     "rtc set MODEL OKI",
     "rtc set MODEL RICOH",
 
-    "ramsey",
-    "ramsey set REVISION REV04",
-    "ramsey set REVISION REV07",
-
-    "sdmac",
-    "sdmac set REVISION REV02",
-    "sdmac set REVISION REV04",
+    "motherboard",
+    "motherboard set MODEL A500",
+    "motherboard set MODEL A500P",
+    "motherboard set MODEL A600",
+    "motherboard set MODEL A1000",
+    "motherboard set MODEL A2000A",
+    "motherboard set MODEL A2000B",
+    "motherboard set MODEL A1200",
+    "motherboard set MODEL A3000",
+    "motherboard set MODEL A4000",
 
     "keyboard",
     "keyboard set ACCURACY 0",
@@ -741,6 +736,9 @@ Headless::smokeTestScript[] = {
     "",
     "? sdmac",
     "? ide",
+
+    "",
+    "? motherboard",
 
     "",
     "? zorro",

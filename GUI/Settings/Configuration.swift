@@ -69,20 +69,12 @@ class Configuration {
         set { emu?.setAsync(.CIA_REVISION, value: newValue) }
     }
     var motherboard: Int {
-        get { return emu?.get(.AMIGA_MOTHERBOARD) ?? 0 }
-        set { emu?.setAsync(.AMIGA_MOTHERBOARD, value: newValue) }
+        get { return emu?.get(.MOBO_MODEL) ?? 0 }
+        set { emu?.setAsync(.MOBO_MODEL, value: newValue) }
     }
     var rtClock: Int {
         get { return emu?.get(.RTC_MODEL) ?? 0 }
         set { emu?.setAsync(.RTC_MODEL, value: newValue) }
-    }
-    var ramseyRev: Int {
-        get { return emu?.get(.RAMSEY_REVISION) ?? 0 }
-        set { emu?.setAsync(.RAMSEY_REVISION, value: newValue) }
-    }
-    var sdmacRev: Int {
-        get { return emu?.get(.SDMAC_REVISION) ?? 0 }
-        set { emu?.setAsync(.SDMAC_REVISION, value: newValue) }
     }
     var filterType: Int {
         get { return emu?.get(.AUD_FILTER_TYPE) ?? 0 }
@@ -723,7 +715,7 @@ class Configuration {
             agnusRev = AgnusRevision.ECS_1MB.rawValue
             deniseRev = DeniseRevision.OCS.rawValue
             rtClock = RTCRevision.NONE.rawValue
-            motherboard = Motherboard.A500.rawValue
+            motherboard = MotherboardModel.A500.rawValue
             hd0Connected = false
 
         case 1:
@@ -732,7 +724,7 @@ class Configuration {
             agnusRev = AgnusRevision.OCS_OLD.rawValue
             deniseRev = DeniseRevision.OCS.rawValue
             rtClock = RTCRevision.NONE.rawValue
-            motherboard = Motherboard.A1000.rawValue
+            motherboard = MotherboardModel.A1000.rawValue
             hd0Connected = false
             
         case 2:
@@ -741,7 +733,7 @@ class Configuration {
             agnusRev = AgnusRevision.ECS_2MB.rawValue
             deniseRev = DeniseRevision.OCS.rawValue
             rtClock = RTCRevision.OKI.rawValue
-            motherboard = Motherboard.A2000B.rawValue
+            motherboard = MotherboardModel.A2000B.rawValue
             hd0Connected = true
             
         case 3:
@@ -750,7 +742,7 @@ class Configuration {
             agnusRev = AgnusRevision.ECS_2MB.rawValue
             deniseRev = DeniseRevision.ECS.rawValue
             rtClock = RTCRevision.OKI.rawValue
-            motherboard = Motherboard.A500P.rawValue
+            motherboard = MotherboardModel.A500P.rawValue
             hd0Connected = false
 
         default:

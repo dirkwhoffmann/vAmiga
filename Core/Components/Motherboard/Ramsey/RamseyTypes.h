@@ -50,16 +50,4 @@ struct RamseyRevisionEnum : utl::Reflectable<RamseyRevisionEnum, RamseyRevision>
     }
 };
 
-
-//
-// Structures
-//
-
-/// Configuration options of the Ramsey memory controller.
-typedef struct
-{
-    RamseyRevision revision;                ///< Chip revision
-}
-RamseyConfig;
-
 }

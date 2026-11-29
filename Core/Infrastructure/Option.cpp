@@ -32,7 +32,6 @@ OptionParser::create(Opt opt, i64 arg)
         case Opt::HOST_FRAMEBUF_HEIGHT:     return numParser(" pixels");
 
         case Opt::AMIGA_VIDEO_FORMAT:       return enumParser.template operator()<TVEnum,TV>();
-        case Opt::AMIGA_MOTHERBOARD:        return enumParser.template operator()<MotherboardEnum,Motherboard>();
         case Opt::AMIGA_WARP_MODE:          return enumParser.template operator()<WarpEnum,Warp>();
         case Opt::AMIGA_WARP_BOOT:          return numParser(" sec");
         case Opt::AMIGA_VSYNC:              return boolParser();
@@ -131,9 +130,7 @@ OptionParser::create(Opt opt, i64 arg)
 
         case Opt::RTC_MODEL:                return enumParser.template operator()<RTCRevisionEnum,RTCRevision>();
 
-        case Opt::RAMSEY_REVISION:          return enumParser.template operator()<RamseyRevisionEnum,RamseyRevision>();
-
-        case Opt::SDMAC_REVISION:           return enumParser.template operator()<SDMACRevisionEnum,SDMACRevision>();
+        case Opt::MOBO_MODEL:               return enumParser.template operator()<MotherboardModelEnum,MotherboardModel>();
 
         case Opt::MEM_CHIP_RAM:             return numParser();
         case Opt::MEM_SLOW_RAM:             return numParser();

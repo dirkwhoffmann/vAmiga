@@ -50,16 +50,4 @@ struct SDMACRevisionEnum : utl::Reflectable<SDMACRevisionEnum, SDMACRevision>
     }
 };
 
-
-//
-// Structures
-//
-
-/// Configuration options of the SuperDMAC.
-typedef struct
-{
-    SDMACRevision revision;                 ///< Chip revision
-}
-SuperDMACConfig;
-
 }

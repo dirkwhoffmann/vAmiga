@@ -45,6 +45,7 @@ enum class Class : long
     LogicAnalyzer,
     Memory,
     MemoryDebugger,
+    Motherboard,
     OSDebugger,
     Paula,
     PixelEngine,

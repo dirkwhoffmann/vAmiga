@@ -21,10 +21,8 @@
 #include "Denise.h"
 #include "Memory.h"
 #include "Paula.h"
-#include "Ramsey.h"
+#include "Motherboard.h"
 #include "RTC.h"
-#include "SuperDMAC.h"
-#include "IDEController.h"
 
 // Ports
 #include "AudioPort.h"
@@ -80,7 +78,6 @@ class Amiga final : public CoreComponent {
     Options options = {
 
         Opt::AMIGA_VIDEO_FORMAT,
-        Opt::AMIGA_MOTHERBOARD,
         Opt::AMIGA_WARP_BOOT,
         Opt::AMIGA_WARP_MODE,
         Opt::AMIGA_VSYNC,
@@ -116,9 +113,7 @@ public:
     Denise denise = Denise(*this);
     Paula paula = Paula(*this);
     RTC rtc = RTC(*this);
-    Ramsey ramsey = Ramsey(*this);
-    SuperDMAC sdmac = SuperDMAC(*this);
-    IDEController ide = IDEController(*this);
+    Motherboard motherboard = Motherboard(*this);
 
     // Ports
     AudioPort audioPort = AudioPort(*this);
@@ -246,9 +241,7 @@ public:
         CLONE(audioPort)
         CLONE(videoPort)
         CLONE(rtc)
-        CLONE(ramsey)
-        CLONE(sdmac)
-        CLONE(ide)
+        CLONE(motherboard)
         CLONE(denise)
         CLONE(paula)
         CLONE(zorro)
@@ -300,7 +293,6 @@ public:
         worker
 
         << config.type
-        << config.motherboard
         << config.warpMode
         << config.warpBoot
         << config.vsync

@@ -63,9 +63,7 @@ Amiga::Amiga(class Emulator& ref, isize id) : CoreComponent(ref, id)
         &audioPort,
         &videoPort,
         &rtc,
-        &ramsey,
-        &sdmac,
-        &ide,
+        &motherboard,
         &denise,
         &paula,
         &zorro,
@@ -211,7 +209,6 @@ Amiga::getOption(Opt option) const
     switch (option) {
             
         case Opt::AMIGA_VIDEO_FORMAT:    return (i64)config.type;
-        case Opt::AMIGA_MOTHERBOARD:     return (i64)config.motherboard;
         case Opt::AMIGA_WARP_BOOT:       return (i64)config.warpBoot;
         case Opt::AMIGA_WARP_MODE:       return (i64)config.warpMode;
         case Opt::AMIGA_VSYNC:           return (i64)config.vsync;
@@ -235,16 +232,6 @@ Amiga::checkOption(Opt opt, i64 value)
             }
             return;
 
-        case Opt::AMIGA_MOTHERBOARD:
-
-            if (!isPoweredOff()) {
-                throw CoreError(CoreError::OPT_LOCKED);
-            }
-            if (!MotherboardEnum::isValid(value)) {
-                throw CoreError(CoreError::OPT_INV_ARG, MotherboardEnum::keyList());
-            }
-            return;
-            
         case Opt::AMIGA_WARP_BOOT:
             
             return;
@@ -294,12 +281,6 @@ Amiga::setOption(Opt option, i64 value)
             }
             return;
 
-        case Opt::AMIGA_MOTHERBOARD:
-
-            config.motherboard = Motherboard(value);
-            mem.updateMemSrcTables();
-            return;
-            
         case Opt::AMIGA_WARP_BOOT:
             
             config.warpBoot = isize(value);
@@ -749,9 +730,7 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::AMIGA_VIDEO_FORMAT,  (i64)TV::PAL },
                 { Opt::CIA_REVISION,        (i64)CIARev::MOS_8520_DIP },
                 { Opt::RTC_MODEL,           (i64)RTCRevision::NONE },
-                { Opt::RAMSEY_REVISION,     (i64)RamseyRevision::REV07 },
-                { Opt::SDMAC_REVISION,      (i64)SDMACRevision::REV04 },
-                { Opt::AMIGA_MOTHERBOARD,   (i64)Motherboard::A500 },
+                { Opt::MOBO_MODEL,          (i64)MotherboardModel::A500 },
                 { Opt::MEM_CHIP_RAM,        512 },
                 { Opt::MEM_SLOW_RAM,        512 },
                 { Opt::MEM_FAST_RAM,        0 },
@@ -772,9 +751,7 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::AMIGA_VIDEO_FORMAT,  (i64)TV::PAL },
                 { Opt::CIA_REVISION,        (i64)CIARev::MOS_8520_DIP },
                 { Opt::RTC_MODEL,           (i64)RTCRevision::NONE },
-                { Opt::RAMSEY_REVISION,     (i64)RamseyRevision::REV07 },
-                { Opt::SDMAC_REVISION,      (i64)SDMACRevision::REV04 },
-                { Opt::AMIGA_MOTHERBOARD,   (i64)Motherboard::A1000 },
+                { Opt::MOBO_MODEL,          (i64)MotherboardModel::A1000 },
                 { Opt::MEM_CHIP_RAM,        512 },
                 { Opt::MEM_SLOW_RAM,        512 },
                 { Opt::MEM_FAST_RAM,        0 },
@@ -795,9 +772,7 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::AMIGA_VIDEO_FORMAT,  (i64)TV::PAL },
                 { Opt::CIA_REVISION,        (i64)CIARev::MOS_8520_DIP },
                 { Opt::RTC_MODEL,           (i64)RTCRevision::OKI },
-                { Opt::RAMSEY_REVISION,     (i64)RamseyRevision::REV07 },
-                { Opt::SDMAC_REVISION,      (i64)SDMACRevision::REV04 },
-                { Opt::AMIGA_MOTHERBOARD,   (i64)Motherboard::A2000B },
+                { Opt::MOBO_MODEL,          (i64)MotherboardModel::A2000B },
                 { Opt::MEM_CHIP_RAM,        512 },
                 { Opt::MEM_SLOW_RAM,        512 },
                 { Opt::MEM_FAST_RAM,        0 },
@@ -818,9 +793,7 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::AMIGA_VIDEO_FORMAT,  (i64)TV::PAL },
                 { Opt::CIA_REVISION,        (i64)CIARev::MOS_8520_DIP },
                 { Opt::RTC_MODEL,           (i64)RTCRevision::OKI },
-                { Opt::RAMSEY_REVISION,     (i64)RamseyRevision::REV07 },
-                { Opt::SDMAC_REVISION,      (i64)SDMACRevision::REV04 },
-                { Opt::AMIGA_MOTHERBOARD,   (i64)Motherboard::A500P },
+                { Opt::MOBO_MODEL,          (i64)MotherboardModel::A500P },
                 { Opt::MEM_CHIP_RAM,        1024 },
                 { Opt::MEM_SLOW_RAM,        0 },
                 { Opt::MEM_FAST_RAM,        0 },
@@ -841,9 +814,7 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::AMIGA_VIDEO_FORMAT,  (i64)TV::PAL },
                 { Opt::CIA_REVISION,        (i64)CIARev::MOS_8520_PLCC },
                 { Opt::RTC_MODEL,           (i64)RTCRevision::NONE },
-                { Opt::RAMSEY_REVISION,     (i64)RamseyRevision::REV07 },
-                { Opt::SDMAC_REVISION,      (i64)SDMACRevision::REV04 },
-                { Opt::AMIGA_MOTHERBOARD,   (i64)Motherboard::A600 },
+                { Opt::MOBO_MODEL,          (i64)MotherboardModel::A600 },
                 { Opt::MEM_CHIP_RAM,        1024 },
                 { Opt::MEM_SLOW_RAM,        0 },
                 { Opt::MEM_FAST_RAM,        0 },
@@ -864,9 +835,7 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::AMIGA_VIDEO_FORMAT,  (i64)TV::PAL },
                 { Opt::CIA_REVISION,        (i64)CIARev::MOS_8520_PLCC },
                 { Opt::RTC_MODEL,           (i64)RTCRevision::NONE },
-                { Opt::RAMSEY_REVISION,     (i64)RamseyRevision::REV07 },
-                { Opt::SDMAC_REVISION,      (i64)SDMACRevision::REV04 },
-                { Opt::AMIGA_MOTHERBOARD,   (i64)Motherboard::A1200 },
+                { Opt::MOBO_MODEL,          (i64)MotherboardModel::A1200 },
                 { Opt::MEM_CHIP_RAM,        2048 },
                 { Opt::MEM_SLOW_RAM,        0 },
                 { Opt::MEM_FAST_RAM,        0 },
@@ -887,9 +856,7 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::AMIGA_VIDEO_FORMAT,  (i64)TV::PAL },
                 { Opt::CIA_REVISION,        (i64)CIARev::MOS_8520_DIP },
                 { Opt::RTC_MODEL,           (i64)RTCRevision::RICOH },
-                { Opt::RAMSEY_REVISION,     (i64)RamseyRevision::REV04 },
-                { Opt::SDMAC_REVISION,      (i64)SDMACRevision::REV04 },
-                { Opt::AMIGA_MOTHERBOARD,   (i64)Motherboard::A3000 },
+                { Opt::MOBO_MODEL,          (i64)MotherboardModel::A3000 },
                 { Opt::MEM_CHIP_RAM,        1024 },
                 { Opt::MEM_SLOW_RAM,        0 },
                 { Opt::MEM_FAST_RAM,        0 },
@@ -910,9 +877,7 @@ Amiga::presetOptions(ModelPreset model)
                 { Opt::AMIGA_VIDEO_FORMAT,  (i64)TV::PAL },
                 { Opt::CIA_REVISION,        (i64)CIARev::MOS_8520_DIP },
                 { Opt::RTC_MODEL,           (i64)RTCRevision::RICOH },
-                { Opt::RAMSEY_REVISION,     (i64)RamseyRevision::REV07 },
-                { Opt::SDMAC_REVISION,      (i64)SDMACRevision::REV04 },
-                { Opt::AMIGA_MOTHERBOARD,   (i64)Motherboard::A4000 },
+                { Opt::MOBO_MODEL,          (i64)MotherboardModel::A4000 },
                 { Opt::MEM_CHIP_RAM,        2048 },
                 { Opt::MEM_SLOW_RAM,        0 },
                 { Opt::MEM_FAST_RAM,        0 },

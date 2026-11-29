@@ -131,7 +131,7 @@ public:
 
 public:
 
-    // Checks whether the IDE controller is installed (A4000 motherboard)
+    // Checks whether the IDE controller is installed (decided by the motherboard)
     bool isPresent() const;
 
 private:

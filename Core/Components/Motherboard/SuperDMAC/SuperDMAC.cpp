@@ -14,66 +14,15 @@
 
 namespace vamiga {
 
-i64
-SuperDMAC::getOption(Opt option) const
-{
-    switch (option) {
-
-        case Opt::SDMAC_REVISION:  return (long)config.revision;
-
-        default:
-            fatalError;
-    }
-}
-
-void
-SuperDMAC::checkOption(Opt option, i64 value)
-{
-    switch (option) {
-
-        case Opt::SDMAC_REVISION:
-
-            if (!isPoweredOff()) {
-                throw CoreError(CoreError::OPT_LOCKED);
-            }
-            if (!SDMACRevisionEnum::isValid(value)) {
-                throw CoreError(CoreError::OPT_INV_ARG, SDMACRevisionEnum::keyList());
-            }
-            return;
-
-        default:
-            throw CoreError(CoreError::OPT_UNSUPPORTED);
-    }
-}
-
-void
-SuperDMAC::setOption(Opt option, i64 value)
-{
-    switch (option) {
-
-        case Opt::SDMAC_REVISION:
-
-            config.revision = (SDMACRevision)value;
-            mem.updateMemSrcTables();
-            return;
-
-        default:
-            fatalError;
-    }
-}
-
 void
 SuperDMAC::_dump(Category category, std::ostream &os) const
 {
     using namespace utl;
 
-    if (category == Category::Config) {
-
-        dumpConfig(os);
-    }
-
     if (category == Category::State || category == Category::Registers) {
 
+        os << tab("Revision");
+        os << SDMACRevisionEnum::help(getRevision()) << std::endl;
         os << tab("DAWR");
         os << hex(dawr) << std::endl;
         os << tab("WTC");
@@ -107,7 +56,13 @@ SuperDMAC::_dump(Category category, std::ostream &os) const
 bool
 SuperDMAC::isPresent() const
 {
-    return amiga.getConfig().motherboard == Motherboard::A3000;
+    return motherboard.hasSdmac();
+}
+
+SDMACRevision
+SuperDMAC::getRevision() const
+{
+    return motherboard.sdmacRevision();
 }
 
 u16
