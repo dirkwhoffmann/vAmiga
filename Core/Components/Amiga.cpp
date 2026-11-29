@@ -65,6 +65,7 @@ Amiga::Amiga(class Emulator& ref, isize id) : CoreComponent(ref, id)
         &rtc,
         &ramsey,
         &sdmac,
+        &ide,
         &denise,
         &paula,
         &zorro,

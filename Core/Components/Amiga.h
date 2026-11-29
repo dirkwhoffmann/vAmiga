@@ -24,6 +24,7 @@
 #include "Ramsey.h"
 #include "RTC.h"
 #include "SuperDMAC.h"
+#include "IDEController.h"
 
 // Ports
 #include "AudioPort.h"
@@ -117,6 +118,7 @@ public:
     RTC rtc = RTC(*this);
     Ramsey ramsey = Ramsey(*this);
     SuperDMAC sdmac = SuperDMAC(*this);
+    IDEController ide = IDEController(*this);
 
     // Ports
     AudioPort audioPort = AudioPort(*this);
@@ -246,6 +248,7 @@ public:
         CLONE(rtc)
         CLONE(ramsey)
         CLONE(sdmac)
+        CLONE(ide)
         CLONE(denise)
         CLONE(paula)
         CLONE(zorro)

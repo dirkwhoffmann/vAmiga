@@ -222,6 +222,7 @@ Headless::reportSize()
     printf("     RemoteManager : %zu bytes\n", sizeof(RemoteManager));
     printf("            Ramsey : %zu bytes\n", sizeof(Ramsey));
     printf("         SuperDMAC : %zu bytes\n", sizeof(SuperDMAC));
+    printf("     IDEController : %zu bytes\n", sizeof(IDEController));
     printf("               RTC : %zu bytes\n", sizeof(RTC));
     printf("        RetroShell : %zu bytes\n", sizeof(RetroShell));
     printf("           Sampler : %zu bytes\n", sizeof(Sampler));
@@ -741,6 +742,7 @@ Headless::smokeTestScript[] = {
 
     "",
     "? sdmac",
+    "? ide",
 
     "",
     "? zorro",

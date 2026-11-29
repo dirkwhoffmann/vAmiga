@@ -59,6 +59,7 @@ rpcShell(ref.rpcShell),
 rtc(ref.rtc),
 serialPort(ref.serialPort),
 sdmac(ref.sdmac),
+ide(ref.ide),
 uart(ref.paula.uart),
 videoPort(ref.videoPort),
 zorro(ref.zorro)

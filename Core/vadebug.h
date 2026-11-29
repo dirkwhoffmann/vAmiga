@@ -177,6 +177,9 @@ using utl::isize;
     /* SCSI controller */                                                     \
     E(LOG_SDM,            LOG_OFF,  "SuperDMAC")                              \
                                                                               \
+    /* IDE controller */                                                      \
+    E(LOG_IDE,            LOG_OFF,  "IDE controller")                         \
+                                                                              \
     /* Keyboard */                                                            \
     E(LOG_KBD,            LOG_OFF,  "Keyboard")                               \
     E(LOG_KEY,            LOG_OFF,  "Keyboard key events")                    \

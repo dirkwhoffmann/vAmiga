@@ -61,6 +61,7 @@ public:
     class RTC &rtc;
     class SerialPort &serialPort;
     class SuperDMAC &sdmac;
+    class IDEController &ide;
     class UART &uart;
     class VideoPort &videoPort;
     class ZorroManager &zorro;

@@ -86,6 +86,7 @@ extension BankTableView: NSTableViewDataSource {
             case .ZOR3:          return "Zorro III device"
             case .RAMSEY:        return "Ramsey"
             case .SDMAC:         return "SCSI Controller"
+            case .IDE:           return "IDE Controller"
             default:             fatalError()
             }
 

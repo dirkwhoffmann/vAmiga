@@ -41,6 +41,7 @@ enum class Class : long
     XRay,
     HdController,
     Host,
+    IDEController,
     LogicAnalyzer,
     Memory,
     MemoryDebugger,
