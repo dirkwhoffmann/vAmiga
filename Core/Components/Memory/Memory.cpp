@@ -903,10 +903,10 @@ Memory::getHiMemSrc(u32 addr) const
     // Motherboard RAM (managed by Ramsey)
     if (addr < MOBO_RAM_END && addr >= MOBO_RAM_STRT && ramsey.isPresent()) return MemSrc::MOBO;
 
-    // Zorro III expansion space
-    if (addr >= 0x10000000 && addr <= 0x7FFFFFFF) return MemSrc::ZOR3;
+    // Zorro III boards
+    if (zorro.zorro3Device(addr)) return MemSrc::ZOR3;
 
-    // Zorro III auto config space
+    // Zorro III auto config space (unused, see ZorroManager)
     if (addr >= 0xFF000000 && addr <= 0xFF00FFFF) return MemSrc::ZOR3_AUTOCONF;
 
     return MemSrc::NONE;
@@ -1340,6 +1340,34 @@ template<> u16
 Memory::spypeek16 <Accessor::CPU, MemSrc::MOBO> (u32 addr) const
 {
     return READ_MOBO_16(addr);
+}
+
+template<> u8
+Memory::peek8 <Accessor::CPU, MemSrc::ZOR3> (u32 addr)
+{
+    dataBus = u16(zorro.peek8(addr));
+    return u8(dataBus);
+}
+
+template<> u16
+Memory::peek16 <Accessor::CPU, MemSrc::ZOR3> (u32 addr)
+{
+    dataBus = zorro.peek16(addr);
+    return dataBus;
+}
+
+template<> u32
+Memory::peek32 <Accessor::CPU, MemSrc::ZOR3> (u32 addr)
+{
+    auto result = zorro.peek32(addr);
+    dataBus = LO_WORD(result);
+    return result;
+}
+
+template<> u16
+Memory::spypeek16 <Accessor::CPU, MemSrc::ZOR3> (u32 addr) const
+{
+    return zorro.spypeek16(addr);
 }
 
 template<> u8
@@ -1858,9 +1886,10 @@ Memory::spypeek8 <Accessor::AGNUS> (u32 addr) const
 u8
 Memory::dsack(u32 addr) const
 {
-    // Beyond the 24-bit space, only Motherboard RAM has a 32 bit port yet
+    // Beyond the 24-bit space, Motherboard RAM and Zorro III boards have a 32 bit port
     if (unlikely(addr >> 24)) {
-        return getHiMemSrc(addr) == MemSrc::MOBO ? moira::DSACK_32 : moira::DSACK_16;
+        auto src = getHiMemSrc(addr);
+        return src == MemSrc::MOBO || src == MemSrc::ZOR3 ? moira::DSACK_32 : moira::DSACK_16;
     }
 
     // Only the A1200, the A3000, and the A4000 have a 32 bit data bus
@@ -1913,6 +1942,10 @@ Memory::ciin(u32 addr) const
 
             return false;
 
+        case MemSrc::ZOR3:
+
+            return !zorro.zorro3Device(addr)->cacheable();
+
         default:
 
             return true;
@@ -1959,9 +1992,8 @@ Memory::peekHi8(u32 addr)
     switch (getHiMemSrc(addr)) {
 
         case MemSrc::MOBO:              return peek8 <Accessor::CPU, MemSrc::MOBO> (addr);
+        case MemSrc::ZOR3:              return peek8 <Accessor::CPU, MemSrc::ZOR3> (addr);
 
-        case MemSrc::ZOR3_AUTOCONF:     // Not emulated yet
-        case MemSrc::ZOR3:              // Not emulated yet
         default:
             return peek8 <Accessor::CPU, MemSrc::NONE> (addr);
     }
@@ -1973,9 +2005,8 @@ Memory::peekHi16(u32 addr)
     switch (getHiMemSrc(addr)) {
 
         case MemSrc::MOBO:              return peek16 <Accessor::CPU, MemSrc::MOBO> (addr);
+        case MemSrc::ZOR3:              return peek16 <Accessor::CPU, MemSrc::ZOR3> (addr);
 
-        case MemSrc::ZOR3_AUTOCONF:     // Not emulated yet
-        case MemSrc::ZOR3:              // Not emulated yet
         default:
             return peek16 <Accessor::CPU, MemSrc::NONE> (addr);
     }
@@ -1987,6 +2018,7 @@ Memory::peekHi32(u32 addr)
     switch (getHiMemSrc(addr)) {
 
         case MemSrc::MOBO:              return peek32 <Accessor::CPU, MemSrc::MOBO> (addr);
+        case MemSrc::ZOR3:              return peek32 <Accessor::CPU, MemSrc::ZOR3> (addr);
 
         default:
 
@@ -2003,9 +2035,8 @@ Memory::spypeekHi16(u32 addr) const
     switch (getHiMemSrc(addr)) {
 
         case MemSrc::MOBO:              return spypeek16 <Accessor::CPU, MemSrc::MOBO> (addr);
+        case MemSrc::ZOR3:              return spypeek16 <Accessor::CPU, MemSrc::ZOR3> (addr);
 
-        case MemSrc::ZOR3_AUTOCONF:     // Not emulated yet
-        case MemSrc::ZOR3:              // Not emulated yet
         default:
             return spypeek16 <Accessor::CPU, MemSrc::NONE> (addr);
     }
@@ -2184,6 +2215,27 @@ Memory::poke32 <Accessor::CPU, MemSrc::MOBO> (u32 addr, u32 value)
 }
 
 template <> void
+Memory::poke8 <Accessor::CPU, MemSrc::ZOR3> (u32 addr, u8 value)
+{
+    dataBus = value;
+    zorro.poke8(addr, value);
+}
+
+template <> void
+Memory::poke16 <Accessor::CPU, MemSrc::ZOR3> (u32 addr, u16 value)
+{
+    dataBus = value;
+    zorro.poke16(addr, value);
+}
+
+template <> void
+Memory::poke32 <Accessor::CPU, MemSrc::ZOR3> (u32 addr, u32 value)
+{
+    dataBus = LO_WORD(value);
+    zorro.poke32(addr, value);
+}
+
+template <> void
 Memory::poke8 <Accessor::CPU, MemSrc::CIA> (u32 addr, u8 value)
 {
     ASSERT_CIA_ADDR(addr);
@@ -2278,8 +2330,7 @@ Memory::poke16 <Accessor::CPU, MemSrc::ZOR2_AUTOCONF> (u32 addr, u16 value)
     ASSERT_AUTO_ADDR(addr);
     
     dataBus = value;
-    zorro.pokeACF(addr, HI_BYTE(value));
-    zorro.pokeACF(addr + 1, LO_BYTE(value));
+    zorro.pokeACF16(addr, value);
 }
 
 template <> void
@@ -2502,9 +2553,8 @@ Memory::pokeHi8(u32 addr, u8 value)
     switch (getHiMemSrc(addr)) {
 
         case MemSrc::MOBO:              poke8 <Accessor::CPU, MemSrc::MOBO> (addr, value); return;
+        case MemSrc::ZOR3:              poke8 <Accessor::CPU, MemSrc::ZOR3> (addr, value); return;
 
-        case MemSrc::ZOR3_AUTOCONF:     // Not emulated yet
-        case MemSrc::ZOR3:              // Not emulated yet
         default:
             poke8 <Accessor::CPU, MemSrc::NONE> (addr, value);
     }
@@ -2516,6 +2566,7 @@ Memory::pokeHi32(u32 addr, u32 value)
     switch (getHiMemSrc(addr)) {
 
         case MemSrc::MOBO:              poke32 <Accessor::CPU, MemSrc::MOBO> (addr, value); return;
+        case MemSrc::ZOR3:              poke32 <Accessor::CPU, MemSrc::ZOR3> (addr, value); return;
 
         default:
 
@@ -2531,9 +2582,8 @@ Memory::pokeHi16(u32 addr, u16 value)
     switch (getHiMemSrc(addr)) {
 
         case MemSrc::MOBO:              poke16 <Accessor::CPU, MemSrc::MOBO> (addr, value); return;
+        case MemSrc::ZOR3:              poke16 <Accessor::CPU, MemSrc::ZOR3> (addr, value); return;
 
-        case MemSrc::ZOR3_AUTOCONF:     // Not emulated yet
-        case MemSrc::ZOR3:              // Not emulated yet
         default:
             poke16 <Accessor::CPU, MemSrc::NONE> (addr, value);
     }

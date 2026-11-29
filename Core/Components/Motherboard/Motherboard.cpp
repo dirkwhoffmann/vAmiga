@@ -95,6 +95,8 @@ Motherboard::_dump(Category category, std::ostream &os) const
         os << (hasSdmac() ? SDMACRevisionEnum::help(sdmacRevision()) : "-") << std::endl;
         os << tab("IDE controller");
         os << (hasIde() ? "Yes" : "-") << std::endl;
+        os << tab("Zorro III");
+        os << (hasZorro3() ? "Yes" : "-") << std::endl;
     }
 }
 
@@ -120,6 +122,12 @@ bool
 Motherboard::hasIde() const
 {
     return config.model == MotherboardModel::A4000;
+}
+
+bool
+Motherboard::hasZorro3() const
+{
+    return config.model == MotherboardModel::A3000 || config.model == MotherboardModel::A4000;
 }
 
 RamseyRevision

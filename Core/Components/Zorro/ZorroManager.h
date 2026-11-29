@@ -93,19 +93,25 @@ public:
     // Reads a value from Zorro board space
     u8 peek8(u32 addr);
     u16 peek16(u32 addr);
+    u32 peek32(u32 addr);
     u8 spypeek8(u32 addr) const;
     u16 spypeek16(u32 addr) const;
 
     // Writes a value into Zorro board space
     void poke8(u32 addr, u8 value);
     void poke16(u32 addr, u16 value);
+    void poke32(u32 addr, u32 value);
 
     // Read a byte from autoconfig space
     u8 peekACF(u32 addr) const;
     u8 spypeekACF(u32 addr) const { return peekACF(addr); }
     
-    // Write a byte into autoconfig space
+    // Write a byte or a word into autoconfig space
     void pokeACF(u32 addr, u8 value);
+    void pokeACF16(u32 addr, u16 value);
+
+    // Returns the active Zorro III board an address belongs to (if any)
+    ZorroBoard *zorro3Device(u32 addr) const;
     
     // Asks all boards to update the memory map
     void updateMemSrcTables();
@@ -114,6 +120,9 @@ private:
     
     // Returns the mapped in device for a given address
     ZorroBoard *mappedInDevice(u32 addr) const;
+
+    // Returns the board that currently answers in autoconfig space (if any)
+    ZorroBoard *configuringDevice() const;
 };
 
 }

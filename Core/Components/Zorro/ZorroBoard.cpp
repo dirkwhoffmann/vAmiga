@@ -10,6 +10,7 @@
 #include "vaconfig.h"
 #include "ZorroBoard.h"
 #include "Memory.h"
+#include "Motherboard.h"
 #include "utl/io.h"
 
 namespace vamiga {
@@ -48,7 +49,9 @@ ZorroBoard::_dump(Category category, std::ostream &os) const
         os << BoardStateEnum::key(state) << std::endl;
         
         os << tab("Mapped at");
-        if (first == last) {
+        if (zorro3()) {
+            os << hex(baseAddr) << " - " << hex(u32(baseAddr + pages() * KB(64) - 1)) << std::endl;
+        } else if (first == last) {
             os << hex(first) << std::endl;
         } else {
             os << hex(first) << " - " << hex(last) << std::endl;
@@ -63,6 +66,24 @@ ZorroBoard::getDescriptorByte(isize offset) const
 
     auto sizeBits = [&]() {
         
+        // Zorro III boards above 8 MB use the extended size codes (16 MB << code)
+        if (extendedSize()) {
+
+            switch (pages()) {
+
+                case 0x0100: return (u8)0b000;
+                case 0x0200: return (u8)0b001;
+                case 0x0400: return (u8)0b010;
+                case 0x0800: return (u8)0b011;
+                case 0x1000: return (u8)0b100;
+                case 0x2000: return (u8)0b101;
+                case 0x4000: return (u8)0b110;
+
+                default:
+                    fatalError;
+            }
+        }
+
         switch (pages()) {
                 
             case 0x01: return (u8)0b001;
@@ -83,7 +104,7 @@ ZorroBoard::getDescriptorByte(isize offset) const
             
         case 0x0: return type() | sizeBits();
         case 0x1: return product();
-        case 0x2: return flags();
+        case 0x2: return flags() | (zorro3() ? ERFF_ZORRO_III : 0) | (extendedSize() ? ERFF_EXTENDED : 0);
         case 0x3: return 0;
         case 0x4: return BYTE1(manufacturer());
         case 0x5: return BYTE0(manufacturer());
@@ -122,10 +143,45 @@ ZorroBoard::peekACF8(u32 addr) const
     return result;
 }
 
+bool
+ZorroBoard::supported() const
+{
+    return !zorro3() || motherboard.hasZorro3();
+}
+
+bool
+ZorroBoard::extendedSize() const
+{
+    return zorro3() && pages() > 0x80;
+}
+
+void
+ZorroBoard::assignZorro3Base(u32 addr)
+{
+    baseAddr = addr;
+
+    // Activate the board
+    state = BoardState::ACTIVE;
+
+    // Update the memory map
+    mem.updateMemSrcTables();
+
+    logmsg(LOG_ACF, "Device mapped to $%08x\n", baseAddr);
+}
+
 void
 ZorroBoard::pokeACF8(u32 addr, u8 value)
 {
     logmsg(LOG_ACF, "pokeACF8(%06x,%02x)\n", addr, value);
+
+    /* Zorro III boards are configured in Zorro II space, too. They receive
+     * A31 - A16 of their base address at $44. A byte write provides A31 - A24.
+     */
+    if (zorro3()) {
+
+        if ((addr & 0xFFFF) == 0x44) assignZorro3Base(u32(value) << 24);
+        return;
+    }
     
     switch (addr & 0xFFFF) {
 
@@ -149,8 +205,24 @@ ZorroBoard::pokeACF8(u32 addr, u8 value)
     }
 }
 
+void
+ZorroBoard::pokeACF16(u32 addr, u16 value)
+{
+    logmsg(LOG_ACF, "pokeACF16(%06x,%04x)\n", addr, value);
+
+    // Kickstart writes the base address of a Zorro III board as a word
+    if (zorro3() && (addr & 0xFFFF) == 0x44) {
+
+        assignZorro3Base(u32(value) << 16);
+        return;
+    }
+
+    pokeACF8(addr, HI_BYTE(value));
+    if (state == BoardState::AUTOCONF) pokeACF8(addr + 1, LO_BYTE(value));
+}
+
 bool
-ZorroBoard::mappedIn(u32 addr)
+ZorroBoard::mappedIn(u32 addr) const
 {
     isize page = addr / 0x10000;
     

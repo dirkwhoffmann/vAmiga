@@ -22,10 +22,10 @@ namespace vamiga {
  * The selected model decides which of these chips are present and which
  * revision they have:
  *
- *     Model   Fat Gary   Ramsey      SuperDMAC   IDE controller
- *     --------------------------------------------------------
- *     A3000   yes        Ramsey-04   SDMAC-04    -
- *     A4000   yes (1)    Ramsey-07   -           yes
+ *     Model   Fat Gary   Ramsey      SuperDMAC   IDE controller   Zorro III
+ *     --------------------------------------------------------------------
+ *     A3000   yes        Ramsey-04   SDMAC-04    -                yes
+ *     A4000   yes (1)    Ramsey-07   -           yes              yes
  *
  *     (1) Following UAE, the A4000 provides the registers of Fat Gary.
  *
@@ -137,11 +137,12 @@ public:
     // Returns the motherboard model
     MotherboardModel getModel() const { return config.model; }
 
-    // Checks which model specific chips are installed
+    // Checks which model specific chips and buses are present
     bool hasFatGary() const;
     bool hasRamsey() const;
     bool hasSdmac() const;
     bool hasIde() const;
+    bool hasZorro3() const;
 
     // Returns the revisions of the installed chips
     RamseyRevision ramseyRevision() const;

@@ -84,6 +84,15 @@ public:
     virtual string vendorName() const = 0;
     virtual string productName() const = 0;
     virtual string revisionName() const = 0;
+
+    // Checks whether this is a Zorro III board (derived from the type field)
+    bool zorro3() const { return (type() & 0xC0) == ERT_ZORROIII; }
+
+    // Checks whether the motherboard provides the bus this board requires
+    bool supported() const;
+
+    // Checks whether the CPU may cache the board's address space (CIIN)
+    virtual bool cacheable() const { return false; }
     
     
     //
@@ -95,9 +104,16 @@ private:
     u8 peekACF8(u32 addr) const;
     u8 spypeekACF8(u32 addr) const { return peekACF8(addr); }
     void pokeACF8(u32 addr, u8 value);
+    void pokeACF16(u32 addr, u16 value);
 
     // Reads a single byte from configuration space
     u8 getDescriptorByte(isize offset) const;
+
+    // Checks whether the size is encoded with the extended Zorro III codes
+    bool extendedSize() const;
+
+    // Assigns the base address of a Zorro III board and activates it
+    void assignZorro3Base(u32 addr);
 
     
     //
@@ -112,6 +128,10 @@ private:
     virtual u16 spypeek16(u32 addr) const { fatalError; }
     virtual void poke8(u32 addr, u8 value) { fatalError; }
     virtual void poke16(u32 addr, u16 value) { fatalError; }
+
+    // Zorro III boards have a 32 bit port (the default splits the access)
+    virtual u32 peek32(u32 addr) { u32 hi = peek16(addr); u32 lo = peek16(addr + 2); return hi << 16 | lo; }
+    virtual void poke32(u32 addr, u32 value) { poke16(addr, HI_WORD(value)); poke16(addr + 2, LO_WORD(value)); }
 
 
     //
@@ -128,7 +148,7 @@ public:
     isize lastPage() const { return firstPage() + pages() - 1; }
     
     // Checks if the specified address belongs to this device
-    bool mappedIn(u32 addr);
+    bool mappedIn(u32 addr) const;
     
     
     //

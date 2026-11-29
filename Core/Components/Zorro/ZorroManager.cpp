@@ -41,8 +41,8 @@ ZorroManager::getBoard(isize i) const
     // Return nullptr if there is no device
     if (usize(i) >= slotCount || !slots[i]) return nullptr;
     
-    // Only return the device if it is plugged in
-    return slots[i]->pluggedIn() ? slots[i] : nullptr;
+    // Only return the device if it is plugged in and the bus is present
+    return slots[i]->pluggedIn() && slots[i]->supported() ? slots[i] : nullptr;
 }
 
 u8
@@ -55,6 +55,12 @@ u16
 ZorroManager::peek16(u32 addr)
 {
     return mappedInDevice(addr)->peek16(addr);
+}
+
+u32
+ZorroManager::peek32(u32 addr)
+{
+    return mappedInDevice(addr)->peek32(addr);
 }
 
 u8
@@ -81,30 +87,76 @@ ZorroManager::poke16(u32 addr, u16 value)
     return mappedInDevice(addr)->poke16(addr, value);
 }
 
-u8
-ZorroManager::peekACF(u32 addr) const
+void
+ZorroManager::poke32(u32 addr, u32 value)
+{
+    return mappedInDevice(addr)->poke32(addr, value);
+}
+
+/* Autoconfig
+ *
+ * The boards form a chain. The first board that has not been configured yet
+ * answers in autoconfig space. Zorro II and Zorro III boards share the chain
+ * and both answer at $E80000. The Zorro III specification provides a separate
+ * configuration space at $FF000000, but Kickstart doesn't use it (as observed
+ * by UAE). A Zorro III board only takes part if the motherboard provides a
+ * Zorro III bus.
+ */
+
+ZorroBoard *
+ZorroManager::configuringDevice() const
 {
     for (isize i = 0; slots[i]; i++) {
 
-        if (slots[i]->state == BoardState::AUTOCONF) {
-            
-            return slots[i]->peekACF8(addr);
+        if (slots[i]->state == BoardState::AUTOCONF && slots[i]->supported()) {
+
+            return slots[i];
         }
     }
-    return 0xFF;
+    return nullptr;
+}
+
+u8
+ZorroManager::peekACF(u32 addr) const
+{
+    auto board = configuringDevice();
+    return board ? board->peekACF8(addr) : 0xFF;
 }
 
 void
 ZorroManager::pokeACF(u32 addr, u8 value)
 {
+    if (auto board = configuringDevice()) board->pokeACF8(addr, value);
+}
+
+void
+ZorroManager::pokeACF16(u32 addr, u16 value)
+{
+    // Zorro III boards receive their base address as a word
+    if (auto board = configuringDevice(); board && board->zorro3()) {
+
+        board->pokeACF16(addr, value);
+        return;
+    }
+
+    // Zorro II boards see two byte writes
+    pokeACF(addr, HI_BYTE(value));
+    pokeACF(addr + 1, LO_BYTE(value));
+}
+
+ZorroBoard *
+ZorroManager::zorro3Device(u32 addr) const
+{
     for (isize i = 0; slots[i]; i++) {
 
-        if (slots[i]->state == BoardState::AUTOCONF) {
-            
-            slots[i]->pokeACF8(addr, value);
-            return;
+        auto board = slots[i];
+
+        if (board->zorro3() && board->state == BoardState::ACTIVE && board->mappedIn(addr)) {
+
+            return board;
         }
     }
+    return nullptr;
 }
 
 void
