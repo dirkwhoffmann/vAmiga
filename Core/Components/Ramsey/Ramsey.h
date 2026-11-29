@@ -134,8 +134,8 @@ public:
 
 public:
 
-    // Checks whether a Ramsey chip is installed
-    bool isPresent() const { return config.revision != RamseyRevision::NONE; }
+    // Checks whether Ramsey is installed (A3000 and A4000 motherboards, only)
+    bool isPresent() const;
 
     // Returns the value of the revision register
     u8 revisionId() const;

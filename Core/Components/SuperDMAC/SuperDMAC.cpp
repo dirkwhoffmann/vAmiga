@@ -104,6 +104,14 @@ SuperDMAC::_dump(Category category, std::ostream &os) const
     }
 }
 
+bool
+SuperDMAC::isPresent() const
+{
+    if (config.revision == SDMACRevision::NONE) return false;
+
+    return amiga.getConfig().motherboard == Motherboard::A3000;
+}
+
 u16
 SuperDMAC::istrValue() const
 {

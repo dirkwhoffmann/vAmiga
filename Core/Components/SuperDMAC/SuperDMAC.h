@@ -209,8 +209,8 @@ public:
 
 public:
 
-    // Checks whether a SuperDMAC is installed
-    bool isPresent() const { return config.revision != SDMACRevision::NONE; }
+    // Checks whether a SuperDMAC is installed (A3000 motherboard, only)
+    bool isPresent() const;
 
 private:
 
