@@ -85,6 +85,7 @@ extension Inspector {
             case .MOBO_REGS:     color = MemColors.cust
             case .SDMAC:         color = MemColors.cust
             case .IDE:           color = MemColors.cust
+            case .GAYLE:         color = MemColors.cust
             default:             fatalError()
             }
             let ciBgColor = CIColor(color: MemColors.unmapped)!

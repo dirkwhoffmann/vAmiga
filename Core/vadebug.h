@@ -174,6 +174,7 @@ using utl::isize;
     /* Memory controller */                                                   \
     E(LOG_RMY,            LOG_OFF,  "Ramsey")                                 \
     E(LOG_GRY,            LOG_OFF,  "Fat Gary")                               \
+    E(LOG_GAY,            LOG_OFF,  "Gayle")                                  \
                                                                               \
     /* SCSI controller */                                                     \
     E(LOG_SDM,            LOG_OFF,  "SuperDMAC")                              \

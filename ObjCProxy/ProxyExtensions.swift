@@ -213,6 +213,7 @@ extension MemProxy {
         case .ZOR3:                     return "ZORRO"
         case .MOBO_REGS:                return "MBREG"
         case .SDMAC:                    return "SDMAC"
+        case .GAYLE:                    return "GAYLE"
         default:                        return nil
         }
     }

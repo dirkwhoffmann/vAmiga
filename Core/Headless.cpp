@@ -222,6 +222,7 @@ Headless::reportSize()
     printf("     RemoteManager : %zu bytes\n", sizeof(RemoteManager));
     printf("       Motherboard : %zu bytes\n", sizeof(Motherboard));
     printf("           FatGary : %zu bytes\n", sizeof(FatGary));
+    printf("             Gayle : %zu bytes\n", sizeof(Gayle));
     printf("            Ramsey : %zu bytes\n", sizeof(Ramsey));
     printf("         SuperDMAC : %zu bytes\n", sizeof(SuperDMAC));
     printf("     IDEController : %zu bytes\n", sizeof(IDEController));
@@ -743,6 +744,7 @@ Headless::smokeTestScript[] = {
 
     "",
     "? fatgary",
+    "? gayle",
 
     "",
     "? motherboard",

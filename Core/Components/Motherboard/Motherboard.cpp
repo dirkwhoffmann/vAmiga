@@ -19,6 +19,7 @@ Motherboard::Motherboard(Amiga& ref) : SubComponent(ref)
     subComponents = std::vector<CoreComponent *> {
 
         &fatGary,
+        &gayle,
         &ramsey,
         &sdmac,
         &ide
@@ -95,6 +96,8 @@ Motherboard::_dump(Category category, std::ostream &os) const
         os << (hasSdmac() ? SDMACRevisionEnum::help(sdmacRevision()) : "-") << std::endl;
         os << tab("IDE controller");
         os << (hasIde() ? "Yes" : "-") << std::endl;
+        os << tab("Gayle");
+        os << (hasGayle() ? "Yes" : "-") << std::endl;
         os << tab("Zorro III");
         os << (hasZorro3() ? "Yes" : "-") << std::endl;
     }
@@ -125,6 +128,12 @@ Motherboard::hasIde() const
 }
 
 bool
+Motherboard::hasGayle() const
+{
+    return config.model == MotherboardModel::A600 || config.model == MotherboardModel::A1200;
+}
+
+bool
 Motherboard::hasZorro3() const
 {
     return config.model == MotherboardModel::A3000 || config.model == MotherboardModel::A4000;
@@ -143,8 +152,19 @@ Motherboard::sdmacRevision() const
 }
 
 u8
+Motherboard::peek8(u32 addr)
+{
+    // Reading the Gayle ID has a side effect
+    if (hasGayle()) return gayle.peekId8(addr);
+
+    return spypeek8(addr);
+}
+
+u8
 Motherboard::spypeek8(u32 addr) const
 {
+    if (hasGayle()) return gayle.spypeekId8(addr);
+
     // Byte 3 of each group of four belongs to Ramsey, the others to Fat Gary
     if ((addr & 3) == 3) {
         return hasRamsey() ? ramsey.spypeek8(addr) : 0xFF;
@@ -156,6 +176,9 @@ Motherboard::spypeek8(u32 addr) const
 void
 Motherboard::poke8(u32 addr, u8 value)
 {
+    // Gayle restarts its ID sequence on any write
+    if (hasGayle()) { gayle.pokeId8(addr, value); return; }
+
     // The registers are mapped into the lower half of the bank
     if ((addr & 0xFFFF) >= 0x8000) return;
 

@@ -87,6 +87,7 @@ extension BankTableView: NSTableViewDataSource {
             case .MOBO_REGS:     return "Motherboard Registers"
             case .SDMAC:         return "SCSI Controller"
             case .IDE:           return "IDE Controller"
+            case .GAYLE:         return "Gayle"
             default:             fatalError()
             }
 

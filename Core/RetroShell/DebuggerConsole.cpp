@@ -901,6 +901,17 @@ Console::initDebuggerCommands(RSCommand &root)
 
     root.add({
 
+        .tokens = { "r", "gayle" },
+        .chelp  = { "Gate array" },
+
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            dump(os, gayle, Category::Registers);
+        }
+    });
+
+    root.add({
+
         .tokens = { "r", "ide" },
         .chelp  = { "IDE controller" },
 
@@ -1187,6 +1198,17 @@ Console::initDebuggerCommands(RSCommand &root)
         .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
             dump(os, fatGary, Category::State);
+        }
+    });
+
+    root.add({
+
+        .tokens = { "?", "gayle" },
+        .ghelp  = { "Gate array" },
+        .chelp  = { "Inspect the internal state" },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            dump(os, gayle, Category::State);
         }
     });
 

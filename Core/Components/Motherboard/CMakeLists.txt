@@ -7,6 +7,7 @@ Motherboard.cpp
 )
 
 add_subdirectory(FatGary)
+add_subdirectory(Gayle)
 add_subdirectory(IDEController)
 add_subdirectory(Ramsey)
 add_subdirectory(SuperDMAC)

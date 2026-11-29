@@ -1025,8 +1025,11 @@ Memory::updateCpuMemSrcTable()
     sdmac.isPresent() ? MemSrc::SDMAC :
     ide.isPresent() ? MemSrc::IDE : MemSrc::NONE;
 
-    // Custom chip set or motherboard registers (Fat Gary, Ramsey)
-    if (motherboard.hasFatGary() || motherboard.hasRamsey()) {
+    // Gayle registers (IDE and card slot)
+    if (gayle.isPresent()) cpuMemSrc[0xDA] = MemSrc::GAYLE;
+
+    // Custom chip set or motherboard registers (Fat Gary, Ramsey, or Gayle)
+    if (motherboard.hasFatGary() || motherboard.hasRamsey() || motherboard.hasGayle()) {
         cpuMemSrc[0xDE] = MemSrc::MOBO_REGS;
     } else {
         cpuMemSrc[0xDE] = board == MotherboardModel::A1200 ? MemSrc::NONE : MemSrc::CUSTOM;
@@ -1649,6 +1652,26 @@ Memory::spypeek16 <Accessor::CPU, MemSrc::IDE> (u32 addr) const
 }
 
 template<> u8
+Memory::peek8 <Accessor::CPU, MemSrc::GAYLE> (u32 addr)
+{
+    dataBus = u16(gayle.peek8(addr));
+    return u8(dataBus);
+}
+
+template<> u16
+Memory::peek16 <Accessor::CPU, MemSrc::GAYLE> (u32 addr)
+{
+    dataBus = gayle.peek16(addr);
+    return dataBus;
+}
+
+template<> u16
+Memory::spypeek16 <Accessor::CPU, MemSrc::GAYLE> (u32 addr) const
+{
+    return gayle.spypeek16(addr);
+}
+
+template<> u8
 Memory::peek8 <Accessor::CPU, MemSrc::ROM> (u32 addr)
 {
     ASSERT_ROM_ADDR(addr);
@@ -1764,6 +1787,7 @@ Memory::peek8 <Accessor::CPU> (u32 addr)
         case MemSrc::MOBO_REGS:     return peek8 <Accessor::CPU, MemSrc::MOBO_REGS>(addr);
         case MemSrc::SDMAC:         return peek8 <Accessor::CPU, MemSrc::SDMAC>    (addr);
         case MemSrc::IDE:           return peek8 <Accessor::CPU, MemSrc::IDE>      (addr);
+        case MemSrc::GAYLE:         return peek8 <Accessor::CPU, MemSrc::GAYLE>    (addr);
 
         default:
             fatalError;
@@ -1796,6 +1820,7 @@ Memory::peek16 <Accessor::CPU> (u32 addr)
         case MemSrc::MOBO_REGS:     return peek16 <Accessor::CPU, MemSrc::MOBO_REGS>(addr);
         case MemSrc::SDMAC:         return peek16 <Accessor::CPU, MemSrc::SDMAC>    (addr);
         case MemSrc::IDE:           return peek16 <Accessor::CPU, MemSrc::IDE>      (addr);
+        case MemSrc::GAYLE:         return peek16 <Accessor::CPU, MemSrc::GAYLE>    (addr);
 
         default:
             fatalError;
@@ -1828,6 +1853,7 @@ Memory::spypeek16 <Accessor::CPU> (u32 addr) const
         case MemSrc::MOBO_REGS:     return spypeek16 <Accessor::CPU, MemSrc::MOBO_REGS>(addr);
         case MemSrc::SDMAC:         return spypeek16 <Accessor::CPU, MemSrc::SDMAC>    (addr);
         case MemSrc::IDE:           return spypeek16 <Accessor::CPU, MemSrc::IDE>      (addr);
+        case MemSrc::GAYLE:         return spypeek16 <Accessor::CPU, MemSrc::GAYLE>    (addr);
 
         default:
             fatalError;
@@ -2474,6 +2500,20 @@ Memory::poke16 <Accessor::CPU, MemSrc::IDE> (u32 addr, u16 value)
 }
 
 template <> void
+Memory::poke8 <Accessor::CPU, MemSrc::GAYLE> (u32 addr, u8 value)
+{
+    dataBus = value;
+    gayle.poke8(addr, value);
+}
+
+template <> void
+Memory::poke16 <Accessor::CPU, MemSrc::GAYLE> (u32 addr, u16 value)
+{
+    dataBus = value;
+    gayle.poke16(addr, value);
+}
+
+template <> void
 Memory::poke8 <Accessor::CPU, MemSrc::ROM> (u32 addr, u8 value)
 {
     ASSERT_ROM_ADDR(addr);
@@ -2565,6 +2605,7 @@ Memory::poke8 <Accessor::CPU> (u32 addr, u8 value)
         case MemSrc::MOBO_REGS:     poke8 <Accessor::CPU, MemSrc::MOBO_REGS>(addr, value); return;
         case MemSrc::SDMAC:         poke8 <Accessor::CPU, MemSrc::SDMAC>    (addr, value); return;
         case MemSrc::IDE:           poke8 <Accessor::CPU, MemSrc::IDE>      (addr, value); return;
+        case MemSrc::GAYLE:         poke8 <Accessor::CPU, MemSrc::GAYLE>    (addr, value); return;
 
         default:
             fatalError;
@@ -2597,6 +2638,7 @@ Memory::poke16 <Accessor::CPU> (u32 addr, u16 value)
         case MemSrc::MOBO_REGS:     poke16 <Accessor::CPU, MemSrc::MOBO_REGS>(addr, value); return;
         case MemSrc::SDMAC:         poke16 <Accessor::CPU, MemSrc::SDMAC>    (addr, value); return;
         case MemSrc::IDE:           poke16 <Accessor::CPU, MemSrc::IDE>      (addr, value); return;
+        case MemSrc::GAYLE:         poke16 <Accessor::CPU, MemSrc::GAYLE>    (addr, value); return;
 
         default:
             fatalError;

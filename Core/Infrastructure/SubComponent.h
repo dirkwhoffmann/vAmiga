@@ -62,6 +62,7 @@ public:
     class RTC &rtc;
     class SerialPort &serialPort;
     class FatGary &fatGary;
+    class Gayle &gayle;
     class SuperDMAC &sdmac;
     class IDEController &ide;
     class UART &uart;

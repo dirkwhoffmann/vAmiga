@@ -39,6 +39,7 @@ enum class Class : long
     DiskController,
     Emulator,
     FatGary,
+    Gayle,
     XRay,
     HdController,
     Host,
