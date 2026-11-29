@@ -559,6 +559,13 @@ CPU::_didReset(bool hard)
     }
 }
 
+void
+CPU::applyModel()
+{
+    setCPModel(moira::CPModel(config.copro));
+    setModel(moira::CPUModel(config.revision), moira::CPUModel(config.dasmRevision));
+}
+
 CPUInfo
 CPU::cacheInfo() const
 {
@@ -766,14 +773,12 @@ CPU::_trackOff()
 void
 CPU::_didLoad()
 {
-    auto cpuModel = (moira::CPUModel)config.revision;
-    auto dasmModel = (moira::CPUModel)config.dasmRevision;
-
-    // Rectify the CPU type
-    setModel(cpuModel, dasmModel);
+    // Rectify the CPU and coprocessor type
+    applyModel();
 
     // Derive the cache state from the restored CACR
     iCache.refresh();
+    dCache.refresh();
 
     /* Because we don't save breakpoints and watchpoints in a snapshot, the
      * CPU flags for checking breakpoints and watchpoints can be in a corrupt

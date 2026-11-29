@@ -18,6 +18,7 @@ Motherboard::Motherboard(Amiga& ref) : SubComponent(ref)
 {
     subComponents = std::vector<CoreComponent *> {
 
+        &fatGary,
         &ramsey,
         &sdmac,
         &ide
@@ -86,6 +87,8 @@ Motherboard::_dump(Category category, std::ostream &os) const
 
         os << tab("Model");
         os << MotherboardModelEnum::help(config.model) << std::endl;
+        os << tab("Fat Gary");
+        os << (hasFatGary() ? "Yes" : "-") << std::endl;
         os << tab("Ramsey");
         os << (hasRamsey() ? RamseyRevisionEnum::help(ramseyRevision()) : "-") << std::endl;
         os << tab("SuperDMAC");
@@ -93,6 +96,12 @@ Motherboard::_dump(Category category, std::ostream &os) const
         os << tab("IDE controller");
         os << (hasIde() ? "Yes" : "-") << std::endl;
     }
+}
+
+bool
+Motherboard::hasFatGary() const
+{
+    return config.model == MotherboardModel::A3000 || config.model == MotherboardModel::A4000;
 }
 
 bool
@@ -123,6 +132,30 @@ SDMACRevision
 Motherboard::sdmacRevision() const
 {
     return SDMACRevision::REV04;
+}
+
+u8
+Motherboard::spypeek8(u32 addr) const
+{
+    // Byte 3 of each group of four belongs to Ramsey, the others to Fat Gary
+    if ((addr & 3) == 3) {
+        return hasRamsey() ? ramsey.spypeek8(addr) : 0xFF;
+    } else {
+        return hasFatGary() ? fatGary.spypeek8(addr) : 0x7F;
+    }
+}
+
+void
+Motherboard::poke8(u32 addr, u8 value)
+{
+    // The registers are mapped into the lower half of the bank
+    if ((addr & 0xFFFF) >= 0x8000) return;
+
+    if ((addr & 3) == 3) {
+        if (hasRamsey()) ramsey.poke8(addr, value);
+    } else {
+        if (hasFatGary()) fatGary.poke8(addr, value);
+    }
 }
 
 }

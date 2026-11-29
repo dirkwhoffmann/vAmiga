@@ -21,6 +21,11 @@ namespace vamiga {
  *     $DE0003 : Control register
  *     $DE0043 : Revision register
  *
+ * Like UAE, the registers are mirrored: Byte 3 of each group of four selects
+ * the control register if address bits 6 and 7 are 00, and the revision
+ * register if they are 01. All other locations read as $FF. Bytes 0 to 2
+ * belong to Fat Gary (see Motherboard).
+ *
  * Bits of the control register:
  *
  *     0 : Page mode enable

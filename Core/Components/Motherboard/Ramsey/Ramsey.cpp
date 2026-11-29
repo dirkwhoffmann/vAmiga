@@ -69,13 +69,14 @@ Ramsey::revisionId() const
 u8
 Ramsey::spypeek8(u32 addr) const
 {
-    switch (addr & 0xFFFF) {
+    // The registers are mirrored throughout the bank (Motherboard selects byte 3)
+    switch ((addr >> 6) & 3) {
 
-        case 0x0003: return control;
-        case 0x0043: return revisionId();
+        case 0: return control;
+        case 1: return revisionId();
 
         default:
-            return 0;
+            return 0xFF;
     }
 }
 
@@ -84,13 +85,8 @@ Ramsey::poke8(u32 addr, u8 value)
 {
     logmsg(LOG_RMY, "poke8(%x, %02x)\n", addr, value);
 
-    switch (addr & 0xFFFF) {
-
-        case 0x0003: control = value; break;
-
-        default:
-            break;
-    }
+    // The registers are mirrored throughout the bank (Motherboard selects byte 3)
+    if (((addr >> 6) & 3) == 0) control = value;
 }
 
 }

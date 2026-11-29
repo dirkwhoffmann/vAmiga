@@ -38,6 +38,7 @@ enum class Class : long
     DeniseDebugger,
     DiskController,
     Emulator,
+    FatGary,
     XRay,
     HdController,
     Host,

@@ -982,9 +982,9 @@ Memory::updateCpuMemSrcTable()
     sdmac.isPresent() ? MemSrc::SDMAC :
     ide.isPresent() ? MemSrc::IDE : MemSrc::NONE;
 
-    // Custom chip set or Ramsey registers
-    if (ramsey.isPresent()) {
-        cpuMemSrc[0xDE] = MemSrc::RAMSEY;
+    // Custom chip set or motherboard registers (Fat Gary, Ramsey)
+    if (motherboard.hasFatGary() || motherboard.hasRamsey()) {
+        cpuMemSrc[0xDE] = MemSrc::MOBO_REGS;
     } else {
         cpuMemSrc[0xDE] = board == MotherboardModel::A1200 ? MemSrc::NONE : MemSrc::CUSTOM;
     }
@@ -1496,23 +1496,23 @@ Memory::spypeek16 <Accessor::CPU, MemSrc::ZOR2> (u32 addr) const
 }
 
 template<> u8
-Memory::peek8 <Accessor::CPU, MemSrc::RAMSEY> (u32 addr)
+Memory::peek8 <Accessor::CPU, MemSrc::MOBO_REGS> (u32 addr)
 {
-    dataBus = u16(ramsey.peek8(addr));
+    dataBus = u16(motherboard.peek8(addr));
     return u8(dataBus);
 }
 
 template<> u16
-Memory::peek16 <Accessor::CPU, MemSrc::RAMSEY> (u32 addr)
+Memory::peek16 <Accessor::CPU, MemSrc::MOBO_REGS> (u32 addr)
 {
-    dataBus = HI_LO(ramsey.peek8(addr), ramsey.peek8(addr + 1));
+    dataBus = HI_LO(motherboard.peek8(addr), motherboard.peek8(addr + 1));
     return dataBus;
 }
 
 template<> u16
-Memory::spypeek16 <Accessor::CPU, MemSrc::RAMSEY> (u32 addr) const
+Memory::spypeek16 <Accessor::CPU, MemSrc::MOBO_REGS> (u32 addr) const
 {
-    return HI_LO(ramsey.spypeek8(addr), ramsey.spypeek8(addr + 1));
+    return HI_LO(motherboard.spypeek8(addr), motherboard.spypeek8(addr + 1));
 }
 
 template<> u8
@@ -1668,7 +1668,7 @@ Memory::peek8 <Accessor::CPU> (u32 addr)
         case MemSrc::ROM_MIRROR:    return peek8 <Accessor::CPU, MemSrc::ROM>      (addr);
         case MemSrc::WOM:           return peek8 <Accessor::CPU, MemSrc::WOM>      (addr);
         case MemSrc::EXT:           return peek8 <Accessor::CPU, MemSrc::EXT>      (addr);
-        case MemSrc::RAMSEY:        return peek8 <Accessor::CPU, MemSrc::RAMSEY>   (addr);
+        case MemSrc::MOBO_REGS:     return peek8 <Accessor::CPU, MemSrc::MOBO_REGS>(addr);
         case MemSrc::SDMAC:         return peek8 <Accessor::CPU, MemSrc::SDMAC>    (addr);
         case MemSrc::IDE:           return peek8 <Accessor::CPU, MemSrc::IDE>      (addr);
 
@@ -1700,7 +1700,7 @@ Memory::peek16 <Accessor::CPU> (u32 addr)
         case MemSrc::ROM_MIRROR:    return peek16 <Accessor::CPU, MemSrc::ROM>      (addr);
         case MemSrc::WOM:           return peek16 <Accessor::CPU, MemSrc::WOM>      (addr);
         case MemSrc::EXT:           return peek16 <Accessor::CPU, MemSrc::EXT>      (addr);
-        case MemSrc::RAMSEY:        return peek16 <Accessor::CPU, MemSrc::RAMSEY>   (addr);
+        case MemSrc::MOBO_REGS:     return peek16 <Accessor::CPU, MemSrc::MOBO_REGS>(addr);
         case MemSrc::SDMAC:         return peek16 <Accessor::CPU, MemSrc::SDMAC>    (addr);
         case MemSrc::IDE:           return peek16 <Accessor::CPU, MemSrc::IDE>      (addr);
 
@@ -1732,7 +1732,7 @@ Memory::spypeek16 <Accessor::CPU> (u32 addr) const
         case MemSrc::ROM_MIRROR:    return spypeek16 <Accessor::CPU, MemSrc::ROM>      (addr);
         case MemSrc::WOM:           return spypeek16 <Accessor::CPU, MemSrc::WOM>      (addr);
         case MemSrc::EXT:           return spypeek16 <Accessor::CPU, MemSrc::EXT>      (addr);
-        case MemSrc::RAMSEY:        return spypeek16 <Accessor::CPU, MemSrc::RAMSEY>   (addr);
+        case MemSrc::MOBO_REGS:     return spypeek16 <Accessor::CPU, MemSrc::MOBO_REGS>(addr);
         case MemSrc::SDMAC:         return spypeek16 <Accessor::CPU, MemSrc::SDMAC>    (addr);
         case MemSrc::IDE:           return spypeek16 <Accessor::CPU, MemSrc::IDE>      (addr);
 
@@ -2267,18 +2267,18 @@ Memory::poke16 <Accessor::CPU, MemSrc::ZOR2> (u32 addr, u16 value)
 }
 
 template <> void
-Memory::poke8 <Accessor::CPU, MemSrc::RAMSEY> (u32 addr, u8 value)
+Memory::poke8 <Accessor::CPU, MemSrc::MOBO_REGS> (u32 addr, u8 value)
 {
     dataBus = value;
-    ramsey.poke8(addr, value);
+    motherboard.poke8(addr, value);
 }
 
 template <> void
-Memory::poke16 <Accessor::CPU, MemSrc::RAMSEY> (u32 addr, u16 value)
+Memory::poke16 <Accessor::CPU, MemSrc::MOBO_REGS> (u32 addr, u16 value)
 {
     dataBus = value;
-    ramsey.poke8(addr, HI_BYTE(value));
-    ramsey.poke8(addr + 1, LO_BYTE(value));
+    motherboard.poke8(addr, HI_BYTE(value));
+    motherboard.poke8(addr + 1, LO_BYTE(value));
 }
 
 template <> void
@@ -2398,7 +2398,7 @@ Memory::poke8 <Accessor::CPU> (u32 addr, u8 value)
         case MemSrc::ROM_MIRROR:    poke8 <Accessor::CPU, MemSrc::ROM>      (addr, value); return;
         case MemSrc::WOM:           poke8 <Accessor::CPU, MemSrc::WOM>      (addr, value); return;
         case MemSrc::EXT:           poke8 <Accessor::CPU, MemSrc::EXT>      (addr, value); return;
-        case MemSrc::RAMSEY:        poke8 <Accessor::CPU, MemSrc::RAMSEY>   (addr, value); return;
+        case MemSrc::MOBO_REGS:     poke8 <Accessor::CPU, MemSrc::MOBO_REGS>(addr, value); return;
         case MemSrc::SDMAC:         poke8 <Accessor::CPU, MemSrc::SDMAC>    (addr, value); return;
         case MemSrc::IDE:           poke8 <Accessor::CPU, MemSrc::IDE>      (addr, value); return;
 
@@ -2430,7 +2430,7 @@ Memory::poke16 <Accessor::CPU> (u32 addr, u16 value)
         case MemSrc::ROM_MIRROR:    poke16 <Accessor::CPU, MemSrc::ROM>      (addr, value); return;
         case MemSrc::WOM:           poke16 <Accessor::CPU, MemSrc::WOM>      (addr, value); return;
         case MemSrc::EXT:           poke16 <Accessor::CPU, MemSrc::EXT>      (addr, value); return;
-        case MemSrc::RAMSEY:        poke16 <Accessor::CPU, MemSrc::RAMSEY>   (addr, value); return;
+        case MemSrc::MOBO_REGS:     poke16 <Accessor::CPU, MemSrc::MOBO_REGS>(addr, value); return;
         case MemSrc::SDMAC:         poke16 <Accessor::CPU, MemSrc::SDMAC>    (addr, value); return;
         case MemSrc::IDE:           poke16 <Accessor::CPU, MemSrc::IDE>      (addr, value); return;
 

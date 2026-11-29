@@ -124,17 +124,21 @@ public:
         CLONE(writeBuffer)
         CLONE(flags)
 
+        CLONE(restart)
+        CLONE(dataCycle)
+
         CLONE(config)
 
-        if (cpuModel != other.cpuModel) {
+        // Switch the model first (switching resets the caches)
+        applyModel();
 
-            setModel((moira::CPUModel)other.config.revision,
-                     (moira::CPUModel)other.config.dasmRevision);
-        }
-
-        // Instruction cache (setModel() resets it if the model changes)
+        // Caches, MMU, and FPU
         iCache.copyContents(other.iCache);
+        dCache.copyContents(other.dCache);
         iCache.refresh();
+        dCache.refresh();
+        mmu.copyState(other.mmu);
+        CLONE(fpu)
 
         return *this;
     }
@@ -151,6 +155,22 @@ private:
     {
         if (isSoftResetter(worker)) return;
 
+        if (!isResetter(worker)) {
+
+            worker
+
+            // Persistent items
+            << config.revision
+            << config.copro
+            << config.dasmRevision
+            << config.overclocking
+            << config.regResetVal
+            << config.startDelay;
+
+            // Switching the model resets the caches. Hence, switch before the contents are restored.
+            if (isReader(worker)) applyModel();
+        }
+
         worker
 
         // Items from CPU class
@@ -158,30 +178,11 @@ private:
         << slowCycles
 
         // Items from Moira class
-        << clock
-        << reg.pc
-        << reg.pc0
-        << reg.prev_pc0
-        << reg.sr.t1
-        << reg.sr.t0
-        << reg.sr.s
-        << reg.sr.m
-        << reg.sr.x
-        << reg.sr.n
-        << reg.sr.z
-        << reg.sr.v
-        << reg.sr.c
-        << reg.sr.ipl
-        << reg.r
-        << reg.usp
-        << reg.isp
-        << reg.msp
-        << reg.ipl
-        << reg.vbr
-        << reg.sfc
-        << reg.dfc
-        << reg.cacr
-        << reg.caar
+        << clock;
+
+        serialize(worker, reg);
+
+        worker
 
         << queue.edb
         << queue.irc
@@ -199,21 +200,66 @@ private:
         << writeBuffer
         << flags;
 
-        // Instruction cache
-        iCache.serializeContents(worker);
-
-        if (isResetter(worker)) return;
-
+        // Restart information of a faulted instruction
+        worker << restart.valid;
+        serialize(worker, restart.pre);
+        serialize(worker, restart.fault);
         worker
+        << restart.preSr
+        << restart.pc
+        << restart.frameSp
+        << restart.frameSr
+        << restart.framePC
+        << restart.entrySsp
+        << restart.entryUsp;
 
-        // Persistent items
-        << config.revision
-        << config.dasmRevision
-        << config.overclocking
-        << config.regResetVal
-        << config.startDelay;
+        // Faulted data cycle (68030)
+        worker
+        << dataCycle.stacked
+        << dataCycle.completed
+        << dataCycle.frameSp
+        << dataCycle.pc
+        << dataCycle.addr
+        << dataCycle.ssw
+        << dataCycle.data;
+
+        // Caches, MMU, and FPU
+        iCache.serializeContents(worker);
+        dCache.serializeContents(worker);
+        mmu.serializeState(worker);
+        fpu.serializeState(worker);
 
     } SERIALIZERS(serialize);
+
+    template <class T>
+    void serialize(T& worker, moira::Registers &r)
+    {
+        worker
+
+        << r.pc
+        << r.pc0
+        << r.prev_pc0
+        << r.sr.t1
+        << r.sr.t0
+        << r.sr.s
+        << r.sr.m
+        << r.sr.x
+        << r.sr.n
+        << r.sr.z
+        << r.sr.v
+        << r.sr.c
+        << r.sr.ipl
+        << r.r
+        << r.usp
+        << r.isp
+        << r.msp
+        << r.ipl
+        << r.vbr
+        << r.sfc
+        << r.dfc
+        << r.cacr
+        << r.caar;
+    }
 
 
     //
@@ -242,6 +288,16 @@ public:
 
     const Descriptions &getDescriptions() const override { return descriptions; }
     
+
+    //
+    // Configuring
+    //
+
+private:
+
+    // Selects the CPU and coprocessor model according to the configuration
+    void applyModel();
+
 
     //
     // Analyzing

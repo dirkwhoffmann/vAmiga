@@ -61,6 +61,7 @@ public:
     class RetroShell &rpcShell;
     class RTC &rtc;
     class SerialPort &serialPort;
+    class FatGary &fatGary;
     class SuperDMAC &sdmac;
     class IDEController &ide;
     class UART &uart;

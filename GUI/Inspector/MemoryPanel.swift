@@ -82,7 +82,7 @@ extension Inspector {
             case .MOBO:          color = MemColors.fast
             case .ZOR3_AUTOCONF: color = MemColors.auto
             case .ZOR3:          color = MemColors.auto
-            case .RAMSEY:        color = MemColors.cust
+            case .MOBO_REGS:     color = MemColors.cust
             case .SDMAC:         color = MemColors.cust
             case .IDE:           color = MemColors.cust
             default:             fatalError()

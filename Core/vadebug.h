@@ -173,6 +173,7 @@ using utl::isize;
                                                                               \
     /* Memory controller */                                                   \
     E(LOG_RMY,            LOG_OFF,  "Ramsey")                                 \
+    E(LOG_GRY,            LOG_OFF,  "Fat Gary")                               \
                                                                               \
     /* SCSI controller */                                                     \
     E(LOG_SDM,            LOG_OFF,  "SuperDMAC")                              \

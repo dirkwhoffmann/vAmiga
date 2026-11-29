@@ -69,6 +69,17 @@ class FpuEnv {
 public:
 
     //
+    // Serializing
+    //
+
+    /// Passes the state to a worker that implements operator<< for integral and enum types
+    template <class W> void serializeState(W &worker)
+    {
+        worker << mode << prec << limitExponent << exceptions;
+    }
+
+
+    //
     // Configuration
     //
 

@@ -109,6 +109,27 @@ public:
     /// Initializes all registers and invalidates the ATCs
     void reset();
 
+    /// Passes the state to a worker that implements operator<< for integral types
+    template <class W> void serializeState(W &worker)
+    {
+        worker << urp << srp << tc << itt0 << itt1 << dtt0 << dtt1 << mmusr;
+        for (auto *atc : { iatc, datc }) {
+            for (int i = 0; i < ATC040_ENTRIES; i++) {
+                auto &e = atc[i];
+                worker << e.logical << e.physical << e.super << e.valid << e.status << e.history;
+            }
+        }
+    }
+
+    /// Copies the state of another MMU
+    void copyState(const MMU040 &other)
+    {
+        urp = other.urp; srp = other.srp; tc = other.tc;
+        itt0 = other.itt0; itt1 = other.itt1; dtt0 = other.dtt0; dtt1 = other.dtt1;
+        mmusr = other.mmusr;
+        for (int i = 0; i < ATC040_ENTRIES; i++) { iatc[i] = other.iatc[i]; datc[i] = other.datc[i]; }
+    }
+
 
     //
     // Configuring

@@ -56,6 +56,20 @@ public:
     /// Initializes all registers and invalidates the ATC
     void reset() { mmu030.reset(); mmu040.reset(); }
 
+    /// Passes the state to a worker. The model is derived from the CPU model.
+    template <class W> void serializeState(W &worker)
+    {
+        mmu030.serializeState(worker);
+        mmu040.serializeState(worker);
+    }
+
+    /// Copies the state of another MMU
+    void copyState(const MMU &other)
+    {
+        mmu030.copyState(other.mmu030);
+        mmu040.copyState(other.mmu040);
+    }
+
 
     //
     // Configuring

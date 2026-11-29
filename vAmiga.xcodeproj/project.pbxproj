@@ -67,6 +67,7 @@
 		5A3C0E252F40A00100ABCDEF /* Ramsey.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E242F40A00100ABCDEF /* Ramsey.cpp */; };
 		5A3C0E352F40A00100ABCDEF /* SuperDMAC.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E342F40A00100ABCDEF /* SuperDMAC.cpp */; };
 		5A3C0E552F40A00100ABCDEF /* Motherboard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E542F40A00100ABCDEF /* Motherboard.cpp */; };
+		5A3C0E652F40A00100ABCDEF /* FatGary.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E642F40A00100ABCDEF /* FatGary.cpp */; };
 		5A3C0E452F40A00100ABCDEF /* IDEController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E442F40A00100ABCDEF /* IDEController.cpp */; };
 		501C36322C1C17B1000FA274 /* CmdQueue.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 501C36302C1C17B1000FA274 /* CmdQueue.cpp */; };
 		501C36332C1C17B1000FA274 /* CmdQueue.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 501C36302C1C17B1000FA274 /* CmdQueue.cpp */; };
@@ -566,6 +567,7 @@
 		5A3C0E262F40A00100ABCDEF /* Ramsey.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E242F40A00100ABCDEF /* Ramsey.cpp */; };
 		5A3C0E362F40A00100ABCDEF /* SuperDMAC.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E342F40A00100ABCDEF /* SuperDMAC.cpp */; };
 		5A3C0E562F40A00100ABCDEF /* Motherboard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E542F40A00100ABCDEF /* Motherboard.cpp */; };
+		5A3C0E662F40A00100ABCDEF /* FatGary.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E642F40A00100ABCDEF /* FatGary.cpp */; };
 		5A3C0E462F40A00100ABCDEF /* IDEController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E442F40A00100ABCDEF /* IDEController.cpp */; };
 		50FC04B227DA199C00C3E566 /* ControlPort.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50A2953D21FF12EF0046BAA0 /* ControlPort.cpp */; };
 		50FC04B327DA199C00C3E566 /* SerialPort.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50B35B6022B2382E001A9C17 /* SerialPort.cpp */; };
@@ -778,6 +780,9 @@
 		5A3C0E522F40A00100ABCDEF /* MotherboardTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MotherboardTypes.h; sourceTree = "<group>"; };
 		5A3C0E532F40A00100ABCDEF /* Motherboard.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Motherboard.h; sourceTree = "<group>"; };
 		5A3C0E542F40A00100ABCDEF /* Motherboard.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Motherboard.cpp; sourceTree = "<group>"; };
+		5A3C0E612F40A00100ABCDEF /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
+		5A3C0E632F40A00100ABCDEF /* FatGary.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FatGary.h; sourceTree = "<group>"; };
+		5A3C0E642F40A00100ABCDEF /* FatGary.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FatGary.cpp; sourceTree = "<group>"; };
 		5A3C0E442F40A00100ABCDEF /* IDEController.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = IDEController.cpp; sourceTree = "<group>"; };
 		5A3C0E332F40A00100ABCDEF /* SuperDMAC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SuperDMAC.h; sourceTree = "<group>"; };
 		5A3C0E432F40A00100ABCDEF /* IDEController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = IDEController.h; sourceTree = "<group>"; };
@@ -3064,6 +3069,16 @@
 			path = SuperDMAC;
 			sourceTree = "<group>";
 		};
+		5A3C0E602F40A00100ABCDEF /* FatGary */ = {
+			isa = PBXGroup;
+			children = (
+				5A3C0E612F40A00100ABCDEF /* CMakeLists.txt */,
+				5A3C0E632F40A00100ABCDEF /* FatGary.h */,
+				5A3C0E642F40A00100ABCDEF /* FatGary.cpp */,
+			);
+			path = FatGary;
+			sourceTree = "<group>";
+		};
 		5A3C0E502F40A00100ABCDEF /* Motherboard */ = {
 			isa = PBXGroup;
 			children = (
@@ -3071,6 +3086,7 @@
 				5A3C0E522F40A00100ABCDEF /* MotherboardTypes.h */,
 				5A3C0E532F40A00100ABCDEF /* Motherboard.h */,
 				5A3C0E542F40A00100ABCDEF /* Motherboard.cpp */,
+				5A3C0E602F40A00100ABCDEF /* FatGary */,
 				5A3C0E402F40A00100ABCDEF /* IDEController */,
 				5A3C0E202F40A00100ABCDEF /* Ramsey */,
 				5A3C0E302F40A00100ABCDEF /* SuperDMAC */,
@@ -3519,6 +3535,7 @@
 				5A3C0E252F40A00100ABCDEF /* Ramsey.cpp in Sources */,
 				5A3C0E352F40A00100ABCDEF /* SuperDMAC.cpp in Sources */,
 				5A3C0E552F40A00100ABCDEF /* Motherboard.cpp in Sources */,
+				5A3C0E652F40A00100ABCDEF /* FatGary.cpp in Sources */,
 				5A3C0E452F40A00100ABCDEF /* IDEController.cpp in Sources */,
 				500B0D3A2E80180E008FC5E1 /* AudioSettings.swift in Sources */,
 				50E2BE39240D41EE00155AE4 /* Moira.cpp in Sources */,
@@ -3943,6 +3960,7 @@
 				5A3C0E262F40A00100ABCDEF /* Ramsey.cpp in Sources */,
 				5A3C0E362F40A00100ABCDEF /* SuperDMAC.cpp in Sources */,
 				5A3C0E562F40A00100ABCDEF /* Motherboard.cpp in Sources */,
+				5A3C0E662F40A00100ABCDEF /* FatGary.cpp in Sources */,
 				5A3C0E462F40A00100ABCDEF /* IDEController.cpp in Sources */,
 				50FC048227DA190400C3E566 /* MsgQueue.cpp in Sources */,
 				50BF4BE42F0C0DB000F1B9F2 /* ImageError.cpp in Sources */,

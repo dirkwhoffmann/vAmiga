@@ -41,7 +41,7 @@ enum class MemSrc : long
     MOBO,
     ZOR3_AUTOCONF,
     ZOR3,
-    RAMSEY,
+    MOBO_REGS,
     SDMAC,
     IDE
 };
@@ -76,7 +76,7 @@ struct MemSrcEnum : utl::Reflectable<MemSrcEnum, MemSrc>
             case MemSrc::MOBO:           return "MOBO";
             case MemSrc::ZOR3_AUTOCONF:  return "ZOR3_AUTOCONF";
             case MemSrc::ZOR3:           return "ZOR3";
-            case MemSrc::RAMSEY:         return "RAMSEY";
+            case MemSrc::MOBO_REGS:      return "MOBO_REGS";
             case MemSrc::SDMAC:          return "SDMAC";
             case MemSrc::IDE:            return "IDE";
         }
@@ -107,7 +107,7 @@ struct MemSrcEnum : utl::Reflectable<MemSrcEnum, MemSrc>
             case MemSrc::MOBO:           return "Motherboard RAM";
             case MemSrc::ZOR3_AUTOCONF:  return "Zorro III auto config";
             case MemSrc::ZOR3:           return "Zorro III boards";
-            case MemSrc::RAMSEY:         return "Ramsey registers";
+            case MemSrc::MOBO_REGS:      return "Motherboard registers";
             case MemSrc::SDMAC:          return "SCSI controller";
             case MemSrc::IDE:            return "IDE controller";
         }

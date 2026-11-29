@@ -221,6 +221,7 @@ Headless::reportSize()
     printf("       PixelEngine : %zu bytes\n", sizeof(PixelEngine));
     printf("     RemoteManager : %zu bytes\n", sizeof(RemoteManager));
     printf("       Motherboard : %zu bytes\n", sizeof(Motherboard));
+    printf("           FatGary : %zu bytes\n", sizeof(FatGary));
     printf("            Ramsey : %zu bytes\n", sizeof(Ramsey));
     printf("         SuperDMAC : %zu bytes\n", sizeof(SuperDMAC));
     printf("     IDEController : %zu bytes\n", sizeof(IDEController));
@@ -736,6 +737,9 @@ Headless::smokeTestScript[] = {
     "",
     "? sdmac",
     "? ide",
+
+    "",
+    "? fatgary",
 
     "",
     "? motherboard",

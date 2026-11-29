@@ -146,6 +146,20 @@ public:
     /// Initializes all registers with their reset values
     void reset();
 
+    /// Passes the state to a worker that implements operator<< for integral and enum types.
+    /// The model is not included. It is derived from the configuration of the CPU.
+    template <class W> void serializeState(W &worker)
+    {
+        env.serializeState(worker);
+        for (auto &r : fpr) {
+
+            u16 se = r.signExp(); u64 man = r.mantissa();
+            worker << se << man;
+            r = MFloat80(se, man);
+        }
+        worker << fpcr << fpsr << fpiar << resetState << pendingTrap;
+    }
+
     /// Indicates whether the FPU is in reset state (used by FSAVE)
     bool inResetState() const { return resetState; }
 

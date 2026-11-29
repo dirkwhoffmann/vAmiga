@@ -211,7 +211,7 @@ extension MemProxy {
         case .MOBO:                     return "MOBO"
         case .ZOR3_AUTOCONF:            return "ACONF"
         case .ZOR3:                     return "ZORRO"
-        case .RAMSEY:                   return "RAMSEY"
+        case .MOBO_REGS:                return "MBREG"
         case .SDMAC:                    return "SDMAC"
         default:                        return nil
         }
