@@ -158,6 +158,9 @@ protected:
     // Restart information of a faulted instruction (68020+)
     Restart restart {};
 
+    // A faulted data cycle that the bus error handler may complete (68030)
+    DataCycle dataCycle {};
+
     
     //
     // Lookup tables

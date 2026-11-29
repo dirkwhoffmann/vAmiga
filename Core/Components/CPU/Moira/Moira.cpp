@@ -453,6 +453,7 @@ Moira::reset()
     fcl = 2;
     fcSource = 0;
     budget = { };
+    dataCycle = { };
 
     iCache.flush();
     dCache.flush();

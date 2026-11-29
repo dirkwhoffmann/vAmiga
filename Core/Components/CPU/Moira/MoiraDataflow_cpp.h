@@ -753,6 +753,11 @@ Moira::read(u32 addr)
         throw AddressError(makeFrame<F>(addr));
     }
 
+    // Skip a read that the bus error handler has completed (68030)
+    if constexpr (C == Core::C68020) {
+        if (dataCycle.completed) { u32 val; if (completesDataCycle<S, false>(addr, val)) return val; }
+    }
+
     // Route data accesses through the data cache (68030)
     if constexpr (C == Core::C68020 && AS == AddrSpace::DATA) {
         if (dCache.active) return readDataCache<C, S, F>(addr);
@@ -963,6 +968,11 @@ Moira::write(u32 addr, u32 val)
     // Check for address errors
     if (misaligned<C, S>(addr)) {
         throw AddressError(makeFrame<F|AE_WRITE>(addr));
+    }
+
+    // Skip a write that the bus error handler has completed (68030)
+    if constexpr (C == Core::C68020) {
+        if (dataCycle.completed) { u32 unused; if (completesDataCycle<S, true>(addr, unused)) return; }
     }
 
     // Keep the data cache coherent (68030)
@@ -1222,6 +1232,28 @@ Moira::completeBusError(BusError &e, bool instructionFetch)
 
     e.stackFrame.fc = fc;
     e.complete = true;
+}
+
+template <Size S, bool W> bool
+Moira::completesDataCycle(u32 addr, u32 &val)
+{
+    // A completed cycle belongs to the restarted instruction, only
+    if (reg.pc0 != dataCycle.pc) { dataCycle.completed = false; return false; }
+
+    // The access must match the faulted cycle
+    u16 ssw = dataCycle.ssw;
+    u16 size = S == Byte ? SSW030::SIZ_B : S == Word ? SSW030::SIZ_W : SSW030::SIZ_L;
+    bool write = !(ssw & SSW030::RW);
+
+    if (addr != dataCycle.addr) return false;
+    if (write != W) return false;
+    if ((ssw & (SSW030::SIZ_B | SSW030::SIZ_W)) != size) return false;
+    if ((ssw & 7) != getFC()) return false;
+
+    // A read returns the value of the data input buffer (right-justified, like UAE)
+    dataCycle.completed = false;
+    val = CLIP<S>(dataCycle.data);
+    return true;
 }
 
 template <Flags F> StackFrame

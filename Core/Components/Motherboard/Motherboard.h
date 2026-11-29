@@ -69,7 +69,6 @@ public:
         CLONE(ramsey)
         CLONE(sdmac)
         CLONE(ide)
-
         CLONE(config)
 
         return *this;

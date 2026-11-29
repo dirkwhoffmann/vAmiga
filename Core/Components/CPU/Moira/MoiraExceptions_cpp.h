@@ -516,6 +516,13 @@ Moira::execBusError(StackFrame frame, int delay, const Registers *saved)
             writeStackFrame1011<C>(status, frame.pc, reg.pc0, 2, frame.ssw, frame.addr, dataOut, stageC, stageB);
         }
 
+        // Remember a faulted data cycle. The handler may complete it (see DataCycle).
+        dataCycle.stacked = frame.ssw & SSW030::DF;
+        dataCycle.completed = false;
+        dataCycle.frameSp = reg.sp;
+        dataCycle.addr = frame.addr;
+        dataCycle.ssw = frame.ssw;
+
     } else {
 
         // The 68020 follows UAE

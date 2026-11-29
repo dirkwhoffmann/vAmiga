@@ -5092,6 +5092,26 @@ Moira::readRteFrame68020(u16 &newsr, u32 &newpc)
             case 0b1011: size = 92; break;  // Long bus fault frame
         }
 
+        // Check whether the handler has completed a faulted data cycle (68030)
+        if ((format == 0b1010 || format == 0b1011) && dataCycle.stacked && frameBase == dataCycle.frameSp) {
+
+            dataCycle.stacked = false;
+
+            // The DF bit is cleared if the processor must not rerun the cycle
+            u16 ssw = (u16)read<C, AddrSpace::DATA, Word>(frameBase + 0x0A);
+            if (!(ssw & SSW030::DF)) {
+
+                // A read takes its value from the data input buffer (long format only)
+                bool write = !(dataCycle.ssw & SSW030::RW);
+                if (write || format == 0b1011) {
+
+                    dataCycle.data = write ? 0 : read<C, AddrSpace::DATA, Long>(frameBase + 0x2C);
+                    dataCycle.pc = newpc;
+                    dataCycle.completed = true;
+                }
+            }
+        }
+
         // Like UAE, skip the rest of the frame without reading it
         reg.sp = frameBase + size;
 
