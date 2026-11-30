@@ -1393,6 +1393,7 @@ Moira::fetchFirstAt(u32 newpc, u32 framePc)
 {
     reg.pc = newpc;
     iCache.flushLatch();
+    if constexpr (MOIRA_NOTIFY_PC) didChangePC(reg.pc);
 
     try { queue.irc = readInstr<C>(reg.pc); }
     catch (BusError &e) { if constexpr (C == Core::C68000) e.stackFrame.pc = framePc; throw; }
@@ -1411,6 +1412,7 @@ Moira::fullPrefetch()
     assert(!misaligned<C>(reg.pc));
 
     iCache.flushLatch();
+    if constexpr (MOIRA_NOTIFY_PC) didChangePC(reg.pc);
     queue.irc = readInstr<C>(reg.pc);
     if (delay) SYNC(delay);
     prefetch<C, F>();
@@ -1519,6 +1521,8 @@ Moira::jumpToVector(int nr)
         }
         return;
     }
+
+    if constexpr (MOIRA_NOTIFY_PC) didChangePC(reg.pc);
 
     // Update the prefetch queue
     if constexpr (C == Core::C68000) {

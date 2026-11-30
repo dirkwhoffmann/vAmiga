@@ -159,6 +159,58 @@ MOIRA_DEFAULT(u8 dsack(u32 addr) const, return DSACK_16;)
  */
 MOIRA_DEFAULT(bool ciin(u32 addr) const, return false;)
 
+/** @brief Indicates whether the addressed device accepts the write cycle of TAS
+ *
+ * TAS reads a byte, sets bit 7 and writes the byte back in an indivisible
+ * read-modify-write cycle. Some systems don't support such cycles and let the
+ * write cycle go nowhere. The Sega Mega Drive is the best-known example, and
+ * some of its games rely on it.
+ *
+ * The CPU calls this function before it writes the TAS result to memory. If it
+ * returns false, the write is skipped and memory keeps its old value. The
+ * instruction takes the same time, and TAS sets the condition codes from the
+ * read value either way. The default implementation accepts all writes.
+ *
+ * @param addr  The effective address of the operand
+ */
+MOIRA_DEFAULT(bool acceptsTasWrite(u32 addr) const, return true;)
+
+/** @brief Lets the host handle an illegal instruction
+ *
+ * The CPU calls this function before it raises an illegal instruction
+ * exception. It is called for all opcodes that the selected CPU model doesn't
+ * implement (including ILLEGAL), but not for the line A and line F opcodes.
+ * On the 68010 and later, it is also called for BKPT after the breakpoint
+ * acknowledge cycle, because BKPT raises an illegal instruction exception,
+ * too. Some systems use illegal opcodes to call host functions.
+ *
+ * If the function returns true, the exception is skipped and the CPU
+ * continues at the address in pc. On entry, pc points behind the instruction
+ * words read so far. The host may change it and the CPU registers to
+ * redirect the program. If the function returns false (the default), the
+ * exception is raised as usual.
+ *
+ * @param opcode  The illegal opcode
+ * @param pc      The address of the next instruction
+ */
+MOIRA_DEFAULT(bool handleIllegal(u16 opcode, u32 &pc), return false;)
+
+/** @brief Lets the host handle a TRAP instruction
+ *
+ * The CPU calls this function before it raises the exception of a TRAP
+ * instruction. Some systems use TRAP to call host functions.
+ *
+ * If the function returns true, the exception is skipped and the CPU
+ * continues at the address in pc. On entry, pc points behind the TRAP
+ * instruction. The host may change it and the CPU registers to redirect the
+ * program. If the function returns false (the default), the exception is
+ * raised as usual.
+ *
+ * @param nr  The trap number (0 - 15)
+ * @param pc  The address of the next instruction
+ */
+MOIRA_DEFAULT(bool handleTrap(u8 nr, u32 &pc), return false;)
+
 /** @brief Answers an interrupt acknowledge cycle
  *
  * The CPU calls this function when it processes an interrupt, after it has
@@ -274,6 +326,24 @@ MOIRA_DELEGATE(void willInterrupt(u8 level))
  * @param addr  The address of the first instruction of the exception handler
  */
 MOIRA_DELEGATE(void didJumpToVector(int nr, u32 addr))
+
+/** @brief Called when the program counter is loaded with a new address
+ *
+ * The CPU calls this function whenever program execution continues at a new
+ * address, before it fetches the first instruction word from there. This is
+ * the case for jumps, taken branches, subroutine calls and returns, RTE,
+ * exceptions and resets. Systems with banked memory can use it to prepare
+ * the memory the CPU fetches from.
+ *
+ * The CPU reports every refill of the prefetch queue. Hence, a few
+ * instructions also report the address of the next sequential instruction,
+ * e.g., DBcc on the 68000 when the loop ends.
+ *
+ * @note  Only called if the option MOIRA_NOTIFY_PC is enabled.
+ *
+ * @param addr  The address of the next instruction
+ */
+MOIRA_DELEGATE(void didChangePC(u32 addr))
 
 /** @brief Called before a CPU space cycle (FC = 7) is executed
  *

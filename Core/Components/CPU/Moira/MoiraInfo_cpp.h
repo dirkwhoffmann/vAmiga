@@ -11,7 +11,7 @@
 bool
 Moira::hasCPI() const
 {
-    return moira::hasCPI(cpuModel);
+    return MOIRA_NAMESPACE::hasCPI(cpuModel);
 }
 
 bool
@@ -35,7 +35,7 @@ Moira::hasInternalFPU() const
 bool
 Moira::hasExternalFPU() const
 {
-    return moira::hasCPI(cpuModel) && cpModel != CPModel::NONE;
+    return MOIRA_NAMESPACE::hasCPI(cpuModel) && cpModel != CPModel::NONE;
 }
 
 bool

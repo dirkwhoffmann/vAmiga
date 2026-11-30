@@ -94,6 +94,18 @@
 #define MOIRA_REPORT_BUS_ACCESS false
 #endif
 
+/* Set to true to report changes of the program counter to the delegate.
+ *
+ * If enabled, didChangePC() is called whenever program execution continues at
+ * a new address, before the CPU fetches from there. The option is intended for
+ * hosts with banked memory.
+ *
+ * Disable to gain speed.
+ */
+#ifndef MOIRA_NOTIFY_PC
+#define MOIRA_NOTIFY_PC false
+#endif
+
 /* Set to true to emulate function code pins FC0 - FC2.
  *
  * Whenever memory is accessed, the function code pins enable external hardware

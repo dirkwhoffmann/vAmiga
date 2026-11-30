@@ -133,7 +133,7 @@ Moira::setCPModel(CPModel model)
     configureUnits();
 
     // The FPU handlers and the disassembler entries depend on the coprocessor
-    if (moira::hasCPI(cpuModel) || moira::hasCPI(dasmModel)) createJumpTable(cpuModel, dasmModel);
+    if (MOIRA_NAMESPACE::hasCPI(cpuModel) || MOIRA_NAMESPACE::hasCPI(dasmModel)) createJumpTable(cpuModel, dasmModel);
 }
 
 void
@@ -520,6 +520,7 @@ Moira::reset()
     reg.pc = (read16OnReset(6) & ~0x1) | reg.pc << 16;
 
     // Fill the prefetch queue
+    if constexpr (MOIRA_NOTIFY_PC) didChangePC(reg.pc);
     SYNC(4);
     queue.irc = read16OnReset(reg.pc & addrMask<C>());
     SYNC(2);

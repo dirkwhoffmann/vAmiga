@@ -141,6 +141,24 @@ Moira::ciin(u32 addr) const
     return mem.ciin(addr);
 }
 
+bool
+Moira::acceptsTasWrite(u32 addr) const
+{
+    return true;
+}
+
+bool
+Moira::handleIllegal(u16 opcode, u32 &pc)
+{
+    return false;
+}
+
+bool
+Moira::handleTrap(u8 nr, u32 &pc)
+{
+    return false;
+}
+
 IrqMode
 Moira::readIrqVector(u8 level, u8 *vector) const
 {
@@ -292,6 +310,12 @@ void
 Moira::willInterrupt(u8 level)
 {
     logmsg(LOG_INT, "Executing level %d IRQ\n", level);
+}
+
+void
+Moira::didChangePC(u32 addr)
+{
+
 }
 
 void
