@@ -106,8 +106,10 @@ private:
         << debt
         << slowCycles;
 
-        // The state of the Moira core is reset by Moira::clearState() (see _didReset())
-        if (isResetter(worker)) return;
+        // Restore the power-up state of the Moira core. This has to happen here and
+        // not in _didReset(), because other components (e.g., Paula) expect a clean
+        // CPU state (e.g., IPL == 0) in their own _didReset() functions.
+        if (isResetter(worker)) { Moira::clearState(); return; }
 
         worker
 

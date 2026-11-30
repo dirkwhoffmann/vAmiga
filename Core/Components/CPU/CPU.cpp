@@ -562,8 +562,7 @@ CPU::_didReset(bool hard)
         // Make sure the correct memory banks are seen
         mem.updateMemSrcTables();
         
-        // Restore the power-up state of the Moira core and reset it
-        Moira::clearState();
+        // Reset the Moira core (its state has been cleared in serialize())
         Moira::reset();
         
         // Initialize all data and address registers with the startup value
