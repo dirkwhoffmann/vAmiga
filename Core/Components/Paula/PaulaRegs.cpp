@@ -9,10 +9,31 @@
 
 #include "vaconfig.h"
 #include "Paula.h"
+#include "Agnus.h"
 #include "CIA.h"
 #include "ControlPort.h"
 
 namespace vamiga {
+
+void
+Paula::pokeDMACON(u16 value)
+{
+    logmsg(LOG_AUDREG, "pokeDMACON(%x)\n", value);
+
+    u16 oldValue = dmacon;
+
+    if (value & 0x8000) dmacon |= (value & 0x07FF); else dmacon &= ~value;
+
+    // Inform the audio state machines about changed DMA enable bits
+    auto oldDma = (oldValue & DMAEN) ? oldValue : 0;
+    auto newDma = (dmacon & DMAEN) ? dmacon : 0;
+    auto diff = oldDma ^ newDma;
+
+    if (diff & AUD0EN) (newDma & AUD0EN) ? channel0.enableDMA() : channel0.disableDMA();
+    if (diff & AUD1EN) (newDma & AUD1EN) ? channel1.enableDMA() : channel1.disableDMA();
+    if (diff & AUD2EN) (newDma & AUD2EN) ? channel2.enableDMA() : channel2.disableDMA();
+    if (diff & AUD3EN) (newDma & AUD3EN) ? channel3.enableDMA() : channel3.disableDMA();
+}
 
 u16
 Paula::peekADKCONR() const

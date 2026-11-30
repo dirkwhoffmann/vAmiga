@@ -87,7 +87,14 @@ StateMachine<nr>::disableDMA()
 }
 
 template <isize nr> bool
-StateMachine<nr>::AUDxIP() const 
+StateMachine<nr>::AUDxON() const
+{
+    // Use Paula's view of DMACON (see Paula::pokeDMACON)
+    return Agnus::auddma<nr>(paula.dmacon);
+}
+
+template <isize nr> bool
+StateMachine<nr>::AUDxIP() const
 {
     return GET_BIT(paula.intreq, 7 + nr);
 }

@@ -215,7 +215,7 @@ public:
     void disableDMA();
 
     // Returns true if the state machine is running in DMA mode
-    bool AUDxON() const { return agnus.auddma<nr>(); }
+    bool AUDxON() const;
 
     // Returns true if the audio interrupt is pending
     bool AUDxIP() const;

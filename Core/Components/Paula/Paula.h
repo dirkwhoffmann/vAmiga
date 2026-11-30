@@ -107,6 +107,12 @@ public:
     // The Audio and Disk Control Register
     u16 adkcon;
 
+    /* Paula's copy of the DMA control register. Paula decodes DMACON writes
+     * on the bus. Hence, the audio state machines see a change immediately,
+     * whereas Agnus applies it with a delay of two DMA cycles.
+     */
+    u16 dmacon;
+
     
     //
     // Initializing
@@ -139,6 +145,7 @@ public:
         CLONE(chargeX1)
         CLONE(chargeY1)
         CLONE(adkcon)
+        CLONE(dmacon)
         CLONE(audioClock)
 
         return *this;
@@ -169,7 +176,8 @@ private:
         << chargeY0
         << chargeX1
         << chargeY1
-        << adkcon;
+        << adkcon
+        << dmacon;
 
         if (isSoftResetter(worker)) return;
 
@@ -256,6 +264,8 @@ public:
 
     u16 peekADKCONR() const;
     void pokeADKCON(u16 value);
+
+    void pokeDMACON(u16 value);
 
     u16 peekINTREQR() const;
     template <Accessor s> void pokeINTREQ(u16 value);

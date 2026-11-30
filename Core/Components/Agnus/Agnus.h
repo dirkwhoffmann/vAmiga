@@ -614,10 +614,6 @@ public:
     void setBLTEN(bool value);
     void setSPREN(bool value);
     void setDSKEN(bool value);
-    void setAUD0EN(bool value);
-    void setAUD1EN(bool value);
-    void setAUD2EN(bool value);
-    void setAUD3EN(bool value);
 
     u16 peekVHPOSR() const;
     void pokeVHPOS(u16 value);

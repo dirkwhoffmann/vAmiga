@@ -33,6 +33,9 @@ Agnus::pokeDMACON(u16 value)
 {
     logmsg(LOG_DMA, "pokeDMACON(%04x)\n", value);
 
+    // Paula sees the write immediately (audio DMA)
+    paula.pokeDMACON(value);
+
     // Schedule the write cycle
     recordRegisterChange(DMA_CYCLES(2), Reg::DMACON, value);
 }
@@ -90,15 +93,8 @@ Agnus::setDMACON(u16 oldValue, u16 value)
     
     // Blitter DMA
     if (diff & BLTEN) setBLTEN(newDma & BLTEN);
-    
-    // Audio DMA
-    if (diff & (AUD0EN | AUD1EN | AUD2EN | AUD3EN)) {
-        
-        if (diff & AUD0EN) setAUD0EN(newDma & AUD0EN);
-        if (diff & AUD1EN) setAUD1EN(newDma & AUD1EN);
-        if (diff & AUD2EN) setAUD2EN(newDma & AUD2EN);
-        if (diff & AUD3EN) setAUD3EN(newDma & AUD3EN);
-    }
+
+    // Audio DMA is handled by Paula (see pokeDMACON)
 }
 
 void
@@ -139,30 +135,6 @@ void
 Agnus::setDSKEN(bool value)
 {
     logmsg(LOG_DMA, "Disk DMA %s\n", value ? "on" : "off");
-}
-
-void
-Agnus::setAUD0EN(bool value)
-{
-    value ? paula.channel0.enableDMA() : paula.channel0.disableDMA();
-}
-
-void
-Agnus::setAUD1EN(bool value)
-{
-    value ? paula.channel1.enableDMA() : paula.channel1.disableDMA();
-}
-
-void
-Agnus::setAUD2EN(bool value)
-{
-    value ? paula.channel2.enableDMA() : paula.channel2.disableDMA();
-}
-
-void
-Agnus::setAUD3EN(bool value)
-{
-    value ? paula.channel3.enableDMA() : paula.channel3.disableDMA();
 }
 
 u16
