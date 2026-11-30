@@ -223,6 +223,9 @@ StateMachine<nr>::move_000_001() {
     lencntrld();
     AUDxDR();
 
+    // Trigger a pending interrupt (see move_011_000)
+    if (intreq2) { AUDxIR(); intreq2 = false; }
+
     state = 0b001;
 }
 
@@ -318,7 +321,9 @@ StateMachine<nr>::move_011_000() {
     constexpr EventSlot slot = (EventSlot)(SLOT_CH0 + nr);
     agnus.cancel<slot>();
 
-    intreq2 = false;
+    // Keep a pending interrupt request. It is triggered when DMA restarts the
+    // channel (see move_000_001). Clearing it here loses interrupts (vAmigaTS
+    // test Paula/Audio/timing/dmatim2, verified on real hardware; WinUAE PR #403).
     state = 0b000;
 }
 
