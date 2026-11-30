@@ -64,13 +64,13 @@ Cache::flush()
 }
 
 void
-Cache::copyContents(const Cache &other)
+Cache::clear()
 {
     for (int i = 0; i < capacity; i++) {
 
-        data[i] = other.data[i];
-        tags[i] = other.tags[i];
-        valid[i] = other.valid[i];
+        data[i] = 0;
+        tags[i] = 0;
+        valid[i] = false;
     }
 }
 

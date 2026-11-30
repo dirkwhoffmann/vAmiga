@@ -13,6 +13,7 @@
 #include "Cache/Cache.h"
 #include "FPU/FPU.h"
 #include "MMU/MMU.h"
+#include "MoiraSerialization.h"
 #include "SubComponent.h"
 
 namespace MOIRA_NAMESPACE {
@@ -154,6 +155,9 @@ protected:
 
     // Internal state flags
     int flags {};
+
+    // State flags that belong to the debugger and are not part of a snapshot
+    static constexpr int debuggerFlags = State::CHECK_BP | State::CHECK_WP | State::CHECK_CP | State::LOGGING;
     
     // Restart information of a faulted instruction (68020+)
     Restart restart {};
@@ -497,6 +501,66 @@ public:
      * occurs or the CPU is reset.
      */
     bool isStopped() const { return flags & State::STOPPED; }
+
+
+    //
+    // Serializing
+    //
+
+    /** @brief Passes the configuration and the state to an archive
+     *
+     * The function is used for saving, restoring and inspecting snapshots.
+     * The archive decides about the direction (see MoiraSerialization.h for
+     * the requirements and ready-made archives). The following items are
+     * passed in this order:
+     *
+     *  1. The Moira version (major, minor, patch, beta)
+     *  2. The configuration (CPU model, disassembler model, coprocessor model)
+     *  3. The state (clock, registers, prefetch queue, timing, interrupt
+     *     state, restart information, caches, MMU, FPU)
+     *
+     * When reading, a changed configuration is applied before the state is
+     * restored. Derived data (jump tables, the models of the MMU and the FPU,
+     * the cache flags) is updated automatically.
+     *
+     * The following items are not part of a snapshot. They belong to the
+     * session and keep their current values: the debugger (breakpoints,
+     * watchpoints, catchpoints, the instruction log, and the corresponding
+     * state flags) and the disassembler styles.
+     *
+     * @param ar  The archive
+     * @throws SnapshotError if the snapshot was created with a different
+     *         Moira version or contains an invalid configuration. Archives may
+     *         throw exceptions of their own (e.g., ByteReader throws a
+     *         SnapshotError if the data ends prematurely).
+     */
+    template <class A> void serialize(A &ar);
+
+    /** @brief Copies the configuration and the state of another instance
+     *
+     * The copied items are the ones passed by serialize(). The function can
+     * be used to clone a CPU, e.g., for implementing a run-ahead feature.
+     *
+     * @param other  The instance to copy from
+     */
+    void copyState(const Moira &other);
+
+    /** @brief Computes a checksum of the configuration and the state
+     *
+     * The checksum covers the items passed by serialize(). Two instances
+     * with the same checksum behave identically.
+     *
+     * @return A 64-bit FNV-1a checksum
+     */
+    u64 checksum() const;
+
+    /** @brief Restores the power-up state
+     *
+     * All state items get their initial values. This includes the clock,
+     * which is set to 0. The configuration and the debugger are not affected.
+     * Applications usually call reset() afterwards to run the reset sequence.
+     */
+    void clearState();
 
 
     //
@@ -1138,6 +1202,14 @@ private:
 
 
 private:
+
+    // Passes a register set to an archive
+    template <class A> static void serialize(A &ar, Registers &r);
+
+    // Passes a status register to an archive
+    template <class A> static void serialize(A &ar, StatusRegister &sr);
+
+private:
     
 #include "MoiraInit.h"
 #include "MoiraALU.h"
@@ -1156,3 +1228,5 @@ extern template void Moira::createJumpTable<Core::C68010>(CPUModel, bool, bool);
 extern template void Moira::createJumpTable<Core::C68020>(CPUModel, bool, bool);
 
 }
+
+#include "MoiraSerialize_cpp.h"

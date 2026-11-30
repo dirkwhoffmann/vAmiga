@@ -72,10 +72,13 @@ public:
     // Serializing
     //
 
-    /// Passes the state to a worker that implements operator<< for integral and enum types
-    template <class W> void serializeState(W &worker)
+    /// Passes the state to an archive (see MoiraSerialization.h)
+    template <class A> void serialize(A &ar)
     {
-        worker << mode << prec << limitExponent << exceptions;
+        auto m = u8(mode), p = u8(prec);
+        ar << m << p << limitExponent << exceptions;
+        mode = RoundingMode(m);
+        prec = Precision(p);
     }
 
 

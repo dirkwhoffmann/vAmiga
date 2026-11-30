@@ -166,6 +166,53 @@ Moira::reset()
     }
 }
 
+void
+Moira::copyState(const Moira &other)
+{
+    // Writing doesn't change the instance, although serialize() is not const
+    ByteWriter writer;
+    const_cast<Moira &>(other).serialize(writer);
+
+    ByteReader reader(writer.data());
+    serialize(reader);
+}
+
+u64
+Moira::checksum() const
+{
+    // Inspecting doesn't change the instance, although serialize() is not const
+    Checksummer checksummer;
+    const_cast<Moira *>(this)->serialize(checksummer);
+
+    return checksummer.checksum();
+}
+
+void
+Moira::clearState()
+{
+    clock = 0;
+    reg = { };
+    queue = { };
+    budget = { };
+    ipl = 0;
+    nmiTaken = false;
+    fcl = 2;
+    fcSource = 0;
+    loopModeDelay = 2;
+    readBuffer = 0;
+    writeBuffer = 0;
+    flags &= debuggerFlags;
+    restart = { };
+    dataCycle = { };
+
+    iCache.clear();
+    dCache.clear();
+    iCache.refresh();
+    dCache.refresh();
+    mmu.reset();
+    fpu.reset();
+}
+
 i64
 Moira::execute()
 {

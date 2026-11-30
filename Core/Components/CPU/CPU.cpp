@@ -538,7 +538,9 @@ CPU::_didReset(bool hard)
         // Make sure the correct memory banks are seen
         mem.updateMemSrcTables();
         
-        // Reset the Moira core
+        // Restore the power-up state of the Moira core and reset it
+        Moira::clearState();
+        loopModeDelay = 0; // Keeps the value vAmiga has always used after a hard reset
         Moira::reset();
         
         // Initialize all data and address registers with the startup value
@@ -563,13 +565,6 @@ CPU::_didReset(bool hard)
          *  [Motorola M68000 User Manual]
          */
     }
-}
-
-void
-CPU::applyModel()
-{
-    setCPModel(moira::CPModel(config.copro));
-    setModel(moira::CPUModel(config.revision), moira::CPUModel(config.dasmRevision));
 }
 
 CPUInfo
@@ -779,13 +774,6 @@ CPU::_trackOff()
 void
 CPU::_didLoad()
 {
-    // Rectify the CPU and coprocessor type
-    applyModel();
-
-    // Derive the cache state from the restored CACR
-    iCache.refresh();
-    dCache.refresh();
-
     /* Because we don't save breakpoints and watchpoints in a snapshot, the
      * CPU flags for checking breakpoints and watchpoints can be in a corrupt
      * state after loading. These flags need to be updated according to the

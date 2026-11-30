@@ -793,8 +793,6 @@ template <> inline bool isResetter(SerResetter &worker) { return true; }
 template <class T> inline bool isSoftResetter(T &worker) { return false; }
 template <> inline bool isSoftResetter(SerResetter &worker) { return worker.isSoft(); }
 template <class T> inline bool isHardResetter(T &worker) { return false; }
-template <class T> inline bool isReader(T &worker) { return false; }
-template <> inline bool isReader(SerReader &worker) { return true; }
 template <> inline bool isHardResetter(SerResetter &worker) { return worker.isHard(); }
 
 }

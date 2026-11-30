@@ -14,6 +14,7 @@
 #include "CmdQueue.h"
 #include "GuardList.h"
 #include "Moira.h"
+#include "MediaError.h"
 #include "utl/storage.h"
 #include "utl/wrappers.h"
 
@@ -79,66 +80,10 @@ public:
 
         CLONE(debt)
         CLONE(slowCycles)
-
-        // CLONE(instrStyle)
-        // CLONE(dataStyle)
-        CLONE(clock)
-        CLONE(reg.pc)
-        CLONE(reg.pc0)
-        CLONE(reg.prev_pc0)
-        CLONE(reg.sr.t1)
-        CLONE(reg.sr.t0)
-        CLONE(reg.sr.s)
-        CLONE(reg.sr.m)
-        CLONE(reg.sr.x)
-        CLONE(reg.sr.n)
-        CLONE(reg.sr.z)
-        CLONE(reg.sr.v)
-        CLONE(reg.sr.c)
-        CLONE(reg.sr.ipl)
-        CLONE_ARRAY(reg.r)
-        CLONE(reg.usp)
-        CLONE(reg.isp)
-        CLONE(reg.msp)
-        CLONE(reg.ipl)
-        CLONE(reg.vbr)
-        CLONE(reg.sfc)
-        CLONE(reg.dfc)
-        CLONE(reg.cacr)
-        CLONE(reg.caar)
-
-        CLONE(queue.edb)
-        CLONE(queue.irc)
-        CLONE(queue.ird)
-
-        CLONE(budget.penalty)
-        CLONE(budget.accumulated)
-        CLONE(budget.stalled)
-
-        CLONE(ipl)
-        CLONE(nmiTaken)
-        CLONE(fcl)
-        CLONE(fcSource)
-        CLONE(loopModeDelay)
-        CLONE(readBuffer)
-        CLONE(writeBuffer)
-        CLONE(flags)
-
-        CLONE(restart)
-        CLONE(dataCycle)
-
         CLONE(config)
 
-        // Switch the model first (switching resets the caches)
-        applyModel();
-
-        // Caches, MMU, and FPU
-        iCache.copyContents(other.iCache);
-        dCache.copyContents(other.dCache);
-        iCache.refresh();
-        dCache.refresh();
-        mmu.copyState(other.mmu);
-        CLONE(fpu)
+        // Configuration and state of the Moira core
+        copyState(other);
 
         return *this;
     }
@@ -155,111 +100,36 @@ private:
     {
         if (isSoftResetter(worker)) return;
 
-        if (!isResetter(worker)) {
+        // Items from CPU class
+        worker
 
-            worker
+        << debt
+        << slowCycles;
 
-            // Persistent items
-            << config.revision
-            << config.copro
-            << config.dasmRevision
-            << config.overclocking
-            << config.regResetVal
-            << config.startDelay;
+        // The state of the Moira core is reset by Moira::clearState() (see _didReset())
+        if (isResetter(worker)) return;
 
-            // Switching the model resets the caches. Hence, switch before the contents are restored.
-            if (isReader(worker)) applyModel();
+        worker
+
+        // Persistent items
+        << config.revision
+        << config.copro
+        << config.dasmRevision
+        << config.overclocking
+        << config.regResetVal
+        << config.startDelay;
+
+        // Configuration and state of the Moira core
+        try {
+
+            Moira::serialize(worker);
+
+        } catch (const moira::SnapshotError &) {
+
+            throw MediaError(MediaError::SNAP_CORRUPTED);
         }
 
-        worker
-
-        // Items from CPU class
-        << debt
-        << slowCycles
-
-        // Items from Moira class
-        << clock;
-
-        serialize(worker, reg);
-
-        worker
-
-        << queue.edb
-        << queue.irc
-        << queue.ird
-        << budget.penalty
-        << budget.accumulated
-        << budget.stalled
-
-        << ipl
-        << nmiTaken
-        << fcl
-        << fcSource
-        << loopModeDelay
-        << readBuffer
-        << writeBuffer
-        << flags;
-
-        // Restart information of a faulted instruction
-        worker << restart.valid;
-        serialize(worker, restart.pre);
-        serialize(worker, restart.fault);
-        worker
-        << restart.preSr
-        << restart.pc
-        << restart.frameSp
-        << restart.frameSr
-        << restart.framePC
-        << restart.entrySsp
-        << restart.entryUsp;
-
-        // Faulted data cycle (68030)
-        worker
-        << dataCycle.stacked
-        << dataCycle.completed
-        << dataCycle.frameSp
-        << dataCycle.pc
-        << dataCycle.addr
-        << dataCycle.ssw
-        << dataCycle.data;
-
-        // Caches, MMU, and FPU
-        iCache.serializeContents(worker);
-        dCache.serializeContents(worker);
-        mmu.serializeState(worker);
-        fpu.serializeState(worker);
-
     } SERIALIZERS(serialize);
-
-    template <class T>
-    void serialize(T& worker, moira::Registers &r)
-    {
-        worker
-
-        << r.pc
-        << r.pc0
-        << r.prev_pc0
-        << r.sr.t1
-        << r.sr.t0
-        << r.sr.s
-        << r.sr.m
-        << r.sr.x
-        << r.sr.n
-        << r.sr.z
-        << r.sr.v
-        << r.sr.c
-        << r.sr.ipl
-        << r.r
-        << r.usp
-        << r.isp
-        << r.msp
-        << r.ipl
-        << r.vbr
-        << r.sfc
-        << r.dfc
-        << r.cacr
-        << r.caar;
-    }
 
 
     //
@@ -288,15 +158,6 @@ public:
 
     const Descriptions &getDescriptions() const override { return descriptions; }
     
-
-    //
-    // Configuring
-    //
-
-private:
-
-    // Selects the CPU and coprocessor model according to the configuration
-    void applyModel();
 
 
     //

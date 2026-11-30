@@ -104,22 +104,14 @@ public:
     /// Initializes all registers and invalidates the ATC
     void reset();
 
-    /// Passes the state to a worker that implements operator<< for integral types
-    template <class W> void serializeState(W &worker)
+    /// Passes the state to an archive (see MoiraSerialization.h)
+    template <class A> void serialize(A &ar)
     {
-        worker << crp << srp << tc << tt0 << tt1 << mmusr;
+        ar << crp << srp << tc << tt0 << tt1 << mmusr;
         for (auto &e : atc) {
-            worker << e.logical << e.physical << e.fc << e.valid << e.busError
-                   << e.wp << e.modified << e.ci << e.history;
+            ar << e.logical << e.physical << e.fc << e.valid << e.busError
+               << e.wp << e.modified << e.ci << e.history;
         }
-    }
-
-    /// Copies the state of another MMU
-    void copyState(const MMU030 &other)
-    {
-        crp = other.crp; srp = other.srp; tc = other.tc;
-        tt0 = other.tt0; tt1 = other.tt1; mmusr = other.mmusr;
-        for (int i = 0; i < ATC_ENTRIES; i++) atc[i] = other.atc[i];
     }
 
 

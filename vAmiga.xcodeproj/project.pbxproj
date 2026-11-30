@@ -715,6 +715,8 @@
 		1C297A142285734307A289D9 /* StdioTransport.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = StdioTransport.h; sourceTree = "<group>"; };
 		1D35AF75E880BB23242A2A34 /* ZipError.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ZipError.cpp; sourceTree = "<group>"; };
 		207524B44C9995E19F357B7F /* MoiraInterface.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MoiraInterface.h; sourceTree = "<group>"; };
+		5A3C0E802F40A00100ABCDEF /* MoiraSerialization.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MoiraSerialization.h; sourceTree = "<group>"; };
+		5A3C0E812F40A00100ABCDEF /* MoiraSerialize_cpp.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MoiraSerialize_cpp.h; sourceTree = "<group>"; };
 		29F20FE8B3EA51536B8791BA /* Transport.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Transport.cpp; sourceTree = "<group>"; };
 		2A26809A07DD19C7488A9518 /* SnapshotPool.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SnapshotPool.h; sourceTree = "<group>"; };
 		2DE71F382F22F0B700C29588 /* MidiManager.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MidiManager.h; sourceTree = "<group>"; };
@@ -2976,6 +2978,8 @@
 				50CF463D262042FC00BB3B95 /* CMakeLists.txt */,
 				50E2BE35240D41EE00155AE4 /* MoiraConfig.h */,
 				207524B44C9995E19F357B7F /* MoiraInterface.h */,
+				5A3C0E802F40A00100ABCDEF /* MoiraSerialization.h */,
+				5A3C0E812F40A00100ABCDEF /* MoiraSerialize_cpp.h */,
 				50E2BE2F240D418500155AE4 /* MoiraTypes.h */,
 				5034229628A6E2BE007018BB /* MoiraMacros.h */,
 				50E2BE34240D41DD00155AE4 /* Moira.h */,
