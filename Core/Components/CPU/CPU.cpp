@@ -540,7 +540,6 @@ CPU::_didReset(bool hard)
         
         // Restore the power-up state of the Moira core and reset it
         Moira::clearState();
-        loopModeDelay = 0; // Keeps the value vAmiga has always used after a hard reset
         Moira::reset();
         
         // Initialize all data and address registers with the startup value
