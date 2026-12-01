@@ -7,7 +7,7 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-class QuickSetupSettingsViewController: SettingsViewController {
+class SummarySettingsViewController: SettingsViewController {
 
     @IBOutlet weak var zoneButton: NSButton!
     @IBOutlet weak var modelHeader: NSTextField!

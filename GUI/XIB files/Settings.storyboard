@@ -1440,10 +1440,10 @@
             </objects>
             <point key="canvasLocation" x="3390" y="339"/>
         </scene>
-        <!--Quick Setup Settings View Controller-->
+        <!--Summary Settings View Controller-->
         <scene sceneID="44P-xk-eOA">
             <objects>
-                <viewController storyboardIdentifier="QuickSetup" id="Xxe-Xe-wi7" customClass="QuickSetupSettingsViewController" customModule="vAmiga" customModuleProvider="target" sceneMemberID="viewController">
+                <viewController storyboardIdentifier="Summary" id="Xxe-Xe-wi7" customClass="SummarySettingsViewController" customModule="vAmiga" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" id="ASh-H7-XBB" customClass="SettingsView" customModule="vAmiga" customModuleProvider="target">
                         <rect key="frame" x="0.0" y="0.0" width="640" height="480"/>
                         <autoresizingMask key="autoresizingMask"/>
@@ -1476,7 +1476,7 @@
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ya6-oH-mJi">
                                             <rect key="frame" x="112" y="15" width="200" height="26"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
-                                            <textFieldCell key="cell" lineBreakMode="clipping" title="Quick Setup" id="yH3-6s-7M5">
+                                            <textFieldCell key="cell" lineBreakMode="clipping" title="Summary" id="yH3-6s-7M5">
                                                 <font key="font" textStyle="title1" name=".SFNS-Regular"/>
                                                 <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                                                 <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>

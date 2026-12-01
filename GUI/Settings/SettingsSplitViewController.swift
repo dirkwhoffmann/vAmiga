@@ -29,7 +29,7 @@ class SettingsSplitViewController: NSSplitViewController {
     lazy var capturesVC = instantiate("Captures") as! CapturesSettingsViewController
     lazy var controlsVC = instantiate("Controls") as! ControlsSettingsViewController
     lazy var devicesVC = instantiate("Devices") as! DevicesSettingsViewController
-    lazy var quickSetupVC = instantiate("QuickSetup") as! QuickSetupSettingsViewController
+    lazy var summaryVC = instantiate("Summary") as! SummarySettingsViewController
     lazy var romsVC = instantiate("Roms") as! RomSettingsViewController
     lazy var hardwareVC = instantiate("Hardware") as! HardwareSettingsViewController
     lazy var memoryVC = instantiate("Memory") as! MemorySettingsViewController
@@ -73,13 +73,13 @@ class SettingsSplitViewController: NSSplitViewController {
         switch title {
 
         case "Emulator":        current = generalVC
-        case "Virtual Machine": current = quickSetupVC
+        case "Virtual Machine": current = summaryVC
 
         case "General":         current = generalVC
         case "Captures":        current = capturesVC
         case "Controls":        current = controlsVC
         case "Devices":         current = devicesVC
-        case "Quick Setup":     current = quickSetupVC
+        case "Summary":         current = summaryVC
         case "Roms":            current = romsVC
         case "Hardware":        current = hardwareVC
         case "Memory":          current = memoryVC
