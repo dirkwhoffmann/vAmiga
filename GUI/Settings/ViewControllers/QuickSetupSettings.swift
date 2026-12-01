@@ -10,8 +10,10 @@
 class QuickSetupSettingsViewController: SettingsViewController {
 
     @IBOutlet weak var zoneButton: NSButton!
-    @IBOutlet weak var header: NSTextField!
-    @IBOutlet weak var text: NSTextField!
+    @IBOutlet weak var modelHeader: NSTextField!
+    @IBOutlet weak var modelText: NSTextField!
+    @IBOutlet weak var monitorText: NSTextField!
+    @IBOutlet weak var profileText: NSTextField!
 
     // Preset menus (submenus of the preset button)
     var modelMenu = NSMenu()
@@ -202,17 +204,20 @@ class QuickSetupSettingsViewController: SettingsViewController {
         zoneButton.toolTip = pal ? "PAL" : "NTSC"
 
         // Describe the configuration
-        header.stringValue = modelItems.first { $0.tag == model?.rawValue }?.title ?? "Custom Amiga"
-        let description = describe(emu)
-        text.attributedStringValue = bulletList(description.features, warnings: description.warnings)
+        modelHeader.stringValue = modelItems.first { $0.tag == model?.rawValue }?.title ?? "Custom Amiga"
+        let description = describeModel(emu)
+        modelText.attributedStringValue = bulletList(description.features, font: modelText.font,
+                                                     warnings: description.warnings)
+        monitorText.attributedStringValue = bulletList(describeMonitor(emu), font: monitorText.font)
+        profileText.attributedStringValue = bulletList(describeProfile(emu), font: profileText.font)
     }
 
     //
     // Description
     //
 
-    // Returns the feature list and the indices of the items to highlight as warnings
-    func describe(_ emu: EmulatorProxy) -> (features: [String], warnings: IndexSet) {
+    // Returns the model features and the indices of the items to highlight as warnings
+    func describeModel(_ emu: EmulatorProxy) -> (features: [String], warnings: IndexSet) {
 
         func value(_ opt: Option, _ id: Int = 0) -> Int { emu.get(opt, id: id) }
 
@@ -277,52 +282,85 @@ class QuickSetupSettingsViewController: SettingsViewController {
         features.append(pal ? "PAL video (50 Hz)" : "NTSC video (60 Hz)")
         if value(.MON_FLICKER_FIXER) != 0 { features.append("Flicker fixer") }
 
-        switch value(.DC_SPEED) {
-        case -1: features.append("Turbo floppy drives")
-        case 1: break
-        case let speed: features.append("\(speed)× floppy speed")
-        }
-        if value(.DRIVE_MECHANICS) != 0 {
-            features.append("Authentic drive mechanics")
-        }
+        return (features, warnings)
+    }
 
-        //
-        // Monitor
-        //
+    // Returns the monitor settings
+    func describeMonitor(_ emu: EmulatorProxy) -> [String] {
+
+        func value(_ opt: Option) -> Int { emu.get(opt, id: 0) }
+
+        var features: [String] = []
 
         var effects: [String] = []
         if value(.MON_SCANLINES) != 0 { effects.append("scanlines") }
         if value(.MON_DOTMASK) != 0 { effects.append("dot mask") }
         if value(.MON_BLOOM) != 0 { effects.append("bloom") }
-        if effects.isEmpty {
-            features.append("Flat-panel picture")
-        } else {
-            features.append("CRT look with " + list(effects))
+        features.append(effects.isEmpty ? "Flat-panel picture" : "CRT look with " + list(effects))
+
+        switch Palette(rawValue: Int32(value(.MON_PALETTE))) {
+        case .RGB: features.append("RGB colors")
+        case .BLACK_WHITE: features.append("Black-and-white picture")
+        case .PAPER_WHITE: features.append("Paper-white picture")
+        case .GREEN: features.append("Green monochrome picture")
+        case .AMBER: features.append("Amber monochrome picture")
+        case .SEPIA: features.append("Sepia picture")
+        default: features.append("Composite colors")
         }
 
-        //
-        // Profile
-        //
-
-        if value(.AMIGA_RUN_AHEAD) > 0 {
-            features.append("\(spelledOut(value(.AMIGA_RUN_AHEAD)))-frame run-ahead")
-        }
-        if value(.AMIGA_WARP_BOOT) > 0 {
-            features.append("\(spelledOut(value(.AMIGA_WARP_BOOT)))-second warp boot")
+        switch value(.MON_UPSCALER) {
+        case 1: features.append("EPX upscaler (2×)")
+        case 2: features.append("xBR upscaler (4×)")
+        default:
+            let soft = value(.MON_BLUR) != 0 && value(.MON_BLUR_RADIUS) > 0
+            features.append(soft ? "Soft pixels" : "Sharp pixels")
         }
 
-        //
-        // Compose the text
-        //
+        return features
+    }
 
-        return (features, warnings)
+    // Returns the profile settings
+    func describeProfile(_ emu: EmulatorProxy) -> [String] {
+
+        func value(_ opt: Option) -> Int { emu.get(opt, id: 0) }
+
+        var features: [String] = []
+
+        // Speed
+        var warp: [String] = []
+        if value(.AMIGA_WARP_BOOT) > 0 { warp.append("\(value(.AMIGA_WARP_BOOT))-second warp boot") }
+        switch Warp(rawValue: value(.AMIGA_WARP_MODE)) {
+        case .AUTO: warp.append("warp during disk access")
+        case .ALWAYS: warp.append("permanent warp")
+        default: break
+        }
+        let warpText = warp.isEmpty ? "No warp mode" : list(warp)
+        features.append(warpText.prefix(1).uppercased() + warpText.dropFirst())
+
+        // Responsiveness
+        var timing: [String] = []
+        if value(.AMIGA_RUN_AHEAD) > 0 { timing.append("\(value(.AMIGA_RUN_AHEAD))-frame run-ahead") }
+        if value(.AMIGA_VSYNC) != 0 { timing.append("VSYNC") }
+        features.append(timing.isEmpty ? "No run-ahead" : list(timing))
+
+        // Accuracy
+        var accuracy: [String] = []
+        accuracy.append(value(.BLITTER_ACCURACY) >= 2 ? "Accurate blitter" : "Fast blitter")
+        switch value(.DC_SPEED) {
+        case -1: accuracy.append("turbo floppy drives")
+        case 1: accuracy.append(value(.DRIVE_MECHANICS) != 0 ? "authentic drive mechanics" : "original floppy speed")
+        case let speed: accuracy.append("\(speed)× floppy speed")
+        }
+        features.append(accuracy.joined(separator: ", "))
+
+        return features
     }
 
     // Formats a list of items as a bullet list with a hanging indent. Items
     // whose indices are listed in 'warnings' are printed in the warning color.
-    func bulletList(_ items: [String], warnings: IndexSet = []) -> NSAttributedString {
+    func bulletList(_ items: [String], font: NSFont?, warnings: IndexSet = []) -> NSAttributedString {
 
-        let font = text.font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize)
+        let font = font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize)
         let indent = CGFloat(16)
 
         let style = NSMutableParagraphStyle()
@@ -331,7 +369,7 @@ class QuickSetupSettingsViewController: SettingsViewController {
         style.headIndent = indent
         style.paragraphSpacing = 4
 
-        let color = text.textColor ?? NSColor.labelColor
+        let color = modelText.textColor ?? NSColor.labelColor
         let result = NSMutableAttributedString()
 
         for (i, item) in items.enumerated() {
