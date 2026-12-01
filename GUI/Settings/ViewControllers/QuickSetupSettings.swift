@@ -10,6 +10,7 @@
 class QuickSetupSettingsViewController: SettingsViewController {
 
     @IBOutlet weak var zoneButton: NSButton!
+    @IBOutlet weak var header: NSTextField!
     @IBOutlet weak var text: NSTextField!
 
     // Preset menus (submenus of the preset button)
@@ -201,11 +202,9 @@ class QuickSetupSettingsViewController: SettingsViewController {
         zoneButton.toolTip = pal ? "PAL" : "NTSC"
 
         // Describe the configuration
-        let title = modelItems.first { $0.tag == model?.rawValue }?.title ?? "Custom Amiga"
+        header.stringValue = modelItems.first { $0.tag == model?.rawValue }?.title ?? "Custom Amiga"
         let description = describe(emu)
-        text.attributedStringValue = bulletList(description.features,
-                                                title: title,
-                                                warnings: description.warnings)
+        text.attributedStringValue = bulletList(description.features, warnings: description.warnings)
     }
 
     //
@@ -319,10 +318,9 @@ class QuickSetupSettingsViewController: SettingsViewController {
         return (features, warnings)
     }
 
-    // Formats a list of items as a bullet list with a hanging indent, preceded
-    // by a bold title. Items whose indices are listed in 'warnings' are printed
-    // in the warning color.
-    func bulletList(_ items: [String], title: String, warnings: IndexSet = []) -> NSAttributedString {
+    // Formats a list of items as a bullet list with a hanging indent. Items
+    // whose indices are listed in 'warnings' are printed in the warning color.
+    func bulletList(_ items: [String], warnings: IndexSet = []) -> NSAttributedString {
 
         let font = text.font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize)
         let indent = CGFloat(16)
@@ -335,15 +333,6 @@ class QuickSetupSettingsViewController: SettingsViewController {
 
         let color = text.textColor ?? NSColor.labelColor
         let result = NSMutableAttributedString()
-
-        let titleStyle = NSMutableParagraphStyle()
-        titleStyle.paragraphSpacing = 8
-        result.append(NSAttributedString(
-            string: title + (items.isEmpty ? "" : "\n"),
-            attributes: [.font: NSFontManager.shared.convert(font, toHaveTrait: .boldFontMask)
-                            .withSize(font.pointSize + 4),
-                         .foregroundColor: color,
-                         .paragraphStyle: titleStyle]))
 
         for (i, item) in items.enumerated() {
 
