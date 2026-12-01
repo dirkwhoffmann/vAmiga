@@ -9,20 +9,15 @@
 
 class QuickSetupSettingsViewController: SettingsViewController {
 
-    // Presets
-    @IBOutlet weak var modelPopup: NSPopUpButton!
-    @IBOutlet weak var monitorPopup: NSPopUpButton!
-    @IBOutlet weak var profilePopup: NSPopUpButton!
     @IBOutlet weak var zoneButton: NSButton!
-
-    // Description
     @IBOutlet weak var text: NSTextField!
-    @IBOutlet weak var apply: NSButton!
 
-    // Selected video format
-    var pal = true { didSet { refresh() } }
+    // Preset menus (submenus of the preset button)
+    var modelMenu = NSMenu()
+    var monitorMenu = NSMenu()
+    var profileMenu = NSMenu()
 
-    // Popup entries
+    // Menu entries
     let modelItems: [(tag: Int, title: String)] = [
 
         (ModelPreset.A500.rawValue, "Amiga 500"),
@@ -54,42 +49,97 @@ class QuickSetupSettingsViewController: SettingsViewController {
 
         log(.lifetime)
 
-        setup(modelPopup, items: modelItems)
-        setup(monitorPopup, items: monitorItems)
-        setup(profilePopup, items: profileItems)
-        select(model: .A2000, monitor: .TFT, profile: .DEFAULT, pal: true)
+        // Add the preset menus to the preset button
+        let menu = presetPopup.menu!
+        while menu.items.count > 2 { menu.removeItem(at: 2) }
+        menu.addItem(NSMenuItem.separator())
+        add(modelMenu, title: "Computer", items: modelItems, action: #selector(modelAction(_:)))
+        add(monitorMenu, title: "Monitor", items: monitorItems, action: #selector(monitorAction(_:)))
+        add(profileMenu, title: "Profile", items: profileItems, action: #selector(profileAction(_:)))
 
-        apply.target = self
-        apply.action = #selector(applyAction(_:))
         zoneButton.target = self
         zoneButton.action = #selector(zoneAction(_:))
     }
 
-    func setup(_ popup: NSPopUpButton, items: [(tag: Int, title: String)]) {
+    func add(_ submenu: NSMenu, title: String, items: [(tag: Int, title: String)], action: Selector) {
 
-        popup.removeAllItems()
         for item in items {
 
-            popup.addItem(withTitle: item.title)
-            popup.lastItem!.tag = item.tag
+            let menuItem = NSMenuItem(title: item.title, action: action, keyEquivalent: "")
+            menuItem.target = self
+            menuItem.tag = item.tag
+            submenu.addItem(menuItem)
         }
 
-        popup.target = self
-        popup.action = #selector(popupAction(_:))
+        let menuItem = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+        menuItem.submenu = submenu
+        presetPopup.menu!.addItem(menuItem)
     }
 
     //
-    // Selected presets
+    // Probing the configuration
     //
 
-    var selectedModel: ModelPreset { ModelPreset(rawValue: modelPopup.selectedTag())! }
-    var selectedMonitor: MonitorPreset { MonitorPreset(rawValue: monitorPopup.selectedTag())! }
-    var selectedProfile: ProfilePreset { ProfilePreset(rawValue: profilePopup.selectedTag())! }
+    // Checks whether the emulator is configured with the given preset options.
+    // Options that apply to all components (id -1) are checked for the first component.
+    func matches(_ options: [[NSNumber]], ignoring: [Option] = []) -> Bool {
 
-    // Returns the Roms the selected model shipped with, in order of preference
-    var shippedRoms: [UInt32] {
+        guard let emu = emu else { return false }
 
-        switch selectedModel {
+        let ignored = ignoring.map { $0.rawValue }
+        for o in options where !ignored.contains(o[0].intValue) {
+
+            guard let opt = Option(rawValue: o[0].intValue) else { return false }
+            if emu.get(opt, id: max(0, o[1].intValue)) != o[2].intValue { return false }
+        }
+        return true
+    }
+
+    // Returns the model preset that fits the current configuration, if any
+    var currentModel: ModelPreset? {
+
+        guard let rom = emu?.mem.romTraits else { return nil }
+
+        for item in modelItems {
+
+            guard let model = ModelPreset(rawValue: item.tag) else { continue }
+
+            // The video format is not part of the model (see zoneAction)
+            if !matches(EmulatorProxy.options(forModel: model), ignoring: [.AMIGA_VIDEO_FORMAT]) { continue }
+
+            // The Rom must be one the model shipped with, or Aros if none is available
+            if shippedRoms(model).contains(rom.crc) { return model }
+            if rom.vendor == .AROS && shippedRom(model) == nil { return model }
+        }
+        return nil
+    }
+
+    // Returns the monitor preset that fits the current configuration, if any
+    var currentMonitor: MonitorPreset? {
+
+        for item in monitorItems {
+            if let monitor = MonitorPreset(rawValue: item.tag),
+               matches(EmulatorProxy.options(forMonitor: monitor)) { return monitor }
+        }
+        return nil
+    }
+
+    // Returns the profile preset that fits the current configuration, if any
+    var currentProfile: ProfilePreset? {
+
+        for item in profileItems {
+            if let profile = ProfilePreset(rawValue: item.tag),
+               matches(EmulatorProxy.options(forProfile: profile)) { return profile }
+        }
+        return nil
+    }
+
+    var pal: Bool { emu?.get(.AMIGA_VIDEO_FORMAT) == VideoFormat.PAL.rawValue }
+
+    // Returns the Roms a model shipped with, in order of preference
+    func shippedRoms(_ model: ModelPreset) -> [UInt32] {
+
+        switch model {
         case .A500, .A2000:
             return [retro.vault.CRC32_KICK13_34_005_A500]
         case .A1000:
@@ -116,20 +166,12 @@ class QuickSetupSettingsViewController: SettingsViewController {
     }
 
     // Returns the first shipped Rom the Rom manager has located on disk
-    var shippedRom: (crc: UInt32, url: URL)? {
+    func shippedRom(_ model: ModelPreset) -> (crc: UInt32, url: URL)? {
 
-        for crc in shippedRoms {
+        for crc in shippedRoms(model) {
             if let url = EmulatorProxy.romURL(forCRC32: crc) { return (crc, url) }
         }
         return nil
-    }
-
-    func select(model: ModelPreset, monitor: MonitorPreset, profile: ProfilePreset, pal: Bool) {
-
-        modelPopup.selectItem(withTag: model.rawValue)
-        monitorPopup.selectItem(withTag: monitor.rawValue)
-        profilePopup.selectItem(withTag: profile.rawValue)
-        self.pal = pal
     }
 
     //
@@ -143,16 +185,27 @@ class QuickSetupSettingsViewController: SettingsViewController {
         guard let emu = emu else { return }
 
         // The configuration can only be changed in power-off state
-        apply.isEnabled = emu.poweredOff
         presetPopup.isEnabled = emu.poweredOff
+        zoneButton.isEnabled = emu.poweredOff
+
+        // Check the presets that fit the current configuration
+        let model = currentModel
+        let monitor = currentMonitor
+        let profile = currentProfile
+        for item in modelMenu.items { item.state = item.tag == model?.rawValue ? .on : .off }
+        for item in monitorMenu.items { item.state = item.tag == monitor?.rawValue ? .on : .off }
+        for item in profileMenu.items { item.state = item.tag == profile?.rawValue ? .on : .off }
 
         // Video format
         zoneButton.image = NSImage(named: pal ? "flag-eu" : "flag-us")
         zoneButton.toolTip = pal ? "PAL" : "NTSC"
 
         // Describe the configuration
+        let title = modelItems.first { $0.tag == model?.rawValue }?.title ?? "Custom Amiga"
         let description = describe(emu)
-        text.attributedStringValue = bulletList(description.features, warnings: description.warnings)
+        text.attributedStringValue = bulletList(description.features,
+                                                title: title,
+                                                warnings: description.warnings)
     }
 
     //
@@ -162,24 +215,7 @@ class QuickSetupSettingsViewController: SettingsViewController {
     // Returns the feature list and the indices of the items to highlight as warnings
     func describe(_ emu: EmulatorProxy) -> (features: [String], warnings: IndexSet) {
 
-        // Collect the option values of the presets that would be applied
-        struct Key: Hashable { let opt: Int; let id: Int }
-        var preset: [Key: Int] = [:]
-        func add(_ options: [[NSNumber]]) {
-            for o in options { preset[Key(opt: o[0].intValue, id: o[1].intValue)] = o[2].intValue }
-        }
-        add(EmulatorProxy.options(forModel: selectedModel))
-        add(EmulatorProxy.options(forMonitor: selectedMonitor))
-        add(EmulatorProxy.options(forProfile: selectedProfile))
-        preset[Key(opt: Option.AMIGA_VIDEO_FORMAT.rawValue, id: -1)] =
-        (pal ? VideoFormat.PAL : VideoFormat.NTSC).rawValue
-
-        // Options not set by a preset keep their current values
-        func value(_ opt: Option, _ id: Int = 0) -> Int {
-            preset[Key(opt: opt.rawValue, id: id)] ??
-            preset[Key(opt: opt.rawValue, id: -1)] ??
-            emu.get(opt, id: id)
-        }
+        func value(_ opt: Option, _ id: Int = 0) -> Int { emu.get(opt, id: id) }
 
         var features: [String] = []
         var warnings = IndexSet()
@@ -190,16 +226,14 @@ class QuickSetupSettingsViewController: SettingsViewController {
 
         let cpus = ["68000", "68010", "68EC020", "68020", "68EC030", "68030", "68EC040", "68LC040", "68040"]
         let cpu = cpus.indices.contains(value(.CPU_REVISION)) ? cpus[value(.CPU_REVISION)] : "680x0"
-        let pal = value(.AMIGA_VIDEO_FORMAT) == VideoFormat.PAL.rawValue
         let mhz = (pal ? 7.09379 : 7.15909) * Double(max(1, value(.CPU_OVERCLOCKING)))
         features.append("Motorola \(cpu) CPU at \(Int(mhz.rounded())) MHz")
 
-        if let rom = shippedRom {
-            let traits = EmulatorProxy.romTraits(forCRC32: rom.crc)
-            features.append("\(String(cString: traits.title))")
-        } else if let crc = shippedRoms.first {
-            let traits = EmulatorProxy.romTraits(forCRC32: crc)
-            features.append("AROS ROM (\(String(cString: traits.title)) not found)")
+        let rom = emu.mem.romTraits
+        if rom.crc != 0 {
+            features.append("\(String(cString: rom.title))")
+        } else {
+            features.append("No Kickstart Rom installed")
             warnings.insert(features.count - 1)
         }
 
@@ -285,9 +319,10 @@ class QuickSetupSettingsViewController: SettingsViewController {
         return (features, warnings)
     }
 
-    // Formats a list of items as a bullet list with a hanging indent. Items
-    // whose indices are listed in 'warnings' are printed in the warning color.
-    func bulletList(_ items: [String], warnings: IndexSet = []) -> NSAttributedString {
+    // Formats a list of items as a bullet list with a hanging indent, preceded
+    // by a bold title. Items whose indices are listed in 'warnings' are printed
+    // in the warning color.
+    func bulletList(_ items: [String], title: String, warnings: IndexSet = []) -> NSAttributedString {
 
         let font = text.font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize)
         let indent = CGFloat(16)
@@ -301,9 +336,18 @@ class QuickSetupSettingsViewController: SettingsViewController {
         let color = text.textColor ?? NSColor.labelColor
         let result = NSMutableAttributedString()
 
+        let titleStyle = NSMutableParagraphStyle()
+        titleStyle.paragraphSpacing = 8
+        result.append(NSAttributedString(
+            string: title + (items.isEmpty ? "" : "\n"),
+            attributes: [.font: NSFontManager.shared.convert(font, toHaveTrait: .boldFontMask)
+                            .withSize(font.pointSize + 4),
+                         .foregroundColor: color,
+                         .paragraphStyle: titleStyle]))
+
         for (i, item) in items.enumerated() {
 
-            let line = (i > 0 ? "\n" : "") + "•\t" + item
+            let line = "•\t" + item + (i < items.count - 1 ? "\n" : "")
             result.append(NSAttributedString(
                 string: line,
                 attributes: [.font: font,
@@ -341,43 +385,61 @@ class QuickSetupSettingsViewController: SettingsViewController {
     // Action methods
     //
 
-    @IBAction func popupAction(_ sender: NSPopUpButton!) {
-
-        refresh()
-    }
-
     @IBAction func zoneAction(_ sender: NSButton!) {
 
-        pal.toggle()
+        guard let emu = emu, emu.poweredOff else { return }
+
+        emu.setAsync(.AMIGA_VIDEO_FORMAT, value: (pal ? VideoFormat.NTSC : VideoFormat.PAL).rawValue)
     }
 
-    @IBAction func applyAction(_ sender: NSButton!) {
+    @objc func modelAction(_ sender: NSMenuItem!) {
+
+        if let model = ModelPreset(rawValue: sender.tag) { apply(model: model, pal: pal) }
+    }
+
+    @objc func monitorAction(_ sender: NSMenuItem!) {
+
+        guard let emu = emu, emu.poweredOff else { return }
+
+        if let monitor = MonitorPreset(rawValue: sender.tag) { emu.setAsyncMonitor(monitor) }
+    }
+
+    @objc func profileAction(_ sender: NSMenuItem!) {
+
+        guard let emu = emu, emu.poweredOff else { return }
+
+        if let profile = ProfilePreset(rawValue: sender.tag) { emu.setAsyncProfile(profile) }
+    }
+
+    // Configures the emulator as the given model, keeping the video format
+    func apply(model: ModelPreset, pal: Bool) {
 
         guard let emu = emu, emu.poweredOff else { return }
 
         // Install the Rom the model shipped with, or Aros if it is missing
-        if let rom = shippedRom {
+        if let rom = shippedRom(model) {
             emu.mem.deleteExt()
             try? emu.mem.loadRom(rom.url)
         } else {
             controller?.mm.installAros()
         }
 
-        emu.setAsyncModel(selectedModel)
+        emu.setAsyncModel(model)
         emu.setAsync(.AMIGA_VIDEO_FORMAT, value: (pal ? VideoFormat.PAL : VideoFormat.NTSC).rawValue)
-        emu.setAsyncMonitor(selectedMonitor)
-        emu.setAsyncProfile(selectedProfile)
     }
 
     override func preset(tag: Int) {
+
+        guard let emu = emu, emu.poweredOff else { return }
 
         switch tag {
 
         case 0:
 
             // Standard settings
-            select(model: .A2000, monitor: .TFT, profile: .DEFAULT, pal: true)
-            applyAction(apply)
+            apply(model: .A2000, pal: true)
+            emu.setAsyncMonitor(.TFT)
+            emu.setAsyncProfile(.DEFAULT)
 
         default:
             fatalError()
