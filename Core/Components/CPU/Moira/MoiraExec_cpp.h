@@ -1775,9 +1775,9 @@ Moira::execChk(u16 opcode)
     bool above = SEXT<S>(dy) > SEXT<S>(data);
     bool below = SEXT<S>(dy) < 0;
 
-    // The 68000 additionally takes the branch if the difference of both operands has a negative sign,
-    // which includes the case where an arithmetic overflow occurs (vAmigaTS: Timing2/CHK/CHK1). UAE doesn't.
-    constexpr bool overflowCheck = C == Core::C68000 ? compat != Compatibility::UAE : compat == Compatibility::MAME;
+    // The 68000 and the 68010 additionally take the branch if the difference of both operands has a negative
+    // sign, which includes the case where an arithmetic overflow occurs (vAmigaTS: Timing2/CHK/CHK1). UAE doesn't.
+    constexpr bool overflowCheck = C == Core::C68020 ? compat == Compatibility::MAME : compat != Compatibility::UAE;
     if constexpr (overflowCheck) above |= S == Word && (i16)(data - dy) < 0;
 
     if (above || below) {
