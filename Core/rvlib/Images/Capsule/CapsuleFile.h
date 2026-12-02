@@ -24,7 +24,7 @@ namespace retro::vault {
  * Structure of a capsule:
  *
  *  Capsule
- *   |- manifest.json
+ *   |- capsule.json
  *   |- workspace (folder)
  *   |- snapshots (folder)
  *
@@ -52,9 +52,6 @@ class CapsuleFile : public AnyImage {
 
     // The suffix a capsule is named by
     static constexpr auto suffix = ".capsule";
-
-    // The suffix of capsules created by earlier versions of Silicium
-    static constexpr auto legacySuffix = ".svm";
 
   private:
 

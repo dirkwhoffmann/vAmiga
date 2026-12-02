@@ -43,6 +43,37 @@ extension AmigaProxy {
         saveWorkspace(url, exception: exception)
         if exception.fault != 0 { throw AppError(exception) }
     }
+
+    func loadWorkspace(capsule: CapsuleProxy) throws {
+
+        let exception = ExceptionWrapper()
+        loadWorkspace(fromCapsule: capsule, exception: exception)
+        if exception.fault != 0 { throw AppError(exception) }
+    }
+}
+
+extension CapsuleProxy {
+
+    // Creates a new capsule for an Amiga on disk
+    static func create(url: URL, name: String) throws -> CapsuleProxy {
+
+        let exception = ExceptionWrapper()
+        let result = CapsuleProxy.create(with: url, name: name, exception: exception)
+        if exception.fault != 0 { throw AppError(exception) }
+        guard let capsule = result else { throw AppError("Failed to create \(url.path).") }
+        return capsule
+    }
+
+    // Opens an existing capsule, refusing those of other platforms
+    static func open(url: URL) throws -> CapsuleProxy {
+
+        let exception = ExceptionWrapper()
+        let result = CapsuleProxy.open(with: url, exception: exception)
+        if exception.fault != 0 { throw AppError(exception) }
+        guard let capsule = result else { throw AppError("Failed to open \(url.path).") }
+        if !capsule.isAmiga { throw AppError("\(url.lastPathComponent) does not contain an Amiga.") }
+        return capsule
+    }
 }
 
 extension MakeWithFile {

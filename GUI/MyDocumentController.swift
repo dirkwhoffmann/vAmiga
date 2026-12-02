@@ -7,6 +7,8 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
+import UniformTypeIdentifiers
+
 @MainActor
 class MyDocumentController: NSDocumentController {
 
@@ -17,14 +19,14 @@ class MyDocumentController: NSDocumentController {
 
         loginfo(.lifetime, "makeDocument(withContentsOf: \(url), ofType: \(typeName)")
 
-        if typeName.components(separatedBy: ".").last?.lowercased() != "vamiga" {
+        if typeName != UTType.capsule.identifier {
 
-            // For media files, attach the file to a new untitled document
-            doc = try super.makeUntitledDocument(ofType: typeName)
+            // For media files and workspaces, attach the file to a new untitled document
+            doc = try super.makeUntitledDocument(ofType: UTType.capsule.identifier)
 
         } else {
 
-            // For workspaces, follow the standard procedure
+            // For capsules, follow the standard procedure
             doc = try super.makeDocument(withContentsOf: url, ofType: typeName)
         }
 

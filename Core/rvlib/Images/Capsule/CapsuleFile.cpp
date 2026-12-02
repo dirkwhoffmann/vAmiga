@@ -25,8 +25,7 @@ namespace retro::vault {
     using utl::IOError;
 
     /* A capsule is identified by its suffix alone: a directory named
-     * *.capsule, or *.svm if an earlier version of Silicium created it.
-     * This never has to look inside and never has to stat.
+     * *.capsule. This never has to look inside and never has to stat.
      *
      * A directory carrying an extension is valid on every platform we build
      * for: it is the macOS bundle convention (.app, .rtfd), and Win32 forbids
@@ -40,9 +39,7 @@ namespace retro::vault {
     optional<ImageInfo>
     CapsuleFile::about(const fs::path &path)
     {
-        const auto ext = utl::lowercased(path.extension().string());
-
-        if (ext == suffix || ext == legacySuffix) {
+        if (utl::lowercased(path.extension().string()) == suffix) {
             return {{ ImageType::VM, ImageFormat::CAPSULE }};
         }
 
@@ -164,7 +161,7 @@ namespace retro::vault {
                  fs::copy_options::recursive | fs::copy_options::overwrite_existing);
 
         // Update the manifest
-        manifest.load(root() / "manifest.json");
+        manifest.load(root() / Manifest::fileName);
 
         // Assign a new UUID to distinguish the clone from the source
         manifest.uuid = utl::UUID::v4();
@@ -194,20 +191,23 @@ namespace retro::vault {
          * belongs -- callers write their assets straight into root() -- so
          * this is the whole of it.
          */
-        manifest.save(root() / "manifest.json");
+        manifest.save(root() / Manifest::fileName);
     }
 
     void
     CapsuleFile::readManifest()
     {
-        manifest = Manifest(root() / "manifest.json");
+        const auto file = root() / Manifest::fileName;
+
+        if (!fs::exists(file)) throw ImageError(ImageError::VM_NO_MANIFEST);
+        manifest = Manifest(file);
     }
 
     bool
     CapsuleFile::isOutdated() const
     {
         try {
-            return Manifest(root() / "manifest.json").generation > manifest.generation;
+            return Manifest(root() / Manifest::fileName).generation > manifest.generation;
         } catch (const std::exception &) {
             return false;
         }

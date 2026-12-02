@@ -387,8 +387,14 @@ extension MyController {
                 
                 if let url = mydocument.launchURL {
 
-                    if url.isWorkspace {
-                        try? mm.loadWorkspace(url: url)
+                    if url.isCapsule {
+                        do { try mydocument.loadCapsule() } catch {
+                            showAlert(.cantOpen(url: url), error: error, async: true)
+                        }
+                    } else if url.isWorkspace {
+                        do { try mydocument.importWorkspace(url: url) } catch {
+                            showAlert(.cantOpen(url: url), error: error, async: true)
+                        }
                     } else if url.isFloppyDiskImage || url.hasDirectoryPath {
                         try? mm.mount(df: 0, url: url, options: [.remember, .force])
                     } else if url.isHardDiskImage {

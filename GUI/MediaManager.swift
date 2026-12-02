@@ -217,12 +217,6 @@ class MediaManager {
     // Workspaces, Snapshots, Scripts
     //
 
-    func loadWorkspace(url: URL, options: [Option] = []) throws {
-        
-        loginfo(.media, "url = \(url)")
-        try emu?.amiga.loadWorkspace(url: url)
-    }
-    
     func loadSnapshot(url: URL, options: [Option] = []) throws {
         
         loginfo(.media, "url = \(url)")

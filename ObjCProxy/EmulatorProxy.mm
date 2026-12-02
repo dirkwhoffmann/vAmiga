@@ -12,6 +12,7 @@
 #import "VAmiga.h"
 #import "Emulator.h"
 #import "DiskImage.h"
+#import "Images/Capsule/CapsuleFile.h"
 #import "RomFile.h"
 #import "Roms/RomManager.h"
 #import "utl/support/Strings.h"
@@ -2051,6 +2052,78 @@ ImageInfo scan(const fs::path &url)
 
 
 //
+// Capsule
+//
+
+@implementation CapsuleProxy
+
+- (retro::vault::CapsuleFile *)capsule
+{
+    return (retro::vault::CapsuleFile *)obj;
+}
+
++ (instancetype)createWithUrl:(NSURL *)url name:(NSString *)name exception:(ExceptionWrapper *)ex
+{
+    using namespace retro::vault;
+
+    try {
+
+        auto capsule = std::make_unique<CapsuleFile>(CapsuleFile::Create, [url fileSystemRepresentation]);
+
+        auto &manifest = capsule->getManifest();
+        manifest.name = [name UTF8String];
+        manifest.platform = Platform::AMIGA;
+        capsule->persist();
+
+        return [[self alloc] initWith:capsule.release()];
+
+    } catch (const std::exception &error) { [ex save:error]; }
+    return nil;
+}
+
++ (instancetype)openWithUrl:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    using namespace retro::vault;
+
+    try {
+
+        auto capsule = std::make_unique<CapsuleFile>(CapsuleFile::Open, [url fileSystemRepresentation]);
+        return [[self alloc] initWith:capsule.release()];
+
+    } catch (const std::exception &error) { [ex save:error]; }
+    return nil;
+}
+
+- (void)dealloc
+{
+    delete [self capsule];
+}
+
+- (NSURL *)url
+{
+    return [NSURL fileURLWithPath:@([self capsule]->getSourcePath().c_str())];
+}
+
+- (NSURL *)workspaceUrl
+{
+    auto path = [self capsule]->root() / retro::vault::CapsuleFile::workspaceDir;
+    return [NSURL fileURLWithPath:@(path.c_str())];
+}
+
+- (NSString *)name
+{
+    return @([self capsule]->getManifest().name.c_str());
+}
+
+- (BOOL)isAmiga
+{
+    return [self capsule]->getManifest().isAmiga();
+}
+
+@end
+
+
+//
 // Snapshot
 //
 
@@ -2467,6 +2540,20 @@ ImageInfo scan(const fs::path &url)
 - (void)saveWorkspaceAsync:(NSURL *)url
 {
     [self amiga]->saveWorkspaceAsync([url fileSystemRepresentation]);
+}
+
+- (void)loadWorkspaceFromCapsule:(CapsuleProxy *)capsule exception:(ExceptionWrapper *)ex
+{
+    try { [self amiga]->loadWorkspace(*(retro::vault::CapsuleFile *)capsule->obj); }
+    catch(Error &error) { [ex save:error]; }
+}
+
+- (void)saveWorkspaceAsyncToCapsule:(CapsuleProxy *)capsule
+{
+    /* The capsule is used on the emulator thread. The caller keeps the proxy
+     * alive until the WORKSPACE_SAVED message has arrived.
+     */
+    [self amiga]->saveWorkspaceAsync(*(retro::vault::CapsuleFile *)capsule->obj);
 }
 
 - (void)saveSnapshotAsync:(NSURL *)url compressor:(Compressor)c

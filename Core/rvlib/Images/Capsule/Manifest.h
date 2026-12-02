@@ -29,6 +29,14 @@ struct Meta {
 
 struct Manifest {
 
+    // The name of the manifest file inside a capsule
+    static constexpr auto fileName = "capsule.json";
+
+    /* Value of the 'format' field. A JSON file is a manifest only if it
+     * carries this marker, which tells it apart from any other JSON file.
+     */
+    static constexpr auto formatId = "retro-capsule";
+
     // General
     utl::UUID uuid {};
     string version {};

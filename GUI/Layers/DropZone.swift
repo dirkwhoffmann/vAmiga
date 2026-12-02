@@ -231,9 +231,15 @@ class DropZone: Layer {
                 
                 switch url.pathExtension.lowercased() {
                     
+                case "capsule":
+
+                    NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { _, _, error in
+                        if let error = error { self.controller.showAlert(.cantOpen(url: url), error: error, async: true) }
+                    }
+
                 case "vamiga":
                     
-                    try mydocument.processWorkspaceFile(url: url)
+                    try mydocument.importWorkspace(url: url)
                     
                 case "vasnap":
                     
