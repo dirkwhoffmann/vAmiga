@@ -10,7 +10,7 @@
 #include "vaconfig.h"
 #include "VAmiga.h"
 #include "Emulator.h"
-#include "SVMFile.h"
+#include "CapsuleFile.h"
 #include "Codecs.h"
 #include "GuardList.h"
 #include "utl/concurrency.h"
@@ -1552,29 +1552,29 @@ HardDriveAPI::attach(const fs::path &path)
 }
 
 void
-HardDriveAPI::attach(const fs::path &path, retro::vault::SVMFile &svm)
+HardDriveAPI::attach(const fs::path &path, retro::vault::CapsuleFile &capsule)
 {
     VAMIGA_PUBLIC
     emu->call([&]{
-        drive->init(path, svm);
+        drive->init(path, capsule);
     });
 }
 
 void
-HardDriveAPI::create(retro::vault::SVMFile &svm, isize megabytes, amiga::FSFormat fs,
+HardDriveAPI::create(retro::vault::CapsuleFile &capsule, isize megabytes, amiga::FSFormat fs,
                      const string &name)
 {
     VAMIGA_PUBLIC
     emu->call([&]{
-        drive->create(svm, megabytes, fs, name);
+        drive->create(capsule, megabytes, fs, name);
     });
 }
 
 void
-HardDriveAPI::attachAsync(const fs::path &path, retro::vault::SVMFile &svm)
+HardDriveAPI::attachAsync(const fs::path &path, retro::vault::CapsuleFile &capsule)
 {
     VAMIGA_PUBLIC
-    emu->put(Command(Cmd::HDR_ATTACH, i64(drive->objid), i64(&svm)), path.string());
+    emu->put(Command(Cmd::HDR_ATTACH, i64(drive->objid), i64(&capsule)), path.string());
 }
 
 void
@@ -2869,26 +2869,26 @@ AmigaAPI::saveWorkspaceAsync(const fs::path &path) const
 }
 
 void
-AmigaAPI::loadWorkspace(retro::vault::SVMFile &svm)
+AmigaAPI::loadWorkspace(retro::vault::CapsuleFile &capsule)
 {
     VAMIGA_PUBLIC
     emu->call([&]{
-        amiga->loadWorkspace(svm);
+        amiga->loadWorkspace(capsule);
     });
 }
 
 void
-AmigaAPI::saveWorkspace(retro::vault::SVMFile &svm) const
+AmigaAPI::saveWorkspace(retro::vault::CapsuleFile &capsule) const
 {
     VAMIGA_PUBLIC_SUSPEND
-    amiga->saveWorkspace(svm);
+    amiga->saveWorkspace(capsule);
 }
 
 void
-AmigaAPI::saveWorkspaceAsync(retro::vault::SVMFile &svm) const
+AmigaAPI::saveWorkspaceAsync(retro::vault::CapsuleFile &capsule) const
 {
     VAMIGA_PUBLIC
-    emu->put(Command(Cmd::SAVE_WORKSPACE, i64(0), i64(&svm)));
+    emu->put(Command(Cmd::SAVE_WORKSPACE, i64(0), i64(&capsule)));
 }
 
 void
@@ -2929,17 +2929,17 @@ AmigaAPI::saveSnapshotAsync(const fs::path &path, Compressor compressor) const
 }
 
 void
-AmigaAPI::saveSnapshot(retro::vault::SVMFile &svm, Compressor compressor) const
+AmigaAPI::saveSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor) const
 {
     VAMIGA_PUBLIC_SUSPEND
-    amiga->saveSnapshot(svm, compressor);
+    amiga->saveSnapshot(capsule, compressor);
 }
 
 void
-AmigaAPI::saveSnapshotAsync(retro::vault::SVMFile &svm, Compressor compressor) const
+AmigaAPI::saveSnapshotAsync(retro::vault::CapsuleFile &capsule, Compressor compressor) const
 {
     VAMIGA_PUBLIC
-    emu->put(Command(Cmd::SAVE_SNAPSHOT, i64(compressor), i64(&svm)));
+    emu->put(Command(Cmd::SAVE_SNAPSHOT, i64(compressor), i64(&capsule)));
 }
 
 void
@@ -2957,17 +2957,17 @@ AmigaAPI::hibernateAsync(const fs::path &path, bool snapshot, bool workspace) co
 }
 
 void
-AmigaAPI::hibernate(retro::vault::SVMFile &svm, bool snapshot, bool workspace) const
+AmigaAPI::hibernate(retro::vault::CapsuleFile &capsule, bool snapshot, bool workspace) const
 {
     VAMIGA_PUBLIC_SUSPEND
-    amiga->hibernate(svm, snapshot, workspace);
+    amiga->hibernate(capsule, snapshot, workspace);
 }
 
 void
-AmigaAPI::hibernateAsync(retro::vault::SVMFile &svm, bool snapshot, bool workspace) const
+AmigaAPI::hibernateAsync(retro::vault::CapsuleFile &capsule, bool snapshot, bool workspace) const
 {
     VAMIGA_PUBLIC
-    emu->put(Command(Cmd::HIBERNATE, i64(snapshot) | i64(workspace) << 1, i64(&svm)));
+    emu->put(Command(Cmd::HIBERNATE, i64(snapshot) | i64(workspace) << 1, i64(&capsule)));
 }
 
 u64

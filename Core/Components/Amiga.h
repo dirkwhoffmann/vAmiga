@@ -52,7 +52,7 @@
 // Utilities
 #include "utl/wrappers.h"
 
-namespace retro::vault { class SVMFile; }
+namespace retro::vault { class CapsuleFile; }
 
 namespace vamiga {
 
@@ -461,21 +461,21 @@ public:
     
 public:
     
-    // Loads a workspace from a file, or the workspace of an SVM
+    // Loads a workspace from a file, or the workspace of a capsule
     void loadWorkspace(const fs::path &path);
-    void loadWorkspace(retro::vault::SVMFile &svm);
+    void loadWorkspace(retro::vault::CapsuleFile &capsule);
 
-    // Saves the current workspace to a file, or into an SVM (see hibernate)
+    // Saves the current workspace to a file, or into a capsule (see hibernate)
     void saveWorkspace(const fs::path &path);
-    void saveWorkspace(retro::vault::SVMFile &svm);
+    void saveWorkspace(retro::vault::CapsuleFile &capsule);
 
     /* Hibernates the machine: saves the workspace and/or a snapshot
-     * (including a screenshot) into an SVM and updates its manifest. The GUI
+     * (including a screenshot) into a capsule and updates its manifest. The GUI
      * is told with a WORKSPACE_SAVED and a SNAPSHOT_SAVED message as soon as
      * the respective part is done, and with a HIBERNATED message at the end.
      */
     void hibernate(const fs::path &path, bool snapshot, bool workspace);
-    void hibernate(retro::vault::SVMFile &svm, bool snapshot, bool workspace);
+    void hibernate(retro::vault::CapsuleFile &capsule, bool snapshot, bool workspace);
 
 private:
 
@@ -485,11 +485,11 @@ private:
     // Saves the most recent frame, cropped to the largest visible area
     void savePreview(const fs::path &path);
 
-    // Replaces the workspace of an SVM and notes it in the manifest
-    void updateWorkspace(retro::vault::SVMFile &svm);
+    // Replaces the workspace of a capsule and notes it in the manifest
+    void updateWorkspace(retro::vault::CapsuleFile &capsule);
 
-    // Adds a snapshot, including a screenshot, to an SVM and notes it in the manifest
-    void updateSnapshot(retro::vault::SVMFile &svm, Compressor compressor);
+    // Adds a snapshot, including a screenshot, to a capsule and notes it in the manifest
+    void updateSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor);
 
 public:
     
@@ -511,9 +511,9 @@ public:
     void loadSnapshot(const fs::path &path);
     void loadSnapshot(const Snapshot &file);
 
-    // Saves a snapshot to a file, or into an SVM (see hibernate)
+    // Saves a snapshot to a file, or into a capsule (see hibernate)
     void saveSnapshot(const fs::path &path, Compressor compressor);
-    void saveSnapshot(retro::vault::SVMFile &svm, Compressor compressor);
+    void saveSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor);
 
     // Services a snapshot event
     void serviceSnpEvent(EventID id);

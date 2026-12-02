@@ -14,7 +14,7 @@
 #include "DeviceError.h"
 #include "Memory.h"
 #include "MsgQueue.h"
-#include "SVMFile.h"
+#include "CapsuleFile.h"
 #include "utl/io.h"
 #include <format>
 
@@ -266,14 +266,14 @@ HardDrive::init(const fs::path &path)
 }
 
 void
-HardDrive::init(const fs::path &path, retro::vault::SVMFile &svm)
+HardDrive::init(const fs::path &path, retro::vault::CapsuleFile &capsule)
 {
     using namespace retro::vault;
 
     // A folder cannot be copied, only imported
     if (fs::is_directory(path)) { init(path); return; }
 
-    auto folder = svm.root() / SVMFile::workspaceDir;
+    auto folder = capsule.root() / CapsuleFile::workspaceDir;
     auto target = folder / std::format("hd{}.hdf", objid);
 
     fs::create_directories(folder);
@@ -302,12 +302,12 @@ HardDrive::init(const fs::path &path, retro::vault::SVMFile &svm)
 }
 
 void
-HardDrive::create(retro::vault::SVMFile &svm, isize megabytes, amiga::FSFormat fsType,
+HardDrive::create(retro::vault::CapsuleFile &capsule, isize megabytes, amiga::FSFormat fsType,
                   const string &name)
 {
     using namespace retro::vault;
 
-    auto folder = svm.root() / SVMFile::workspaceDir;
+    auto folder = capsule.root() / CapsuleFile::workspaceDir;
     auto target = folder / std::format("hd{}.hdf", objid);
     auto geometry = GeometryDescriptor(megabytes * 1024 * 1024);
 

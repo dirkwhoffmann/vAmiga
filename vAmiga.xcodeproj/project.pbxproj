@@ -13,12 +13,12 @@
 		117FC7C96DAE1F4E7C05F5D5 /* SnapshotPool.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 62339E381932B34874DC6A15 /* SnapshotPool.cpp */; };
 		17EF7AB400CF86F6FB6D4CF9 /* MoiraCore68020.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 43CD3A9020E8C42F8463B6B3 /* MoiraCore68020.cpp */; };
 		1DAF3FDCA770130763960BA2 /* StdioTransport.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 91B552A8C4FF774242F1139A /* StdioTransport.cpp */; };
-		218C1E6444454C19696453FA /* SVMFile.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B0B85F2F649119922836B8EE /* SVMFile.cpp */; };
+		218C1E6444454C19696453FA /* CapsuleFile.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B0B85F2F649119922836B8EE /* CapsuleFile.cpp */; };
 		2D599035FCEA783F9150610A /* McpServer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E6894D6DEC217623BC276D02 /* McpServer.cpp */; };
 		2DE71F3A2F22F0B700C29588 /* MidiManager.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DE71F392F22F0B700C29588 /* MidiManager.cpp */; };
 		2DE71F3B2F22F0B700C29588 /* MidiManager.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2DE71F392F22F0B700C29588 /* MidiManager.cpp */; };
 		2DE71F3D2F22F0FC00C29588 /* CoreMIDI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2DE71F3C2F22F0FC00C29588 /* CoreMIDI.framework */; };
-		2E752FBBFDF7E0689485C3B5 /* SVMFile.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B0B85F2F649119922836B8EE /* SVMFile.cpp */; };
+		2E752FBBFDF7E0689485C3B5 /* CapsuleFile.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B0B85F2F649119922836B8EE /* CapsuleFile.cpp */; };
 		3018E73961DFEDE416432984 /* FPU.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5ABAD7213EBA91477C81382E /* FPU.cpp */; };
 		3AE13359E763A27FCF35D298 /* rvdebug.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 85057306D752DB7A83705901 /* rvdebug.cpp */; };
 		40DF003EB8852D81BB5A432C /* HttpTransport.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4DD6A635514B6306106A68D4 /* HttpTransport.cpp */; };
@@ -721,7 +721,7 @@
 		2DE71F392F22F0B700C29588 /* MidiManager.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = MidiManager.cpp; sourceTree = "<group>"; };
 		2DE71F3C2F22F0FC00C29588 /* CoreMIDI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreMIDI.framework; path = System/Library/Frameworks/CoreMIDI.framework; sourceTree = SDKROOT; };
 		3D15F844F88274B2D7428EC3 /* Manifest.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Manifest.h; sourceTree = "<group>"; };
-		3D9FDC5551974253E358815D /* SVMTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SVMTypes.h; sourceTree = "<group>"; };
+		3D9FDC5551974253E358815D /* CapsuleTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CapsuleTypes.h; sourceTree = "<group>"; };
 		3F702840675DEA2170BFD01E /* MoiraCore68010.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = MoiraCore68010.cpp; sourceTree = "<group>"; };
 		42EA352EAC03E1BD4193F50F /* FpuEnv.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FpuEnv.h; sourceTree = "<group>"; };
 		43CD3A9020E8C42F8463B6B3 /* MoiraCore68020.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = MoiraCore68020.cpp; sourceTree = "<group>"; };
@@ -1527,11 +1527,11 @@
 		AB19C42A442832E515D4A1C0 /* Transport.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Transport.h; sourceTree = "<group>"; };
 		ABEA96290634CBF4B19CFA8D /* TcpTransport.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TcpTransport.h; sourceTree = "<group>"; };
 		ACFFD505DEF3174116E92A1B /* MoiraInfo_cpp.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MoiraInfo_cpp.h; sourceTree = "<group>"; };
-		B0B85F2F649119922836B8EE /* SVMFile.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SVMFile.cpp; sourceTree = "<group>"; };
+		B0B85F2F649119922836B8EE /* CapsuleFile.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CapsuleFile.cpp; sourceTree = "<group>"; };
 		B13322FA7892B23ECC6D71EA /* HttpTransport.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HttpTransport.h; sourceTree = "<group>"; };
 		BA313FA66C37509A516296EE /* MMU030.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = MMU030.cpp; sourceTree = "<group>"; };
 		BAECD0DC7EE27335A8CCA4CD /* MoiraCore_cpp.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MoiraCore_cpp.h; sourceTree = "<group>"; };
-		CE8A5C0DB2564F17E978C79A /* SVMFile.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SVMFile.h; sourceTree = "<group>"; };
+		CE8A5C0DB2564F17E978C79A /* CapsuleFile.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CapsuleFile.h; sourceTree = "<group>"; };
 		D27A61FD50FCA5D35107E483 /* TransportTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TransportTypes.h; sourceTree = "<group>"; };
 		D2E04C9DF75A1CAFA868DDE1 /* FpuEnv.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = FpuEnv.cpp; sourceTree = "<group>"; };
 		D4CBDF87B73AA6D9402D22C5 /* Cache.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Cache.cpp; sourceTree = "<group>"; };
@@ -2916,7 +2916,7 @@
 				505A19432EDDF63C000BB9C2 /* DMS */,
 				505A19442EDDF647000BB9C2 /* EXE */,
 				50BF4B532F04706900F1B9F2 /* D64 */,
-				71E63A810FB5436B54FBDD35 /* SVM */,
+				71E63A810FB5436B54FBDD35 /* Capsule */,
 				50BF4B3D2F03D65600F1B9F2 /* Encoders */,
 			);
 			path = Images;
@@ -3221,19 +3221,19 @@
 			path = Gayle;
 			sourceTree = "<group>";
 		};
-		71E63A810FB5436B54FBDD35 /* SVM */ = {
+		71E63A810FB5436B54FBDD35 /* Capsule */ = {
 			isa = PBXGroup;
 			children = (
 				8A04CE72810F681A291C6FBE /* CMakeLists.txt */,
 				3D15F844F88274B2D7428EC3 /* Manifest.h */,
 				F35BFF8BB96044B444D8BE13 /* Manifest.cpp */,
-				CE8A5C0DB2564F17E978C79A /* SVMFile.h */,
-				B0B85F2F649119922836B8EE /* SVMFile.cpp */,
-				3D9FDC5551974253E358815D /* SVMTypes.h */,
+				CE8A5C0DB2564F17E978C79A /* CapsuleFile.h */,
+				B0B85F2F649119922836B8EE /* CapsuleFile.cpp */,
+				3D9FDC5551974253E358815D /* CapsuleTypes.h */,
 				2A26809A07DD19C7488A9518 /* SnapshotPool.h */,
 				62339E381932B34874DC6A15 /* SnapshotPool.cpp */,
 			);
-			path = SVM;
+			path = Capsule;
 			sourceTree = "<group>";
 		};
 		86DE143C462E3C6D44255361 /* Cache */ = {
@@ -3736,7 +3736,7 @@
 				50E1B0A627CE7164005E41DA /* DiskImage.cpp in Sources */,
 				6CECB9F7AE2CD2D49B8A7266 /* BinaryImage.cpp in Sources */,
 				C57A83C545449C7C9C1C4D18 /* Manifest.cpp in Sources */,
-				218C1E6444454C19696453FA /* SVMFile.cpp in Sources */,
+				218C1E6444454C19696453FA /* CapsuleFile.cpp in Sources */,
 				117FC7C96DAE1F4E7C05F5D5 /* SnapshotPool.cpp in Sources */,
 				507653CD2216F938001D26E9 /* DenisePanel.swift in Sources */,
 				5030C2E0252A2E8400107E00 /* AudioStream.cpp in Sources */,
@@ -3979,7 +3979,7 @@
 				50FC04CA27DA19E900C3E566 /* DiskImage.cpp in Sources */,
 				A17D22BCBFBAF132DC57A499 /* BinaryImage.cpp in Sources */,
 				57403D160605ACF3A98F6216 /* Manifest.cpp in Sources */,
-				2E752FBBFDF7E0689485C3B5 /* SVMFile.cpp in Sources */,
+				2E752FBBFDF7E0689485C3B5 /* CapsuleFile.cpp in Sources */,
 				9FE591AB83C7F9620B082530 /* SnapshotPool.cpp in Sources */,
 				50FC048D27DA195D00C3E566 /* Paula.cpp in Sources */,
 				50AC25C62F4264670016265E /* RSError.cpp in Sources */,

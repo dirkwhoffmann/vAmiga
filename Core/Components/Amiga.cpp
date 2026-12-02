@@ -13,7 +13,7 @@
 #include "Emulator.h"
 #include "Option.h"
 #include "Media.h"
-#include "SVMFile.h"
+#include "CapsuleFile.h"
 #include "utl/chrono.h"
 #include "utl/gfx/Images.h"
 #include "utl/io.h"
@@ -360,26 +360,26 @@ Amiga::saveWorkspace(const fs::path &path)
 }
 
 void
-Amiga::loadWorkspace(retro::vault::SVMFile &svm)
+Amiga::loadWorkspace(retro::vault::CapsuleFile &capsule)
 {
-    loadWorkspace(svm.root() / retro::vault::SVMFile::workspaceDir);
+    loadWorkspace(capsule.root() / retro::vault::CapsuleFile::workspaceDir);
 }
 
 void
-Amiga::saveWorkspace(retro::vault::SVMFile &svm)
+Amiga::saveWorkspace(retro::vault::CapsuleFile &capsule)
 {
-    updateWorkspace(svm);
-    svm.persist();
+    updateWorkspace(capsule);
+    capsule.persist();
 
     // Inform the GUI
     msgQueue.put(Msg::WORKSPACE_SAVED);
 }
 
 void
-Amiga::saveSnapshot(retro::vault::SVMFile &svm, Compressor compressor)
+Amiga::saveSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor)
 {
-    updateSnapshot(svm, compressor);
-    svm.persist();
+    updateSnapshot(capsule, compressor);
+    capsule.persist();
 
     // Inform the GUI
     msgQueue.put(Msg::SNAPSHOT_SAVED);
@@ -388,28 +388,28 @@ Amiga::saveSnapshot(retro::vault::SVMFile &svm, Compressor compressor)
 void
 Amiga::hibernate(const fs::path &path, bool snapshot, bool workspace)
 {
-    retro::vault::SVMFile svm(retro::vault::SVMFile::Open, path);
-    hibernate(svm, snapshot, workspace);
+    retro::vault::CapsuleFile capsule(retro::vault::CapsuleFile::Open, path);
+    hibernate(capsule, snapshot, workspace);
 }
 
 void
-Amiga::hibernate(retro::vault::SVMFile &svm, bool snapshot, bool workspace)
+Amiga::hibernate(retro::vault::CapsuleFile &capsule, bool snapshot, bool workspace)
 {
     // Refuse before anything is done
-    if (snapshot && svm.isReadOnly()) throw Error(0, "The virtual machine is read-only.");
+    if (snapshot && capsule.isReadOnly()) throw Error(0, "The virtual machine is read-only.");
 
     // Each part is persisted and reported when it is done
     if (workspace) {
 
-        updateWorkspace(svm);
-        svm.persist();
+        updateWorkspace(capsule);
+        capsule.persist();
         msgQueue.put(Msg::WORKSPACE_SAVED);
     }
 
     if (snapshot) {
 
-        updateSnapshot(svm, Compressor::LZ4);
-        svm.persist();
+        updateSnapshot(capsule, Compressor::LZ4);
+        capsule.persist();
         msgQueue.put(Msg::SNAPSHOT_SAVED);
     }
 
@@ -418,30 +418,30 @@ Amiga::hibernate(retro::vault::SVMFile &svm, bool snapshot, bool workspace)
 }
 
 void
-Amiga::updateWorkspace(retro::vault::SVMFile &svm)
+Amiga::updateWorkspace(retro::vault::CapsuleFile &capsule)
 {
     using namespace retro::vault;
 
     /* No need to clear the folder. writeWorkspace() removes old files itself,
      * but spares the images the hard drives are sitting on.
      */
-    writeWorkspace(svm.root() / SVMFile::workspaceDir);
+    writeWorkspace(capsule.root() / CapsuleFile::workspaceDir);
 
     // The preview image has been written along with the workspace
-    svm.getManifest().screenshot = "preview.png";
+    capsule.getManifest().screenshot = "preview.png";
 }
 
 void
-Amiga::updateSnapshot(retro::vault::SVMFile &svm, Compressor compressor)
+Amiga::updateSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor)
 {
     using namespace retro::vault;
 
-    if (svm.isReadOnly()) throw Error(0, "The virtual machine is read-only.");
+    if (capsule.isReadOnly()) throw Error(0, "The virtual machine is read-only.");
 
     /* Bring the snapshot folder into being. Nothing else creates it, and the
-     * first snapshot of an SVM is exactly the case where it is not there yet.
+     * first snapshot of a capsule is exactly the case where it is not there yet.
      */
-    auto folder = svm.root() / SVMFile::snapshotDir;
+    auto folder = capsule.root() / CapsuleFile::snapshotDir;
     fs::create_directories(folder);
 
     SnapshotInfo info {};
@@ -457,7 +457,7 @@ Amiga::updateSnapshot(retro::vault::SVMFile &svm, Compressor compressor)
     savePreview(folder / info.screenshot);
     Snapshot(*this, compressor).writeToFile(folder / info.binary);
 
-    svm.getManifest().appendSnapshot(info);
+    capsule.getManifest().appendSnapshot(info);
 }
 
 void
@@ -1851,12 +1851,12 @@ Amiga::processCommand(const Command &cmd)
             setAutoInspectionMask(cmd.value);
             break;
 
-        // An SVM that is already open travels as a pointer, otherwise as a path
+        // A capsule that is already open travels as a pointer, otherwise as a path
         case Cmd::SAVE_WORKSPACE:
             
             try {
                 if (cmd.value2) {
-                    saveWorkspace(*reinterpret_cast<retro::vault::SVMFile *>(cmd.value2));
+                    saveWorkspace(*reinterpret_cast<retro::vault::CapsuleFile *>(cmd.value2));
                 } else {
                     saveWorkspace(cmd.str);
                 }
@@ -1870,7 +1870,7 @@ Amiga::processCommand(const Command &cmd)
             
             try {
                 if (cmd.value2) {
-                    saveSnapshot(*reinterpret_cast<retro::vault::SVMFile *>(cmd.value2), Compressor(cmd.value));
+                    saveSnapshot(*reinterpret_cast<retro::vault::CapsuleFile *>(cmd.value2), Compressor(cmd.value));
                 } else {
                     saveSnapshot(cmd.str, Compressor(cmd.value));
                 }
@@ -1883,7 +1883,7 @@ Amiga::processCommand(const Command &cmd)
 
             // Success is reported by the drive itself, a failure with the same message
             try {
-                hd[cmd.value]->init(cmd.str, *reinterpret_cast<retro::vault::SVMFile *>(cmd.value2));
+                hd[cmd.value]->init(cmd.str, *reinterpret_cast<retro::vault::CapsuleFile *>(cmd.value2));
             } catch (...) {
                 msgQueue.put(Msg::HDR_ATTACH, cmd.value, 0, "", std::current_exception());
             }
@@ -1906,7 +1906,7 @@ Amiga::processCommand(const Command &cmd)
             // Reports success to the GUI itself, a failure with the same message
             try {
                 if (cmd.value2) {
-                    hibernate(*reinterpret_cast<retro::vault::SVMFile *>(cmd.value2), cmd.value & 1, cmd.value & 2);
+                    hibernate(*reinterpret_cast<retro::vault::CapsuleFile *>(cmd.value2), cmd.value & 1, cmd.value & 2);
                 } else {
                     hibernate(cmd.str, cmd.value & 1, cmd.value & 2);
                 }
