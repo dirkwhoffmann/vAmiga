@@ -9,6 +9,111 @@
 
 import Cocoa
 
+/* Command line options. The syntax is the same as SiAmiga's:
+ *
+ *   vAmiga [options] [capsule]
+ *
+ *   -e, --exec <command>   Executes a RetroShell command after startup.
+ *                          May be given multiple times.
+ *   -n, --native <bool>    Accepted for compatibility with SiAmiga. vAmiga
+ *                          always integrates with the OS.
+ *   -h, --help             Displays help on the command line options.
+ *
+ * Options added by macOS or Xcode (-NS..., -Apple..., -psn_...) are skipped.
+ */
+struct LaunchOptions {
+
+    // RetroShell commands to run after startup (--exec)
+    var commands: [String] = []
+
+    // The capsule to open (positional argument)
+    var capsule: URL?
+
+    // Set if --help was given
+    var help = false
+
+    // Problems found while parsing
+    var errors: [String] = []
+
+    static let helpText = """
+    Usage: vAmiga [options] [capsule]
+    vAmiga - Amiga emulator
+
+    Options:
+      -e, --exec <command>      Executes a command after startup. May be given
+                                multiple times.
+      -n, --native <true|false> Accepted for compatibility with SiAmiga.
+      -h, --help                Displays help on commandline options.
+
+    Arguments:
+      capsule                   The capsule to load.
+
+    """
+
+    init(_ arguments: [String]) {
+
+        var i = 0
+
+        // Returns the value of an option, given separately or after '='
+        func value(of option: String, inline: String?) -> String? {
+
+            if let inline = inline { return inline }
+            i += 1
+            if i < arguments.count { return arguments[i] }
+            errors.append("Missing value after '\(option)'.")
+            return nil
+        }
+
+        while i < arguments.count {
+
+            let arg = arguments[i]
+
+            if arg.hasPrefix("-psn_") {
+
+                // Process serial number added by older versions of macOS
+
+            } else if arg.hasPrefix("-NS") || arg.hasPrefix("-Apple") {
+
+                // Cocoa option (e.g., -NSDocumentRevisionsDebugMode YES)
+                i += 1
+
+            } else if arg.hasPrefix("-") && arg != "-" {
+
+                let parts = arg.split(separator: "=", maxSplits: 1).map(String.init)
+                let name = parts[0]
+                let inline = parts.count > 1 ? parts[1] : nil
+
+                switch name {
+
+                case "-e", "--exec":
+                    if let command = value(of: name, inline: inline) { commands.append(command) }
+
+                case "-n", "--native":
+                    if let flag = value(of: name, inline: inline), !["true", "false"].contains(flag.lowercased()) {
+                        errors.append("Invalid value for --native: expected true or false")
+                    }
+
+                case "-h", "--help", "-?":
+                    help = true
+
+                default:
+                    errors.append("Unknown option '\(name)'.")
+                }
+
+            } else if capsule == nil {
+
+                capsule = URL(fileURLWithPath: arg).standardizedFileURL
+
+            } else {
+
+                errors.append("Unexpected argument '\(arg)'.")
+            }
+
+            i += 1
+        }
+    }
+}
+
 @MainActor @objc(MyApplication)
 class MyApplication: NSApplication {
     
@@ -58,8 +163,11 @@ public class MyAppDelegate: NSObject, NSApplicationDelegate {
     // Information provider for connected HID devices
     var database = DeviceDatabase()
     
-    // Command line arguments
-    var argv: [String] = Array(CommandLine.arguments.dropFirst())
+    // Command line options
+    let options = LaunchOptions(Array(CommandLine.arguments.dropFirst()))
+
+    // The --exec commands, handed out once (see takeLaunchCommands)
+    private var launchCommands: [String]?
     
     // User activity token obtained in applicationDidFinishLaunching()
     var token: NSObjectProtocol!
@@ -68,6 +176,21 @@ public class MyAppDelegate: NSObject, NSApplicationDelegate {
 
         super.init()
         pref = Preferences()
+
+        // Print the help text and leave before anything is set up
+        if options.help {
+            print(LaunchOptions.helpText, terminator: "")
+            exit(0)
+        }
+
+        launchCommands = options.commands
+    }
+
+    // Returns the --exec commands to the first caller, and nothing to later ones
+    func takeLaunchCommands() -> [String] {
+
+        defer { launchCommands = nil }
+        return launchCommands ?? []
     }
     
     public func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {
@@ -83,7 +206,7 @@ public class MyAppDelegate: NSObject, NSApplicationDelegate {
     public func applicationDidFinishLaunching(_ aNotification: Notification) {
         
         token = ProcessInfo.processInfo.beginActivity(options: [ .idleSystemSleepDisabled, .suddenTerminationDisabled ], reason: "Running an emulator")
-        loginfo(.lifetime, "Launched with arguments \(argv)")
+        loginfo(.lifetime, "Launched with arguments \(CommandLine.arguments.dropFirst())")
 
         // Locate the Rom files stored in the application support folder
         if let folder = try? URL.appSupportFolder("Roms") {
@@ -92,6 +215,45 @@ public class MyAppDelegate: NSObject, NSApplicationDelegate {
             let count = UserDefaults.rescanRoms()
             loginfo(.lifetime, "Found \(count) Roms in \(folder.path)")
         }
+
+        // Report invalid command line options
+        if !options.errors.isEmpty {
+
+            let message = options.errors.joined(separator: "\n")
+            FileHandle.standardError.write((message + "\n").data(using: .utf8)!)
+
+            let alert = NSAlert()
+            alert.alertStyle = .warning
+            alert.messageText = "Invalid command line options"
+            alert.informativeText = message + "\n\nRun vAmiga --help for the supported options."
+            alert.runModal()
+        }
+
+        // Open the capsule given on the command line
+        if let url = options.capsule { openLaunchFile(url) }
+    }
+
+    /* Cocoa opens files given on the command line by itself, unless it takes
+     * them for the value of a preceding option (e.g. after --exec=command).
+     * The file is opened here unless that has already happened.
+     */
+    private func openLaunchFile(_ url: URL) {
+
+        let isOpen = NSDocumentController.shared.documents.contains { doc in
+            let docUrl = doc.fileURL ?? (doc as? MyDocument)?.launchURL
+            return docUrl?.standardizedFileURL == url
+        }
+        if isOpen { return }
+
+        NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { _, _, error in
+            if let error = error { NSApp.presentError(error) }
+        }
+    }
+
+    public func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool {
+
+        // Don't add an empty machine next to the one given on the command line
+        return options.capsule == nil
     }
     
     public func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
