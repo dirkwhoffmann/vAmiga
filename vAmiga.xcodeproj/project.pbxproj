@@ -40,7 +40,6 @@
 		500B0D2B2E7DC83F008FC5E1 /* LiveTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 500B0D2A2E7DC839008FC5E1 /* LiveTextField.swift */; };
 		500B0D2D2E7DF5BA008FC5E1 /* SettingsOutlineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 500B0D2C2E7DF5B5008FC5E1 /* SettingsOutlineView.swift */; };
 		500B0D302E801780008FC5E1 /* HardwareSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 500B0D2F2E80177A008FC5E1 /* HardwareSettings.swift */; };
-		5A3C0E112F40A00100ABCDEF /* MemorySettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E102F40A00100ABCDEF /* MemorySettings.swift */; };
 		500B0D342E8017AB008FC5E1 /* PeripheralsSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 500B0D332E8017A6008FC5E1 /* PeripheralsSettings.swift */; };
 		500B0D362E8017BC008FC5E1 /* PerformanceSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 500B0D352E8017B2008FC5E1 /* PerformanceSettings.swift */; };
 		500B0D382E8017E9008FC5E1 /* CompatibilitySettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 500B0D372E8017E1008FC5E1 /* CompatibilitySettings.swift */; };
@@ -64,12 +63,6 @@
 		501B00192C63589500749664 /* GuardList.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 501B00172C63589500749664 /* GuardList.cpp */; };
 		501B001A2C63589500749664 /* GuardList.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 501B00172C63589500749664 /* GuardList.cpp */; };
 		501B821D2262FFB200042871 /* RTC.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 501B821B2262FFB200042871 /* RTC.cpp */; };
-		5A3C0E252F40A00100ABCDEF /* Ramsey.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E242F40A00100ABCDEF /* Ramsey.cpp */; };
-		5A3C0E352F40A00100ABCDEF /* SuperDMAC.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E342F40A00100ABCDEF /* SuperDMAC.cpp */; };
-		5A3C0E552F40A00100ABCDEF /* Motherboard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E542F40A00100ABCDEF /* Motherboard.cpp */; };
-		5A3C0E652F40A00100ABCDEF /* FatGary.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E642F40A00100ABCDEF /* FatGary.cpp */; };
-		5A3C0E742F40A00100ABCDEF /* Gayle.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E732F40A00100ABCDEF /* Gayle.cpp */; };
-		5A3C0E452F40A00100ABCDEF /* IDEController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E442F40A00100ABCDEF /* IDEController.cpp */; };
 		501C36322C1C17B1000FA274 /* CmdQueue.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 501C36302C1C17B1000FA274 /* CmdQueue.cpp */; };
 		501C36332C1C17B1000FA274 /* CmdQueue.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 501C36302C1C17B1000FA274 /* CmdQueue.cpp */; };
 		501C513B27C0084200DF1DD5 /* HardDiskConfigurator.xib in Resources */ = {isa = PBXBuildFile; fileRef = 501C513A27C0084200DF1DD5 /* HardDiskConfigurator.xib */; };
@@ -81,14 +74,12 @@
 		501C514C27C4248300DF1DD5 /* FloppyCreator.xib in Resources */ = {isa = PBXBuildFile; fileRef = 501C514B27C4248300DF1DD5 /* FloppyCreator.xib */; };
 		501C514E27C4259F00DF1DD5 /* FloppyCreator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 501C514D27C4259F00DF1DD5 /* FloppyCreator.swift */; };
 		501D20122E7FEE19007B1242 /* RomSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 501D20112E7FEE13007B1242 /* RomSettings.swift */; };
-		D4902BC1247DE5ECC315F477 /* SummarySettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0F773394E9B047CA4F60D53 /* SummarySettings.swift */; };
 		501D686028085131000BB5E9 /* Defaults.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50E5B9BD2807E65800502787 /* Defaults.cpp */; };
 		501FB312275E460100D0A57B /* OSDebugger.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 501FB310275E460100D0A57B /* OSDebugger.cpp */; };
 		501FB3172762008C00D0A57B /* OSDebuggerRead.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 501FB3162762008C00D0A57B /* OSDebuggerRead.cpp */; };
 		501FB319276200A000D0A57B /* OSDebuggerDump.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 501FB318276200A000D0A57B /* OSDebuggerDump.cpp */; };
 		502023EA27B6BDEA00820DB6 /* ZorroBoard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 502023E827B6BDEA00820DB6 /* ZorroBoard.cpp */; };
 		502023ED27B6BE7200820DB6 /* RamExpansion.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 502023EB27B6BE7200820DB6 /* RamExpansion.cpp */; };
-		5A3C0E700000000000000001 /* Z3RamExpansion.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E700000000000000003 /* Z3RamExpansion.cpp */; };
 		5020B17D21EF121E00B9E80E /* Agnus.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5020B17B21EF121E00B9E80E /* Agnus.cpp */; };
 		5020B18021EF136100B9E80E /* Denise.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5020B17E21EF136100B9E80E /* Denise.cpp */; };
 		5020B38E295336E5009732AC /* Host.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5020B38C295336E5009732AC /* Host.cpp */; };
@@ -566,18 +557,11 @@
 		50FC04AF27DA199200C3E566 /* XRay.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50E204E82295A3F20082B63D /* XRay.cpp */; };
 		50FC04B027DA199600C3E566 /* Memory.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5064850F21EC7A1700FC4AC3 /* Memory.cpp */; };
 		50FC04B127DA199C00C3E566 /* RTC.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 501B821B2262FFB200042871 /* RTC.cpp */; };
-		5A3C0E262F40A00100ABCDEF /* Ramsey.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E242F40A00100ABCDEF /* Ramsey.cpp */; };
-		5A3C0E362F40A00100ABCDEF /* SuperDMAC.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E342F40A00100ABCDEF /* SuperDMAC.cpp */; };
-		5A3C0E562F40A00100ABCDEF /* Motherboard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E542F40A00100ABCDEF /* Motherboard.cpp */; };
-		5A3C0E662F40A00100ABCDEF /* FatGary.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E642F40A00100ABCDEF /* FatGary.cpp */; };
-		5A3C0E752F40A00100ABCDEF /* Gayle.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E732F40A00100ABCDEF /* Gayle.cpp */; };
-		5A3C0E462F40A00100ABCDEF /* IDEController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E442F40A00100ABCDEF /* IDEController.cpp */; };
 		50FC04B227DA199C00C3E566 /* ControlPort.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50A2953D21FF12EF0046BAA0 /* ControlPort.cpp */; };
 		50FC04B327DA199C00C3E566 /* SerialPort.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50B35B6022B2382E001A9C17 /* SerialPort.cpp */; };
 		50FC04B427DA19A900C3E566 /* ZorroManager.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50950ED622881B7A0073F755 /* ZorroManager.cpp */; };
 		50FC04B527DA19A900C3E566 /* HdController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 508AC36727B7F6FC006AD2E7 /* HdController.cpp */; };
 		50FC04B627DA19A900C3E566 /* RamExpansion.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 502023EB27B6BE7200820DB6 /* RamExpansion.cpp */; };
-		5A3C0E700000000000000002 /* Z3RamExpansion.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E700000000000000003 /* Z3RamExpansion.cpp */; };
 		50FC04B727DA19A900C3E566 /* ZorroBoard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 502023E827B6BDEA00820DB6 /* ZorroBoard.cpp */; };
 		50FC04B827DA19B200C3E566 /* FloppyDrive.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50F6EEBC21F4F61F0091155D /* FloppyDrive.cpp */; };
 		50FC04B927DA19B200C3E566 /* Drive.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50210B1E27CB6A41001193AA /* Drive.cpp */; };
@@ -652,6 +636,21 @@
 		50FF747327D3BBFE00B6EA01 /* hdr_click.aiff in Resources */ = {isa = PBXBuildFile; fileRef = 50FF747227D3BBFE00B6EA01 /* hdr_click.aiff */; };
 		5217B33D1248E9C5550EF105 /* Transport.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 29F20FE8B3EA51536B8791BA /* Transport.cpp */; };
 		57403D160605ACF3A98F6216 /* Manifest.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F35BFF8BB96044B444D8BE13 /* Manifest.cpp */; };
+		5A3C0E112F40A00100ABCDEF /* MemorySettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E102F40A00100ABCDEF /* MemorySettings.swift */; };
+		5A3C0E252F40A00100ABCDEF /* Ramsey.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E242F40A00100ABCDEF /* Ramsey.cpp */; };
+		5A3C0E262F40A00100ABCDEF /* Ramsey.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E242F40A00100ABCDEF /* Ramsey.cpp */; };
+		5A3C0E352F40A00100ABCDEF /* SuperDMAC.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E342F40A00100ABCDEF /* SuperDMAC.cpp */; };
+		5A3C0E362F40A00100ABCDEF /* SuperDMAC.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E342F40A00100ABCDEF /* SuperDMAC.cpp */; };
+		5A3C0E452F40A00100ABCDEF /* IDEController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E442F40A00100ABCDEF /* IDEController.cpp */; };
+		5A3C0E462F40A00100ABCDEF /* IDEController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E442F40A00100ABCDEF /* IDEController.cpp */; };
+		5A3C0E552F40A00100ABCDEF /* Motherboard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E542F40A00100ABCDEF /* Motherboard.cpp */; };
+		5A3C0E562F40A00100ABCDEF /* Motherboard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E542F40A00100ABCDEF /* Motherboard.cpp */; };
+		5A3C0E652F40A00100ABCDEF /* FatGary.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E642F40A00100ABCDEF /* FatGary.cpp */; };
+		5A3C0E662F40A00100ABCDEF /* FatGary.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E642F40A00100ABCDEF /* FatGary.cpp */; };
+		5A3C0E700000000000000001 /* Z3RamExpansion.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E700000000000000003 /* Z3RamExpansion.cpp */; };
+		5A3C0E700000000000000002 /* Z3RamExpansion.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E700000000000000003 /* Z3RamExpansion.cpp */; };
+		5A3C0E742F40A00100ABCDEF /* Gayle.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E732F40A00100ABCDEF /* Gayle.cpp */; };
+		5A3C0E752F40A00100ABCDEF /* Gayle.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E732F40A00100ABCDEF /* Gayle.cpp */; };
 		5D5D0980D267AA0BC11517BC /* MoiraCore68020.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 43CD3A9020E8C42F8463B6B3 /* MoiraCore68020.cpp */; };
 		6590847963D8A945488E3E57 /* MMU040.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 12ACCE9B3C63502C1B6C0CFE /* MMU040.cpp */; };
 		6CECB9F7AE2CD2D49B8A7266 /* BinaryImage.cpp in Sources */ = {isa = PBXBuildFile; fileRef = DA7C1E3C68ECCA98E397EF91 /* BinaryImage.cpp */; };
@@ -675,6 +674,7 @@
 		C6FF2E144ED8510CC2B01C85 /* FpuEnv.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D2E04C9DF75A1CAFA868DDE1 /* FpuEnv.cpp */; };
 		C92E967AA7B5F69908564790 /* rvdebug.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 85057306D752DB7A83705901 /* rvdebug.cpp */; };
 		CE1B55F098CEC92CB4B8AE2F /* MoiraCore68000.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F6692862BC956F35326722F1 /* MoiraCore68000.cpp */; };
+		D4902BC1247DE5ECC315F477 /* SummarySettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0F773394E9B047CA4F60D53 /* SummarySettings.swift */; };
 		D6A5B2BCC9A58EC21B077F7C /* StdioTransport.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 91B552A8C4FF774242F1139A /* StdioTransport.cpp */; };
 		ECBCC3E548710AC158B5DE5D /* FPU.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5ABAD7213EBA91477C81382E /* FPU.cpp */; };
 		EDB3223D724489D42EFDBDFF /* FpuFormats.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 18A567A08D1B999C922874C2 /* FpuFormats.cpp */; };
@@ -715,8 +715,6 @@
 		1C297A142285734307A289D9 /* StdioTransport.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = StdioTransport.h; sourceTree = "<group>"; };
 		1D35AF75E880BB23242A2A34 /* ZipError.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ZipError.cpp; sourceTree = "<group>"; };
 		207524B44C9995E19F357B7F /* MoiraInterface.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MoiraInterface.h; sourceTree = "<group>"; };
-		5A3C0E802F40A00100ABCDEF /* MoiraSerialization.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MoiraSerialization.h; sourceTree = "<group>"; };
-		5A3C0E812F40A00100ABCDEF /* MoiraSerialize_cpp.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MoiraSerialize_cpp.h; sourceTree = "<group>"; };
 		29F20FE8B3EA51536B8791BA /* Transport.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Transport.cpp; sourceTree = "<group>"; };
 		2A26809A07DD19C7488A9518 /* SnapshotPool.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SnapshotPool.h; sourceTree = "<group>"; };
 		2DE71F382F22F0B700C29588 /* MidiManager.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MidiManager.h; sourceTree = "<group>"; };
@@ -750,7 +748,6 @@
 		500B0D2A2E7DC839008FC5E1 /* LiveTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTextField.swift; sourceTree = "<group>"; };
 		500B0D2C2E7DF5B5008FC5E1 /* SettingsOutlineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsOutlineView.swift; sourceTree = "<group>"; };
 		500B0D2F2E80177A008FC5E1 /* HardwareSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardwareSettings.swift; sourceTree = "<group>"; };
-		5A3C0E102F40A00100ABCDEF /* MemorySettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemorySettings.swift; sourceTree = "<group>"; };
 		500B0D332E8017A6008FC5E1 /* PeripheralsSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeripheralsSettings.swift; sourceTree = "<group>"; };
 		500B0D352E8017B2008FC5E1 /* PerformanceSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerformanceSettings.swift; sourceTree = "<group>"; };
 		500B0D372E8017E1008FC5E1 /* CompatibilitySettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompatibilitySettings.swift; sourceTree = "<group>"; };
@@ -780,26 +777,6 @@
 		501B00182C63589500749664 /* GuardList.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GuardList.h; sourceTree = "<group>"; };
 		501B001B2C63C7E100749664 /* GuardListTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GuardListTypes.h; sourceTree = "<group>"; };
 		501B821B2262FFB200042871 /* RTC.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = RTC.cpp; sourceTree = "<group>"; };
-		5A3C0E242F40A00100ABCDEF /* Ramsey.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Ramsey.cpp; sourceTree = "<group>"; };
-		5A3C0E342F40A00100ABCDEF /* SuperDMAC.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SuperDMAC.cpp; sourceTree = "<group>"; };
-		5A3C0E512F40A00100ABCDEF /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
-		5A3C0E522F40A00100ABCDEF /* MotherboardTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MotherboardTypes.h; sourceTree = "<group>"; };
-		5A3C0E532F40A00100ABCDEF /* Motherboard.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Motherboard.h; sourceTree = "<group>"; };
-		5A3C0E542F40A00100ABCDEF /* Motherboard.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Motherboard.cpp; sourceTree = "<group>"; };
-		5A3C0E612F40A00100ABCDEF /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
-		5A3C0E632F40A00100ABCDEF /* FatGary.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FatGary.h; sourceTree = "<group>"; };
-		5A3C0E642F40A00100ABCDEF /* FatGary.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FatGary.cpp; sourceTree = "<group>"; };
-		5A3C0E722F40A00100ABCDEF /* Gayle.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Gayle.h; sourceTree = "<group>"; };
-		5A3C0E732F40A00100ABCDEF /* Gayle.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Gayle.cpp; sourceTree = "<group>"; };
-		5A3C0E442F40A00100ABCDEF /* IDEController.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = IDEController.cpp; sourceTree = "<group>"; };
-		5A3C0E332F40A00100ABCDEF /* SuperDMAC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SuperDMAC.h; sourceTree = "<group>"; };
-		5A3C0E432F40A00100ABCDEF /* IDEController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = IDEController.h; sourceTree = "<group>"; };
-		5A3C0E322F40A00100ABCDEF /* SuperDMACTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SuperDMACTypes.h; sourceTree = "<group>"; };
-		5A3C0E312F40A00100ABCDEF /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
-		5A3C0E412F40A00100ABCDEF /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
-		5A3C0E232F40A00100ABCDEF /* Ramsey.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Ramsey.h; sourceTree = "<group>"; };
-		5A3C0E222F40A00100ABCDEF /* RamseyTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RamseyTypes.h; sourceTree = "<group>"; };
-		5A3C0E212F40A00100ABCDEF /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
 		501B821C2262FFB200042871 /* RTC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RTC.h; sourceTree = "<group>"; };
 		501C362F2C1C176C000FA274 /* EmulatorTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = EmulatorTypes.h; sourceTree = "<group>"; };
 		501C36302C1C17B1000FA274 /* CmdQueue.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CmdQueue.cpp; sourceTree = "<group>"; };
@@ -815,7 +792,6 @@
 		501C514B27C4248300DF1DD5 /* FloppyCreator.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = FloppyCreator.xib; sourceTree = "<group>"; };
 		501C514D27C4259F00DF1DD5 /* FloppyCreator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloppyCreator.swift; sourceTree = "<group>"; };
 		501D20112E7FEE13007B1242 /* RomSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RomSettings.swift; sourceTree = "<group>"; };
-		E0F773394E9B047CA4F60D53 /* SummarySettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummarySettings.swift; sourceTree = "<group>"; };
 		501E715022671FC20070B17D /* DeniseTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DeniseTypes.h; sourceTree = "<group>"; };
 		501FB310275E460100D0A57B /* OSDebugger.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = OSDebugger.cpp; sourceTree = "<group>"; };
 		501FB311275E460100D0A57B /* OSDebugger.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OSDebugger.h; sourceTree = "<group>"; };
@@ -827,8 +803,6 @@
 		502023E927B6BDEA00820DB6 /* ZorroBoard.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ZorroBoard.h; sourceTree = "<group>"; };
 		502023EB27B6BE7200820DB6 /* RamExpansion.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = RamExpansion.cpp; sourceTree = "<group>"; };
 		502023EC27B6BE7200820DB6 /* RamExpansion.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RamExpansion.h; sourceTree = "<group>"; };
-		5A3C0E700000000000000003 /* Z3RamExpansion.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Z3RamExpansion.cpp; sourceTree = "<group>"; };
-		5A3C0E700000000000000004 /* Z3RamExpansion.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Z3RamExpansion.h; sourceTree = "<group>"; };
 		502023EE27B6BF3900820DB6 /* ZorroBoardTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ZorroBoardTypes.h; sourceTree = "<group>"; };
 		5020B17B21EF121E00B9E80E /* Agnus.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Agnus.cpp; sourceTree = "<group>"; };
 		5020B17C21EF121E00B9E80E /* Agnus.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Agnus.h; sourceTree = "<group>"; };
@@ -1512,6 +1486,31 @@
 		50FCCA7A262AAAEA00398342 /* Script.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Script.cpp; sourceTree = "<group>"; };
 		50FCCA7B262AAAEA00398342 /* Script.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Script.h; sourceTree = "<group>"; };
 		50FF747227D3BBFE00B6EA01 /* hdr_click.aiff */ = {isa = PBXFileReference; lastKnownFileType = audio.aiff; path = hdr_click.aiff; sourceTree = "<group>"; };
+		5A3C0E102F40A00100ABCDEF /* MemorySettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemorySettings.swift; sourceTree = "<group>"; };
+		5A3C0E212F40A00100ABCDEF /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
+		5A3C0E222F40A00100ABCDEF /* RamseyTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RamseyTypes.h; sourceTree = "<group>"; };
+		5A3C0E232F40A00100ABCDEF /* Ramsey.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Ramsey.h; sourceTree = "<group>"; };
+		5A3C0E242F40A00100ABCDEF /* Ramsey.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Ramsey.cpp; sourceTree = "<group>"; };
+		5A3C0E312F40A00100ABCDEF /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
+		5A3C0E322F40A00100ABCDEF /* SuperDMACTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SuperDMACTypes.h; sourceTree = "<group>"; };
+		5A3C0E332F40A00100ABCDEF /* SuperDMAC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SuperDMAC.h; sourceTree = "<group>"; };
+		5A3C0E342F40A00100ABCDEF /* SuperDMAC.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SuperDMAC.cpp; sourceTree = "<group>"; };
+		5A3C0E412F40A00100ABCDEF /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
+		5A3C0E432F40A00100ABCDEF /* IDEController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = IDEController.h; sourceTree = "<group>"; };
+		5A3C0E442F40A00100ABCDEF /* IDEController.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = IDEController.cpp; sourceTree = "<group>"; };
+		5A3C0E512F40A00100ABCDEF /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
+		5A3C0E522F40A00100ABCDEF /* MotherboardTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MotherboardTypes.h; sourceTree = "<group>"; };
+		5A3C0E532F40A00100ABCDEF /* Motherboard.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Motherboard.h; sourceTree = "<group>"; };
+		5A3C0E542F40A00100ABCDEF /* Motherboard.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Motherboard.cpp; sourceTree = "<group>"; };
+		5A3C0E612F40A00100ABCDEF /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
+		5A3C0E632F40A00100ABCDEF /* FatGary.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FatGary.h; sourceTree = "<group>"; };
+		5A3C0E642F40A00100ABCDEF /* FatGary.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FatGary.cpp; sourceTree = "<group>"; };
+		5A3C0E700000000000000003 /* Z3RamExpansion.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Z3RamExpansion.cpp; sourceTree = "<group>"; };
+		5A3C0E700000000000000004 /* Z3RamExpansion.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Z3RamExpansion.h; sourceTree = "<group>"; };
+		5A3C0E722F40A00100ABCDEF /* Gayle.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Gayle.h; sourceTree = "<group>"; };
+		5A3C0E732F40A00100ABCDEF /* Gayle.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Gayle.cpp; sourceTree = "<group>"; };
+		5A3C0E802F40A00100ABCDEF /* MoiraSerialization.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MoiraSerialization.h; sourceTree = "<group>"; };
+		5A3C0E812F40A00100ABCDEF /* MoiraSerialize_cpp.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MoiraSerialize_cpp.h; sourceTree = "<group>"; };
 		5ABAD7213EBA91477C81382E /* FPU.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = FPU.cpp; sourceTree = "<group>"; };
 		61750D79964A9742ED0DEF5D /* Wide.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Wide.h; sourceTree = "<group>"; };
 		62339E381932B34874DC6A15 /* SnapshotPool.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SnapshotPool.cpp; sourceTree = "<group>"; };
@@ -1538,6 +1537,7 @@
 		D4CBDF87B73AA6D9402D22C5 /* Cache.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Cache.cpp; sourceTree = "<group>"; };
 		DA7C1E3C68ECCA98E397EF91 /* BinaryImage.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = BinaryImage.cpp; sourceTree = "<group>"; };
 		DB5168DC66495BA937FD9C99 /* Cache.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Cache.h; sourceTree = "<group>"; };
+		E0F773394E9B047CA4F60D53 /* SummarySettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummarySettings.swift; sourceTree = "<group>"; };
 		E6894D6DEC217623BC276D02 /* McpServer.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = McpServer.cpp; sourceTree = "<group>"; };
 		EFFA3EF8FE5ABADD12A6B7D8 /* McpServer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = McpServer.h; sourceTree = "<group>"; };
 		F0CA95234DEA3D8A4DCADA78 /* FpuFormats.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FpuFormats.h; sourceTree = "<group>"; };
@@ -3061,73 +3061,6 @@
 			path = Keyboard;
 			sourceTree = "<group>";
 		};
-		5A3C0E202F40A00100ABCDEF /* Ramsey */ = {
-			isa = PBXGroup;
-			children = (
-				5A3C0E212F40A00100ABCDEF /* CMakeLists.txt */,
-				5A3C0E222F40A00100ABCDEF /* RamseyTypes.h */,
-				5A3C0E232F40A00100ABCDEF /* Ramsey.h */,
-				5A3C0E242F40A00100ABCDEF /* Ramsey.cpp */,
-			);
-			path = Ramsey;
-			sourceTree = "<group>";
-		};
-		5A3C0E302F40A00100ABCDEF /* SuperDMAC */ = {
-			isa = PBXGroup;
-			children = (
-				5A3C0E312F40A00100ABCDEF /* CMakeLists.txt */,
-				5A3C0E322F40A00100ABCDEF /* SuperDMACTypes.h */,
-				5A3C0E332F40A00100ABCDEF /* SuperDMAC.h */,
-				5A3C0E342F40A00100ABCDEF /* SuperDMAC.cpp */,
-			);
-			path = SuperDMAC;
-			sourceTree = "<group>";
-		};
-		5A3C0E602F40A00100ABCDEF /* FatGary */ = {
-			isa = PBXGroup;
-			children = (
-				5A3C0E612F40A00100ABCDEF /* CMakeLists.txt */,
-				5A3C0E632F40A00100ABCDEF /* FatGary.h */,
-				5A3C0E642F40A00100ABCDEF /* FatGary.cpp */,
-			);
-			path = FatGary;
-			sourceTree = "<group>";
-		};
-		5A3C0E712F40A00100ABCDEF /* Gayle */ = {
-			isa = PBXGroup;
-			children = (
-				5A3C0E722F40A00100ABCDEF /* Gayle.h */,
-				5A3C0E732F40A00100ABCDEF /* Gayle.cpp */,
-			);
-			path = Gayle;
-			sourceTree = "<group>";
-		};
-		5A3C0E502F40A00100ABCDEF /* Motherboard */ = {
-			isa = PBXGroup;
-			children = (
-				5A3C0E512F40A00100ABCDEF /* CMakeLists.txt */,
-				5A3C0E522F40A00100ABCDEF /* MotherboardTypes.h */,
-				5A3C0E532F40A00100ABCDEF /* Motherboard.h */,
-				5A3C0E542F40A00100ABCDEF /* Motherboard.cpp */,
-				5A3C0E602F40A00100ABCDEF /* FatGary */,
-				5A3C0E712F40A00100ABCDEF /* Gayle */,
-				5A3C0E402F40A00100ABCDEF /* IDEController */,
-				5A3C0E202F40A00100ABCDEF /* Ramsey */,
-				5A3C0E302F40A00100ABCDEF /* SuperDMAC */,
-			);
-			path = Motherboard;
-			sourceTree = "<group>";
-		};
-		5A3C0E402F40A00100ABCDEF /* IDEController */ = {
-			isa = PBXGroup;
-			children = (
-				5A3C0E412F40A00100ABCDEF /* CMakeLists.txt */,
-				5A3C0E432F40A00100ABCDEF /* IDEController.h */,
-				5A3C0E442F40A00100ABCDEF /* IDEController.cpp */,
-			);
-			path = IDEController;
-			sourceTree = "<group>";
-		};
 		50EC7A2E29C9EC1000060CAA /* RTC */ = {
 			isa = PBXGroup;
 			children = (
@@ -3219,6 +3152,73 @@
 				50F71491305B2200006C02B8 /* Images.cpp */,
 			);
 			path = gfx;
+			sourceTree = "<group>";
+		};
+		5A3C0E202F40A00100ABCDEF /* Ramsey */ = {
+			isa = PBXGroup;
+			children = (
+				5A3C0E212F40A00100ABCDEF /* CMakeLists.txt */,
+				5A3C0E222F40A00100ABCDEF /* RamseyTypes.h */,
+				5A3C0E232F40A00100ABCDEF /* Ramsey.h */,
+				5A3C0E242F40A00100ABCDEF /* Ramsey.cpp */,
+			);
+			path = Ramsey;
+			sourceTree = "<group>";
+		};
+		5A3C0E302F40A00100ABCDEF /* SuperDMAC */ = {
+			isa = PBXGroup;
+			children = (
+				5A3C0E312F40A00100ABCDEF /* CMakeLists.txt */,
+				5A3C0E322F40A00100ABCDEF /* SuperDMACTypes.h */,
+				5A3C0E332F40A00100ABCDEF /* SuperDMAC.h */,
+				5A3C0E342F40A00100ABCDEF /* SuperDMAC.cpp */,
+			);
+			path = SuperDMAC;
+			sourceTree = "<group>";
+		};
+		5A3C0E402F40A00100ABCDEF /* IDEController */ = {
+			isa = PBXGroup;
+			children = (
+				5A3C0E412F40A00100ABCDEF /* CMakeLists.txt */,
+				5A3C0E432F40A00100ABCDEF /* IDEController.h */,
+				5A3C0E442F40A00100ABCDEF /* IDEController.cpp */,
+			);
+			path = IDEController;
+			sourceTree = "<group>";
+		};
+		5A3C0E502F40A00100ABCDEF /* Motherboard */ = {
+			isa = PBXGroup;
+			children = (
+				5A3C0E512F40A00100ABCDEF /* CMakeLists.txt */,
+				5A3C0E522F40A00100ABCDEF /* MotherboardTypes.h */,
+				5A3C0E532F40A00100ABCDEF /* Motherboard.h */,
+				5A3C0E542F40A00100ABCDEF /* Motherboard.cpp */,
+				5A3C0E602F40A00100ABCDEF /* FatGary */,
+				5A3C0E712F40A00100ABCDEF /* Gayle */,
+				5A3C0E402F40A00100ABCDEF /* IDEController */,
+				5A3C0E202F40A00100ABCDEF /* Ramsey */,
+				5A3C0E302F40A00100ABCDEF /* SuperDMAC */,
+			);
+			path = Motherboard;
+			sourceTree = "<group>";
+		};
+		5A3C0E602F40A00100ABCDEF /* FatGary */ = {
+			isa = PBXGroup;
+			children = (
+				5A3C0E612F40A00100ABCDEF /* CMakeLists.txt */,
+				5A3C0E632F40A00100ABCDEF /* FatGary.h */,
+				5A3C0E642F40A00100ABCDEF /* FatGary.cpp */,
+			);
+			path = FatGary;
+			sourceTree = "<group>";
+		};
+		5A3C0E712F40A00100ABCDEF /* Gayle */ = {
+			isa = PBXGroup;
+			children = (
+				5A3C0E722F40A00100ABCDEF /* Gayle.h */,
+				5A3C0E732F40A00100ABCDEF /* Gayle.cpp */,
+			);
+			path = Gayle;
 			sourceTree = "<group>";
 		};
 		71E63A810FB5436B54FBDD35 /* SVM */ = {
@@ -4268,7 +4268,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Developer ID Application";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 261125;
+				CURRENT_PROJECT_VERSION = 261202;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=macosx*]" = 3NG65ZLYW7;
@@ -4295,7 +4295,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
-				MARKETING_VERSION = 5.1;
+				MARKETING_VERSION = 6.0b1;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 c++20";
 				ONLY_ACTIVE_ARCH = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = dirkwhoffmann.vAmiga;
@@ -4327,7 +4327,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Developer ID Application";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 261125;
+				CURRENT_PROJECT_VERSION = 261202;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
@@ -4354,7 +4354,7 @@
 				);
 				LLVM_LTO = YES_THIN;
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
-				MARKETING_VERSION = 5.1;
+				MARKETING_VERSION = 6.0b1;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu17 c++20";
 				PRODUCT_BUNDLE_IDENTIFIER = dirkwhoffmann.vAmiga;
 				PRODUCT_NAME = "$(TARGET_NAME)";
