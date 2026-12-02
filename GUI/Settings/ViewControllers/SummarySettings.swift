@@ -98,21 +98,16 @@ class SummarySettingsViewController: SettingsViewController {
         return true
     }
 
-    // Returns the model preset that fits the current configuration, if any
+    // Returns the model preset that fits the current configuration, if any.
+    // The installed Rom is not taken into account (see describeModel).
     var currentModel: ModelPreset? {
-
-        guard let rom = emu?.mem.romTraits else { return nil }
 
         for item in modelItems {
 
             guard let model = ModelPreset(rawValue: item.tag) else { continue }
 
             // The video format is not part of the model (see zoneAction)
-            if !matches(EmulatorProxy.options(forModel: model), ignoring: [.AMIGA_VIDEO_FORMAT]) { continue }
-
-            // The Rom must be one the model shipped with, or Aros if none is available
-            if shippedRoms(model).contains(rom.crc) { return model }
-            if rom.vendor == .AROS && shippedRom(model) == nil { return model }
+            if matches(EmulatorProxy.options(forModel: model), ignoring: [.AMIGA_VIDEO_FORMAT]) { return model }
         }
         return nil
     }
@@ -236,6 +231,13 @@ class SummarySettingsViewController: SettingsViewController {
         let rom = emu.mem.romTraits
         if rom.crc != 0 {
             features.append("\(String(cString: rom.title))")
+
+            // Highlight a Rom that none of the models shipped with
+            let original = modelItems.contains {
+                guard let model = ModelPreset(rawValue: $0.tag) else { return false }
+                return shippedRoms(model).contains(rom.crc)
+            }
+            if !original { warnings.insert(features.count - 1) }
         } else {
             features.append("No Kickstart Rom installed")
             warnings.insert(features.count - 1)
