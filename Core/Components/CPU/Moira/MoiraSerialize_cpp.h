@@ -73,9 +73,8 @@ Moira::serialize(A &ar)
     ar << restart.preSr << restart.pc << restart.frameSp << restart.frameSr
        << restart.framePC << restart.entrySsp << restart.entryUsp;
 
-    // Faulted data cycle (68030)
-    ar << dataCycle.stacked << dataCycle.completed << dataCycle.frameSp << dataCycle.pc
-       << dataCycle.addr << dataCycle.ssw << dataCycle.data;
+    // Completed data cycle (68030)
+    ar << dataCycle.completed << dataCycle.pc << dataCycle.addr << dataCycle.ssw << dataCycle.data;
 
     // Subcomponents
     iCache.serialize(ar);

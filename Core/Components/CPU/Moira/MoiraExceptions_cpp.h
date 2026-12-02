@@ -231,7 +231,7 @@ Moira::writeStackFrame1001(u16 sr, u32 pc, u32 ia, u16 nr)
 }
 
 template <Core C> void
-Moira::writeStackFrame1010(u16 sr, u32 pc, u16 nr, u16 ssw, u32 addr, u32 dataOut, u16 stageC, u16 stageB)
+Moira::writeStackFrame1010(u16 sr, u32 pc, u16 nr, u16 ssw, u32 addr, u32 dataOut, u16 stageC, u16 stageB, u32 internal)
 {
     // Internal registers
     push<C, Word>(0);
@@ -240,9 +240,9 @@ Moira::writeStackFrame1010(u16 sr, u32 pc, u16 nr, u16 ssw, u32 addr, u32 dataOu
     // Data output buffer
     push<C, Long>(dataOut);
 
-    // Internal registers
-    push<C, Word>(0);
-    push<C, Word>(0);
+    // Internal registers (see DataCycle)
+    push<C, Word>(u16(internal));
+    push<C, Word>(u16(internal >> 16));
 
     // Data cycle fault address
     push<C, Long>(addr);
@@ -270,7 +270,7 @@ Moira::writeStackFrame1010(u16 sr, u32 pc, u16 nr, u16 ssw, u32 addr, u32 dataOu
 }
 
 template <Core C> void
-Moira::writeStackFrame1011(u16 sr, u32 pc, u32 ia, u16 nr, u16 ssw, u32 addr, u32 dataOut, u16 stageC, u16 stageB)
+Moira::writeStackFrame1011(u16 sr, u32 pc, u32 ia, u16 nr, u16 ssw, u32 addr, u32 dataOut, u16 stageC, u16 stageB, u32 internal)
 {
     // Internal registers
     push<C, Long>(0);
@@ -306,9 +306,9 @@ Moira::writeStackFrame1011(u16 sr, u32 pc, u32 ia, u16 nr, u16 ssw, u32 addr, u3
     // Data output buffer
     push<C, Long>(dataOut);
 
-    // Internal registers
-    push<C, Word>(0);
-    push<C, Word>(0);
+    // Internal registers (see DataCycle)
+    push<C, Word>(u16(internal));
+    push<C, Word>(u16(internal >> 16));
 
     // Data cycle fault address
     push<C, Long>(addr);
@@ -356,14 +356,15 @@ static inline bool hasIndexedOperand(u16 ird)
 }
 
 template <Core C> void
-Moira::writeStackFrame1011UAE(u16 sr, u16 nr, u32 pc, u16 ssw, u32 addr, u32 end, bool write)
+Moira::writeStackFrame1011UAE(u16 sr, u16 nr, u32 pc, u16 ssw, u32 addr, u32 end, bool write, u32 dataOut)
 {
     u16 stageC = 0, stageB = 0;
     if (nr == 2 && !write) {
         stageC = peekInstr((end + 2) & addrMask<C>());
         stageB = peekInstr((end + 4) & addrMask<C>());
     }
-    writeStackFrame1011<C>(sr, 0, pc, nr, ssw, addr, 0, stageC, stageB);
+    // The data output buffer holds the value of a faulting write (MC68020UM 6.2.2)
+    writeStackFrame1011<C>(sr, 0, pc, nr, ssw, addr, write ? dataOut : 0, stageC, stageB);
 }
 
 template <Core C> void
@@ -444,9 +445,6 @@ Moira::execBusError(StackFrame frame, int delay, const Registers *saved)
 {
     u16 status = getSR();
 
-    // UAE stacks a fixed special status word on the 68020 (read, word, function code)
-    u16 uaeSsw = 0x60 | (getFC() & 7);
-
     // Inform the delegate
     willExecute(M68kException::BUS_ERROR, 2);
 
@@ -510,18 +508,18 @@ Moira::execBusError(StackFrame frame, int delay, const Registers *saved)
         bool write = !(frame.ssw & SSW030::RW) && (frame.ssw & SSW030::DF);
         u32 dataOut = write ? frame.data : 0;
 
+        // A read-modify-write instruction is skipped by RTE if the handler has
+        // emulated it. The address behind the instruction is kept in the frame.
+        u32 next = (frame.ssw & SSW030::RM) ? frame.pc : 0;
+
         if (write) {
-            writeStackFrame1010<C>(status, reg.pc0, 2, frame.ssw, frame.addr, dataOut, stageC, stageB);
+            writeStackFrame1010<C>(status, reg.pc0, 2, frame.ssw, frame.addr, dataOut, stageC, stageB, next);
         } else {
-            writeStackFrame1011<C>(status, frame.pc, reg.pc0, 2, frame.ssw, frame.addr, dataOut, stageC, stageB);
+            writeStackFrame1011<C>(status, frame.pc, reg.pc0, 2, frame.ssw, frame.addr, dataOut, stageC, stageB, next);
         }
 
-        // Remember a faulted data cycle. The handler may complete it (see DataCycle).
-        dataCycle.stacked = frame.ssw & SSW030::DF;
+        // A pending completion belongs to the instruction that has just faulted
         dataCycle.completed = false;
-        dataCycle.frameSp = reg.sp;
-        dataCycle.addr = frame.addr;
-        dataCycle.ssw = frame.ssw;
 
     } else {
 
@@ -560,8 +558,7 @@ Moira::execBusError(StackFrame frame, int delay, const Registers *saved)
         if (ix && move && frame.write && indexed(srcMode, srcReg)) {
             if (dstMode == 5 || (dstMode == 7 && dstReg <= 1)) pc -= 2;
         }
-        u16 ssw = compat == Compatibility::UAE ? uaeSsw : frame.ssw;
-        writeStackFrame1011UAE<C>(status, 2, pc, ssw, frame.addr, end, frame.write);
+        writeStackFrame1011UAE<C>(status, 2, pc, frame.ssw, frame.addr, end, frame.write, frame.data);
 
         // Remember how to restart the instruction
         restart.valid = saved != nullptr;
@@ -958,8 +955,8 @@ Moira::execException(M68kException exc, int nr)
             // Clear any pending trace event
             flags &= ~State::TRACE_EXC;
 
-            // Write stack frame
-            writeStackFrame0000<C>(status, reg.pc - 2, vector);
+            // Write stack frame (the PC of the instruction that detected the error, MC68040UM 8.2.7)
+            writeStackFrame0000<C>(status, reg.pc0, vector);
 
             // Branch to exception handler
             jumpToVector<C, AE_SET_CB3>(vector);

@@ -166,7 +166,7 @@ Moira::translate(u32 addr, u8 fc, bool *ci)
         // Only proceed if the MMU is present and enabled
         if (!mmu.isEnabled()) return addr;
 
-        std::optional<u32> physical = mmu.translate(addr, fc, write, ci);
+        std::optional<u32> physical = mmu.translate(addr, fc, write, ci, rmwCycle);
     
         if (!physical) {
 
@@ -189,6 +189,7 @@ Moira::translate(u32 addr, u8 fc, bool *ci)
 
                 frame.ssw = (prog ? SSW030::FB | SSW030::RB : SSW030::DF) | size | (fc & 7);
                 if (!write) frame.ssw |= SSW030::RW;
+                if (rmwCycle && !prog) frame.ssw |= SSW030::RM;
             }
 
             throw BusError(frame, false);

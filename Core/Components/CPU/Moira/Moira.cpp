@@ -204,6 +204,7 @@ Moira::clearState()
     flags &= debuggerFlags;
     restart = { };
     dataCycle = { };
+    rmwCycle = false;
 
     iCache.clear();
     dCache.clear();
@@ -501,6 +502,7 @@ Moira::reset()
     fcSource = 0;
     budget = { };
     dataCycle = { };
+    rmwCycle = false;
 
     iCache.flush();
     dCache.flush();

@@ -165,6 +165,14 @@ protected:
     // A faulted data cycle that the bus error handler may complete (68030)
     DataCycle dataCycle {};
 
+    // Set while CAS, CAS2, or TAS accesses its operand (read-modify-write cycle)
+    bool rmwCycle {};
+    struct RmwGuard {
+        bool &flag;
+        explicit RmwGuard(bool &f) : flag(f) { flag = true; }
+        ~RmwGuard() { flag = false; }
+    };
+
     
     //
     // Lookup tables

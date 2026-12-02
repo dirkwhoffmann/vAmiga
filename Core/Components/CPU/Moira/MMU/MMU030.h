@@ -149,7 +149,7 @@ public:
 
     /// Translates a logical address to a physical address. If 'ci' is provided,
     /// it is set if the access must bypass the on-chip caches.
-    std::optional<u32> translate(u32 addr, u8 fc, bool write, bool *ci = nullptr);
+    std::optional<u32> translate(u32 addr, u8 fc, bool write, bool *ci = nullptr, bool rmw = false);
 
     /// Translates an address like translate(), but without side effects: The ATC
     /// is not changed, the U and M bits are not set, and the descriptors are read

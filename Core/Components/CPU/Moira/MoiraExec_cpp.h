@@ -1644,6 +1644,9 @@ Moira::execCas(u16 opcode)
 
     u32 ea, data;
 
+    // The operand is accessed in a read-modify-write cycle
+    RmwGuard rmw(rmwCycle);
+
     readExt<C>();
     readOp<C, M, S, STD_AE_FRAME>(dst, &ea, &data);
 
@@ -1694,6 +1697,9 @@ Moira::execCas2(u16 opcode)
     int dc1 = _____________xxx(queue.irc);
     int du1 = _______xxx______(queue.irc);
     int rn1 = xxxx____________(queue.irc);
+
+    // The operands are accessed in a read-modify-write cycle
+    RmwGuard rmw(rmwCycle);
 
     readExt<C>();
 
@@ -2480,8 +2486,14 @@ Moira::execDbcc(u16 opcode)
             } else {
 
                 writeD<Word>(dn, U32_SUB(readD<Word>(dn), 1));
-                (void)read<C, AddrSpace::PROG, Word>(reg.pc + 2);
+
+                // The table timing includes the prefetches (MC68020UM 8.2.15:
+                // 10 clocks in the worst case). The discarded word is therefore
+                // read after the cycles have been counted, like the refetch, so
+                // that a cache fill adds nothing. The 13 clocks of the 68030
+                // without a cache hit (MC68030UM 11.6.15) are not modelled.
                 CYCLES_68020(10);
+                readStatusRefill<C>();
                 fullPrefetchAt<C, POLL>(reg.pc + 2);
             }
 
@@ -4144,6 +4156,9 @@ Moira::execMoveToSr(u16 opcode)
     SYNC(4);
     setSR((u16)data);
 
+    // The program space may have changed: the refill does not come from the latch
+    if constexpr (C == Core::C68020) iCache.flushLatch();
+
     readStatusRefill<C>();
     prefetch<C, POLL>();
 
@@ -5084,7 +5099,9 @@ Moira::readRteFrame68020(u16 &newsr, u32 &newpc)
         // Like UAE, read the status register, the program counter and the format word, in this order
         newsr = (u16)read<C, AddrSpace::DATA, Word>(frameBase);
         newpc = read<C, AddrSpace::DATA, Long>(frameBase + 2);
-        u16 format = (u16)(read<C, AddrSpace::DATA, Word>(frameBase + 6) >> 12);
+        u16 word = (u16)read<C, AddrSpace::DATA, Word>(frameBase + 6);
+        u16 format = word >> 12;
+        u16 offset = word & 0xFFF;
 
         if (!supportsFrameFormat(cpuModel, format)) {
 
@@ -5109,20 +5126,31 @@ Moira::readRteFrame68020(u16 &newsr, u32 &newpc)
             case 0b1011: size = 92; break;  // Long bus fault frame
         }
 
-        // Check whether the handler has completed a faulted data cycle (68030)
-        if ((format == 0b1010 || format == 0b1011) && dataCycle.stacked && frameBase == dataCycle.frameSp) {
+        // Check whether the handler has completed a faulted data cycle (68030).
+        // A bus fault frame without a pending data fault and without a faulted
+        // pipe stage belongs to a data cycle that needs no rerun: "it assumes
+        // that the data input buffer value on the stack is valid for a read or
+        // that the data has been correctly written to memory for a write (or
+        // that no data fault occurred)" (MC68030UM 8.2.1).
+        bool busFault = (format == 0b1010 || format == 0b1011) && offset == 2 * 4;
 
-            dataCycle.stacked = false;
+        if (busFault && cpuModel >= CPUModel::M68EC030) {
 
-            // The DF bit is cleared if the processor must not rerun the cycle
             u16 ssw = (u16)read<C, AddrSpace::DATA, Word>(frameBase + 0x0A);
-            if (!(ssw & SSW030::DF)) {
 
-                // A read takes its value from the data input buffer (long format only)
-                bool write = !(dataCycle.ssw & SSW030::RW);
-                if (write || format == 0b1011) {
+            if (!(ssw & (SSW030::DF | SSW030::FB | SSW030::FC))) {
 
+                if (ssw & SSW030::RM) {
+
+                    // The handler has emulated the entire instruction (CAS, CAS2, TAS)
+                    if (u32 next = read<C, AddrSpace::DATA, Long>(frameBase + 0x14); next) newpc = next;
+
+                } else if (bool write = !(ssw & SSW030::RW); write || format == 0b1011) {
+
+                    // A read takes its value from the data input buffer (long format only)
                     dataCycle.data = write ? 0 : read<C, AddrSpace::DATA, Long>(frameBase + 0x2C);
+                    dataCycle.addr = read<C, AddrSpace::DATA, Long>(frameBase + 0x10);
+                    dataCycle.ssw = ssw;
                     dataCycle.pc = newpc;
                     dataCycle.completed = true;
                 }
@@ -5468,6 +5496,9 @@ Moira::execTasEa(u16 opcode)
 
         constexpr int delay = M == Mode::PI ? 4 : (M == Mode::AI || M == Mode::PD || M == Mode::IX) ? 2 : 0;
         if constexpr (delay) SYNC(delay);
+
+        // The operand is accessed in a read-modify-write cycle
+        RmwGuard rmw(rmwCycle);
 
         readOp<C, M, Byte>(dst, &ea, &data);
 
