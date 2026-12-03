@@ -2110,6 +2110,15 @@ ImageInfo scan(const fs::path &url)
     return [NSURL fileURLWithPath:@(path.c_str())];
 }
 
+- (NSURL *)startupUrl
+{
+    auto &startup = [self capsule]->getManifest().startup;
+    if (startup.empty()) return nil;
+
+    auto path = [self capsule]->root() / retro::vault::CapsuleFile::workspaceDir / startup;
+    return [NSURL fileURLWithPath:@(path.c_str())];
+}
+
 - (NSString *)name
 {
     return @([self capsule]->getManifest().name.c_str());

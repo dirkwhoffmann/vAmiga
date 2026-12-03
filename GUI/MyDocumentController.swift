@@ -12,10 +12,15 @@ import UniformTypeIdentifiers
 @MainActor
 class MyDocumentController: NSDocumentController {
 
+    // The files a document has been made from (successfully or not)
+    private(set) var requestedURLs: Set<URL> = []
+
     override func makeDocument(withContentsOf url: URL,
                                ofType typeName: String) throws -> NSDocument {
 
         var doc : NSDocument!
+
+        requestedURLs.insert(url.standardizedFileURL)
 
         loginfo(.lifetime, "makeDocument(withContentsOf: \(url), ofType: \(typeName)")
 

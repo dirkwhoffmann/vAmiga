@@ -396,7 +396,7 @@ void
 Amiga::hibernate(retro::vault::CapsuleFile &capsule, bool snapshot, bool workspace)
 {
     // Refuse before anything is done
-    if (snapshot && capsule.isReadOnly()) throw Error(0, "The virtual machine is read-only.");
+    if ((snapshot || workspace) && capsule.isReadOnly()) throw Error(0, "The virtual machine is read-only.");
 
     // Each part is persisted and reported when it is done
     if (workspace) {
@@ -421,6 +421,9 @@ void
 Amiga::updateWorkspace(retro::vault::CapsuleFile &capsule)
 {
     using namespace retro::vault;
+
+    // Refuse before old files are removed
+    if (capsule.isReadOnly()) throw Error(0, "The virtual machine is read-only.");
 
     /* No need to clear the folder. writeWorkspace() removes old files itself,
      * but spares the images the hard drives are sitting on.

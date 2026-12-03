@@ -151,6 +151,7 @@ class MyDocument: NSDocument {
         do {
             capsule = try CapsuleProxy.open(url: url)
             try loadCapsule()
+            fileModificationDate = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
 
         } catch let error as AppError {
             
@@ -200,6 +201,7 @@ class MyDocument: NSDocument {
             // Update the document's capsule, title and save status
             self.capsule = target
             self.fileURL = url
+            self.fileModificationDate = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
             self.windowForSheet?.title = url.deletingPathExtension().lastPathComponent
             self.updateChangeCount(.changeCleared)
         }
@@ -216,13 +218,16 @@ class MyDocument: NSDocument {
     // Handling workspaces
     //
     
-    // Loads the workspace stored in the document's capsule
+    // Loads the workspace stored in the document's capsule and runs its startup script
     func loadCapsule() throws {
 
         guard let capsule = capsule else { return }
 
         try emu?.amiga.loadWorkspace(capsule: capsule)
         noteMediaFiles(in: capsule.workspaceUrl)
+
+        // The script is queued behind the workspace script, so it runs on the loaded machine
+        if let script = capsule.startupUrl { try emu?.retroShell.executeScript(url: script) }
     }
 
     // Imports a workspace bundle (.vamiga) into this document
