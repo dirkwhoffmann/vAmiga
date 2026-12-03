@@ -27,6 +27,7 @@ namespace retro::vault {
  *   |- capsule.json
  *   |- workspace (folder)
  *   |- snapshots (folder)
+ *   |- screenshots (folder, not listed in the manifest)
  *
  * A capsule is a directory named *.rcap, and nothing else -- it is its own root().
  * Opening one costs nothing, persist() writes the manifest in place, and the
@@ -49,6 +50,7 @@ class CapsuleFile : public AnyImage {
 
     static constexpr auto workspaceDir = "workspace";
     static constexpr auto snapshotDir = "snapshots";
+    static constexpr auto screenshotDir = "screenshots";
 
     // The suffix a capsule is named by
     static constexpr auto suffix = ".rcap";

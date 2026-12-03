@@ -14,8 +14,6 @@
                 <outlet property="finderButton" destination="PAY-b3-zIZ" id="FPi-JX-7Mf"/>
                 <outlet property="finderLabel" destination="2QX-vC-XeZ" id="J2Y-xU-i4D"/>
                 <outlet property="itemLabel" destination="FMx-Uj-7dU" id="Sto-aA-cdj"/>
-                <outlet property="leftButton" destination="78I-K2-baG" id="3Qe-LX-ie1"/>
-                <outlet property="rightButton" destination="Uil-8d-79b" id="CkE-g5-lgx"/>
                 <outlet property="text1" destination="gmM-Sq-fBJ" id="qZV-wd-7EO"/>
                 <outlet property="text2" destination="HEt-9L-ffk" id="UwC-4j-JOk"/>
                 <outlet property="window" destination="QvC-M9-y7g" id="3Af-Bl-jmJ"/>
@@ -105,30 +103,6 @@ DQ
                             <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                         </textFieldCell>
                     </textField>
-                    <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Uil-8d-79b">
-                        <rect key="frame" x="316" y="13" width="21.5" height="33"/>
-                        <autoresizingMask key="autoresizingMask" flexibleMaxY="YES"/>
-                        <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" imagePosition="only" alignment="center" inset="2" id="3G1-M6-vO1">
-                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                            <font key="font" metaFont="system"/>
-                            <imageReference key="image" image="arrowshape.right" catalog="system" symbolScale="large"/>
-                        </buttonCell>
-                        <connections>
-                            <action selector="rightAction:" target="-2" id="gzy-ej-hIi"/>
-                        </connections>
-                    </button>
-                    <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="78I-K2-baG">
-                        <rect key="frame" x="256" y="11" width="21.5" height="36"/>
-                        <autoresizingMask key="autoresizingMask" flexibleMaxY="YES"/>
-                        <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" imagePosition="only" alignment="center" inset="2" id="WfE-BY-E1O">
-                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                            <font key="font" metaFont="system"/>
-                            <imageReference key="image" image="arrowshape.left" catalog="system" symbolScale="large"/>
-                        </buttonCell>
-                        <connections>
-                            <action selector="leftAction:" target="-2" id="5nv-nx-tOD"/>
-                        </connections>
-                    </button>
                     <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="C7N-yQ-L5H">
                         <rect key="frame" x="286" y="12" width="21.5" height="36"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxY="YES"/>

@@ -297,7 +297,7 @@ extension MyController: NSMenuItemValidation {
     
     @IBAction func restoreSnapshotAction(_ sender: Any!) {
         
-        guard mydocument.checkSnapshotCapsule(writable: false) else { return }
+        guard mydocument.checkCapsule(writable: false, for: "snapshots") else { return }
 
         do {
             try restoreLatestSnapshot()
@@ -308,7 +308,7 @@ extension MyController: NSMenuItemValidation {
     
     @IBAction func browseSnapshotsAction(_ sender: Any!) {
         
-        guard mydocument.checkSnapshotCapsule(writable: false) else { return }
+        guard mydocument.checkCapsule(writable: false, for: "snapshots") else { return }
 
         if snapshotBrowser == nil {
             snapshotBrowser = SnapshotViewer(with: self, nibName: "SnapshotViewer")
@@ -355,6 +355,8 @@ extension MyController: NSMenuItemValidation {
     
     @IBAction func takeScreenshotAction(_ sender: Any!) {
         
+        guard mydocument.checkCapsule(writable: true, for: "screenshots") else { return }
+
         // Take screenshot
         guard let screen = renderer.canvas.screenshot(source: pref.screenshotSource,
                                                       cutout: pref.screenshotCutout,
@@ -368,8 +370,12 @@ extension MyController: NSMenuItemValidation {
         // Convert to Screenshot object
         let screenshot = Screenshot(screen: screen, format: pref.screenshotFormat)
         
-        // Save to disk
-        try? screenshot.save()
+        // Save into the capsule
+        do {
+            try mydocument.saveScreenshot(screenshot)
+        } catch {
+            showAlert(.cantSaveScreenshot, error: error)
+        }
         
         // Create a visual effect
         // renderer.flash()
@@ -377,6 +383,8 @@ extension MyController: NSMenuItemValidation {
     
     @IBAction func browseScreenshotsAction(_ sender: Any!) {
         
+        guard mydocument.checkCapsule(writable: false, for: "screenshots") else { return }
+
         if screenshotBrowser == nil {
             screenshotBrowser = ScreenshotViewer(with: self, nibName: "ScreenshotDialog")
         }

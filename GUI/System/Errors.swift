@@ -96,6 +96,7 @@ enum Failure {
     case cantConfigure
     case cantRun
     case cantSaveRoms
+    case cantSaveScreenshot
     case cantSaveSnapshot
     case cantWriteThrough
     case noCapsule
@@ -182,6 +183,9 @@ enum Failure {
         case .cantSaveRoms:
             return "Failed to save Roms."
             
+        case .cantSaveScreenshot:
+            return "Failed to save screenshot."
+
         case .cantSaveSnapshot:
             return "Failed to save snapshot."
 

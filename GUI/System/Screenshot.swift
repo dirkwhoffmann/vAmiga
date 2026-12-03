@@ -52,29 +52,21 @@ class Screenshot: CustomStringConvertible {
         return screen != nil ? "\(width) x \(height)" : ""
     }
     
-    static var folder: URL? {
-        do {
-            return try URL.appSupportFolder("Screenshots")
-        } catch {
-            return nil
+    // The file this screenshot was loaded from or saved to
+    var url: URL?
+
+    // Returns the screenshots stored in a folder, oldest first
+    static func files(in folder: URL) -> [URL] {
+
+        let types = ["TIFF", "TIF", "BMP", "GIF", "JPG", "JPEG", "PNG"]
+        let files = (try? folder.contents(allowedTypes: types)) ?? []
+
+        // Files are named after their creation date (see save(in:))
+        return files.sorted {
+            $0.deletingPathExtension().lastPathComponent < $1.deletingPathExtension().lastPathComponent
         }
     }
-    
-    static var allFiles: [URL] {
-        
-        var result = [URL]()
-        
-        for i in 0...999 {
-            
-            if let url = Screenshot.url(forItem: i) {
-                result.append(url)
-            } else {
-                break
-            }
-        }
-        return result
-    }
-    
+
     init(screen: NSImage, format: NSBitmapImageRep.FileType) {
         
         self.screen = screen
@@ -88,73 +80,41 @@ class Screenshot: CustomStringConvertible {
         guard let image = NSImage(contentsOf: url) else { return nil }
 
         self.init(screen: image, format: format)
+        self.url = url
     }
     
-    func save() throws {
-                
-        if let url = Screenshot.newUrl(format: format) {
-            try? save(url: url)
+    // Saves the screenshot into a folder, named after its creation date
+    @discardableResult
+    func save(in folder: URL) throws -> URL {
+
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
+        let name = "Screenshot " + formatter.string(from: date)
+
+        // Screenshots taken within the same second get a number
+        var url = folder.appendingPathComponent(name).byAddingExtension(for: format)
+        var nr = 2
+        while FileManager.default.fileExists(atPath: url.path) {
+            url = folder.appendingPathComponent("\(name) (\(nr))").byAddingExtension(for: format)
+            nr += 1
         }
+
+        try save(url: url)
+        return url
     }
 
     func save(url: URL) throws {
         
         // Convert to target format
-        let data = screen?.representation(using: format)
+        guard let data = screen?.representation(using: format) else {
+            throw AppError("Failed to encode the screenshot.")
+        }
         
         // Save to file
-        try data?.write(to: url, options: .atomic)
-    }
-            
-    static func fileExists(name: URL, type: NSBitmapImageRep.FileType) -> URL? {
-        
-        let url = name.byAddingExtension(for: type)
-        return FileManager.default.fileExists(atPath: url.path) ? url : nil
-    }
-    
-    static func url(forItem item: Int) -> URL? {
-        
-        if folder == nil { return nil }
-
-        let types: [NSBitmapImageRep.FileType] = [ .tiff, .bmp, .gif, .jpeg, .png ]
-        let url = folder!.appendingPathComponent(String(format: "%03d", item))
-        
-        for type in types {
-            if let url = fileExists(name: url, type: type) { return url }
-        }
-        
-        return nil
-    }
-    
-    static func newUrl(format: NSBitmapImageRep.FileType = .jpeg) -> URL? {
-                
-        if folder == nil { return nil }
-        
-        loginfo(.media, "Determining next free URL in \(folder!)")
-
-        // Get a list of all filenames without extensions
-        let names = allFiles.map({ (url) -> String in
-            return url.deletingPathExtension().lastPathComponent
-        })
-        
-        // Determine new name
-        for i in 0...999 {
-            let name = String(format: "%03d", i)
-            if !names.contains(name) {
-                let url = folder!.appendingPathComponent(name)
-                return url.byAddingExtension(for: format)
-            } else {
-                loginfo(.media, "\(name) already exists")
-            }
-        }
-        
-        return nil
-    }
-    
-    static func deleteFolder() {
-        
-        for file in allFiles {
-            try? FileManager.default.removeItem(at: file)
-        }
+        try data.write(to: url, options: .atomic)
+        self.url = url
     }
 }

@@ -2111,6 +2111,12 @@ ImageInfo scan(const fs::path &url)
     return [NSURL fileURLWithPath:@(path.c_str())];
 }
 
+- (NSURL *)screenshotUrl
+{
+    auto path = [self capsule]->root() / retro::vault::CapsuleFile::screenshotDir;
+    return [NSURL fileURLWithPath:@(path.c_str())];
+}
+
 - (NSURL *)startupUrl
 {
     auto &startup = [self capsule]->getManifest().startup;

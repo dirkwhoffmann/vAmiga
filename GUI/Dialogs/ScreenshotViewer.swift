@@ -13,8 +13,6 @@ class ScreenshotViewer: DialogController {
     var now: Date!
 
     @IBOutlet weak var carousel: iCarousel!
-    @IBOutlet weak var leftButton: NSButton!
-    @IBOutlet weak var rightButton: NSButton!
     @IBOutlet weak var deleteButton: NSButton!
     @IBOutlet weak var finderLabel: NSTextField!
     @IBOutlet weak var finderButton: NSButton!
@@ -22,16 +20,12 @@ class ScreenshotViewer: DialogController {
     @IBOutlet weak var text1: NSTextField!
     @IBOutlet weak var text2: NSTextField!
     
-    // Screenshot storage
+    // The screenshots stored in the capsule, oldest first
     var screenshots: [Screenshot] = []
-    
-    // Indicates if the screenshot storage has been edited
-    var needsSaving = false
     
     // Computed variables
     var myDocument: MyDocument { return parent.mydocument! }
     var currentItem: Int { return carousel.currentItemIndex }
-    var centerItem: Int { return screenshots.count / 2 }
     var lastItem: Int { return screenshots.count - 1 }
     var empty: Bool { return screenshots.count == 0 }
 
@@ -39,34 +33,14 @@ class ScreenshotViewer: DialogController {
 
         loginfo(.media)
         
-        for url in Screenshot.allFiles {
-            if let screenshot = Screenshot(fromUrl: url) {
-                screenshots.append(screenshot)
-            }
-        }
-        
+        screenshots = myDocument.screenshotFiles.compactMap { Screenshot(fromUrl: $0) }
         loginfo(.media, "\(screenshots.count) screenshots loaded")
-    }
-    
-    func saveScreenshots() throws {
-        
-        loginfo(.media)
-
-        Screenshot.deleteFolder()
-        for n in 0 ..< screenshots.count {
-            try? screenshots[n].save()
-        }
-
-        loginfo(.media, "All screenshots saved")
     }
     
     override func dialogWillShow() {
 
         super.dialogWillShow()
         
-        // leftButton.image = Symbol.get(.arrowLeft, size: 16)
-        // deleteButton.image = Symbol.get(.trash, size: 16)
-        // rightButton.image = Symbol.get(.arrowLeft, size: 16)
         loadScreenshots()
     }
     
@@ -79,7 +53,7 @@ class ScreenshotViewer: DialogController {
         
         self.carousel.type = iCarouselType.coverFlow
         self.carousel.isHidden = false
-        self.updateCarousel(goto: self.centerItem, animated: false)
+        self.updateCarousel(goto: self.lastItem, animated: false)
     }
     
     func updateLabels() {
@@ -89,13 +63,9 @@ class ScreenshotViewer: DialogController {
         text1.isHidden = false
         text2.isHidden = false
 
-        leftButton.isEnabled = currentItem > 0
-        rightButton.isEnabled = currentItem >= 0 && currentItem < lastItem
         itemLabel.stringValue = "\(currentItem + 1) / \(screenshots.count)"
 
         deleteButton.isHidden = empty
-        leftButton.isHidden = empty
-        rightButton.isHidden = empty
         finderLabel.isHidden = empty
         finderButton.isHidden = empty
 
@@ -133,34 +103,27 @@ class ScreenshotViewer: DialogController {
         updateCarousel(goto: Int.max, animated: false)
     }
     
-    @IBAction func leftAction(_ sender: NSButton!) {
-        
-        if currentItem > 0 {
-            screenshots.swapAt(currentItem, currentItem - 1)
-            updateCarousel(goto: currentItem - 1, animated: true)
-            needsSaving = true
-        }
-    }
-
-    @IBAction func rightAction(_ sender: NSButton!) {
-        
-        if currentItem < lastItem {
-            screenshots.swapAt(currentItem, currentItem + 1)
-            updateCarousel(goto: currentItem + 1, animated: true)
-            needsSaving = true
-        }
-    }
-
     @IBAction func deleteAction(_ sender: NSButton!) {
         
+        guard screenshots.indices.contains(currentItem) else { return }
+
+        // The file is deleted right away
+        if let url = screenshots[currentItem].url {
+
+            do {
+                try FileManager.default.removeItem(at: url)
+            } catch {
+                if let window = window { NSAlert(error: error).beginSheetModal(for: window) }
+                return
+            }
+        }
         screenshots.remove(at: currentItem)
         updateCarousel(goto: currentItem - 1, animated: true)
-        needsSaving = true
     }
 
     @IBAction func finderAction(_ sender: NSButton!) {
         
-        if let url = Screenshot.folder {
+        if let url = myDocument.capsule?.screenshotUrl {
             
             NSWorkspace.shared.open(url)
         }
@@ -171,13 +134,10 @@ class ScreenshotViewer: DialogController {
         hide()
                 
         carousel.isHidden = true
-        leftButton.isHidden = true
-        rightButton.isHidden = true
         deleteButton.isHidden = true
         text1.stringValue = ""
         text2.stringValue = ""
         
-        if needsSaving { try? saveScreenshots() }
         screenshots = []
     }
 }

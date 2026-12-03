@@ -239,6 +239,11 @@ class MyDocument: NSDocument {
                 }
             }
 
+            // Take the screenshots along, too
+            if let source = capsule, source !== target {
+                try copyScreenshots(from: source, to: target)
+            }
+
             /* Let Cocoa do its bookkeeping (file URL and file identity,
              * modification date, change count, title). Its write step is
              * skipped, as the capsule has been written already (see writeSafely).
@@ -344,22 +349,23 @@ class MyDocument: NSDocument {
         snapshots = capsule?.snapshots ?? []
     }
 
-    /* Snapshots are stored in the capsule. Returns false and tells the user
-     * why if this machine has none (or none it may write to).
+    /* Snapshots and screenshots are stored in the capsule. Returns false and
+     * tells the user why if this machine has none (or none it may write to).
+     * 'items' names what is stored (e.g., "snapshots").
      */
-    func checkSnapshotCapsule(writable: Bool) -> Bool {
+    func checkCapsule(writable: Bool, for items: String) -> Bool {
 
         if capsule == nil {
 
-            showAlert(.noCapsule, what: "Snapshots are stored in the machine's capsule. " +
+            showAlert(.noCapsule, what: "\(items.capitalized) are stored in the machine's capsule. " +
                       "Save the machine to a capsule first.")
             return false
         }
         if writable && capsule!.isReadOnly {
 
-            showAlert(.noCapsule, what: "Snapshots are stored in the machine's capsule, " +
+            showAlert(.noCapsule, what: "\(items.capitalized) are stored in the machine's capsule, " +
                       "which is read-only. Save the machine under a new name to get a " +
-                      "capsule that can store snapshots.")
+                      "capsule that can store \(items).")
             return false
         }
         return true
@@ -368,7 +374,7 @@ class MyDocument: NSDocument {
     // Saves a snapshot into the capsule. The emulator thread does the work.
     func takeSnapshot() {
 
-        guard checkSnapshotCapsule(writable: true), let capsule = capsule else { return }
+        guard checkCapsule(writable: true, for: "snapshots"), let capsule = capsule else { return }
 
         /* Don't add to the capsule while the emulator thread writes into it.
          * This also keeps Save As from copying a list that is still growing.
@@ -436,10 +442,47 @@ class MyDocument: NSDocument {
     /* Changing snapshots writes the manifest. Cocoa would take this for a
      * change made by another application and warn on the next save.
      */
-    private func noteCapsuleWrite() {
+    func noteCapsuleWrite() {
 
         if let url = fileURL {
             fileModificationDate = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+        }
+    }
+
+    //
+    // Handling screenshots
+    //
+
+    // The screenshots stored in the capsule, oldest first
+    var screenshotFiles: [URL] {
+
+        guard let capsule = capsule else { return [] }
+        return Screenshot.files(in: capsule.screenshotUrl)
+    }
+
+    // Saves a screenshot into the capsule
+    func saveScreenshot(_ screenshot: Screenshot) throws {
+
+        guard let capsule = capsule else { return }
+
+        // The first screenshot creates the folder, which changes the capsule
+        try screenshot.save(in: capsule.screenshotUrl)
+        noteCapsuleWrite()
+    }
+
+    // Copies the screenshots of one capsule into another (Save As)
+    private func copyScreenshots(from source: CapsuleProxy, to target: CapsuleProxy) throws {
+
+        let fm = FileManager.default
+        let files = Screenshot.files(in: source.screenshotUrl)
+        if files.isEmpty { return }
+
+        try fm.createDirectory(at: target.screenshotUrl, withIntermediateDirectories: true)
+        for file in files {
+
+            let destination = target.screenshotUrl.appendingPathComponent(file.lastPathComponent)
+            if fm.fileExists(atPath: destination.path) { try fm.removeItem(at: destination) }
+            try fm.copyItem(at: file, to: destination)
         }
     }
 
