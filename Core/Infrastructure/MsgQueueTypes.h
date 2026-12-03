@@ -129,7 +129,7 @@ enum class Msg : long
     ROM_LOADED,         ///< A ROM was loaded (value = 0: Kickstart ROM, 1: extension ROM; carries the exception if it failed)
 
     // Snapshots
-    SNAPSHOT_TAKEN,     ///< An automatic snapshot was taken (snapshot.snapshot = heap object that the receiver must delete)
+    SNAPSHOT_TAKEN,     ///< A scheduled snapshot was saved into the capsule (carries the exception if it failed)
     SNAPSHOT_RESTORED,  ///< A snapshot was restored (carries the exception if it failed)
     SNAPSHOT_SAVED,     ///< A snapshot has been saved (carries the exception if it failed)
     
@@ -333,13 +333,6 @@ typedef struct
     i16 delay;      ///< Delay in seconds
 }
 ScriptMsg;
-/// Payload of snapshot messages.
-typedef struct
-{
-    void *snapshot; ///< The snapshot that has been taken
-}
-SnapshotMsg;
-
 /// Payload of viewport messages.
 typedef struct
 {
@@ -368,7 +361,6 @@ typedef struct
         DriveMsg drive;                 ///< Payload of drive messages
         HdcMsg hdc;                     ///< Payload of hard drive controller messages
         ScriptMsg script;               ///< Payload of script messages
-        SnapshotMsg snapshot;           ///< Payload of snapshot messages
         ViewportMsg viewport;           ///< Payload of viewport messages
     };
 

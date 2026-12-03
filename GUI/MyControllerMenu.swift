@@ -291,31 +291,25 @@ extension MyController: NSMenuItemValidation {
     
     @IBAction func takeSnapshotAction(_ sender: Any!) {
         
-        guard let snapshot = emu?.amiga.takeSnapshot(pref.snapshotCompressor) else {
-            
-            NSSound.beep()
-            return
-        }
-        if !mydocument.appendSnapshot(file: snapshot) {
-            
-            NSSound.beep()
-            return
-        }
-        
-        renderer.flash()
+        // The flash comes when the snapshot has been saved (see snapshotDidSave)
+        mydocument.takeSnapshot()
     }
     
     @IBAction func restoreSnapshotAction(_ sender: Any!) {
         
+        guard mydocument.checkSnapshotCapsule(writable: false) else { return }
+
         do {
             try restoreLatestSnapshot()
         } catch {
-            NSSound.beep()
+            showAlert(.cantRestore, error: error)
         }
     }
     
     @IBAction func browseSnapshotsAction(_ sender: Any!) {
         
+        guard mydocument.checkSnapshotCapsule(writable: false) else { return }
+
         if snapshotBrowser == nil {
             snapshotBrowser = SnapshotViewer(with: self, nibName: "SnapshotViewer")
         }

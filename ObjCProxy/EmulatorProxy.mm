@@ -13,6 +13,7 @@
 #import "Emulator.h"
 #import "DiskImage.h"
 #import "Images/Capsule/CapsuleFile.h"
+#import "Images/ImageError.h"
 #import "RomFile.h"
 #import "Roms/RomManager.h"
 #import "utl/support/Strings.h"
@@ -2134,89 +2135,94 @@ ImageInfo scan(const fs::path &url)
     return [self capsule]->isReadOnly();
 }
 
-@end
-
-
-//
-// Snapshot
-//
-
-@implementation SnapshotProxy
-
-+ (instancetype)makeWithAmiga:(EmulatorProxy *)proxy compressor:(Compressor)c
+- (NSInteger)snapshotCount
 {
-    auto amiga = (VAmiga *)proxy->obj;
-    auto snap = amiga->amiga.takeSnapshot(c);
-
-    //Transfer ownership to ObjC via release
-    return [self make:snap.release()];
+    return [self capsule]->getManifest().numSnapshots();
 }
 
-- (Snapshot *)file
+- (const retro::vault::SnapshotInfo *)snapshotInfo:(NSInteger)nr
 {
-    return (Snapshot *)obj;
+    return [self capsule]->getManifest().lookupSnapshot(isize(nr));
 }
 
-- (NSInteger)size
+- (NSString *)snapshotUuid:(NSInteger)nr
 {
-    return [self file]->getSize();
+    auto *info = [self snapshotInfo:nr];
+    return info ? @(info->uuid.toString().c_str()) : nil;
 }
 
-- (u64)fnv
+- (NSDate *)snapshotDate:(NSInteger)nr
 {
-    return [self file]->fnv64();
+    auto *info = [self snapshotInfo:nr];
+    return info ? [NSDate dateWithTimeIntervalSince1970:NSTimeInterval(info->created)] : nil;
 }
 
-- (Compressor)compressor
+- (NSURL *)snapshotUrl:(NSInteger)nr
 {
-    return [self file]->compressor();
+    auto *info = [self snapshotInfo:nr];
+    if (!info) return nil;
+    auto path = [self capsule]->root() / retro::vault::CapsuleFile::snapshotDir / info->binary;
+    return [NSURL fileURLWithPath:@(path.c_str())];
 }
 
-- (BOOL)compressed
+- (NSURL *)snapshotPreviewUrl:(NSInteger)nr
 {
-    return [self file]->isCompressed();
+    auto *info = [self snapshotInfo:nr];
+    if (!info || info->screenshot.empty()) return nil;
+    auto path = [self capsule]->root() / retro::vault::CapsuleFile::snapshotDir / info->screenshot;
+    return [NSURL fileURLWithPath:@(path.c_str())];
 }
 
-- (u8 *)data
+- (void)removeSnapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex
 {
-    return [self file]->getData()+ sizeof(SnapshotHeader);
+    try {
+
+        // Refuse before the manifest is touched
+        if ([self capsule]->isReadOnly()) throw retro::vault::ImageError(retro::vault::ImageError::VM_READ_ONLY);
+
+        // persist() deletes the files that are no longer referenced
+        [self capsule]->getManifest().removeSnapshot(utl::UUID::fromString([uuid UTF8String]));
+        [self capsule]->persist();
+
+    } catch (const std::exception &error) { [ex save:error]; }
 }
 
-- (NSImage *)previewImage
+- (void)shrinkSnapshots:(NSInteger)count exception:(ExceptionWrapper *)ex
 {
-    // Return cached image (if any)
-    if (preview) { return preview; }
+    try {
 
-    // Get dimensions and data
-    auto size = [self file]->previewImageSize();
-    auto data = (unsigned char *)[self file]->previewImageData();
+        if ([self capsule]->isReadOnly()) throw retro::vault::ImageError(retro::vault::ImageError::VM_READ_ONLY);
 
-    // Create preview image
-    if (data) {
+        [self capsule]->getManifest().snapshots.shrink(isize(count));
+        [self capsule]->persist();
 
-        NSBitmapImageRep *rep = [[NSBitmapImageRep alloc]
-                                 initWithBitmapDataPlanes: &data
-                                 pixelsWide:size.first
-                                 pixelsHigh:size.second
-                                 bitsPerSample:8
-                                 samplesPerPixel:4
-                                 hasAlpha:true
-                                 isPlanar:false
-                                 colorSpaceName:NSCalibratedRGBColorSpace
-                                 bytesPerRow:4*size.first
-                                 bitsPerPixel:32];
-
-        preview = [[NSImage alloc] initWithSize:[rep size]];
-        [preview addRepresentation:rep];
-
-        // image.makeGlossy()
-    }
-    return preview;
+    } catch (const std::exception &error) { [ex save:error]; }
 }
 
-- (time_t)timeStamp
+- (void)copySnapshotsFrom:(CapsuleProxy *)source exception:(ExceptionWrapper *)ex
 {
-    return [self file]->timestamp();
+    using namespace retro::vault;
+
+    try {
+
+        if ([self capsule]->isReadOnly()) throw retro::vault::ImageError(retro::vault::ImageError::VM_READ_ONLY);
+
+        auto &src = *[source capsule];
+        auto from = src.root() / CapsuleFile::snapshotDir;
+        auto to = [self capsule]->root() / CapsuleFile::snapshotDir;
+        fs::create_directories(to);
+
+        for (const auto &info : src.getManifest().snapshots.get()) {
+
+            fs::copy_file(from / info.binary, to / info.binary, fs::copy_options::overwrite_existing);
+            if (!info.screenshot.empty()) {
+                fs::copy_file(from / info.screenshot, to / info.screenshot, fs::copy_options::overwrite_existing);
+            }
+            [self capsule]->getManifest().appendSnapshot(info);
+        }
+        [self capsule]->persist();
+
+    } catch (const std::exception &error) { [ex save:error]; }
 }
 
 @end
@@ -2506,27 +2512,6 @@ ImageInfo scan(const fs::path &url)
     return @(ss.str().c_str());
 }
 
-- (SnapshotProxy *)takeSnapshot:(Compressor)compressor
-{
-    try {
-
-        auto snap = [self amiga]->takeSnapshot(compressor);
-
-        //Transfer ownership to ObjC via release
-        return [SnapshotProxy make:snap.release()];
-
-    } catch(Error &error) {
-
-        return nil;
-    }
-}
-
-- (void)loadSnapshot:(SnapshotProxy *)proxy exception:(ExceptionWrapper *)ex
-{
-    try { [self amiga]->loadSnapshot(*[proxy file]); }
-    catch(Error &error) { [ex save:error]; }
-}
-
 - (void)loadSnapshotFromUrl:(NSURL *)url exception:(ExceptionWrapper *)ex
 {
     try { [self amiga]->loadSnapshot([url fileSystemRepresentation]); }
@@ -2570,9 +2555,12 @@ ImageInfo scan(const fs::path &url)
     [self amiga]->saveWorkspaceAsync(*(retro::vault::CapsuleFile *)capsule->obj);
 }
 
-- (void)saveSnapshotAsync:(NSURL *)url compressor:(Compressor)c
+- (void)saveSnapshotAsyncToCapsule:(CapsuleProxy *)capsule compressor:(Compressor)c
 {
-    [self amiga]->saveSnapshotAsync([url fileSystemRepresentation], c);
+    /* The capsule is used on the emulator thread. The caller keeps the proxy
+     * alive until the SNAPSHOT_SAVED message has arrived.
+     */
+    [self amiga]->saveSnapshotAsync(*(retro::vault::CapsuleFile *)capsule->obj, c);
 }
 
 - (BOOL)getMessage:(Message *)msg exception:(ExceptionWrapper *)ex

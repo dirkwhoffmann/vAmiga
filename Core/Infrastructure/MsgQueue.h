@@ -95,7 +95,6 @@ public:
     void put(Msg type, HdcMsg payload, const string &str = "");
     void put(Msg type, ScriptMsg payload, const string &str = "");
     void put(Msg type, ViewportMsg payload, const string &str = "");
-    void put(Msg type, SnapshotMsg payload, const string &str = "");
 
 };
 

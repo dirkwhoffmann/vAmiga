@@ -190,6 +190,9 @@ private:
     typedef struct { Cycle trigger; i64 payload; } Alarm;
     std::vector<Alarm> alarms;
 
+    // The capsule scheduled snapshots are saved into (see scheduleSnapshot)
+    retro::vault::CapsuleFile *snpCapsule = nullptr;
+
 
     //
     // Static methods
@@ -505,7 +508,14 @@ public:
 public:
 
     // Takes a snapshot
-    std::unique_ptr<Snapshot> takeSnapshot(Compressor compressor, isize delay = 0, bool repeat = false);
+    std::unique_ptr<Snapshot> takeSnapshot(Compressor compressor);
+
+    /* Saves a snapshot into a capsule after a delay (in seconds), once or
+     * repeatedly. The capsule must stay alive until the snapshots have been
+     * cancelled, or until the last one has been reported (SNAPSHOT_TAKEN).
+     */
+    void scheduleSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor, isize delay, bool repeat);
+    void cancelScheduledSnapshots();
 
     // Loads a snapshot from a file
     void loadSnapshot(const fs::path &path);
@@ -515,7 +525,7 @@ public:
     void saveSnapshot(const fs::path &path, Compressor compressor);
     void saveSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor);
 
-    // Services a snapshot event
+    // Services a snapshot event (saves a scheduled snapshot)
     void serviceSnpEvent(EventID id);
 
 private:

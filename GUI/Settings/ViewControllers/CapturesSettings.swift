@@ -43,14 +43,14 @@ class CapturesSettingsViewController: SettingsViewController {
 
             snapshotsAutoDelete.state = .on
             snapshotHelp.stringValue =
-            "vAmiga stores up to \(MyDocument.maxSnapshots) snapshots. " +
+            "Each capsule stores up to \(MyDocument.maxSnapshots) snapshots. " +
             "The oldest is deleted automatically once the limit is reached."
 
         } else {
 
             snapshotsAutoDelete.state = .off
             snapshotHelp.stringValue =
-            "vAmiga stores up to \(MyDocument.maxSnapshots) snapshots. " +
+            "Each capsule stores up to \(MyDocument.maxSnapshots) snapshots. " +
             "Manual deletion is required to add another."
         }
 

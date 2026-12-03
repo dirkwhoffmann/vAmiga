@@ -71,7 +71,6 @@ NS_SWIFT_UI_ACTOR
 @class RetroShellProxy;
 @class RtcProxy;
 @class SerialPortProxy;
-@class SnapshotProxy;
 @class VideoPortProxy;
 
 //
@@ -453,8 +452,6 @@ ImageInfo scan(const fs::path &url);
 @property NSInteger autoInspectionMask;
 @property (readonly) NSString *stateString;
 
-- (SnapshotProxy *) takeSnapshot:(Compressor)compressor;
-- (void)loadSnapshot:(SnapshotProxy *)proxy exception:(ExceptionWrapper *)ex;
 - (void)loadSnapshotFromUrl:(NSURL *)url exception:(ExceptionWrapper *)ex;
 - (void)saveSnapshotToUrl:(NSURL *)url compressor:(Compressor)c exception:(ExceptionWrapper *)ex;
 
@@ -463,7 +460,7 @@ ImageInfo scan(const fs::path &url);
 - (void)saveWorkspaceAsync:(NSURL *)url;
 - (void)loadWorkspaceFromCapsule:(CapsuleProxy *)capsule exception:(ExceptionWrapper *)ex;
 - (void)saveWorkspaceAsyncToCapsule:(CapsuleProxy *)capsule;
-- (void)saveSnapshotAsync:(NSURL *)url compressor:(Compressor)c;
+- (void)saveSnapshotAsyncToCapsule:(CapsuleProxy *)capsule compressor:(Compressor)c;
 
 - (BOOL) getMessage:(Message *)msg exception:(ExceptionWrapper *)ex;
 
@@ -1025,29 +1022,18 @@ ImageInfo scan(const fs::path &url);
 @property (readonly) BOOL isAmiga;
 @property (readonly) BOOL isReadOnly;
 
-@end
+// Snapshots, newest first. The emulator thread adds to this list while it saves
+// a snapshot into the capsule, so it is only read when no save is in progress.
+@property (readonly) NSInteger snapshotCount;
+- (NSString *)snapshotUuid:(NSInteger)nr;
+- (NSDate *)snapshotDate:(NSInteger)nr;
+- (NSURL *)snapshotUrl:(NSInteger)nr;
+- (NSURL *)snapshotPreviewUrl:(NSInteger)nr;
 
-
-//
-// Snapshot
-//
-
-@interface SnapshotProxy : AnyFileProxy
-{
-    NSImage *preview;
-}
-
-+ (instancetype)makeWithAmiga:(EmulatorProxy *)proxy compressor:(Compressor)c;
-
-@property (readonly) NSInteger size;
-@property (readonly) u64 fnv;
-@property (readonly) Compressor compressor;
-@property (readonly) BOOL compressed;
-
-@property (readonly) u8 *data;
-
-@property (readonly, strong) NSImage *previewImage;
-@property (readonly) time_t timeStamp;
+// These modify the capsule on disk
+- (void)removeSnapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;
+- (void)shrinkSnapshots:(NSInteger)count exception:(ExceptionWrapper *)ex;
+- (void)copySnapshotsFrom:(CapsuleProxy *)source exception:(ExceptionWrapper *)ex;
 
 @end
 

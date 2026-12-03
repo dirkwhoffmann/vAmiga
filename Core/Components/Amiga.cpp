@@ -1717,15 +1717,8 @@ Amiga::clearFlag(u32 flag)
 }
 
 unique_ptr<Snapshot>
-Amiga::takeSnapshot(Compressor compressor, isize delay, bool repeat)
+Amiga::takeSnapshot(Compressor compressor)
 {
-    if (delay != 0) {
-
-        i64 payload = (i64)compressor << 24 | repeat << 16 | delay;
-        agnus.scheduleRel<SLOT_SNP>(Amiga::sec(double(delay)), SNP_TAKE, payload);
-        return nullptr;
-    }
-
     // Take the snapshot
     auto result = make_unique<Snapshot>(*this);
 
@@ -1736,14 +1729,50 @@ Amiga::takeSnapshot(Compressor compressor, isize delay, bool repeat)
 }
 
 void
+Amiga::scheduleSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor, isize delay, bool repeat)
+{
+    // The payload has 16 bits for the delay
+    delay = std::clamp(delay, isize(1), isize(0xFFFF));
+
+    snpCapsule = &capsule;
+
+    i64 payload = (i64)compressor << 24 | repeat << 16 | delay;
+    agnus.scheduleRel<SLOT_SNP>(Amiga::sec(double(delay)), SNP_TAKE, payload);
+}
+
+void
+Amiga::cancelScheduledSnapshots()
+{
+    snpCapsule = nullptr;
+    agnus.cancel<SLOT_SNP>();
+}
+
+void
 Amiga::serviceSnpEvent(EventID eventId)
 {
     // Ignore the run-ahead instance
     if (objid != 0) { agnus.cancel<SLOT_SNP>(); return; }
 
-    // Take snapshot and hand it over to the GUI
-    auto snapshot = takeSnapshot(Compressor(agnus.data[SLOT_SNP] >> 24));
-    msgQueue.put( Message { .type = Msg::SNAPSHOT_TAKEN, .snapshot = { snapshot.release() } } );
+    /* Without a capsule, there is nowhere to save to. This happens if the
+     * event comes from a restored snapshot that was taken while snapshots
+     * were scheduled.
+     */
+    if (!snpCapsule) { agnus.cancel<SLOT_SNP>(); return; }
+
+    try {
+
+        // Save the snapshot into the capsule. The GUI finds it in the manifest.
+        updateSnapshot(*snpCapsule, Compressor(agnus.data[SLOT_SNP] >> 24));
+        snpCapsule->persist();
+        msgQueue.put(Msg::SNAPSHOT_TAKEN);
+
+    } catch (...) {
+
+        // Stop here instead of failing again and again
+        msgQueue.put(Msg::SNAPSHOT_TAKEN, std::current_exception());
+        cancelScheduledSnapshots();
+        return;
+    }
 
     // Schedule the next event
     scheduleNextSnpEvent();
@@ -1758,7 +1787,7 @@ Amiga::scheduleNextSnpEvent()
     if (repeat) {
         agnus.scheduleRel<SLOT_SNP>(Amiga::sec(delay), SNP_TAKE, agnus.data[SLOT_SNP]);
     } else {
-        agnus.cancel<SLOT_SNP>();
+        cancelScheduledSnapshots();
     }
 }
 

@@ -2836,13 +2836,27 @@ VAmiga::putAsync(const Command &cmd, const std::string &str)
 //
 
 std::unique_ptr<Snapshot>
-AmigaAPI::takeSnapshot(Compressor compressor, isize delay, bool repeat)
+AmigaAPI::takeSnapshot(Compressor compressor)
 {
     VAMIGA_PUBLIC
 
     std::unique_ptr<Snapshot> result;
-    emu->call([&]{ result = amiga->takeSnapshot(compressor, delay, repeat); });
+    emu->call([&]{ result = amiga->takeSnapshot(compressor); });
     return result;
+}
+
+void
+AmigaAPI::scheduleSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor, isize delay, bool repeat)
+{
+    VAMIGA_PUBLIC
+    emu->call([&]{ amiga->scheduleSnapshot(capsule, compressor, delay, repeat); });
+}
+
+void
+AmigaAPI::cancelScheduledSnapshots()
+{
+    VAMIGA_PUBLIC
+    emu->call([&]{ amiga->cancelScheduledSnapshots(); });
 }
 
 void

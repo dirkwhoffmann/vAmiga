@@ -9,13 +9,6 @@
 
 extension AmigaProxy {
 
-    func loadSnapshot(_ proxy: SnapshotProxy) throws {
-
-        let exception = ExceptionWrapper()
-        loadSnapshot(proxy, exception: exception)
-        if exception.fault != 0 { throw AppError(exception) }
-    }
-
     func loadSnapshot(url: URL) throws {
 
         let exception = ExceptionWrapper()
@@ -74,6 +67,53 @@ extension CapsuleProxy {
         if !capsule.isAmiga { throw AppError("\(url.lastPathComponent) does not contain an Amiga.") }
         return capsule
     }
+
+    // The snapshots stored in the capsule, oldest first
+    var snapshots: [CapsuleSnapshot] {
+
+        var result: [CapsuleSnapshot] = []
+        for nr in (0..<snapshotCount).reversed() {
+            if let uuid = snapshotUuid(nr), let date = snapshotDate(nr), let url = snapshotUrl(nr) {
+                result.append(CapsuleSnapshot(uuid: uuid, date: date, url: url, previewUrl: snapshotPreviewUrl(nr)))
+            }
+        }
+        return result
+    }
+
+    func removeSnapshot(uuid: String) throws {
+
+        let exception = ExceptionWrapper()
+        removeSnapshot(uuid, exception: exception)
+        if exception.fault != 0 { throw AppError(exception) }
+    }
+
+    func shrinkSnapshots(to count: Int) throws {
+
+        let exception = ExceptionWrapper()
+        shrinkSnapshots(count, exception: exception)
+        if exception.fault != 0 { throw AppError(exception) }
+    }
+
+    func copySnapshots(from source: CapsuleProxy) throws {
+
+        let exception = ExceptionWrapper()
+        copySnapshots(from: source, exception: exception)
+        if exception.fault != 0 { throw AppError(exception) }
+    }
+}
+
+// A snapshot stored in a capsule
+struct CapsuleSnapshot {
+
+    let uuid: String
+    let date: Date
+    let url: URL
+    let previewUrl: URL?
+
+    // Size of the snapshot file in bytes
+    var size: Int { (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0 }
+
+    var previewImage: NSImage? { previewUrl.flatMap { NSImage(contentsOf: $0) } }
 }
 
 extension MakeWithFile {

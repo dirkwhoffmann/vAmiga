@@ -49,9 +49,18 @@ class MyDocument: NSDocument {
     // Resumed when the core has finished saving a workspace
     private var workspaceSaved: CheckedContinuation<AppError?, Never>?
 
-    // Snapshots
+    // The maximum number of snapshots a capsule keeps
     static let maxSnapshots: Int = 16
-    private(set) var snapshots = ManagedArray<SnapshotProxy>(maxCount: maxSnapshots)
+
+    /* The snapshots stored in the capsule, oldest first. This is a main thread
+     * copy of the manifest's list, which the emulator thread modifies while it
+     * saves a snapshot (see refreshSnapshots).
+     */
+    private(set) var snapshots: [CapsuleSnapshot] = []
+
+    // The capsule the emulator thread is saving a snapshot into (nil if none)
+    private var snapshotCapsule: CapsuleProxy?
+    var savingSnapshot: Bool { snapshotCapsule != nil }
 
     //
     // Initializing
@@ -213,7 +222,20 @@ class MyDocument: NSDocument {
                 }
                 if let error = error { throw NSError(error: error) }
             }
-            
+
+            /* Take the snapshots along to a new capsule. A snapshot requested
+             * before the workspace was saved has been saved by now, as the
+             * emulator thread processes requests in order, and no new one is
+             * started while a workspace is being saved (see takeSnapshot).
+             */
+            if let source = capsule, source !== target, source.snapshotCount > 0 {
+                do {
+                    try target.copySnapshots(from: source)
+                } catch let error as AppError {
+                    throw NSError(error: error)
+                }
+            }
+
             /* Let Cocoa do its bookkeeping (file URL and file identity,
              * modification date, change count, title). Its write step is
              * skipped, as the capsule has been written already (see writeSafely).
@@ -221,7 +243,11 @@ class MyDocument: NSDocument {
             try await super.save(to: url, ofType: typeName, for: saveOperation)
 
             // Save To writes a copy and leaves the document where it is
-            if saveOperation != .saveToOperation { self.capsule = target }
+            if saveOperation != .saveToOperation {
+
+                self.capsule = target
+                refreshSnapshots()
+            }
         }
     }
 
@@ -246,6 +272,7 @@ class MyDocument: NSDocument {
 
         guard let capsule = capsule else { return }
 
+        refreshSnapshots()
         try emu?.amiga.loadWorkspace(capsule: capsule)
         noteMediaFiles(in: capsule.workspaceUrl)
 
@@ -289,20 +316,114 @@ class MyDocument: NSDocument {
         try emu?.amiga.loadSnapshot(url: url)
     }
 
-    @discardableResult
-    func appendSnapshot(file: SnapshotProxy) -> Bool {
-        
-        // Remove the oldest entry if applicable
-        if snapshots.full && pref.snapshotAutoDelete { snapshots.remove(at: 0) }
-        
-        // Only proceed if there is space left
-        if snapshots.full { return false }
-        
-        // Append the snapshot
-        snapshots.append(file, size: file.size)
+    // Rereads the snapshot list from the capsule's manifest
+    func refreshSnapshots() {
+
+        // The emulator thread is still adding to the list (see snapshotDidSave)
+        if savingSnapshot { return }
+
+        snapshots = capsule?.snapshots ?? []
+    }
+
+    /* Snapshots are stored in the capsule. Returns false and tells the user
+     * why if this machine has none (or none it may write to).
+     */
+    func checkSnapshotCapsule(writable: Bool) -> Bool {
+
+        if capsule == nil {
+
+            showAlert(.noCapsule, what: "Snapshots are stored in the machine's capsule. " +
+                      "Save the machine to a capsule first.")
+            return false
+        }
+        if writable && capsule!.isReadOnly {
+
+            showAlert(.noCapsule, what: "Snapshots are stored in the machine's capsule, " +
+                      "which is read-only. Save the machine under a new name to get a " +
+                      "capsule that can store snapshots.")
+            return false
+        }
         return true
     }
-    
+
+    // Saves a snapshot into the capsule. The emulator thread does the work.
+    func takeSnapshot() {
+
+        guard checkSnapshotCapsule(writable: true), let capsule = capsule else { return }
+
+        /* Don't add to the capsule while the emulator thread writes into it.
+         * This also keeps Save As from copying a list that is still growing.
+         */
+        if savingSnapshot || workspaceSaved != nil { NSSound.beep(); return }
+
+        do {
+            // Make room by deleting the oldest snapshots if the preferences say so
+            if snapshots.count >= MyDocument.maxSnapshots {
+
+                if !pref.snapshotAutoDelete {
+
+                    showAlert(.cantSaveSnapshot, what: "The snapshot storage is full. " +
+                              "Delete snapshots in the snapshot browser or enable " +
+                              "auto-deletion in the settings.")
+                    return
+                }
+                try capsule.shrinkSnapshots(to: MyDocument.maxSnapshots - 1)
+                refreshSnapshots()
+                noteCapsuleWrite()
+            }
+
+            // The emulator thread uses the capsule until it reports completion
+            snapshotCapsule = capsule
+            emu?.amiga.saveSnapshotAsync(toCapsule: capsule, compressor: pref.snapshotCompressor)
+
+        } catch {
+
+            showAlert(.cantSaveSnapshot, error: error)
+        }
+    }
+
+    // Called by the controller when the core has finished saving a snapshot
+    func snapshotDidSave(error: AppError?) {
+
+        // Ignore snapshots saved to a file
+        guard savingSnapshot else { return }
+        snapshotCapsule = nil
+
+        if let error = error {
+            showAlert(.cantSaveSnapshot, what: error.what, async: true)
+        } else {
+            controller.renderer.flash()
+        }
+
+        refreshSnapshots()
+        noteCapsuleWrite()
+        controller.toolbar.validateVisibleItems()
+    }
+
+    // Deletes a snapshot from the capsule
+    func removeSnapshot(_ snapshot: CapsuleSnapshot) throws {
+
+        guard let capsule = capsule, !savingSnapshot else { NSSound.beep(); return }
+
+        defer { refreshSnapshots(); noteCapsuleWrite() }
+        try capsule.removeSnapshot(uuid: snapshot.uuid)
+    }
+
+    func restoreSnapshot(_ snapshot: CapsuleSnapshot) throws {
+
+        try emu?.amiga.loadSnapshot(url: snapshot.url)
+    }
+
+    /* Changing snapshots writes the manifest. Cocoa would take this for a
+     * change made by another application and warn on the next save.
+     */
+    private func noteCapsuleWrite() {
+
+        if let url = fileURL {
+            fileModificationDate = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+        }
+    }
+
     //
     // Handling scripts
     //

@@ -639,13 +639,6 @@ extension MyController {
                 c = emu.serialPort.readOutgoingPrintableByte()
             }
             
-        case .SNAPSHOT_TAKEN:
-            let ptr = msg.snapshot.snapshot
-            let proxy = SnapshotProxy.init(ptr)!
-            if !mydocument.appendSnapshot(file: proxy) {
-                NSSound.beep()
-            }
-            
         case .SNAPSHOT_RESTORED:
             renderer.flash(steps: 40)
             hideOrShowDriveMenus()
@@ -653,9 +646,7 @@ extension MyController {
             statusBarIsDirty = true
             
         case .SNAPSHOT_SAVED:
-            if let exception = exception {
-                showAlert(.cantSaveSnapshot, what: exception.what, async: true)
-            }
+            mydocument.snapshotDidSave(error: exception.map { AppError($0) })
 
         case .WORKSPACE_SAVED:
             mydocument.workspaceDidSave(error: exception.map { AppError($0) })

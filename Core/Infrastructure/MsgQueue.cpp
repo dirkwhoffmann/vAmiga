@@ -154,10 +154,4 @@ MsgQueue::put(Msg type, ViewportMsg payload, const string &str)
     put( Message { .type = type, .viewport = payload }, str);
 }
 
-void
-MsgQueue::put(Msg type, SnapshotMsg payload, const string &str)
-{
-    put( Message { .type = type, .snapshot = payload }, str);
-}
-
 }

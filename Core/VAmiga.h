@@ -222,15 +222,31 @@ public:
     /** @brief  Takes a snapshot
      *
      *  @param  compressor   The snapshot compression method
-     *  @param  delay              Optional delay in seconds
-     *  @param  repeat            if true, snapshots are taken continuously
      *
      *  @return A pointer to the created Snapshot object.
      *
      *  @note   The function transfers the ownership to the caller. It is
      *          his responsibility of the caller to free the object.
      */
-    std::unique_ptr<Snapshot> takeSnapshot(utl::Compressor compressor, isize delay = 0, bool repeat = false);
+    std::unique_ptr<Snapshot> takeSnapshot(utl::Compressor compressor);
+
+    /** @brief  Saves snapshots into a capsule at a later time
+     *
+     *  @param  capsule      The capsule to save the snapshots into
+     *  @param  compressor   The snapshot compression method
+     *  @param  delay        Delay in seconds (1 to 65535)
+     *  @param  repeat       If true, snapshots are taken continuously
+     *
+     *  @note   Each snapshot is reported with a SNAPSHOT_TAKEN message, which
+     *          carries the exception if saving failed. A failure ends the
+     *          series. The capsule must stay alive until the series has ended
+     *          or has been cancelled (see cancelScheduledSnapshots).
+     */
+    void scheduleSnapshot(retro::vault::CapsuleFile &capsule, utl::Compressor compressor, isize delay, bool repeat = false);
+
+    /** @brief  Cancels scheduled snapshots
+     */
+    void cancelScheduledSnapshots();
 
     /** @brief  Loads a snapshot.
      *

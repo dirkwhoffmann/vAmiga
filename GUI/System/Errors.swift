@@ -98,6 +98,7 @@ enum Failure {
     case cantSaveRoms
     case cantSaveSnapshot
     case cantWriteThrough
+    case noCapsule
     case noMetalSupport
     case unsupportedOSVersion
     case unknown
@@ -186,6 +187,9 @@ enum Failure {
 
         case .cantWriteThrough:
             return "Unable to enable write-through mode."
+
+        case .noCapsule:
+            return "This function requires a linked capsule."
 
         case .noMetalSupport:
             return "No suitable GPU hardware found."
