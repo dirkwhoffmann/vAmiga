@@ -2129,6 +2129,11 @@ ImageInfo scan(const fs::path &url)
     return [self capsule]->getManifest().isAmiga();
 }
 
+- (BOOL)isReadOnly
+{
+    return [self capsule]->isReadOnly();
+}
+
 @end
 
 

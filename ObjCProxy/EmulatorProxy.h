@@ -1023,6 +1023,7 @@ ImageInfo scan(const fs::path &url);
 @property (readonly) NSURL *startupUrl;
 @property (readonly) NSString *name;
 @property (readonly) BOOL isAmiga;
+@property (readonly) BOOL isReadOnly;
 
 @end
 

@@ -198,7 +198,7 @@ extension URL {
         }
     }
 
-    var isCapsule: Bool { return self.pathExtension.lowercased() == "capsule" }
+    var isCapsule: Bool { return self.pathExtension.lowercased() == "rcap" }
     var isWorkspace: Bool { return self.lastPathComponent.hasSuffix(".vamiga") }
     var isDiskImage: Bool { DiskImageProxy.about(self).format != .UNKNOWN }
     var isFloppyDiskImage: Bool { FloppyDiskImageProxy.about(self).format != .UNKNOWN }
