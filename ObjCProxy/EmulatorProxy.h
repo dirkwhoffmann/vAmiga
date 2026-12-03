@@ -461,6 +461,8 @@ ImageInfo scan(const fs::path &url);
 - (void)loadWorkspaceFromCapsule:(CapsuleProxy *)capsule exception:(ExceptionWrapper *)ex;
 - (void)saveWorkspaceAsyncToCapsule:(CapsuleProxy *)capsule;
 - (void)saveSnapshotAsyncToCapsule:(CapsuleProxy *)capsule compressor:(Compressor)c;
+- (void)linkCapsule:(CapsuleProxy *)capsule exception:(ExceptionWrapper *)ex;
+- (void)unlinkCapsule:(ExceptionWrapper *)ex;
 
 - (BOOL) getMessage:(Message *)msg exception:(ExceptionWrapper *)ex;
 

@@ -43,6 +43,20 @@ extension AmigaProxy {
         loadWorkspace(fromCapsule: capsule, exception: exception)
         if exception.fault != 0 { throw AppError(exception) }
     }
+
+    func link(capsule: CapsuleProxy) throws {
+
+        let exception = ExceptionWrapper()
+        linkCapsule(capsule, exception: exception)
+        if exception.fault != 0 { throw AppError(exception) }
+    }
+
+    func unlinkCapsule() throws {
+
+        let exception = ExceptionWrapper()
+        unlinkCapsule(exception)
+        if exception.fault != 0 { throw AppError(exception) }
+    }
 }
 
 extension CapsuleProxy {

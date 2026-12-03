@@ -190,8 +190,10 @@ private:
     typedef struct { Cycle trigger; i64 payload; } Alarm;
     std::vector<Alarm> alarms;
 
-    // The capsule scheduled snapshots are saved into (see scheduleSnapshot)
-    retro::vault::CapsuleFile *snpCapsule = nullptr;
+    /* The capsule the machine is linked to (see linkCapsule). It is owned
+     * by the GUI, which unlinks it before it lets go of it.
+     */
+    retro::vault::CapsuleFile *linkedCapsule = nullptr;
 
 
     //
@@ -459,6 +461,19 @@ public:
  
     
     //
+    // Linking a capsule
+    //
+
+public:
+
+    /* Tells the machine which capsule it belongs to. The capsule must stay
+     * alive until it is unlinked or replaced by another one.
+     */
+    void linkCapsule(retro::vault::CapsuleFile &capsule) { linkedCapsule = &capsule; }
+    void unlinkCapsule() { linkedCapsule = nullptr; }
+
+
+    //
     // Handling workspaces
     //
     
@@ -510,11 +525,10 @@ public:
     // Takes a snapshot
     std::unique_ptr<Snapshot> takeSnapshot(Compressor compressor);
 
-    /* Saves a snapshot into a capsule after a delay (in seconds), once or
-     * repeatedly. The capsule must stay alive until the snapshots have been
-     * cancelled, or until the last one has been reported (SNAPSHOT_TAKEN).
+    /* Saves a snapshot into the linked capsule after a delay (in seconds),
+     * once or repeatedly (see serviceSnpEvent).
      */
-    void scheduleSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor, isize delay, bool repeat);
+    void scheduleSnapshot(Compressor compressor, isize delay, bool repeat);
     void cancelScheduledSnapshots();
 
     // Loads a snapshot from a file

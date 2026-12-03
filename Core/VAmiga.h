@@ -230,19 +230,18 @@ public:
      */
     std::unique_ptr<Snapshot> takeSnapshot(utl::Compressor compressor);
 
-    /** @brief  Saves snapshots into a capsule at a later time
+    /** @brief  Saves snapshots into the linked capsule at a later time
      *
-     *  @param  capsule      The capsule to save the snapshots into
      *  @param  compressor   The snapshot compression method
      *  @param  delay        Delay in seconds (1 to 65535)
      *  @param  repeat       If true, snapshots are taken continuously
      *
      *  @note   Each snapshot is reported with a SNAPSHOT_TAKEN message, which
      *          carries the exception if saving failed. A failure ends the
-     *          series. The capsule must stay alive until the series has ended
-     *          or has been cancelled (see cancelScheduledSnapshots).
+     *          series. A snapshot that is due while no capsule is linked is
+     *          skipped (see linkCapsule).
      */
-    void scheduleSnapshot(retro::vault::CapsuleFile &capsule, utl::Compressor compressor, isize delay, bool repeat = false);
+    void scheduleSnapshot(utl::Compressor compressor, isize delay, bool repeat = false);
 
     /** @brief  Cancels scheduled snapshots
      */
@@ -253,6 +252,19 @@ public:
      *  @param  snapshot    Reference to a snapshot
      */
     void loadSnapshot(const Snapshot &snapshot);
+
+    /** @brief  Links the machine to the capsule it belongs to
+     *
+     *  @param  capsule     The capsule
+     *
+     *  @note   The capsule must stay alive until it is unlinked or replaced
+     *          by another one. Scheduled snapshots are saved into it.
+     */
+    void linkCapsule(retro::vault::CapsuleFile &capsule);
+
+    /** @brief  Unlinks the capsule (see linkCapsule)
+     */
+    void unlinkCapsule();
 
     /** @brief  Loads a snapshot
      *

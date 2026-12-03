@@ -2563,6 +2563,19 @@ ImageInfo scan(const fs::path &url)
     [self amiga]->saveSnapshotAsync(*(retro::vault::CapsuleFile *)capsule->obj, c);
 }
 
+- (void)linkCapsule:(CapsuleProxy *)capsule exception:(ExceptionWrapper *)ex
+{
+    // The caller keeps the proxy alive until the capsule is unlinked or replaced
+    try { [self amiga]->linkCapsule(*(retro::vault::CapsuleFile *)capsule->obj); }
+    catch (const std::exception &error) { [ex save:error]; }
+}
+
+- (void)unlinkCapsule:(ExceptionWrapper *)ex
+{
+    try { [self amiga]->unlinkCapsule(); }
+    catch (const std::exception &error) { [ex save:error]; }
+}
+
 - (BOOL)getMessage:(Message *)msg exception:(ExceptionWrapper *)ex
 {
     std::exception_ptr exception;

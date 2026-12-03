@@ -2846,10 +2846,24 @@ AmigaAPI::takeSnapshot(Compressor compressor)
 }
 
 void
-AmigaAPI::scheduleSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor, isize delay, bool repeat)
+AmigaAPI::scheduleSnapshot(Compressor compressor, isize delay, bool repeat)
 {
     VAMIGA_PUBLIC
-    emu->call([&]{ amiga->scheduleSnapshot(capsule, compressor, delay, repeat); });
+    emu->call([&]{ amiga->scheduleSnapshot(compressor, delay, repeat); });
+}
+
+void
+AmigaAPI::linkCapsule(retro::vault::CapsuleFile &capsule)
+{
+    VAMIGA_PUBLIC
+    emu->call([&]{ amiga->linkCapsule(capsule); });
+}
+
+void
+AmigaAPI::unlinkCapsule()
+{
+    VAMIGA_PUBLIC
+    emu->call([&]{ amiga->unlinkCapsule(); });
 }
 
 void

@@ -122,6 +122,9 @@ class MyDocument: NSDocument {
         
         loginfo(.shutdown, "Remove proxy...")
         
+        // The core lets go of the capsule before the document does
+        try? emu?.amiga.unlinkCapsule()
+
         emu?.kill()
         emu = nil
         
@@ -158,7 +161,7 @@ class MyDocument: NSDocument {
         loginfo(.media)
         
         do {
-            capsule = try CapsuleProxy.open(url: url)
+            try setCapsule(CapsuleProxy.open(url: url))
             try loadCapsule()
             fileModificationDate = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
 
@@ -245,7 +248,11 @@ class MyDocument: NSDocument {
             // Save To writes a copy and leaves the document where it is
             if saveOperation != .saveToOperation {
 
-                self.capsule = target
+                do {
+                    try setCapsule(target)
+                } catch let error as AppError {
+                    throw NSError(error: error)
+                }
                 refreshSnapshots()
             }
         }
@@ -267,10 +274,22 @@ class MyDocument: NSDocument {
     // Handling workspaces
     //
     
+    /* Replaces the document's capsule. The machine is linked to the new
+     * capsule before the old one is let go of, as the core holds on to it.
+     */
+    private func setCapsule(_ newCapsule: CapsuleProxy) throws {
+
+        try emu?.amiga.link(capsule: newCapsule)
+        capsule = newCapsule
+    }
+
     // Loads the workspace stored in the document's capsule and runs its startup script
     func loadCapsule() throws {
 
         guard let capsule = capsule else { return }
+
+        // The capsule is set before the emulator runs (see read), so link it here
+        try emu?.amiga.link(capsule: capsule)
 
         refreshSnapshots()
         try emu?.amiga.loadWorkspace(capsule: capsule)
