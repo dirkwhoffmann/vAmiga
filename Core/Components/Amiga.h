@@ -50,6 +50,7 @@
 #include "Snapshot.h"
 
 // Utilities
+#include "utl/types/UUID.h"
 #include "utl/wrappers.h"
 
 namespace retro::vault { class CapsuleFile; }
@@ -472,6 +473,21 @@ public:
     void linkCapsule(retro::vault::CapsuleFile &capsule) { linkedCapsule = &capsule; }
     void unlinkCapsule() { linkedCapsule = nullptr; }
 
+    /* Re-reads the manifest of the linked capsule. Called when another
+     * process (Silicium's Hub) has rewritten it. Only the manifest is re-read,
+     * as the Hub changes bookkeeping only. Files the manifest no longer
+     * mentions are swept by the next persist().
+     */
+    void reloadManifest();
+
+private:
+
+    /* Tells the RPC client (Silicium's Hub) that a capsule has been written,
+     * provided it is the linked one. The UUID names the added snapshot.
+     */
+    void reportCapsuleChange(const retro::vault::CapsuleFile &capsule,
+                             const string &kind, const utl::UUID &uuid = {});
+
 
     //
     // Handling workspaces
@@ -506,8 +522,10 @@ private:
     // Replaces the workspace of a capsule and notes it in the manifest
     void updateWorkspace(retro::vault::CapsuleFile &capsule);
 
-    // Adds a snapshot, including a screenshot, to a capsule and notes it in the manifest
-    void updateSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor);
+    /* Adds a snapshot, including a screenshot, to a capsule and notes it in
+     * the manifest. Returns the UUID of the new snapshot.
+     */
+    utl::UUID updateSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor);
 
 public:
     
@@ -531,9 +549,10 @@ public:
     void scheduleSnapshot(Compressor compressor, isize delay, bool repeat);
     void cancelScheduledSnapshots();
 
-    // Loads a snapshot from a file
+    // Loads a snapshot from a file, or from the linked capsule
     void loadSnapshot(const fs::path &path);
     void loadSnapshot(const Snapshot &file);
+    void loadSnapshot(const utl::UUID &uuid);
 
     // Saves a snapshot to a file, or into a capsule (see hibernate)
     void saveSnapshot(const fs::path &path, Compressor compressor);

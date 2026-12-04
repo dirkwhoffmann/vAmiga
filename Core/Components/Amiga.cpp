@@ -370,6 +370,7 @@ Amiga::saveWorkspace(retro::vault::CapsuleFile &capsule)
 {
     updateWorkspace(capsule);
     capsule.persist();
+    reportCapsuleChange(capsule, "workspace");
 
     // Inform the GUI
     msgQueue.put(Msg::WORKSPACE_SAVED);
@@ -378,8 +379,9 @@ Amiga::saveWorkspace(retro::vault::CapsuleFile &capsule)
 void
 Amiga::saveSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor)
 {
-    updateSnapshot(capsule, compressor);
+    auto uuid = updateSnapshot(capsule, compressor);
     capsule.persist();
+    reportCapsuleChange(capsule, "snapshot", uuid);
 
     // Inform the GUI
     msgQueue.put(Msg::SNAPSHOT_SAVED);
@@ -403,13 +405,15 @@ Amiga::hibernate(retro::vault::CapsuleFile &capsule, bool snapshot, bool workspa
 
         updateWorkspace(capsule);
         capsule.persist();
+        reportCapsuleChange(capsule, "workspace");
         msgQueue.put(Msg::WORKSPACE_SAVED);
     }
 
     if (snapshot) {
 
-        updateSnapshot(capsule, Compressor::LZ4);
+        auto uuid = updateSnapshot(capsule, Compressor::LZ4);
         capsule.persist();
+        reportCapsuleChange(capsule, "snapshot", uuid);
         msgQueue.put(Msg::SNAPSHOT_SAVED);
     }
 
@@ -434,7 +438,7 @@ Amiga::updateWorkspace(retro::vault::CapsuleFile &capsule)
     capsule.getManifest().screenshot = "preview.png";
 }
 
-void
+utl::UUID
 Amiga::updateSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor)
 {
     using namespace retro::vault;
@@ -461,6 +465,22 @@ Amiga::updateSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor)
     Snapshot(*this, compressor).writeToFile(folder / info.binary);
 
     capsule.getManifest().appendSnapshot(info);
+    return info.uuid;
+}
+
+void
+Amiga::reloadManifest()
+{
+    if (linkedCapsule) linkedCapsule->readManifest();
+}
+
+void
+Amiga::reportCapsuleChange(const retro::vault::CapsuleFile &capsule,
+                           const string &kind, const utl::UUID &uuid)
+{
+    if (&capsule == linkedCapsule) {
+        remoteManager.rpcServer.reportCapsuleChange(kind, uuid ? uuid.toString() : "");
+    }
 }
 
 void
@@ -1264,6 +1284,7 @@ Amiga::_powerOn()
 
     hardReset();
     msgQueue.put(Msg::POWER, 1);
+    remoteManager.rpcServer.reportState();
 }
 
 void
@@ -1273,6 +1294,7 @@ Amiga::_powerOff()
 
     hardReset();
     msgQueue.put(Msg::POWER, 0);
+    remoteManager.rpcServer.reportState();
 }
 
 void
@@ -1281,6 +1303,7 @@ Amiga::_run()
     logmsg(LOG_RUN, "_run\n");
 
     msgQueue.put(Msg::RUN);
+    remoteManager.rpcServer.reportState();
 }
 
 void
@@ -1290,6 +1313,7 @@ Amiga::_pause()
 
     remoteManager.gdbServer.breakpointReached();
     msgQueue.put(Msg::PAUSE);
+    remoteManager.rpcServer.reportState();
 }
 
 void
@@ -1298,6 +1322,7 @@ Amiga::_halt()
     logmsg(LOG_RUN, "_halt\n");
 
     msgQueue.put(Msg::SHUTDOWN);
+    remoteManager.rpcServer.reportState();
 }
 
 void
@@ -1756,8 +1781,9 @@ Amiga::serviceSnpEvent(EventID eventId)
         try {
 
             // The GUI finds the snapshot in the manifest
-            updateSnapshot(*linkedCapsule, Compressor(agnus.data[SLOT_SNP] >> 24));
+            auto uuid = updateSnapshot(*linkedCapsule, Compressor(agnus.data[SLOT_SNP] >> 24));
             linkedCapsule->persist();
+            reportCapsuleChange(*linkedCapsule, "snapshot", uuid);
             msgQueue.put(Msg::SNAPSHOT_TAKEN);
 
         } catch (...) {
@@ -1799,6 +1825,30 @@ Amiga::loadSnapshot(const fs::path &path)
         msgQueue.put(Msg::SNAPSHOT_RESTORED, std::current_exception());
         throw;
     }
+}
+
+void
+Amiga::loadSnapshot(const utl::UUID &uuid)
+{
+    fs::path path;
+
+    try {
+
+        if (!linkedCapsule) throw Error(0, "No capsule is linked to the machine.");
+
+        auto *info = linkedCapsule->getManifest().lookupSnapshot(uuid);
+        if (!info) throw Error(0, "The requested snapshot could not be found.");
+
+        path = linkedCapsule->root() / retro::vault::CapsuleFile::snapshotDir / info->binary;
+
+    } catch (...) {
+
+        // Inform the GUI (the exception is also passed on to the caller)
+        msgQueue.put(Msg::SNAPSHOT_RESTORED, std::current_exception());
+        throw;
+    }
+
+    loadSnapshot(path);
 }
 
 void

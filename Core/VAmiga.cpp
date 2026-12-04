@@ -2934,6 +2934,13 @@ AmigaAPI::loadSnapshotAsync(const fs::path &path)
 }
 
 void
+AmigaAPI::loadSnapshotAsync(const utl::UUID &uuid)
+{
+    VAMIGA_PUBLIC
+    emu->callAsync([this, uuid]{ amiga->loadSnapshot(uuid); });
+}
+
+void
 AmigaAPI::loadSnapshot(const fs::path &path)
 {
     VAMIGA_PUBLIC
