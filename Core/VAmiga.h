@@ -327,6 +327,33 @@ public:
     /// Asynchronous version of saveSnapshot(): queues the request and returns at once.
     void saveSnapshotAsync(retro::vault::CapsuleFile &capsule, utl::Compressor compressor) const;
 
+    /** @brief  Stores a screenshot in a capsule
+     *
+     *  @param  capsule     The capsule
+     *  @param  data        The encoded image (e.g., the bytes of a PNG file)
+     *  @param  size        Size of the image in bytes
+     *  @param  extension   File extension without the dot (e.g., "png")
+     *
+     *  The image is saved in the capsule's screenshots folder under a name
+     *  derived from the current date and time, and listed in the manifest.
+     *  The request is carried out on the emulator thread, so it does not
+     *  interfere with snapshots being saved into the same capsule.
+     *
+     *  @return The UUID of the new screenshot
+     *  @throw  Error if the capsule is read-only or cannot be written.
+     */
+    utl::UUID saveScreenshot(retro::vault::CapsuleFile &capsule,
+                             const u8 *data, isize size, const std::string &extension);
+
+    /** @brief  Deletes a screenshot from a capsule
+     *
+     *  @param  capsule     The capsule
+     *  @param  uuid        The screenshot's UUID in the capsule's manifest
+     *
+     *  @throw  Error if the capsule is read-only or cannot be written.
+     */
+    void removeScreenshot(retro::vault::CapsuleFile &capsule, const utl::UUID &uuid);
+
     /** @brief  Hibernates the machine into a virtual machine bundle
      *
      *  Saves the workspace (if workspace is true) and a snapshot including a

@@ -57,6 +57,23 @@ extension AmigaProxy {
         unlinkCapsule(exception)
         if exception.fault != 0 { throw AppError(exception) }
     }
+
+    // Stores an encoded image in the capsule. Returns the screenshot's UUID.
+    @discardableResult
+    func saveScreenshot(data: Data, extension ext: String, capsule: CapsuleProxy) throws -> String {
+
+        let exception = ExceptionWrapper()
+        let uuid = saveScreenshot(data, extension: ext, toCapsule: capsule, exception: exception)
+        if exception.fault != 0 { throw AppError(exception) }
+        return uuid ?? ""
+    }
+
+    func removeScreenshot(uuid: String, capsule: CapsuleProxy) throws {
+
+        let exception = ExceptionWrapper()
+        removeScreenshot(uuid, fromCapsule: capsule, exception: exception)
+        if exception.fault != 0 { throw AppError(exception) }
+    }
 }
 
 extension CapsuleProxy {
@@ -114,6 +131,33 @@ extension CapsuleProxy {
         copySnapshots(from: source, exception: exception)
         if exception.fault != 0 { throw AppError(exception) }
     }
+
+    // The screenshots stored in the capsule, oldest first
+    var screenshots: [CapsuleScreenshot] {
+
+        var result: [CapsuleScreenshot] = []
+        for nr in (0..<screenshotCount).reversed() {
+            if let uuid = screenshotUuid(nr), let date = screenshotDate(nr), let url = screenshotFileUrl(nr) {
+                result.append(CapsuleScreenshot(uuid: uuid, date: date, url: url))
+            }
+        }
+        return result
+    }
+
+    func copyScreenshots(from source: CapsuleProxy) throws {
+
+        let exception = ExceptionWrapper()
+        copyScreenshots(from: source, exception: exception)
+        if exception.fault != 0 { throw AppError(exception) }
+    }
+}
+
+// A screenshot stored in a capsule
+struct CapsuleScreenshot {
+
+    let uuid: String
+    let date: Date
+    let url: URL
 }
 
 // A snapshot stored in a capsule

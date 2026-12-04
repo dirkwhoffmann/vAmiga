@@ -33,7 +33,7 @@ class ScreenshotViewer: DialogController {
 
         loginfo(.media)
         
-        screenshots = myDocument.screenshotFiles.compactMap { Screenshot(fromUrl: $0) }
+        screenshots = myDocument.screenshots.compactMap { Screenshot(from: $0) }
         loginfo(.media, "\(screenshots.count) screenshots loaded")
     }
     
@@ -107,11 +107,11 @@ class ScreenshotViewer: DialogController {
         
         guard screenshots.indices.contains(currentItem) else { return }
 
-        // The file is deleted right away
-        if let url = screenshots[currentItem].url {
+        // The screenshot is deleted right away
+        if let uuid = screenshots[currentItem].uuid {
 
             do {
-                try FileManager.default.removeItem(at: url)
+                try myDocument.removeScreenshot(uuid: uuid)
             } catch {
                 if let window = window { NSAlert(error: error).beginSheetModal(for: window) }
                 return

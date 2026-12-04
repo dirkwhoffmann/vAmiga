@@ -483,6 +483,23 @@ Amiga::reportCapsuleChange(const retro::vault::CapsuleFile &capsule,
     }
 }
 
+utl::UUID
+Amiga::saveScreenshot(retro::vault::CapsuleFile &capsule,
+                      const u8 *data, isize size, const string &extension)
+{
+    auto info = capsule.addScreenshot(data, size, extension);
+    reportCapsuleChange(capsule, "screenshot", info.uuid);
+
+    return info.uuid;
+}
+
+void
+Amiga::removeScreenshot(retro::vault::CapsuleFile &capsule, const utl::UUID &uuid)
+{
+    capsule.removeScreenshot(uuid);
+    reportCapsuleChange(capsule, "screenshot", uuid);
+}
+
 void
 Amiga::savePreview(const fs::path &path)
 {

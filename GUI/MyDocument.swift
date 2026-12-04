@@ -240,8 +240,12 @@ class MyDocument: NSDocument {
             }
 
             // Take the screenshots along, too
-            if let source = capsule, source !== target {
-                try copyScreenshots(from: source, to: target)
+            if let source = capsule, source !== target, source.screenshotCount > 0 {
+                do {
+                    try target.copyScreenshots(from: source)
+                } catch let error as AppError {
+                    throw NSError(error: error)
+                }
             }
 
             /* Let Cocoa do its bookkeeping (file URL and file identity,
@@ -454,36 +458,30 @@ class MyDocument: NSDocument {
     //
 
     // The screenshots stored in the capsule, oldest first
-    var screenshotFiles: [URL] {
+    var screenshots: [CapsuleScreenshot] {
 
-        guard let capsule = capsule else { return [] }
-        return Screenshot.files(in: capsule.screenshotUrl)
+        return capsule?.screenshots ?? []
     }
 
-    // Saves a screenshot into the capsule
+    /* Saves a screenshot into the capsule. The emulator thread does the work,
+     * so it does not interfere with a snapshot being saved at the same time.
+     */
     func saveScreenshot(_ screenshot: Screenshot) throws {
 
-        guard let capsule = capsule else { return }
+        guard let capsule = capsule, let emu = emu else { return }
+        guard let data = screenshot.data else { throw AppError("Failed to encode the screenshot.") }
 
-        // The first screenshot creates the folder, which changes the capsule
-        try screenshot.save(in: capsule.screenshotUrl)
-        noteCapsuleWrite()
+        defer { noteCapsuleWrite() }
+        screenshot.uuid = try emu.amiga.saveScreenshot(data: data, extension: screenshot.fileExtension, capsule: capsule)
     }
 
-    // Copies the screenshots of one capsule into another (Save As)
-    private func copyScreenshots(from source: CapsuleProxy, to target: CapsuleProxy) throws {
+    // Deletes a screenshot from the capsule
+    func removeScreenshot(uuid: String) throws {
 
-        let fm = FileManager.default
-        let files = Screenshot.files(in: source.screenshotUrl)
-        if files.isEmpty { return }
+        guard let capsule = capsule, let emu = emu else { return }
 
-        try fm.createDirectory(at: target.screenshotUrl, withIntermediateDirectories: true)
-        for file in files {
-
-            let destination = target.screenshotUrl.appendingPathComponent(file.lastPathComponent)
-            if fm.fileExists(atPath: destination.path) { try fm.removeItem(at: destination) }
-            try fm.copyItem(at: file, to: destination)
-        }
+        defer { noteCapsuleWrite() }
+        try emu.amiga.removeScreenshot(uuid: uuid, capsule: capsule)
     }
 
     //

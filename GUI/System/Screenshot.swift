@@ -55,17 +55,8 @@ class Screenshot: CustomStringConvertible {
     // The file this screenshot was loaded from or saved to
     var url: URL?
 
-    // Returns the screenshots stored in a folder, oldest first
-    static func files(in folder: URL) -> [URL] {
-
-        let types = ["TIFF", "TIF", "BMP", "GIF", "JPG", "JPEG", "PNG"]
-        let files = (try? folder.contents(allowedTypes: types)) ?? []
-
-        // Files are named after their creation date (see save(in:))
-        return files.sorted {
-            $0.deletingPathExtension().lastPathComponent < $1.deletingPathExtension().lastPathComponent
-        }
-    }
+    // The UUID of a screenshot stored in a capsule
+    var uuid: String?
 
     init(screen: NSImage, format: NSBitmapImageRep.FileType) {
         
@@ -82,34 +73,24 @@ class Screenshot: CustomStringConvertible {
         self.init(screen: image, format: format)
         self.url = url
     }
-    
-    // Saves the screenshot into a folder, named after its creation date
-    @discardableResult
-    func save(in folder: URL) throws -> URL {
 
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    convenience init?(from screenshot: CapsuleScreenshot) {
 
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
-        let name = "Screenshot " + formatter.string(from: date)
+        self.init(fromUrl: screenshot.url)
+        self.uuid = screenshot.uuid
+        self.date = screenshot.date
+    }
 
-        // Screenshots taken within the same second get a number
-        var url = folder.appendingPathComponent(name).byAddingExtension(for: format)
-        var nr = 2
-        while FileManager.default.fileExists(atPath: url.path) {
-            url = folder.appendingPathComponent("\(name) (\(nr))").byAddingExtension(for: format)
-            nr += 1
-        }
-
-        try save(url: url)
-        return url
+    // The encoded image and the matching file extension
+    var data: Data? { screen?.representation(using: format) }
+    var fileExtension: String {
+        URL(fileURLWithPath: "x").byAddingExtension(for: format).pathExtension
     }
 
     func save(url: URL) throws {
         
         // Convert to target format
-        guard let data = screen?.representation(using: format) else {
+        guard let data = data else {
             throw AppError("Failed to encode the screenshot.")
         }
         

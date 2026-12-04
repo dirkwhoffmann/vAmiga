@@ -483,7 +483,8 @@ public:
 private:
 
     /* Tells the RPC client (Silicium's Hub) that a capsule has been written,
-     * provided it is the linked one. The UUID names the added snapshot.
+     * provided it is the linked one. The UUID names the added snapshot or the
+     * added or removed screenshot.
      */
     void reportCapsuleChange(const retro::vault::CapsuleFile &capsule,
                              const string &kind, const utl::UUID &uuid = {});
@@ -565,6 +566,23 @@ private:
 
     // Schedules the next snapshot event
     void scheduleNextSnpEvent();
+
+
+    //
+    // Handling screenshots
+    //
+
+public:
+
+    /* Stores an encoded image (e.g., a PNG file) in a capsule's screenshots
+     * folder and lists it in the manifest (see CapsuleFile::addScreenshot).
+     * Returns the UUID of the new screenshot.
+     */
+    utl::UUID saveScreenshot(retro::vault::CapsuleFile &capsule,
+                             const u8 *data, isize size, const string &extension);
+
+    // Deletes a screenshot from a capsule
+    void removeScreenshot(retro::vault::CapsuleFile &capsule, const utl::UUID &uuid);
 
 
     //

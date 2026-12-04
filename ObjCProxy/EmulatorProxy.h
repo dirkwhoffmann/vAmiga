@@ -463,6 +463,8 @@ ImageInfo scan(const fs::path &url);
 - (void)saveSnapshotAsyncToCapsule:(CapsuleProxy *)capsule compressor:(Compressor)c;
 - (void)linkCapsule:(CapsuleProxy *)capsule exception:(ExceptionWrapper *)ex;
 - (void)unlinkCapsule:(ExceptionWrapper *)ex;
+- (NSString *)saveScreenshot:(NSData *)data extension:(NSString *)ext toCapsule:(CapsuleProxy *)capsule exception:(ExceptionWrapper *)ex;
+- (void)removeScreenshot:(NSString *)uuid fromCapsule:(CapsuleProxy *)capsule exception:(ExceptionWrapper *)ex;
 
 - (BOOL) getMessage:(Message *)msg exception:(ExceptionWrapper *)ex;
 
@@ -1033,10 +1035,18 @@ ImageInfo scan(const fs::path &url);
 - (NSURL *)snapshotUrl:(NSInteger)nr;
 - (NSURL *)snapshotPreviewUrl:(NSInteger)nr;
 
+// Screenshots, newest first. Added and removed through the AmigaProxy, so
+// that this happens on the emulator thread.
+@property (readonly) NSInteger screenshotCount;
+- (NSString *)screenshotUuid:(NSInteger)nr;
+- (NSDate *)screenshotDate:(NSInteger)nr;
+- (NSURL *)screenshotFileUrl:(NSInteger)nr;
+
 // These modify the capsule on disk
 - (void)removeSnapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;
 - (void)shrinkSnapshots:(NSInteger)count exception:(ExceptionWrapper *)ex;
 - (void)copySnapshotsFrom:(CapsuleProxy *)source exception:(ExceptionWrapper *)ex;
+- (void)copyScreenshotsFrom:(CapsuleProxy *)source exception:(ExceptionWrapper *)ex;
 
 @end
 

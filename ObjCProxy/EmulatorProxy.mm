@@ -2179,6 +2179,37 @@ ImageInfo scan(const fs::path &url)
     return [NSURL fileURLWithPath:@(path.c_str())];
 }
 
+- (NSInteger)screenshotCount
+{
+    return [self capsule]->getManifest().numScreenshots();
+}
+
+- (const retro::vault::ScreenshotInfo *)screenshotInfo:(NSInteger)nr
+{
+    auto &list = [self capsule]->getManifest().screenshots;
+    return nr >= 0 && nr < NSInteger(list.size()) ? &list[nr] : nullptr;
+}
+
+- (NSString *)screenshotUuid:(NSInteger)nr
+{
+    auto *info = [self screenshotInfo:nr];
+    return info ? @(info->uuid.toString().c_str()) : nil;
+}
+
+- (NSDate *)screenshotDate:(NSInteger)nr
+{
+    auto *info = [self screenshotInfo:nr];
+    return info ? [NSDate dateWithTimeIntervalSince1970:NSTimeInterval(info->created)] : nil;
+}
+
+- (NSURL *)screenshotFileUrl:(NSInteger)nr
+{
+    auto *info = [self screenshotInfo:nr];
+    if (!info) return nil;
+    auto path = [self capsule]->screenshotPath(*info);
+    return [NSURL fileURLWithPath:@(path.c_str())];
+}
+
 - (void)removeSnapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex
 {
     try {
@@ -2229,6 +2260,12 @@ ImageInfo scan(const fs::path &url)
         [self capsule]->persist();
 
     } catch (const std::exception &error) { [ex save:error]; }
+}
+
+- (void)copyScreenshotsFrom:(CapsuleProxy *)source exception:(ExceptionWrapper *)ex
+{
+    try { [self capsule]->copyScreenshots(*[source capsule]); }
+    catch (const std::exception &error) { [ex save:error]; }
 }
 
 @end
@@ -2580,6 +2617,29 @@ ImageInfo scan(const fs::path &url)
 {
     try { [self amiga]->unlinkCapsule(); }
     catch (const std::exception &error) { [ex save:error]; }
+}
+
+- (NSString *)saveScreenshot:(NSData *)data extension:(NSString *)ext toCapsule:(CapsuleProxy *)capsule exception:(ExceptionWrapper *)ex
+{
+    try {
+
+        auto uuid = [self amiga]->saveScreenshot(*(retro::vault::CapsuleFile *)capsule->obj,
+                                                 (const u8 *)data.bytes, isize(data.length),
+                                                 [ext UTF8String]);
+        return @(uuid.toString().c_str());
+
+    } catch (const std::exception &error) { [ex save:error]; }
+    return nil;
+}
+
+- (void)removeScreenshot:(NSString *)uuid fromCapsule:(CapsuleProxy *)capsule exception:(ExceptionWrapper *)ex
+{
+    try {
+
+        [self amiga]->removeScreenshot(*(retro::vault::CapsuleFile *)capsule->obj,
+                                       utl::UUID::fromString([uuid UTF8String]));
+
+    } catch (const std::exception &error) { [ex save:error]; }
 }
 
 - (BOOL)getMessage:(Message *)msg exception:(ExceptionWrapper *)ex

@@ -2977,6 +2977,23 @@ AmigaAPI::saveSnapshotAsync(retro::vault::CapsuleFile &capsule, Compressor compr
     emu->put(Command(Cmd::SAVE_SNAPSHOT, i64(compressor), i64(&capsule)));
 }
 
+utl::UUID
+AmigaAPI::saveScreenshot(retro::vault::CapsuleFile &capsule,
+                         const u8 *data, isize size, const string &extension)
+{
+    VAMIGA_PUBLIC
+    utl::UUID result;
+    emu->call([&]{ result = amiga->saveScreenshot(capsule, data, size, extension); });
+    return result;
+}
+
+void
+AmigaAPI::removeScreenshot(retro::vault::CapsuleFile &capsule, const utl::UUID &uuid)
+{
+    VAMIGA_PUBLIC
+    emu->call([&]{ amiga->removeScreenshot(capsule, uuid); });
+}
+
 void
 AmigaAPI::hibernate(const fs::path &path, bool snapshot, bool workspace) const
 {
