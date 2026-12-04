@@ -1622,8 +1622,8 @@ extension DefaultsProxy {
 
         loginfo(.defaults)
 
-        remove(.SRV_ENABLE, [0, 1, 2, 3, 4])
-        remove(.SRV_PORT, [0, 1, 2, 3, 4])
+        remove(.SRV_ENABLE, [0, 1, 2, 3, 4, 5])
+        remove(.SRV_PORT, [0, 1, 2, 3, 4, 5])
     }
 }
 
@@ -1650,6 +1650,8 @@ extension Configuration {
             defaults.set(.SRV_PORT, 3, promServerPort)
             defaults.set(.SRV_ENABLE, 4, serServerEnable)
             defaults.set(.SRV_PORT, 4, serServerPort)
+            defaults.set(.SRV_ENABLE, 5, mcpServerEnable)
+            defaults.set(.SRV_PORT, 5, mcpServerPort)
 
             defaults.save()
 
@@ -1677,6 +1679,8 @@ extension Configuration {
             promServerPort = defaults.get(.SRV_PORT, 3)
             serServerEnable = defaults.get(.SRV_ENABLE, 4) != 0
             serServerPort = defaults.get(.SRV_PORT, 4)
+            mcpServerEnable = defaults.get(.SRV_ENABLE, 5) != 0
+            mcpServerPort = defaults.get(.SRV_PORT, 5)
 
             emu.resume()
         }

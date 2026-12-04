@@ -704,6 +704,14 @@ class Configuration {
         get { return emu?.get(.SRV_PORT, id: 4) ?? 0 }
         set { emu?.setAsync(.SRV_PORT, id: 4, value: newValue ) }
     }
+    var mcpServerEnable: Bool {
+        get { return emu?.get(.SRV_ENABLE, id: 5) != 0 }
+        set { emu?.setAsync(.SRV_ENABLE, id: 5, enable: newValue ) }
+    }
+    var mcpServerPort: Int {
+        get { return emu?.get(.SRV_PORT, id: 5) ?? 0 }
+        set { emu?.setAsync(.SRV_PORT, id: 5, value: newValue ) }
+    }
 
     init(with controller: MyController) { parent = controller }
 

@@ -7117,6 +7117,63 @@
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyUpOrDown" image="wifi.circle.fill" catalog="system" id="DrR-6A-9qG"/>
                             </imageView>
+                            <button tag="5" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="m4o-rq-m66">
+                                <rect key="frame" x="20" y="80" width="172" height="18"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
+                                <buttonCell key="cell" type="check" title="MCP Server" bezelStyle="regularSquare" imagePosition="left" alignment="left" state="on" inset="2" id="sxu-tq-Rb2">
+                                    <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                    <font key="font" metaFont="systemBold"/>
+                                </buttonCell>
+                                <connections>
+                                    <action selector="enableAction:" target="B8X-qZ-eJc" id="ghg-jj-sJF"/>
+                                </connections>
+                            </button>
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="01w-mj-mEZ">
+                                <rect key="frame" x="42" y="52" width="34" height="17"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="left" title="Port:" id="F3j-Ez-V3L">
+                                    <font key="font" metaFont="system"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" tag="5" translatesAutoresizingMaskIntoConstraints="NO" id="WBV-zJ-kkq" customClass="RangeField" customModule="vAmiga" customModuleProvider="target">
+                                <rect key="frame" x="81" y="49" width="56" height="24"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" drawsBackground="YES" id="ouW-K6-45i">
+                                    <numberFormatter key="formatter" formatterBehavior="default10_4" numberStyle="decimal" minimumIntegerDigits="1" maximumIntegerDigits="2000000000" maximumFractionDigits="3" id="CWt-jj-34L"/>
+                                    <font key="font" metaFont="system"/>
+                                    <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                                <connections>
+                                    <action selector="portAction:" target="B8X-qZ-eJc" id="Wek-t5-04F"/>
+                                </connections>
+                            </textField>
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="9ip-nq-Q90">
+                                <rect key="frame" x="215" y="80" width="134" height="17"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="left" title="Disconnected" id="oX5-nA-eeq">
+                                    <font key="font" metaFont="system"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Vwa-FW-yZb">
+                                <rect key="frame" x="188" y="78" width="20" height="20"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyUpOrDown" image="wifi.circle.fill" catalog="system" id="Hjo-01-j0k"/>
+                            </imageView>
+                            <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="8tw-jP-xQv">
+                                <rect key="frame" x="215" y="16" width="405" height="59"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <textFieldCell key="cell" selectable="YES" id="NUQ-7L-phL">
+                                    <font key="font" metaFont="system"/>
+                                    <string key="title">Lets AI assistants inspect and control the emulator via the Model Context Protocol (HTTP endpoint /mcp).</string>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="jcM-PT-cOm"/>
                         <viewLayoutGuide key="layoutMargins" id="S4Z-Xw-0Jv"/>
@@ -7131,6 +7188,12 @@
                         <outlet property="lockImage" destination="KkV-LP-9f2" id="sWo-Nb-4x0"/>
                         <outlet property="lockInfo1" destination="6TY-pB-flu" id="SVc-pE-dOJ"/>
                         <outlet property="lockInfo2" destination="hPA-qd-UV7" id="A9o-uM-9Vw"/>
+                        <outlet property="mcpEnable" destination="m4o-rq-m66" id="Sug-dV-tBb"/>
+                        <outlet property="mcpInfo" destination="8tw-jP-xQv" id="5RT-EU-lIr"/>
+                        <outlet property="mcpPort" destination="WBV-zJ-kkq" id="cO6-gc-Gu3"/>
+                        <outlet property="mcpPortText" destination="01w-mj-mEZ" id="ZqF-PR-LQp"/>
+                        <outlet property="mcpStatusIcon" destination="Vwa-FW-yZb" id="ZV6-7d-zUE"/>
+                        <outlet property="mcpStatusText" destination="9ip-nq-Q90" id="m0n-bD-AHq"/>
                         <outlet property="promEnable" destination="RUb-yo-RrQ" id="msz-8d-r46"/>
                         <outlet property="promInfo" destination="6yf-3c-Ex2" id="QWa-sV-Qhh"/>
                         <outlet property="promPort" destination="4tc-hB-n96" id="l4O-Os-uhp"/>

@@ -49,10 +49,18 @@ class ServerSettingsViewController: SettingsViewController {
     @IBOutlet weak var serPort: RangeField!
     @IBOutlet weak var serInfo: NSTextField!
 
+    // MCP server
+    @IBOutlet weak var mcpEnable: NSButton!
+    @IBOutlet weak var mcpStatusIcon: NSImageView!
+    @IBOutlet weak var mcpStatusText: NSTextField!
+    @IBOutlet weak var mcpPortText: NSTextField!
+    @IBOutlet weak var mcpPort: RangeField!
+    @IBOutlet weak var mcpInfo: NSTextField!
+
     override func viewDidLoad() {
 
         log(.lifetime)
-        [rshPort, rpcPort, promPort, serPort, dapPort].forEach { $0.setRange(0...65535) }
+        [rshPort, rpcPort, promPort, serPort, mcpPort, dapPort].forEach { $0.setRange(0...65535) }
 
         // Hide the DAP adapter until it is supported
         dapEnable.isHidden = true
@@ -136,6 +144,15 @@ class ServerSettingsViewController: SettingsViewController {
         serPort.isEnabled = enable
         serPortText.textColor = enable ? .textColor : .secondaryLabelColor
         serInfo.textColor = enable ? .textColor : .secondaryLabelColor
+
+        // MCP server
+        enable = config.mcpServerEnable
+        mcpEnable.state = enable ? .on : .off
+        mcpPort.integerValue = Int(config.mcpServerPort)
+        update(mcpStatusIcon, mcpStatusText, state: serverInfo.mcpInfo.state)
+        mcpPort.isEnabled = enable
+        mcpPortText.textColor = enable ? .textColor : .secondaryLabelColor
+        mcpInfo.textColor = enable ? .textColor : .secondaryLabelColor
     }
 
     @IBAction func enableAction(_ sender: NSButton!) {
@@ -148,6 +165,7 @@ class ServerSettingsViewController: SettingsViewController {
         case 2: config?.gdbServerEnable = sender.state == .on
         case 3: config?.promServerEnable = sender.state == .on
         case 4: config?.serServerEnable = sender.state == .on
+        case 5: config?.mcpServerEnable = sender.state == .on
         default: fatalError()
         }
     }
@@ -162,6 +180,7 @@ class ServerSettingsViewController: SettingsViewController {
         case 2: config?.gdbServerPort = sender.integerValue
         case 3: config?.promServerPort = sender.integerValue
         case 4: config?.serServerPort = sender.integerValue
+        case 5: config?.mcpServerPort = sender.integerValue
         default: fatalError()
         }
     }
