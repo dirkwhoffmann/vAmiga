@@ -2858,6 +2858,58 @@ AmigaAPI::scheduleSnapshot(Compressor compressor, isize delay, bool repeat)
     emu->call([&]{ amiga->scheduleSnapshot(compressor, delay, repeat); });
 }
 
+fs::path
+AmigaAPI::getRVMPath() const
+{
+    VAMIGA_PUBLIC
+    fs::path result;
+    emu->call([&]{ result = amiga->getRVMPath(); });
+    return result;
+}
+
+void
+AmigaAPI::loadRVM(const fs::path &path)
+{
+    VAMIGA_PUBLIC
+    emu->call([&]{ amiga->loadRVM(path); });
+}
+
+void
+AmigaAPI::saveRVM(bool workspace, bool snapshot) const
+{
+    VAMIGA_PUBLIC_SUSPEND
+    amiga->saveRVM(workspace, snapshot);
+}
+
+void
+AmigaAPI::saveRVMAsync(bool workspace, bool snapshot) const
+{
+    VAMIGA_PUBLIC
+    emu->callAsync([this, workspace, snapshot]{
+        try { amiga->saveRVM(workspace, snapshot); } catch (...) {
+            amiga->msgQueue.put(Msg::HIBERNATED, std::current_exception());
+        }
+    });
+}
+
+void
+AmigaAPI::saveRVM(const fs::path &path, bool snapshot) const
+{
+    VAMIGA_PUBLIC_SUSPEND
+    amiga->saveRVM(path, snapshot);
+}
+
+void
+AmigaAPI::saveRVMAsync(const fs::path &path, bool snapshot) const
+{
+    VAMIGA_PUBLIC
+    emu->callAsync([this, path, snapshot]{
+        try { amiga->saveRVM(path, snapshot); } catch (...) {
+            amiga->msgQueue.put(Msg::HIBERNATED, std::current_exception());
+        }
+    });
+}
+
 void
 AmigaAPI::linkRVM(retro::vault::RVMFile &rvm)
 {

@@ -319,6 +319,29 @@ namespace retro::vault {
     }
 
     void
+    RVMFile::copySnapshots(const RVMFile &source)
+    {
+        if (isReadOnly()) throw ImageError(ImageError::VM_READ_ONLY);
+
+        const auto &list = source.getManifest().snapshots.get();
+        if (list.empty()) return;
+
+        const auto from = source.root() / snapshotDir;
+        const auto to = root() / snapshotDir;
+        fs::create_directories(to);
+
+        for (const auto &info : list) {
+
+            fs::copy_file(from / info.binary, to / info.binary, fs::copy_options::overwrite_existing);
+            if (!info.screenshot.empty()) {
+                fs::copy_file(from / info.screenshot, to / info.screenshot, fs::copy_options::overwrite_existing);
+            }
+            manifest.appendSnapshot(info);
+        }
+        persist();
+    }
+
+    void
     RVMFile::tidyUp()
     {
         std::error_code ec;

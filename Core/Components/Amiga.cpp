@@ -14,6 +14,7 @@
 #include "Option.h"
 #include "Media.h"
 #include "RVMFile.h"
+#include "ImageError.h"
 #include "RomFile.h"
 #include "Roms/RomManager.h"
 #include "utl/chrono.h"
@@ -314,8 +315,101 @@ Amiga::setOption(Opt option, i64 value)
     }
 }
 
+fs::path
+Amiga::getRVMPath() const
+{
+    return linkedRVM ? linkedRVM->root() : fs::path();
+}
+
 void
-Amiga::loadWorkspace(const fs::path &path)
+Amiga::loadRVM(const fs::path &path)
+{
+    using namespace retro::vault;
+
+    // Open the RVM first, so nothing changes if this fails
+    auto newRVM = std::make_unique<RVMFile>(RVMFile::Open, path);
+    auto workspace = newRVM->root() / RVMFile::workspaceDir;
+    auto startup = newRVM->getManifest().startup;
+
+    adoptRVM(std::move(newRVM));
+    loadWorkspace(workspace, startup.empty() ? fs::path() : workspace / startup);
+}
+
+void
+Amiga::saveRVM(bool workspace, bool snapshot)
+{
+    if (!linkedRVM) throw Error(0, "The machine has not been saved to a virtual machine file.");
+    hibernate(*linkedRVM, snapshot, workspace);
+}
+
+void
+Amiga::saveRVM(const fs::path &path, bool snapshot)
+{
+    using namespace retro::vault;
+
+    auto target = utl::ensureExtension(path, RVMFile::suffix);
+
+    // Saving into the current RVM is a plain save
+    std::error_code ec;
+    if (linkedRVM && fs::exists(target) && fs::equivalent(target, linkedRVM->root(), ec)) {
+        saveRVM(true, snapshot);
+        return;
+    }
+
+    // Creating an RVM replaces what is stored under its name
+    if (fs::exists(target)) throw retro::vault::ImageError(retro::vault::ImageError::VM_EXISTS, target);
+
+    auto newRVM = std::make_unique<RVMFile>(RVMFile::Create, target);
+
+    try {
+
+        auto &manifest = newRVM->getManifest();
+        manifest.name = target.stem().string();
+        manifest.platform = Platform::AMIGA;
+
+        // Take the snapshots and screenshots along. The new snapshot comes last.
+        if (linkedRVM) {
+            newRVM->copySnapshots(*linkedRVM);
+            newRVM->copyScreenshots(*linkedRVM);
+        }
+        hibernate(*newRVM, snapshot, true);
+
+    } catch (...) {
+
+        // Don't leave a half-written RVM behind
+        fs::remove_all(newRVM->root(), ec);
+        throw;
+    }
+
+    adoptRVM(std::move(newRVM));
+}
+
+void
+Amiga::adoptRVM(std::unique_ptr<retro::vault::RVMFile> newRVM)
+{
+    rvm = std::move(newRVM);
+    linkedRVM = rvm.get();
+
+    // Inform the GUI
+    msgQueue.put(Msg::RVM_CHANGED);
+}
+
+void
+Amiga::linkRVM(retro::vault::RVMFile &other)
+{
+    linkedRVM = &other;
+    rvm.reset();
+}
+
+void
+Amiga::unlinkRVM()
+{
+    linkedRVM = nullptr;
+    rvm.reset();
+}
+
+void
+Amiga::loadWorkspace(const fs::path &path, const fs::path &startup)
 {
     std::stringstream ss;
     
@@ -340,16 +434,34 @@ Amiga::loadWorkspace(const fs::path &path)
         // Power on the Amiga with the new configuration
         ss << "\n";
         ss << "try workspace activate";
-        
+
+        // Run the startup script on the loaded machine
+        if (!startup.empty()) {
+
+            ss << "\n";
+            Script(startup).writeToStream(ss);
+        }
+
     } catch(Error &exc) {
         
         printf("Error: %s\n", exc.what());
         throw;
     }
 
-    // Execute the setup script
-    retroShell.asyncExec("commander");
-    retroShell.asyncExecScript(ss);
+    /* Execute the setup script. If a shell command has loaded the workspace
+     * (e.g., in a script), it runs next, before the remaining commands. These
+     * then run on the loaded machine. Prepending reverses the order.
+     */
+    if (retroShell.isExecuting()) {
+
+        retroShell.asyncExecScript(ss, false);
+        retroShell.asyncExec("commander", false);
+
+    } else {
+
+        retroShell.asyncExec("commander");
+        retroShell.asyncExecScript(ss);
+    }
 }
 
 void

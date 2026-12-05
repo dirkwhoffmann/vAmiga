@@ -174,6 +174,71 @@ public:
 
 
     /// @}
+    /// @name Working with virtual machines
+    /// @{
+
+    /** @brief  Returns the path of the RVM the machine is stored in
+     *
+     *  @return The path, or an empty path if the machine has not been
+     *          stored in an RVM yet.
+     */
+    std::filesystem::path getRVMPath() const;
+
+    /** @brief  Loads a virtual machine
+     *
+     *  Opens the RVM, which becomes the machine's RVM, then loads its
+     *  workspace and runs its startup script. The GUI is told with an
+     *  RVM_CHANGED message. Nothing changes if the RVM cannot be opened.
+     *
+     *  @param  path    Path of the RVM
+     *
+     *  @throw Error if the RVM cannot be opened.
+     */
+    void loadRVM(const std::filesystem::path &path);
+
+    /** @brief  Saves the machine into its RVM
+     *
+     *  Saves the workspace (if workspace is true) and a snapshot including a
+     *  screenshot (if snapshot is true), and updates the manifest. The GUI is
+     *  told with a WORKSPACE_SAVED and a SNAPSHOT_SAVED message as soon as
+     *  the respective part is done, and with a HIBERNATED message at the end.
+     *
+     *  @throw Error if the machine has no RVM yet, or if the RVM is
+     *  read-only or cannot be written.
+     */
+    void saveRVM(bool workspace, bool snapshot) const;
+
+    /** @brief  Asynchronous version of saveRVM()
+     *
+     *  Queues the request and returns at once. A failure is reported by the
+     *  HIBERNATED message, which carries the exception.
+     */
+    void saveRVMAsync(bool workspace, bool snapshot) const;
+
+    /** @brief  Saves the machine into a new RVM ("Save As")
+     *
+     *  Creates the RVM, saves the workspace into it and takes the snapshots
+     *  and screenshots of the current RVM along. A new snapshot is added if
+     *  snapshot is true. Then the new RVM becomes the machine's RVM, which is
+     *  reported by an RVM_CHANGED message. If the path names the current RVM,
+     *  this is the same as saveRVM(true, snapshot).
+     *
+     *  @param  path        Path of the new RVM (".rvm" is added if missing)
+     *  @param  snapshot    Add a snapshot
+     *
+     *  @throw Error if another item exists under the path (VM_EXISTS), or if
+     *  the RVM cannot be written. Nothing changes in this case.
+     */
+    void saveRVM(const std::filesystem::path &path, bool snapshot) const;
+
+    /** @brief  Asynchronous version of saveRVM() taking a path
+     *
+     *  Queues the request and returns at once. A failure is reported by the
+     *  HIBERNATED message, which carries the exception.
+     */
+    void saveRVMAsync(const std::filesystem::path &path, bool snapshot) const;
+
+    /// @}
     /// @name Working with workspaces and snapshots
     /// @{
 
@@ -262,6 +327,9 @@ public:
      *          by another one. Scheduled snapshots are saved into it. The
      *          RPC client (Silicium's Hub) is notified whenever it is
      *          written, and may ask to restore one of its snapshots.
+     *
+     *  @note   Deprecated. Let the core own the RVM instead (see loadRVM
+     *          and saveRVM). Will be removed with the functions taking an RVM.
      */
     void linkRVM(retro::vault::RVMFile &rvm);
 

@@ -140,6 +140,9 @@ enum class Msg : long
     // Hibernation
     HIBERNATED,         ///< The machine has been hibernated (carries the exception if it failed)
 
+    // Virtual machines
+    RVM_CHANGED,        ///< The machine is stored in another RVM now (see AmigaAPI::getRVMPath)
+
     // Command queue
     QUEUE_FULL,         ///< The command queue is full and commands are dropped
 
@@ -256,6 +259,7 @@ struct MsgEnum : utl::Reflectable<MsgEnum, Msg>
             case Msg::SNAPSHOT_RESTORED:     return "SNAPSHOT_RESTORED";
             case Msg::SNAPSHOT_SAVED:        return "SNAPSHOT_SAVED";
             case Msg::HIBERNATED:            return "HIBERNATED";
+            case Msg::RVM_CHANGED:           return "RVM_CHANGED";
             case Msg::QUEUE_FULL:            return "QUEUE_FULL";
                 
             case Msg::WORKSPACE_LOADED:      return "WORKSPACE_LOADED";

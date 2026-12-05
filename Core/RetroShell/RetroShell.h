@@ -99,6 +99,9 @@ private:
     // Command set to switch to once the running command has finished
     optional<CommandSet> nextCommandSet;
 
+    // Indicates if a command is being executed
+    bool executing = false;
+
 public:
     
     CommandSet commandSet() const { return console.getCommandSet(); }
@@ -107,6 +110,9 @@ public:
     bool inDebugShell() const { return commandSet() == CommandSet::Debugger; }
     bool inNavigator() const { return commandSet() == CommandSet::Navigator; }
     bool inCBMNavigator() const { return commandSet() == CommandSet::CBMNavigator; }
+
+    // Returns true while a command is being executed (e.g., inside a script)
+    bool isExecuting() const { return executing; }
     
     
     //
@@ -212,7 +218,7 @@ public:
 
     // Adds the commands of a shell script to the list of pending commands
     void asyncExecScript(const fs::path &path);
-    void asyncExecScript(std::stringstream &ss);
+    void asyncExecScript(std::stringstream &ss, bool append = true);
     void asyncExecScript(const std::ifstream &fs);
     void asyncExecScript(const string &contents);
 

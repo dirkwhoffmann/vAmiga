@@ -2238,28 +2238,8 @@ ImageInfo scan(const fs::path &url)
 
 - (void)copySnapshotsFrom:(RVMProxy *)source exception:(ExceptionWrapper *)ex
 {
-    using namespace retro::vault;
-
-    try {
-
-        if ([self rvm]->isReadOnly()) throw retro::vault::ImageError(retro::vault::ImageError::VM_READ_ONLY);
-
-        auto &src = *[source rvm];
-        auto from = src.root() / RVMFile::snapshotDir;
-        auto to = [self rvm]->root() / RVMFile::snapshotDir;
-        fs::create_directories(to);
-
-        for (const auto &info : src.getManifest().snapshots.get()) {
-
-            fs::copy_file(from / info.binary, to / info.binary, fs::copy_options::overwrite_existing);
-            if (!info.screenshot.empty()) {
-                fs::copy_file(from / info.screenshot, to / info.screenshot, fs::copy_options::overwrite_existing);
-            }
-            [self rvm]->getManifest().appendSnapshot(info);
-        }
-        [self rvm]->persist();
-
-    } catch (const std::exception &error) { [ex save:error]; }
+    try { [self rvm]->copySnapshots(*[source rvm]); }
+    catch (const std::exception &error) { [ex save:error]; }
 }
 
 - (void)copyScreenshotsFrom:(RVMProxy *)source exception:(ExceptionWrapper *)ex

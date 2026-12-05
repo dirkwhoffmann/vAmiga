@@ -191,8 +191,11 @@ private:
     typedef struct { Cycle trigger; i64 payload; } Alarm;
     std::vector<Alarm> alarms;
 
-    /* The RVM the machine is linked to (see linkRVM). It is owned
-     * by the GUI, which unlinks it before it lets go of it.
+    // The RVM the machine is stored in (see loadRVM and saveRVM)
+    std::unique_ptr<retro::vault::RVMFile> rvm;
+
+    /* The RVM the machine is linked to. This is the owned one, unless the
+     * GUI has linked one of its own (see linkRVM).
      */
     retro::vault::RVMFile *linkedRVM = nullptr;
 
@@ -475,16 +478,48 @@ public:
  
     
     //
-    // Linking an RVM
+    // Owning an RVM
     //
 
 public:
 
-    /* Tells the machine which RVM it belongs to. The RVM must stay
-     * alive until it is unlinked or replaced by another one.
+    // Returns the path of the RVM the machine is stored in, or an empty path
+    fs::path getRVMPath() const;
+
+    /* Opens an RVM and makes it the machine's RVM. Then loads its workspace
+     * and queues its startup script. Nothing changes if the RVM cannot be
+     * opened.
      */
-    void linkRVM(retro::vault::RVMFile &rvm) { linkedRVM = &rvm; }
-    void unlinkRVM() { linkedRVM = nullptr; }
+    void loadRVM(const fs::path &path);
+
+    /* Saves the workspace and/or a snapshot into the machine's RVM (see
+     * hibernate). Throws if the machine has no RVM yet.
+     */
+    void saveRVM(bool workspace, bool snapshot);
+
+    /* Saves the machine into the RVM at the given path, and makes it the
+     * machine's RVM ("Save As"). The workspace is always saved. Snapshots
+     * and screenshots of the current RVM are taken along, and a new snapshot
+     * is added if requested. If the path names the current RVM, this is the
+     * same as saveRVM(true, snapshot). Any other existing item is refused
+     * (VM_EXISTS): creating an RVM replaces what is stored under its name.
+     */
+    void saveRVM(const fs::path &path, bool snapshot);
+
+    /* Tells the machine which RVM it belongs to. The RVM must stay alive
+     * until it is unlinked or replaced by another one. An owned RVM is
+     * released. (DEPRECATED: used by the GUI until it lets the core own the
+     * RVM. Will be removed together with the API functions taking an RVM.)
+     */
+    void linkRVM(retro::vault::RVMFile &rvm);
+    void unlinkRVM();
+
+private:
+
+    // Makes an RVM the machine's RVM and informs the GUI
+    void adoptRVM(std::unique_ptr<retro::vault::RVMFile> newRVM);
+
+public:
 
     /* Re-reads the manifest of the linked RVM. Called when another
      * process (Silicium's Hub) has rewritten it. Only the manifest is re-read,
@@ -509,8 +544,10 @@ private:
     
 public:
     
-    // Loads a workspace from a file, or the workspace of an RVM
-    void loadWorkspace(const fs::path &path);
+    /* Loads a workspace from a file, or the workspace of an RVM. A startup
+     * script, if given, is run on the loaded machine.
+     */
+    void loadWorkspace(const fs::path &path, const fs::path &startup = {});
     void loadWorkspace(retro::vault::RVMFile &rvm);
 
     // Saves the current workspace to a file, or into an RVM (see hibernate)
