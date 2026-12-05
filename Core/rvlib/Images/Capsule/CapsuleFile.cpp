@@ -269,7 +269,8 @@ namespace retro::vault {
             .modified = now,
             .file = file
         };
-        manifest.appendScreenshot(info);
+        // The new screenshot is the newest, also among those of the same second
+        manifest.screenshots.insert(manifest.screenshots.begin(), info);
         persist();
 
         return info;
