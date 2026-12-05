@@ -129,7 +129,7 @@ enum class Msg : long
     ROM_LOADED,         ///< A ROM was loaded (value = 0: Kickstart ROM, 1: extension ROM; carries the exception if it failed)
 
     // Snapshots
-    SNAPSHOT_TAKEN,     ///< A scheduled snapshot was saved into the capsule (carries the exception if it failed)
+    SNAPSHOT_TAKEN,     ///< A scheduled snapshot was saved into the RVM (carries the exception if it failed)
     SNAPSHOT_RESTORED,  ///< A snapshot was restored (carries the exception if it failed)
     SNAPSHOT_SAVED,     ///< A snapshot has been saved (carries the exception if it failed)
     

@@ -201,7 +201,7 @@ RpcServer::processNotification(const string &method, const json &params)
         return true;
     }
 
-    if (method == "capsuleChanged") {
+    if (method == "rvmChanged") {
 
         emulator.callAsync([this]{ amiga.reloadManifest(); });
         return true;
@@ -222,13 +222,13 @@ RpcServer::reportState()
 }
 
 void
-RpcServer::reportCapsuleChange(const string &kind, const string &uuid)
+RpcServer::reportRVMChange(const string &kind, const string &uuid)
 {
     json params = { {"kind", kind} };
     if (!uuid.empty()) params["uuid"] = uuid;
 
     notify("persist", nullptr);
-    notify("capsuleChanged", params);
+    notify("rvmChanged", params);
 }
 
 void

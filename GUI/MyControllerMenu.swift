@@ -297,7 +297,7 @@ extension MyController: NSMenuItemValidation {
     
     @IBAction func restoreSnapshotAction(_ sender: Any!) {
         
-        guard mydocument.checkCapsule(writable: false, for: "snapshots") else { return }
+        guard mydocument.checkRVM(writable: false, for: "snapshots") else { return }
 
         do {
             try restoreLatestSnapshot()
@@ -308,7 +308,7 @@ extension MyController: NSMenuItemValidation {
     
     @IBAction func browseSnapshotsAction(_ sender: Any!) {
         
-        guard mydocument.checkCapsule(writable: false, for: "snapshots") else { return }
+        guard mydocument.checkRVM(writable: false, for: "snapshots") else { return }
 
         if snapshotBrowser == nil {
             snapshotBrowser = SnapshotViewer(with: self, nibName: "SnapshotViewer")
@@ -355,7 +355,7 @@ extension MyController: NSMenuItemValidation {
     
     @IBAction func takeScreenshotAction(_ sender: Any!) {
         
-        guard mydocument.checkCapsule(writable: true, for: "screenshots") else { return }
+        guard mydocument.checkRVM(writable: true, for: "screenshots") else { return }
 
         // Take screenshot
         guard let screen = renderer.canvas.screenshot(source: pref.screenshotSource,
@@ -370,7 +370,7 @@ extension MyController: NSMenuItemValidation {
         // Convert to Screenshot object
         let screenshot = Screenshot(screen: screen, format: pref.screenshotFormat)
         
-        // Save into the capsule
+        // Save into the RVM
         do {
             try mydocument.saveScreenshot(screenshot)
         } catch {
@@ -383,7 +383,7 @@ extension MyController: NSMenuItemValidation {
     
     @IBAction func browseScreenshotsAction(_ sender: Any!) {
         
-        guard mydocument.checkCapsule(writable: false, for: "screenshots") else { return }
+        guard mydocument.checkRVM(writable: false, for: "screenshots") else { return }
 
         if screenshotBrowser == nil {
             screenshotBrowser = ScreenshotViewer(with: self, nibName: "ScreenshotDialog")

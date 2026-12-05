@@ -13,7 +13,7 @@
 #include "Emulator.h"
 #include "Option.h"
 #include "Media.h"
-#include "CapsuleFile.h"
+#include "RVMFile.h"
 #include "utl/chrono.h"
 #include "utl/gfx/Images.h"
 #include "utl/io.h"
@@ -360,28 +360,28 @@ Amiga::saveWorkspace(const fs::path &path)
 }
 
 void
-Amiga::loadWorkspace(retro::vault::CapsuleFile &capsule)
+Amiga::loadWorkspace(retro::vault::RVMFile &rvm)
 {
-    loadWorkspace(capsule.root() / retro::vault::CapsuleFile::workspaceDir);
+    loadWorkspace(rvm.root() / retro::vault::RVMFile::workspaceDir);
 }
 
 void
-Amiga::saveWorkspace(retro::vault::CapsuleFile &capsule)
+Amiga::saveWorkspace(retro::vault::RVMFile &rvm)
 {
-    updateWorkspace(capsule);
-    capsule.persist();
-    reportCapsuleChange(capsule, "workspace");
+    updateWorkspace(rvm);
+    rvm.persist();
+    reportRVMChange(rvm, "workspace");
 
     // Inform the GUI
     msgQueue.put(Msg::WORKSPACE_SAVED);
 }
 
 void
-Amiga::saveSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor)
+Amiga::saveSnapshot(retro::vault::RVMFile &rvm, Compressor compressor)
 {
-    auto uuid = updateSnapshot(capsule, compressor);
-    capsule.persist();
-    reportCapsuleChange(capsule, "snapshot", uuid);
+    auto uuid = updateSnapshot(rvm, compressor);
+    rvm.persist();
+    reportRVMChange(rvm, "snapshot", uuid);
 
     // Inform the GUI
     msgQueue.put(Msg::SNAPSHOT_SAVED);
@@ -390,30 +390,30 @@ Amiga::saveSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor)
 void
 Amiga::hibernate(const fs::path &path, bool snapshot, bool workspace)
 {
-    retro::vault::CapsuleFile capsule(retro::vault::CapsuleFile::Open, path);
-    hibernate(capsule, snapshot, workspace);
+    retro::vault::RVMFile rvm(retro::vault::RVMFile::Open, path);
+    hibernate(rvm, snapshot, workspace);
 }
 
 void
-Amiga::hibernate(retro::vault::CapsuleFile &capsule, bool snapshot, bool workspace)
+Amiga::hibernate(retro::vault::RVMFile &rvm, bool snapshot, bool workspace)
 {
     // Refuse before anything is done
-    if ((snapshot || workspace) && capsule.isReadOnly()) throw Error(0, "The virtual machine is read-only.");
+    if ((snapshot || workspace) && rvm.isReadOnly()) throw Error(0, "The virtual machine is read-only.");
 
     // Each part is persisted and reported when it is done
     if (workspace) {
 
-        updateWorkspace(capsule);
-        capsule.persist();
-        reportCapsuleChange(capsule, "workspace");
+        updateWorkspace(rvm);
+        rvm.persist();
+        reportRVMChange(rvm, "workspace");
         msgQueue.put(Msg::WORKSPACE_SAVED);
     }
 
     if (snapshot) {
 
-        auto uuid = updateSnapshot(capsule, Compressor::LZ4);
-        capsule.persist();
-        reportCapsuleChange(capsule, "snapshot", uuid);
+        auto uuid = updateSnapshot(rvm, Compressor::LZ4);
+        rvm.persist();
+        reportRVMChange(rvm, "snapshot", uuid);
         msgQueue.put(Msg::SNAPSHOT_SAVED);
     }
 
@@ -422,33 +422,33 @@ Amiga::hibernate(retro::vault::CapsuleFile &capsule, bool snapshot, bool workspa
 }
 
 void
-Amiga::updateWorkspace(retro::vault::CapsuleFile &capsule)
+Amiga::updateWorkspace(retro::vault::RVMFile &rvm)
 {
     using namespace retro::vault;
 
     // Refuse before old files are removed
-    if (capsule.isReadOnly()) throw Error(0, "The virtual machine is read-only.");
+    if (rvm.isReadOnly()) throw Error(0, "The virtual machine is read-only.");
 
     /* No need to clear the folder. writeWorkspace() removes old files itself,
      * but spares the images the hard drives are sitting on.
      */
-    writeWorkspace(capsule.root() / CapsuleFile::workspaceDir);
+    writeWorkspace(rvm.root() / RVMFile::workspaceDir);
 
     // The preview image has been written along with the workspace
-    capsule.getManifest().screenshot = "preview.png";
+    rvm.getManifest().screenshot = "preview.png";
 }
 
 utl::UUID
-Amiga::updateSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor)
+Amiga::updateSnapshot(retro::vault::RVMFile &rvm, Compressor compressor)
 {
     using namespace retro::vault;
 
-    if (capsule.isReadOnly()) throw Error(0, "The virtual machine is read-only.");
+    if (rvm.isReadOnly()) throw Error(0, "The virtual machine is read-only.");
 
     /* Bring the snapshot folder into being. Nothing else creates it, and the
-     * first snapshot of a capsule is exactly the case where it is not there yet.
+     * first snapshot of an RVM is exactly the case where it is not there yet.
      */
-    auto folder = capsule.root() / CapsuleFile::snapshotDir;
+    auto folder = rvm.root() / RVMFile::snapshotDir;
     fs::create_directories(folder);
 
     SnapshotInfo info {};
@@ -464,40 +464,40 @@ Amiga::updateSnapshot(retro::vault::CapsuleFile &capsule, Compressor compressor)
     savePreview(folder / info.screenshot);
     Snapshot(*this, compressor).writeToFile(folder / info.binary);
 
-    capsule.getManifest().appendSnapshot(info);
+    rvm.getManifest().appendSnapshot(info);
     return info.uuid;
 }
 
 void
 Amiga::reloadManifest()
 {
-    if (linkedCapsule) linkedCapsule->readManifest();
+    if (linkedRVM) linkedRVM->readManifest();
 }
 
 void
-Amiga::reportCapsuleChange(const retro::vault::CapsuleFile &capsule,
+Amiga::reportRVMChange(const retro::vault::RVMFile &rvm,
                            const string &kind, const utl::UUID &uuid)
 {
-    if (&capsule == linkedCapsule) {
-        remoteManager.rpcServer.reportCapsuleChange(kind, uuid ? uuid.toString() : "");
+    if (&rvm == linkedRVM) {
+        remoteManager.rpcServer.reportRVMChange(kind, uuid ? uuid.toString() : "");
     }
 }
 
 utl::UUID
-Amiga::saveScreenshot(retro::vault::CapsuleFile &capsule,
+Amiga::saveScreenshot(retro::vault::RVMFile &rvm,
                       const u8 *data, isize size, const string &extension)
 {
-    auto info = capsule.addScreenshot(data, size, extension);
-    reportCapsuleChange(capsule, "screenshot", info.uuid);
+    auto info = rvm.addScreenshot(data, size, extension);
+    reportRVMChange(rvm, "screenshot", info.uuid);
 
     return info.uuid;
 }
 
 void
-Amiga::removeScreenshot(retro::vault::CapsuleFile &capsule, const utl::UUID &uuid)
+Amiga::removeScreenshot(retro::vault::RVMFile &rvm, const utl::UUID &uuid)
 {
-    capsule.removeScreenshot(uuid);
-    reportCapsuleChange(capsule, "screenshot", uuid);
+    rvm.removeScreenshot(uuid);
+    reportRVMChange(rvm, "screenshot", uuid);
 }
 
 void
@@ -1792,15 +1792,15 @@ Amiga::serviceSnpEvent(EventID eventId)
     // Ignore the run-ahead instance
     if (objid != 0) { agnus.cancel<SLOT_SNP>(); return; }
 
-    // Snapshots are saved into the linked capsule. Without one, this one is skipped.
-    if (linkedCapsule) {
+    // Snapshots are saved into the linked RVM. Without one, this one is skipped.
+    if (linkedRVM) {
 
         try {
 
             // The GUI finds the snapshot in the manifest
-            auto uuid = updateSnapshot(*linkedCapsule, Compressor(agnus.data[SLOT_SNP] >> 24));
-            linkedCapsule->persist();
-            reportCapsuleChange(*linkedCapsule, "snapshot", uuid);
+            auto uuid = updateSnapshot(*linkedRVM, Compressor(agnus.data[SLOT_SNP] >> 24));
+            linkedRVM->persist();
+            reportRVMChange(*linkedRVM, "snapshot", uuid);
             msgQueue.put(Msg::SNAPSHOT_TAKEN);
 
         } catch (...) {
@@ -1851,12 +1851,12 @@ Amiga::loadSnapshot(const utl::UUID &uuid)
 
     try {
 
-        if (!linkedCapsule) throw Error(0, "No capsule is linked to the machine.");
+        if (!linkedRVM) throw Error(0, "The machine has not been saved to a virtual machine file.");
 
-        auto *info = linkedCapsule->getManifest().lookupSnapshot(uuid);
+        auto *info = linkedRVM->getManifest().lookupSnapshot(uuid);
         if (!info) throw Error(0, "The requested snapshot could not be found.");
 
-        path = linkedCapsule->root() / retro::vault::CapsuleFile::snapshotDir / info->binary;
+        path = linkedRVM->root() / retro::vault::RVMFile::snapshotDir / info->binary;
 
     } catch (...) {
 
@@ -1945,12 +1945,12 @@ Amiga::processCommand(const Command &cmd)
             setAutoInspectionMask(cmd.value);
             break;
 
-        // A capsule that is already open travels as a pointer, otherwise as a path
+        // An RVM that is already open travels as a pointer, otherwise as a path
         case Cmd::SAVE_WORKSPACE:
             
             try {
                 if (cmd.value2) {
-                    saveWorkspace(*reinterpret_cast<retro::vault::CapsuleFile *>(cmd.value2));
+                    saveWorkspace(*reinterpret_cast<retro::vault::RVMFile *>(cmd.value2));
                 } else {
                     saveWorkspace(cmd.str);
                 }
@@ -1964,7 +1964,7 @@ Amiga::processCommand(const Command &cmd)
             
             try {
                 if (cmd.value2) {
-                    saveSnapshot(*reinterpret_cast<retro::vault::CapsuleFile *>(cmd.value2), Compressor(cmd.value));
+                    saveSnapshot(*reinterpret_cast<retro::vault::RVMFile *>(cmd.value2), Compressor(cmd.value));
                 } else {
                     saveSnapshot(cmd.str, Compressor(cmd.value));
                 }
@@ -1977,7 +1977,7 @@ Amiga::processCommand(const Command &cmd)
 
             // Success is reported by the drive itself, a failure with the same message
             try {
-                hd[cmd.value]->init(cmd.str, *reinterpret_cast<retro::vault::CapsuleFile *>(cmd.value2));
+                hd[cmd.value]->init(cmd.str, *reinterpret_cast<retro::vault::RVMFile *>(cmd.value2));
             } catch (...) {
                 msgQueue.put(Msg::HDR_ATTACH, cmd.value, 0, "", std::current_exception());
             }
@@ -2000,7 +2000,7 @@ Amiga::processCommand(const Command &cmd)
             // Reports success to the GUI itself, a failure with the same message
             try {
                 if (cmd.value2) {
-                    hibernate(*reinterpret_cast<retro::vault::CapsuleFile *>(cmd.value2), cmd.value & 1, cmd.value & 2);
+                    hibernate(*reinterpret_cast<retro::vault::RVMFile *>(cmd.value2), cmd.value & 1, cmd.value & 2);
                 } else {
                     hibernate(cmd.str, cmd.value & 1, cmd.value & 2);
                 }

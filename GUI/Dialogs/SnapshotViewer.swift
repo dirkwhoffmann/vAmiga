@@ -33,8 +33,8 @@ class SnapshotViewer: DialogController {
     var lastItem: Int { return numItems - 1 }
     var empty: Bool { return numItems == 0 }
 
-    // The snapshots of the document's capsule, oldest first
-    func snapshot(at index: Int) -> CapsuleSnapshot? {
+    // The snapshots of the document's RVM, oldest first
+    func snapshot(at index: Int) -> RVMSnapshot? {
 
         let snapshots = myDocument.snapshots
         return snapshots.indices.contains(index) ? snapshots[index] : nil

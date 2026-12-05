@@ -11,7 +11,7 @@ import Cocoa
 
 /* Command line options. The syntax is the same as SiAmiga's:
  *
- *   vAmiga [options] [capsule]
+ *   vAmiga [options] [machine]
  *
  *   -e, --exec <command>   Executes a RetroShell command after startup.
  *                          May be given multiple times.
@@ -26,8 +26,8 @@ struct LaunchOptions {
     // RetroShell commands to run after startup (--exec)
     var commands: [String] = []
 
-    // The capsule to open (positional argument)
-    var capsule: URL?
+    // The RVM to open (positional argument)
+    var rvm: URL?
 
     // Set if --help was given
     var help = false
@@ -36,7 +36,7 @@ struct LaunchOptions {
     var errors: [String] = []
 
     static let helpText = """
-    Usage: vAmiga [options] [capsule]
+    Usage: vAmiga [options] [machine]
     vAmiga - Amiga emulator
 
     Options:
@@ -46,7 +46,7 @@ struct LaunchOptions {
       -h, --help                Displays help on commandline options.
 
     Arguments:
-      capsule                   The capsule to load.
+      machine                   The virtual machine (.rvm) to load.
 
     """
 
@@ -100,9 +100,9 @@ struct LaunchOptions {
                     errors.append("Unknown option '\(name)'.")
                 }
 
-            } else if capsule == nil {
+            } else if rvm == nil {
 
-                capsule = URL(fileURLWithPath: arg).standardizedFileURL
+                rvm = URL(fileURLWithPath: arg).standardizedFileURL
 
             } else {
 
@@ -229,8 +229,8 @@ public class MyAppDelegate: NSObject, NSApplicationDelegate {
             alert.runModal()
         }
 
-        // Open the capsule given on the command line
-        if let url = options.capsule { openLaunchFile(url) }
+        // Open the RVM given on the command line
+        if let url = options.rvm { openLaunchFile(url) }
     }
 
     /* Cocoa opens files given on the command line by itself, unless it takes
@@ -256,7 +256,7 @@ public class MyAppDelegate: NSObject, NSApplicationDelegate {
     public func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool {
 
         // Don't add an empty machine next to the one given on the command line
-        return options.capsule == nil
+        return options.rvm == nil
     }
     
     public func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {

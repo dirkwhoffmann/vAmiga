@@ -20,7 +20,7 @@ class ScreenshotViewer: DialogController {
     @IBOutlet weak var text1: NSTextField!
     @IBOutlet weak var text2: NSTextField!
     
-    // The screenshots stored in the capsule, oldest first
+    // The screenshots stored in the RVM, oldest first
     var screenshots: [Screenshot] = []
     
     // Computed variables
@@ -123,7 +123,7 @@ class ScreenshotViewer: DialogController {
 
     @IBAction func finderAction(_ sender: NSButton!) {
         
-        if let url = myDocument.capsule?.screenshotUrl {
+        if let url = myDocument.rvm?.screenshotUrl {
             
             NSWorkspace.shared.open(url)
         }

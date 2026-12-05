@@ -19,7 +19,7 @@
 #include <span>
 
 namespace retro::vault::amiga { class FileSystem; }
-namespace retro::vault { class CapsuleFile; }
+namespace retro::vault { class RVMFile; }
 
 namespace vamiga {
 
@@ -203,22 +203,22 @@ public:
      */
     void saveWorkspaceAsync(const std::filesystem::path &path) const;
 
-    /** @brief  Loads, saves, or asynchronously saves the workspace of a capsule
+    /** @brief  Loads, saves, or asynchronously saves the workspace of an RVM
      *
-     *  These work on the workspace folder of a capsule that is already open.
+     *  These work on the workspace folder of an RVM that is already open.
      *  Saving replaces the workspace, notes its preview image in the manifest
-     *  and persists the capsule. The asynchronous version uses the object on the
+     *  and persists the RVM. The asynchronous version uses the object on the
      *  emulator thread: it must stay alive, and untouched, until the
      *  WORKSPACE_SAVED message has arrived.
      *
-     *  @throw Error if the capsule cannot be read or written, or if its content
+     *  @throw Error if the RVM cannot be read or written, or if its content
      *  is invalid (synchronous versions).
      */
-    void loadWorkspace(retro::vault::CapsuleFile &capsule);
-    /// Saves the workspace into a capsule that is already open.
-    void saveWorkspace(retro::vault::CapsuleFile &capsule) const;
+    void loadWorkspace(retro::vault::RVMFile &rvm);
+    /// Saves the workspace into an RVM that is already open.
+    void saveWorkspace(retro::vault::RVMFile &rvm) const;
     /// Asynchronous version of saveWorkspace(): queues the request and returns at once.
-    void saveWorkspaceAsync(retro::vault::CapsuleFile &capsule) const;
+    void saveWorkspaceAsync(retro::vault::RVMFile &rvm) const;
 
     /** @brief  Takes a snapshot
      *
@@ -231,7 +231,7 @@ public:
      */
     std::unique_ptr<Snapshot> takeSnapshot(utl::Compressor compressor);
 
-    /** @brief  Saves snapshots into the linked capsule at a later time
+    /** @brief  Saves snapshots into the linked RVM at a later time
      *
      *  @param  compressor   The snapshot compression method
      *  @param  delay        Delay in seconds (1 to 65535)
@@ -239,8 +239,8 @@ public:
      *
      *  @note   Each snapshot is reported with a SNAPSHOT_TAKEN message, which
      *          carries the exception if saving failed. A failure ends the
-     *          series. A snapshot that is due while no capsule is linked is
-     *          skipped (see linkCapsule).
+     *          series. A snapshot that is due while no RVM is linked is
+     *          skipped (see linkRVM).
      */
     void scheduleSnapshot(utl::Compressor compressor, isize delay, bool repeat = false);
 
@@ -254,20 +254,20 @@ public:
      */
     void loadSnapshot(const Snapshot &snapshot);
 
-    /** @brief  Links the machine to the capsule it belongs to
+    /** @brief  Links the machine to the RVM it belongs to
      *
-     *  @param  capsule     The capsule
+     *  @param  rvm     The RVM
      *
-     *  @note   The capsule must stay alive until it is unlinked or replaced
+     *  @note   The RVM must stay alive until it is unlinked or replaced
      *          by another one. Scheduled snapshots are saved into it. The
      *          RPC client (Silicium's Hub) is notified whenever it is
      *          written, and may ask to restore one of its snapshots.
      */
-    void linkCapsule(retro::vault::CapsuleFile &capsule);
+    void linkRVM(retro::vault::RVMFile &rvm);
 
-    /** @brief  Unlinks the capsule (see linkCapsule)
+    /** @brief  Unlinks the RVM (see linkRVM)
      */
-    void unlinkCapsule();
+    void unlinkRVM();
 
     /** @brief  Loads a snapshot
      *
@@ -283,12 +283,12 @@ public:
      */
     void loadSnapshotAsync(const std::filesystem::path &path);
 
-    /** @brief  Loads a snapshot of the linked capsule asynchronously
+    /** @brief  Loads a snapshot of the linked RVM asynchronously
      *
-     *  @param  uuid    The snapshot's UUID in the capsule's manifest
+     *  @param  uuid    The snapshot's UUID in the RVM's manifest
      *
      *  Success and failure are both reported by the SNAPSHOT_RESTORED
-     *  message. The request fails if no capsule is linked or if the capsule
+     *  message. The request fails if no RVM is linked or if the RVM
      *  has no snapshot with this UUID.
      */
     void loadSnapshotAsync(const utl::UUID &uuid);
@@ -313,55 +313,55 @@ public:
      */
     void saveSnapshotAsync(const std::filesystem::path &path, utl::Compressor compressor) const;
 
-    /** @brief  Saves a snapshot, including a screenshot, into a capsule
+    /** @brief  Saves a snapshot, including a screenshot, into an RVM
      *
-     *  Works on a capsule that is already open: the snapshot is added to its
-     *  manifest, and the capsule is persisted. The asynchronous version uses the
+     *  Works on an RVM that is already open: the snapshot is added to its
+     *  manifest, and the RVM is persisted. The asynchronous version uses the
      *  object on the emulator thread: it must stay alive, and untouched,
      *  until the SNAPSHOT_SAVED message has arrived.
      *
-     *  @throw Error if the capsule cannot be read or written, or if its content
+     *  @throw Error if the RVM cannot be read or written, or if its content
      *  is invalid (synchronous versions).
      */
-    void saveSnapshot(retro::vault::CapsuleFile &capsule, utl::Compressor compressor) const;
+    void saveSnapshot(retro::vault::RVMFile &rvm, utl::Compressor compressor) const;
     /// Asynchronous version of saveSnapshot(): queues the request and returns at once.
-    void saveSnapshotAsync(retro::vault::CapsuleFile &capsule, utl::Compressor compressor) const;
+    void saveSnapshotAsync(retro::vault::RVMFile &rvm, utl::Compressor compressor) const;
 
-    /** @brief  Stores a screenshot in a capsule
+    /** @brief  Stores a screenshot in an RVM
      *
-     *  @param  capsule     The capsule
+     *  @param  rvm     The RVM
      *  @param  data        The encoded image (e.g., the bytes of a PNG file)
      *  @param  size        Size of the image in bytes
      *  @param  extension   File extension without the dot (e.g., "png")
      *
-     *  The image is saved in the capsule's screenshots folder under a name
+     *  The image is saved in the RVM's screenshots folder under a name
      *  derived from the current date and time, and listed in the manifest.
      *  The request is carried out on the emulator thread, so it does not
-     *  interfere with snapshots being saved into the same capsule.
+     *  interfere with snapshots being saved into the same RVM.
      *
      *  @return The UUID of the new screenshot
-     *  @throw  Error if the capsule is read-only or cannot be written.
+     *  @throw  Error if the RVM is read-only or cannot be written.
      */
-    utl::UUID saveScreenshot(retro::vault::CapsuleFile &capsule,
+    utl::UUID saveScreenshot(retro::vault::RVMFile &rvm,
                              const u8 *data, isize size, const std::string &extension);
 
-    /** @brief  Deletes a screenshot from a capsule
+    /** @brief  Deletes a screenshot from an RVM
      *
-     *  @param  capsule     The capsule
-     *  @param  uuid        The screenshot's UUID in the capsule's manifest
+     *  @param  rvm     The RVM
+     *  @param  uuid        The screenshot's UUID in the RVM's manifest
      *
-     *  @throw  Error if the capsule is read-only or cannot be written.
+     *  @throw  Error if the RVM is read-only or cannot be written.
      */
-    void removeScreenshot(retro::vault::CapsuleFile &capsule, const utl::UUID &uuid);
+    void removeScreenshot(retro::vault::RVMFile &rvm, const utl::UUID &uuid);
 
     /** @brief  Hibernates the machine into a virtual machine bundle
      *
      *  Saves the workspace (if workspace is true) and a snapshot including a
-     *  screenshot (if snapshot is true) into the capsule, and updates its
+     *  screenshot (if snapshot is true) into the RVM, and updates its
      *  manifest. The GUI is told with a WORKSPACE_SAVED and a SNAPSHOT_SAVED
      *  message as soon as the respective part is done.
      *
-     *  @param  path        Path of the capsule
+     *  @param  path        Path of the RVM
      *  @param  snapshot    Save a snapshot
      *  @param  workspace   Save the workspace
      */
@@ -376,19 +376,19 @@ public:
      */
     void hibernateAsync(const std::filesystem::path &path, bool snapshot, bool workspace) const;
 
-    /** @brief  Hibernates the machine into a capsule that is already open
+    /** @brief  Hibernates the machine into an RVM that is already open
      *
      *  Works like the versions that take a path, but updates and persists the
      *  given object. The asynchronous version uses it on the emulator thread:
      *  it must stay alive, and untouched, until the HIBERNATED message has
      *  arrived.
      *
-     *  @throw Error if the capsule cannot be read or written, or if its content
+     *  @throw Error if the RVM cannot be read or written, or if its content
      *  is invalid (synchronous versions).
      */
-    void hibernate(retro::vault::CapsuleFile &capsule, bool snapshot, bool workspace) const;
+    void hibernate(retro::vault::RVMFile &rvm, bool snapshot, bool workspace) const;
     /// Asynchronous version of hibernate(): queues the request and returns at once.
-    void hibernateAsync(retro::vault::CapsuleFile &capsule, bool snapshot, bool workspace) const;
+    void hibernateAsync(retro::vault::RVMFile &rvm, bool snapshot, bool workspace) const;
 
     
     /// @}
@@ -1485,53 +1485,53 @@ public:
     void attach(const std::filesystem::path &path);
 
     /** @brief  Attaches a hard drive provided by a media file and makes it
-     *          part of the workspace of a capsule.
+     *          part of the workspace of an RVM.
      *
-     *  The file is copied into the workspace folder of the capsule, under the
+     *  The file is copied into the workspace folder of the RVM, under the
      *  name of the drive (hd0.hdf for drive 0, and so on), and the drive is
      *  attached to the copy. A compressed file (.hdz) is uncompressed on the
      *  way. A folder is imported as it is.
      *
      *  @param  path    Path to the media file.
-     *  @param  capsule The capsule whose workspace takes the file
+     *  @param  rvm The RVM whose workspace takes the file
      *  @note   Saving the workspace afterwards makes the drive part of its
      *          configuration.
      *
-     *  @throw Error if the capsule cannot be read or written, or if its content
+     *  @throw Error if the RVM cannot be read or written, or if its content
      *  is invalid (synchronous versions).
      */
-    void attach(const std::filesystem::path &path, retro::vault::CapsuleFile &capsule);
+    void attach(const std::filesystem::path &path, retro::vault::RVMFile &rvm);
 
     /** @brief  Attaches a hard drive asynchronously and makes it part of the
-     *          workspace of a capsule (see the version of attach() above).
+     *          workspace of an RVM (see the version of attach() above).
      *
      *  The request is handed to the emulator thread, which carries it out
      *  when it processes its command queue. The function returns immediately.
      *  The GUI is informed by an HDR_ATTACH message, which carries the number
-     *  of the drive and, if the operation failed, the exception. The capsule is
+     *  of the drive and, if the operation failed, the exception. The RVM is
      *  used on the emulator thread: it must stay alive, and untouched, until
      *  the message has arrived.
      *
      *  @param  path    Path to the media file.
-     *  @param  capsule The capsule whose workspace takes the file
+     *  @param  rvm The RVM whose workspace takes the file
      */
-    void attachAsync(const std::filesystem::path &path, retro::vault::CapsuleFile &capsule);
+    void attachAsync(const std::filesystem::path &path, retro::vault::RVMFile &rvm);
 
-    /** @brief  Creates a new hard drive in the workspace of a capsule
+    /** @brief  Creates a new hard drive in the workspace of an RVM
      *
      *  An empty image of the given size is created as hdN.hdf, attached, and
      *  formatted. This is quick, even for a large drive. Use importFolder()
      *  to fill it.
      *
-     *  @param  capsule     The capsule whose workspace takes the image
+     *  @param  rvm     The RVM whose workspace takes the image
      *  @param  megabytes   Size of the drive
      *  @param  fs          File system to install (NODOS leaves the drive blank)
      *  @param  name        Name of the volume
      *
-     *  @throw Error if the capsule cannot be read or written, or if its content
+     *  @throw Error if the RVM cannot be read or written, or if its content
      *  is invalid (synchronous versions).
      */
-    void create(retro::vault::CapsuleFile &capsule, isize megabytes, retro::vault::amiga::FSFormat fs,
+    void create(retro::vault::RVMFile &rvm, isize megabytes, retro::vault::amiga::FSFormat fs,
                 const string &name);
 
     /** @brief  Attaches a hard drive with a particular geometry.

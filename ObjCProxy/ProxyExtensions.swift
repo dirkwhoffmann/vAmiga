@@ -37,75 +37,75 @@ extension AmigaProxy {
         if exception.fault != 0 { throw AppError(exception) }
     }
 
-    func loadWorkspace(capsule: CapsuleProxy) throws {
+    func loadWorkspace(rvm: RVMProxy) throws {
 
         let exception = ExceptionWrapper()
-        loadWorkspace(fromCapsule: capsule, exception: exception)
+        loadWorkspace(fromRVM: rvm, exception: exception)
         if exception.fault != 0 { throw AppError(exception) }
     }
 
-    func link(capsule: CapsuleProxy) throws {
+    func link(rvm: RVMProxy) throws {
 
         let exception = ExceptionWrapper()
-        linkCapsule(capsule, exception: exception)
+        linkRVM(rvm, exception: exception)
         if exception.fault != 0 { throw AppError(exception) }
     }
 
-    func unlinkCapsule() throws {
+    func unlinkRVM() throws {
 
         let exception = ExceptionWrapper()
-        unlinkCapsule(exception)
+        unlinkRVM(exception)
         if exception.fault != 0 { throw AppError(exception) }
     }
 
-    // Stores an encoded image in the capsule. Returns the screenshot's UUID.
+    // Stores an encoded image in the RVM. Returns the screenshot's UUID.
     @discardableResult
-    func saveScreenshot(data: Data, extension ext: String, capsule: CapsuleProxy) throws -> String {
+    func saveScreenshot(data: Data, extension ext: String, rvm: RVMProxy) throws -> String {
 
         let exception = ExceptionWrapper()
-        let uuid = saveScreenshot(data, extension: ext, toCapsule: capsule, exception: exception)
+        let uuid = saveScreenshot(data, extension: ext, toRVM: rvm, exception: exception)
         if exception.fault != 0 { throw AppError(exception) }
         return uuid ?? ""
     }
 
-    func removeScreenshot(uuid: String, capsule: CapsuleProxy) throws {
+    func removeScreenshot(uuid: String, rvm: RVMProxy) throws {
 
         let exception = ExceptionWrapper()
-        removeScreenshot(uuid, fromCapsule: capsule, exception: exception)
+        removeScreenshot(uuid, fromRVM: rvm, exception: exception)
         if exception.fault != 0 { throw AppError(exception) }
     }
 }
 
-extension CapsuleProxy {
+extension RVMProxy {
 
-    // Creates a new capsule for an Amiga on disk
-    static func create(url: URL, name: String) throws -> CapsuleProxy {
-
-        let exception = ExceptionWrapper()
-        let result = CapsuleProxy.create(with: url, name: name, exception: exception)
-        if exception.fault != 0 { throw AppError(exception) }
-        guard let capsule = result else { throw AppError("Failed to create \(url.path).") }
-        return capsule
-    }
-
-    // Opens an existing capsule, refusing those of other platforms
-    static func open(url: URL) throws -> CapsuleProxy {
+    // Creates a new RVM for an Amiga on disk
+    static func create(url: URL, name: String) throws -> RVMProxy {
 
         let exception = ExceptionWrapper()
-        let result = CapsuleProxy.open(with: url, exception: exception)
+        let result = RVMProxy.create(with: url, name: name, exception: exception)
         if exception.fault != 0 { throw AppError(exception) }
-        guard let capsule = result else { throw AppError("Failed to open \(url.path).") }
-        if !capsule.isAmiga { throw AppError("\(url.lastPathComponent) does not contain an Amiga.") }
-        return capsule
+        guard let rvm = result else { throw AppError("Failed to create \(url.path).") }
+        return rvm
     }
 
-    // The snapshots stored in the capsule, oldest first
-    var snapshots: [CapsuleSnapshot] {
+    // Opens an existing RVM, refusing those of other platforms
+    static func open(url: URL) throws -> RVMProxy {
 
-        var result: [CapsuleSnapshot] = []
+        let exception = ExceptionWrapper()
+        let result = RVMProxy.open(with: url, exception: exception)
+        if exception.fault != 0 { throw AppError(exception) }
+        guard let rvm = result else { throw AppError("Failed to open \(url.path).") }
+        if !rvm.isAmiga { throw AppError("\(url.lastPathComponent) does not contain an Amiga.") }
+        return rvm
+    }
+
+    // The snapshots stored in the RVM, oldest first
+    var snapshots: [RVMSnapshot] {
+
+        var result: [RVMSnapshot] = []
         for nr in (0..<snapshotCount).reversed() {
             if let uuid = snapshotUuid(nr), let date = snapshotDate(nr), let url = snapshotUrl(nr) {
-                result.append(CapsuleSnapshot(uuid: uuid, date: date, url: url, previewUrl: snapshotPreviewUrl(nr)))
+                result.append(RVMSnapshot(uuid: uuid, date: date, url: url, previewUrl: snapshotPreviewUrl(nr)))
             }
         }
         return result
@@ -125,26 +125,26 @@ extension CapsuleProxy {
         if exception.fault != 0 { throw AppError(exception) }
     }
 
-    func copySnapshots(from source: CapsuleProxy) throws {
+    func copySnapshots(from source: RVMProxy) throws {
 
         let exception = ExceptionWrapper()
         copySnapshots(from: source, exception: exception)
         if exception.fault != 0 { throw AppError(exception) }
     }
 
-    // The screenshots stored in the capsule, oldest first
-    var screenshots: [CapsuleScreenshot] {
+    // The screenshots stored in the RVM, oldest first
+    var screenshots: [RVMScreenshot] {
 
-        var result: [CapsuleScreenshot] = []
+        var result: [RVMScreenshot] = []
         for nr in (0..<screenshotCount).reversed() {
             if let uuid = screenshotUuid(nr), let date = screenshotDate(nr), let url = screenshotFileUrl(nr) {
-                result.append(CapsuleScreenshot(uuid: uuid, date: date, url: url))
+                result.append(RVMScreenshot(uuid: uuid, date: date, url: url))
             }
         }
         return result
     }
 
-    func copyScreenshots(from source: CapsuleProxy) throws {
+    func copyScreenshots(from source: RVMProxy) throws {
 
         let exception = ExceptionWrapper()
         copyScreenshots(from: source, exception: exception)
@@ -152,16 +152,16 @@ extension CapsuleProxy {
     }
 }
 
-// A screenshot stored in a capsule
-struct CapsuleScreenshot {
+// A screenshot stored in an RVM
+struct RVMScreenshot {
 
     let uuid: String
     let date: Date
     let url: URL
 }
 
-// A snapshot stored in a capsule
-struct CapsuleSnapshot {
+// A snapshot stored in an RVM
+struct RVMSnapshot {
 
     let uuid: String
     let date: Date

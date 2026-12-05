@@ -12,7 +12,7 @@
 #import "VAmiga.h"
 #import "Emulator.h"
 #import "DiskImage.h"
-#import "Images/Capsule/CapsuleFile.h"
+#import "Images/RVM/RVMFile.h"
 #import "Images/ImageError.h"
 #import "RomFile.h"
 #import "Roms/RomManager.h"
@@ -2053,14 +2053,14 @@ ImageInfo scan(const fs::path &url)
 
 
 //
-// Capsule
+// RVM
 //
 
-@implementation CapsuleProxy
+@implementation RVMProxy
 
-- (retro::vault::CapsuleFile *)capsule
+- (retro::vault::RVMFile *)rvm
 {
-    return (retro::vault::CapsuleFile *)obj;
+    return (retro::vault::RVMFile *)obj;
 }
 
 + (instancetype)createWithUrl:(NSURL *)url name:(NSString *)name exception:(ExceptionWrapper *)ex
@@ -2069,14 +2069,14 @@ ImageInfo scan(const fs::path &url)
 
     try {
 
-        auto capsule = std::make_unique<CapsuleFile>(CapsuleFile::Create, [url fileSystemRepresentation]);
+        auto rvm = std::make_unique<RVMFile>(RVMFile::Create, [url fileSystemRepresentation]);
 
-        auto &manifest = capsule->getManifest();
+        auto &manifest = rvm->getManifest();
         manifest.name = [name UTF8String];
         manifest.platform = Platform::AMIGA;
-        capsule->persist();
+        rvm->persist();
 
-        return [[self alloc] initWith:capsule.release()];
+        return [[self alloc] initWith:rvm.release()];
 
     } catch (const std::exception &error) { [ex save:error]; }
     return nil;
@@ -2088,8 +2088,8 @@ ImageInfo scan(const fs::path &url)
 
     try {
 
-        auto capsule = std::make_unique<CapsuleFile>(CapsuleFile::Open, [url fileSystemRepresentation]);
-        return [[self alloc] initWith:capsule.release()];
+        auto rvm = std::make_unique<RVMFile>(RVMFile::Open, [url fileSystemRepresentation]);
+        return [[self alloc] initWith:rvm.release()];
 
     } catch (const std::exception &error) { [ex save:error]; }
     return nil;
@@ -2097,58 +2097,58 @@ ImageInfo scan(const fs::path &url)
 
 - (void)dealloc
 {
-    delete [self capsule];
+    delete [self rvm];
 }
 
 - (NSURL *)url
 {
-    return [NSURL fileURLWithPath:@([self capsule]->getSourcePath().c_str())];
+    return [NSURL fileURLWithPath:@([self rvm]->getSourcePath().c_str())];
 }
 
 - (NSURL *)workspaceUrl
 {
-    auto path = [self capsule]->root() / retro::vault::CapsuleFile::workspaceDir;
+    auto path = [self rvm]->root() / retro::vault::RVMFile::workspaceDir;
     return [NSURL fileURLWithPath:@(path.c_str())];
 }
 
 - (NSURL *)screenshotUrl
 {
-    auto path = [self capsule]->root() / retro::vault::CapsuleFile::screenshotDir;
+    auto path = [self rvm]->root() / retro::vault::RVMFile::screenshotDir;
     return [NSURL fileURLWithPath:@(path.c_str())];
 }
 
 - (NSURL *)startupUrl
 {
-    auto &startup = [self capsule]->getManifest().startup;
+    auto &startup = [self rvm]->getManifest().startup;
     if (startup.empty()) return nil;
 
-    auto path = [self capsule]->root() / retro::vault::CapsuleFile::workspaceDir / startup;
+    auto path = [self rvm]->root() / retro::vault::RVMFile::workspaceDir / startup;
     return [NSURL fileURLWithPath:@(path.c_str())];
 }
 
 - (NSString *)name
 {
-    return @([self capsule]->getManifest().name.c_str());
+    return @([self rvm]->getManifest().name.c_str());
 }
 
 - (BOOL)isAmiga
 {
-    return [self capsule]->getManifest().isAmiga();
+    return [self rvm]->getManifest().isAmiga();
 }
 
 - (BOOL)isReadOnly
 {
-    return [self capsule]->isReadOnly();
+    return [self rvm]->isReadOnly();
 }
 
 - (NSInteger)snapshotCount
 {
-    return [self capsule]->getManifest().numSnapshots();
+    return [self rvm]->getManifest().numSnapshots();
 }
 
 - (const retro::vault::SnapshotInfo *)snapshotInfo:(NSInteger)nr
 {
-    return [self capsule]->getManifest().lookupSnapshot(isize(nr));
+    return [self rvm]->getManifest().lookupSnapshot(isize(nr));
 }
 
 - (NSString *)snapshotUuid:(NSInteger)nr
@@ -2167,7 +2167,7 @@ ImageInfo scan(const fs::path &url)
 {
     auto *info = [self snapshotInfo:nr];
     if (!info) return nil;
-    auto path = [self capsule]->root() / retro::vault::CapsuleFile::snapshotDir / info->binary;
+    auto path = [self rvm]->root() / retro::vault::RVMFile::snapshotDir / info->binary;
     return [NSURL fileURLWithPath:@(path.c_str())];
 }
 
@@ -2175,18 +2175,18 @@ ImageInfo scan(const fs::path &url)
 {
     auto *info = [self snapshotInfo:nr];
     if (!info || info->screenshot.empty()) return nil;
-    auto path = [self capsule]->root() / retro::vault::CapsuleFile::snapshotDir / info->screenshot;
+    auto path = [self rvm]->root() / retro::vault::RVMFile::snapshotDir / info->screenshot;
     return [NSURL fileURLWithPath:@(path.c_str())];
 }
 
 - (NSInteger)screenshotCount
 {
-    return [self capsule]->getManifest().numScreenshots();
+    return [self rvm]->getManifest().numScreenshots();
 }
 
 - (const retro::vault::ScreenshotInfo *)screenshotInfo:(NSInteger)nr
 {
-    auto &list = [self capsule]->getManifest().screenshots;
+    auto &list = [self rvm]->getManifest().screenshots;
     return nr >= 0 && nr < NSInteger(list.size()) ? &list[nr] : nullptr;
 }
 
@@ -2206,7 +2206,7 @@ ImageInfo scan(const fs::path &url)
 {
     auto *info = [self screenshotInfo:nr];
     if (!info) return nil;
-    auto path = [self capsule]->screenshotPath(*info);
+    auto path = [self rvm]->screenshotPath(*info);
     return [NSURL fileURLWithPath:@(path.c_str())];
 }
 
@@ -2215,11 +2215,11 @@ ImageInfo scan(const fs::path &url)
     try {
 
         // Refuse before the manifest is touched
-        if ([self capsule]->isReadOnly()) throw retro::vault::ImageError(retro::vault::ImageError::VM_READ_ONLY);
+        if ([self rvm]->isReadOnly()) throw retro::vault::ImageError(retro::vault::ImageError::VM_READ_ONLY);
 
         // persist() deletes the files that are no longer referenced
-        [self capsule]->getManifest().removeSnapshot(utl::UUID::fromString([uuid UTF8String]));
-        [self capsule]->persist();
+        [self rvm]->getManifest().removeSnapshot(utl::UUID::fromString([uuid UTF8String]));
+        [self rvm]->persist();
 
     } catch (const std::exception &error) { [ex save:error]; }
 }
@@ -2228,25 +2228,25 @@ ImageInfo scan(const fs::path &url)
 {
     try {
 
-        if ([self capsule]->isReadOnly()) throw retro::vault::ImageError(retro::vault::ImageError::VM_READ_ONLY);
+        if ([self rvm]->isReadOnly()) throw retro::vault::ImageError(retro::vault::ImageError::VM_READ_ONLY);
 
-        [self capsule]->getManifest().snapshots.shrink(isize(count));
-        [self capsule]->persist();
+        [self rvm]->getManifest().snapshots.shrink(isize(count));
+        [self rvm]->persist();
 
     } catch (const std::exception &error) { [ex save:error]; }
 }
 
-- (void)copySnapshotsFrom:(CapsuleProxy *)source exception:(ExceptionWrapper *)ex
+- (void)copySnapshotsFrom:(RVMProxy *)source exception:(ExceptionWrapper *)ex
 {
     using namespace retro::vault;
 
     try {
 
-        if ([self capsule]->isReadOnly()) throw retro::vault::ImageError(retro::vault::ImageError::VM_READ_ONLY);
+        if ([self rvm]->isReadOnly()) throw retro::vault::ImageError(retro::vault::ImageError::VM_READ_ONLY);
 
-        auto &src = *[source capsule];
-        auto from = src.root() / CapsuleFile::snapshotDir;
-        auto to = [self capsule]->root() / CapsuleFile::snapshotDir;
+        auto &src = *[source rvm];
+        auto from = src.root() / RVMFile::snapshotDir;
+        auto to = [self rvm]->root() / RVMFile::snapshotDir;
         fs::create_directories(to);
 
         for (const auto &info : src.getManifest().snapshots.get()) {
@@ -2255,16 +2255,16 @@ ImageInfo scan(const fs::path &url)
             if (!info.screenshot.empty()) {
                 fs::copy_file(from / info.screenshot, to / info.screenshot, fs::copy_options::overwrite_existing);
             }
-            [self capsule]->getManifest().appendSnapshot(info);
+            [self rvm]->getManifest().appendSnapshot(info);
         }
-        [self capsule]->persist();
+        [self rvm]->persist();
 
     } catch (const std::exception &error) { [ex save:error]; }
 }
 
-- (void)copyScreenshotsFrom:(CapsuleProxy *)source exception:(ExceptionWrapper *)ex
+- (void)copyScreenshotsFrom:(RVMProxy *)source exception:(ExceptionWrapper *)ex
 {
-    try { [self capsule]->copyScreenshots(*[source capsule]); }
+    try { [self rvm]->copyScreenshots(*[source rvm]); }
     catch (const std::exception &error) { [ex save:error]; }
 }
 
@@ -2584,46 +2584,46 @@ ImageInfo scan(const fs::path &url)
     [self amiga]->saveWorkspaceAsync([url fileSystemRepresentation]);
 }
 
-- (void)loadWorkspaceFromCapsule:(CapsuleProxy *)capsule exception:(ExceptionWrapper *)ex
+- (void)loadWorkspaceFromRVM:(RVMProxy *)rvm exception:(ExceptionWrapper *)ex
 {
-    try { [self amiga]->loadWorkspace(*(retro::vault::CapsuleFile *)capsule->obj); }
+    try { [self amiga]->loadWorkspace(*(retro::vault::RVMFile *)rvm->obj); }
     catch(Error &error) { [ex save:error]; }
 }
 
-- (void)saveWorkspaceAsyncToCapsule:(CapsuleProxy *)capsule
+- (void)saveWorkspaceAsyncToRVM:(RVMProxy *)rvm
 {
-    /* The capsule is used on the emulator thread. The caller keeps the proxy
+    /* The RVM is used on the emulator thread. The caller keeps the proxy
      * alive until the WORKSPACE_SAVED message has arrived.
      */
-    [self amiga]->saveWorkspaceAsync(*(retro::vault::CapsuleFile *)capsule->obj);
+    [self amiga]->saveWorkspaceAsync(*(retro::vault::RVMFile *)rvm->obj);
 }
 
-- (void)saveSnapshotAsyncToCapsule:(CapsuleProxy *)capsule compressor:(Compressor)c
+- (void)saveSnapshotAsyncToRVM:(RVMProxy *)rvm compressor:(Compressor)c
 {
-    /* The capsule is used on the emulator thread. The caller keeps the proxy
+    /* The RVM is used on the emulator thread. The caller keeps the proxy
      * alive until the SNAPSHOT_SAVED message has arrived.
      */
-    [self amiga]->saveSnapshotAsync(*(retro::vault::CapsuleFile *)capsule->obj, c);
+    [self amiga]->saveSnapshotAsync(*(retro::vault::RVMFile *)rvm->obj, c);
 }
 
-- (void)linkCapsule:(CapsuleProxy *)capsule exception:(ExceptionWrapper *)ex
+- (void)linkRVM:(RVMProxy *)rvm exception:(ExceptionWrapper *)ex
 {
-    // The caller keeps the proxy alive until the capsule is unlinked or replaced
-    try { [self amiga]->linkCapsule(*(retro::vault::CapsuleFile *)capsule->obj); }
+    // The caller keeps the proxy alive until the RVM is unlinked or replaced
+    try { [self amiga]->linkRVM(*(retro::vault::RVMFile *)rvm->obj); }
     catch (const std::exception &error) { [ex save:error]; }
 }
 
-- (void)unlinkCapsule:(ExceptionWrapper *)ex
+- (void)unlinkRVM:(ExceptionWrapper *)ex
 {
-    try { [self amiga]->unlinkCapsule(); }
+    try { [self amiga]->unlinkRVM(); }
     catch (const std::exception &error) { [ex save:error]; }
 }
 
-- (NSString *)saveScreenshot:(NSData *)data extension:(NSString *)ext toCapsule:(CapsuleProxy *)capsule exception:(ExceptionWrapper *)ex
+- (NSString *)saveScreenshot:(NSData *)data extension:(NSString *)ext toRVM:(RVMProxy *)rvm exception:(ExceptionWrapper *)ex
 {
     try {
 
-        auto uuid = [self amiga]->saveScreenshot(*(retro::vault::CapsuleFile *)capsule->obj,
+        auto uuid = [self amiga]->saveScreenshot(*(retro::vault::RVMFile *)rvm->obj,
                                                  (const u8 *)data.bytes, isize(data.length),
                                                  [ext UTF8String]);
         return @(uuid.toString().c_str());
@@ -2632,11 +2632,11 @@ ImageInfo scan(const fs::path &url)
     return nil;
 }
 
-- (void)removeScreenshot:(NSString *)uuid fromCapsule:(CapsuleProxy *)capsule exception:(ExceptionWrapper *)ex
+- (void)removeScreenshot:(NSString *)uuid fromRVM:(RVMProxy *)rvm exception:(ExceptionWrapper *)ex
 {
     try {
 
-        [self amiga]->removeScreenshot(*(retro::vault::CapsuleFile *)capsule->obj,
+        [self amiga]->removeScreenshot(*(retro::vault::RVMFile *)rvm->obj,
                                        utl::UUID::fromString([uuid UTF8String]));
 
     } catch (const std::exception &error) { [ex save:error]; }

@@ -380,8 +380,8 @@ extension MyController {
                 
                 if let url = mydocument.launchURL {
 
-                    if url.isCapsule {
-                        do { try mydocument.loadCapsule() } catch {
+                    if url.isRVM {
+                        do { try mydocument.loadRVM() } catch {
                             showAlert(.cantOpen(url: url), error: error, async: true)
                         }
                     } else if url.isWorkspace {

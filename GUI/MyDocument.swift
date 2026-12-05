@@ -11,7 +11,7 @@ import UniformTypeIdentifiers
 
 extension UTType {
     
-    static let capsule = UTType("de.dirkwhoffmann.capsule")!
+    static let rvm = UTType("de.dirkwhoffmann.rvm")!
     static let workspace = UTType("de.dirkwhoffmann.retro.vamiga")!
     static let snapshot = UTType("de.dirkwhoffmann.retro.vasnap")!
     static let retrosh = UTType("de.dirkwhoffmann.retro.retrosh")!
@@ -43,24 +43,24 @@ class MyDocument: NSDocument {
     // Gateway to the core emulator
     var emu: EmulatorProxy?
     
-    // The capsule this document is stored in (nil if it has not been saved yet)
-    private(set) var capsule: CapsuleProxy?
+    // The RVM this document is stored in (nil if it has not been saved yet)
+    private(set) var rvm: RVMProxy?
 
     // Resumed when the core has finished saving a workspace
     private var workspaceSaved: CheckedContinuation<AppError?, Never>?
 
-    // The maximum number of snapshots a capsule keeps
+    // The maximum number of snapshots an RVM keeps
     static let maxSnapshots: Int = 16
 
-    /* The snapshots stored in the capsule, oldest first. This is a main thread
+    /* The snapshots stored in the RVM, oldest first. This is a main thread
      * copy of the manifest's list, which the emulator thread modifies while it
      * saves a snapshot (see refreshSnapshots).
      */
-    private(set) var snapshots: [CapsuleSnapshot] = []
+    private(set) var snapshots: [RVMSnapshot] = []
 
-    // The capsule the emulator thread is saving a snapshot into (nil if none)
-    private var snapshotCapsule: CapsuleProxy?
-    var savingSnapshot: Bool { snapshotCapsule != nil }
+    // The RVM the emulator thread is saving a snapshot into (nil if none)
+    private var snapshotRVM: RVMProxy?
+    var savingSnapshot: Bool { snapshotRVM != nil }
 
     //
     // Initializing
@@ -122,8 +122,8 @@ class MyDocument: NSDocument {
         
         loginfo(.shutdown, "Remove proxy...")
         
-        // The core lets go of the capsule before the document does
-        try? emu?.amiga.unlinkCapsule()
+        // The core lets go of the RVM before the document does
+        try? emu?.amiga.unlinkRVM()
 
         emu?.kill()
         emu = nil
@@ -139,16 +139,16 @@ class MyDocument: NSDocument {
         
         loginfo(.media)
 
-        /* Only capsules are opened as documents. The workspace is loaded once
+        /* Only RVMs are opened as documents. The workspace is loaded once
          * the emulator has powered up (see MyController).
          */
-        if typeName == UTType.capsule.identifier {
+        if typeName == UTType.rvm.identifier {
 
             do {
-                let opened = try CapsuleProxy.open(url: url)
+                let opened = try RVMProxy.open(url: url)
 
                 // Documents are read on the main thread (concurrent reading is not enabled)
-                MainActor.assumeIsolated { capsule = opened }
+                MainActor.assumeIsolated { rvm = opened }
 
             } catch let error as AppError {
                 throw NSError(error: error)
@@ -161,8 +161,8 @@ class MyDocument: NSDocument {
         loginfo(.media)
         
         do {
-            try setCapsule(CapsuleProxy.open(url: url))
-            try loadCapsule()
+            try setRVM(RVMProxy.open(url: url))
+            try loadRVM()
             fileModificationDate = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
 
         } catch let error as AppError {
@@ -176,13 +176,13 @@ class MyDocument: NSDocument {
     //
     
     /* Save (from the menu or the "save changes?" sheet) can't write into a
-     * read-only capsule. Ask for a new location instead, as Save As does.
+     * read-only RVM. Ask for a new location instead, as Save As does.
      */
     override func save(withDelegate delegate: Any?,
                        didSave didSaveSelector: Selector?,
                        contextInfo: UnsafeMutableRawPointer?) {
 
-        if capsule?.isReadOnly == true {
+        if rvm?.isReadOnly == true {
             runModalSavePanel(for: .saveAsOperation,
                               delegate: delegate,
                               didSave: didSaveSelector,
@@ -198,40 +198,40 @@ class MyDocument: NSDocument {
         
         loginfo(.media, "url = \(url)")
         
-        if typeName == UTType.capsule.identifier {
+        if typeName == UTType.rvm.identifier {
             
-            /* Write into the open capsule if it is the destination. Otherwise
+            /* Write into the open RVM if it is the destination. Otherwise
              * (first save, Save As, Save To), create a new one. Creating
              * replaces whatever is stored under the URL, which must never
-             * happen to the capsule the hard drives may be sitting on.
+             * happen to the RVM the hard drives may be sitting on.
              */
-            let target: CapsuleProxy
+            let target: RVMProxy
             do {
-                if let capsule = capsule, capsule.url.standardizedFileURL == url.standardizedFileURL {
-                    target = capsule
+                if let rvm = rvm, rvm.url.standardizedFileURL == url.standardizedFileURL {
+                    target = rvm
                 } else {
-                    target = try CapsuleProxy.create(url: url, name: url.deletingPathExtension().lastPathComponent)
+                    target = try RVMProxy.create(url: url, name: url.deletingPathExtension().lastPathComponent)
                 }
             } catch let error as AppError {
                 throw NSError(error: error)
             }
 
             // Save the workspace. The emulator thread does the work and uses
-            // the capsule until the core reports completion.
+            // the RVM until the core reports completion.
             if let emu = emu {
                 let error = await withCheckedContinuation { (continuation: CheckedContinuation<AppError?, Never>) in
                     workspaceSaved = continuation
-                    emu.amiga.saveWorkspaceAsync(toCapsule: target)
+                    emu.amiga.saveWorkspaceAsync(toRVM: target)
                 }
                 if let error = error { throw NSError(error: error) }
             }
 
-            /* Take the snapshots along to a new capsule. A snapshot requested
+            /* Take the snapshots along to a new RVM. A snapshot requested
              * before the workspace was saved has been saved by now, as the
              * emulator thread processes requests in order, and no new one is
              * started while a workspace is being saved (see takeSnapshot).
              */
-            if let source = capsule, source !== target, source.snapshotCount > 0 {
+            if let source = rvm, source !== target, source.snapshotCount > 0 {
                 do {
                     try target.copySnapshots(from: source)
                 } catch let error as AppError {
@@ -240,7 +240,7 @@ class MyDocument: NSDocument {
             }
 
             // Take the screenshots along, too
-            if let source = capsule, source !== target, source.screenshotCount > 0 {
+            if let source = rvm, source !== target, source.screenshotCount > 0 {
                 do {
                     try target.copyScreenshots(from: source)
                 } catch let error as AppError {
@@ -250,7 +250,7 @@ class MyDocument: NSDocument {
 
             /* Let Cocoa do its bookkeeping (file URL and file identity,
              * modification date, change count, title). Its write step is
-             * skipped, as the capsule has been written already (see writeSafely).
+             * skipped, as the RVM has been written already (see writeSafely).
              */
             try await super.save(to: url, ofType: typeName, for: saveOperation)
 
@@ -258,7 +258,7 @@ class MyDocument: NSDocument {
             if saveOperation != .saveToOperation {
 
                 do {
-                    try setCapsule(target)
+                    try setRVM(target)
                 } catch let error as AppError {
                     throw NSError(error: error)
                 }
@@ -267,7 +267,7 @@ class MyDocument: NSDocument {
         }
     }
 
-    // The core writes capsules in place (see save(to:ofType:for:))
+    // The core writes RVMs in place (see save(to:ofType:for:))
     override func writeSafely(to url: URL, ofType typeName: String, for saveOperation: NSDocument.SaveOperationType) throws {
 
     }
@@ -283,29 +283,29 @@ class MyDocument: NSDocument {
     // Handling workspaces
     //
     
-    /* Replaces the document's capsule. The machine is linked to the new
-     * capsule before the old one is let go of, as the core holds on to it.
+    /* Replaces the document's RVM. The machine is linked to the new
+     * RVM before the old one is let go of, as the core holds on to it.
      */
-    private func setCapsule(_ newCapsule: CapsuleProxy) throws {
+    private func setRVM(_ newRVM: RVMProxy) throws {
 
-        try emu?.amiga.link(capsule: newCapsule)
-        capsule = newCapsule
+        try emu?.amiga.link(rvm: newRVM)
+        rvm = newRVM
     }
 
-    // Loads the workspace stored in the document's capsule and runs its startup script
-    func loadCapsule() throws {
+    // Loads the workspace stored in the document's RVM and runs its startup script
+    func loadRVM() throws {
 
-        guard let capsule = capsule else { return }
+        guard let rvm = rvm else { return }
 
-        // The capsule is set before the emulator runs (see read), so link it here
-        try emu?.amiga.link(capsule: capsule)
+        // The RVM is set before the emulator runs (see read), so link it here
+        try emu?.amiga.link(rvm: rvm)
 
         refreshSnapshots()
-        try emu?.amiga.loadWorkspace(capsule: capsule)
-        noteMediaFiles(in: capsule.workspaceUrl)
+        try emu?.amiga.loadWorkspace(rvm: rvm)
+        noteMediaFiles(in: rvm.workspaceUrl)
 
         // The script is queued behind the workspace script, so it runs on the loaded machine
-        if let script = capsule.startupUrl { try emu?.retroShell.executeScript(url: script) }
+        if let script = rvm.startupUrl { try emu?.retroShell.executeScript(url: script) }
     }
 
     // Imports a workspace bundle (.vamiga) into this document
@@ -344,43 +344,43 @@ class MyDocument: NSDocument {
         try emu?.amiga.loadSnapshot(url: url)
     }
 
-    // Rereads the snapshot list from the capsule's manifest
+    // Rereads the snapshot list from the RVM's manifest
     func refreshSnapshots() {
 
         // The emulator thread is still adding to the list (see snapshotDidSave)
         if savingSnapshot { return }
 
-        snapshots = capsule?.snapshots ?? []
+        snapshots = rvm?.snapshots ?? []
     }
 
-    /* Snapshots and screenshots are stored in the capsule. Returns false and
+    /* Snapshots and screenshots are stored in the RVM. Returns false and
      * tells the user why if this machine has none (or none it may write to).
      * 'items' names what is stored (e.g., "snapshots").
      */
-    func checkCapsule(writable: Bool, for items: String) -> Bool {
+    func checkRVM(writable: Bool, for items: String) -> Bool {
 
-        if capsule == nil {
+        if rvm == nil {
 
-            showAlert(.noCapsule, what: "\(items.capitalized) are stored in the machine's capsule. " +
-                      "Save the machine to a capsule first.")
+            showAlert(.noRVM, what: "\(items.capitalized) are stored in the virtual machine file. " +
+                      "Save the machine first.")
             return false
         }
-        if writable && capsule!.isReadOnly {
+        if writable && rvm!.isReadOnly {
 
-            showAlert(.noCapsule, what: "\(items.capitalized) are stored in the machine's capsule, " +
+            showAlert(.noRVM, what: "\(items.capitalized) are stored in the virtual machine file, " +
                       "which is read-only. Save the machine under a new name to get a " +
-                      "capsule that can store \(items).")
+                      "file that can store \(items).")
             return false
         }
         return true
     }
 
-    // Saves a snapshot into the capsule. The emulator thread does the work.
+    // Saves a snapshot into the RVM. The emulator thread does the work.
     func takeSnapshot() {
 
-        guard checkCapsule(writable: true, for: "snapshots"), let capsule = capsule else { return }
+        guard checkRVM(writable: true, for: "snapshots"), let rvm = rvm else { return }
 
-        /* Don't add to the capsule while the emulator thread writes into it.
+        /* Don't add to the RVM while the emulator thread writes into it.
          * This also keeps Save As from copying a list that is still growing.
          */
         if savingSnapshot || workspaceSaved != nil { NSSound.beep(); return }
@@ -396,14 +396,14 @@ class MyDocument: NSDocument {
                               "auto-deletion in the settings.")
                     return
                 }
-                try capsule.shrinkSnapshots(to: MyDocument.maxSnapshots - 1)
+                try rvm.shrinkSnapshots(to: MyDocument.maxSnapshots - 1)
                 refreshSnapshots()
-                noteCapsuleWrite()
+                noteRVMWrite()
             }
 
-            // The emulator thread uses the capsule until it reports completion
-            snapshotCapsule = capsule
-            emu?.amiga.saveSnapshotAsync(toCapsule: capsule, compressor: pref.snapshotCompressor)
+            // The emulator thread uses the RVM until it reports completion
+            snapshotRVM = rvm
+            emu?.amiga.saveSnapshotAsync(toRVM: rvm, compressor: pref.snapshotCompressor)
 
         } catch {
 
@@ -416,7 +416,7 @@ class MyDocument: NSDocument {
 
         // Ignore snapshots saved to a file
         guard savingSnapshot else { return }
-        snapshotCapsule = nil
+        snapshotRVM = nil
 
         if let error = error {
             showAlert(.cantSaveSnapshot, what: error.what, async: true)
@@ -425,20 +425,20 @@ class MyDocument: NSDocument {
         }
 
         refreshSnapshots()
-        noteCapsuleWrite()
+        noteRVMWrite()
         controller.toolbar.validateVisibleItems()
     }
 
-    // Deletes a snapshot from the capsule
-    func removeSnapshot(_ snapshot: CapsuleSnapshot) throws {
+    // Deletes a snapshot from the RVM
+    func removeSnapshot(_ snapshot: RVMSnapshot) throws {
 
-        guard let capsule = capsule, !savingSnapshot else { NSSound.beep(); return }
+        guard let rvm = rvm, !savingSnapshot else { NSSound.beep(); return }
 
-        defer { refreshSnapshots(); noteCapsuleWrite() }
-        try capsule.removeSnapshot(uuid: snapshot.uuid)
+        defer { refreshSnapshots(); noteRVMWrite() }
+        try rvm.removeSnapshot(uuid: snapshot.uuid)
     }
 
-    func restoreSnapshot(_ snapshot: CapsuleSnapshot) throws {
+    func restoreSnapshot(_ snapshot: RVMSnapshot) throws {
 
         try emu?.amiga.loadSnapshot(url: snapshot.url)
     }
@@ -446,7 +446,7 @@ class MyDocument: NSDocument {
     /* Changing snapshots writes the manifest. Cocoa would take this for a
      * change made by another application and warn on the next save.
      */
-    func noteCapsuleWrite() {
+    func noteRVMWrite() {
 
         if let url = fileURL {
             fileModificationDate = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
@@ -457,31 +457,31 @@ class MyDocument: NSDocument {
     // Handling screenshots
     //
 
-    // The screenshots stored in the capsule, oldest first
-    var screenshots: [CapsuleScreenshot] {
+    // The screenshots stored in the RVM, oldest first
+    var screenshots: [RVMScreenshot] {
 
-        return capsule?.screenshots ?? []
+        return rvm?.screenshots ?? []
     }
 
-    /* Saves a screenshot into the capsule. The emulator thread does the work,
+    /* Saves a screenshot into the RVM. The emulator thread does the work,
      * so it does not interfere with a snapshot being saved at the same time.
      */
     func saveScreenshot(_ screenshot: Screenshot) throws {
 
-        guard let capsule = capsule, let emu = emu else { return }
+        guard let rvm = rvm, let emu = emu else { return }
         guard let data = screenshot.data else { throw AppError("Failed to encode the screenshot.") }
 
-        defer { noteCapsuleWrite() }
-        screenshot.uuid = try emu.amiga.saveScreenshot(data: data, extension: screenshot.fileExtension, capsule: capsule)
+        defer { noteRVMWrite() }
+        screenshot.uuid = try emu.amiga.saveScreenshot(data: data, extension: screenshot.fileExtension, rvm: rvm)
     }
 
-    // Deletes a screenshot from the capsule
+    // Deletes a screenshot from the RVM
     func removeScreenshot(uuid: String) throws {
 
-        guard let capsule = capsule, let emu = emu else { return }
+        guard let rvm = rvm, let emu = emu else { return }
 
-        defer { noteCapsuleWrite() }
-        try emu.amiga.removeScreenshot(uuid: uuid, capsule: capsule)
+        defer { noteRVMWrite() }
+        try emu.amiga.removeScreenshot(uuid: uuid, rvm: rvm)
     }
 
     //

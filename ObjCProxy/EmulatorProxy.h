@@ -44,7 +44,7 @@ NS_SWIFT_UI_ACTOR
 @class AmigaProxy;
 @class AnyFileProxy;
 @class BlitterProxy;
-@class CapsuleProxy;
+@class RVMProxy;
 @class CIAProxy;
 @class ControlPortProxy;
 @class CopperProxy;
@@ -458,13 +458,13 @@ ImageInfo scan(const fs::path &url);
 - (void)loadWorkspace:(NSURL *)url exception:(ExceptionWrapper *)ex;
 - (void)saveWorkspace:(NSURL *)url exception:(ExceptionWrapper *)ex;
 - (void)saveWorkspaceAsync:(NSURL *)url;
-- (void)loadWorkspaceFromCapsule:(CapsuleProxy *)capsule exception:(ExceptionWrapper *)ex;
-- (void)saveWorkspaceAsyncToCapsule:(CapsuleProxy *)capsule;
-- (void)saveSnapshotAsyncToCapsule:(CapsuleProxy *)capsule compressor:(Compressor)c;
-- (void)linkCapsule:(CapsuleProxy *)capsule exception:(ExceptionWrapper *)ex;
-- (void)unlinkCapsule:(ExceptionWrapper *)ex;
-- (NSString *)saveScreenshot:(NSData *)data extension:(NSString *)ext toCapsule:(CapsuleProxy *)capsule exception:(ExceptionWrapper *)ex;
-- (void)removeScreenshot:(NSString *)uuid fromCapsule:(CapsuleProxy *)capsule exception:(ExceptionWrapper *)ex;
+- (void)loadWorkspaceFromRVM:(RVMProxy *)rvm exception:(ExceptionWrapper *)ex;
+- (void)saveWorkspaceAsyncToRVM:(RVMProxy *)rvm;
+- (void)saveSnapshotAsyncToRVM:(RVMProxy *)rvm compressor:(Compressor)c;
+- (void)linkRVM:(RVMProxy *)rvm exception:(ExceptionWrapper *)ex;
+- (void)unlinkRVM:(ExceptionWrapper *)ex;
+- (NSString *)saveScreenshot:(NSData *)data extension:(NSString *)ext toRVM:(RVMProxy *)rvm exception:(ExceptionWrapper *)ex;
+- (void)removeScreenshot:(NSString *)uuid fromRVM:(RVMProxy *)rvm exception:(ExceptionWrapper *)ex;
 
 - (BOOL) getMessage:(Message *)msg exception:(ExceptionWrapper *)ex;
 
@@ -1011,10 +1011,10 @@ ImageInfo scan(const fs::path &url);
 
 
 //
-// Capsule
+// RVM
 //
 
-@interface CapsuleProxy : Proxy { }
+@interface RVMProxy : Proxy { }
 
 + (instancetype)createWithUrl:(NSURL *)url name:(NSString *)name exception:(ExceptionWrapper *)ex;
 + (instancetype)openWithUrl:(NSURL *)url exception:(ExceptionWrapper *)ex;
@@ -1028,7 +1028,7 @@ ImageInfo scan(const fs::path &url);
 @property (readonly) BOOL isReadOnly;
 
 // Snapshots, newest first. The emulator thread adds to this list while it saves
-// a snapshot into the capsule, so it is only read when no save is in progress.
+// a snapshot into the RVM, so it is only read when no save is in progress.
 @property (readonly) NSInteger snapshotCount;
 - (NSString *)snapshotUuid:(NSInteger)nr;
 - (NSDate *)snapshotDate:(NSInteger)nr;
@@ -1042,11 +1042,11 @@ ImageInfo scan(const fs::path &url);
 - (NSDate *)screenshotDate:(NSInteger)nr;
 - (NSURL *)screenshotFileUrl:(NSInteger)nr;
 
-// These modify the capsule on disk
+// These modify the RVM on disk
 - (void)removeSnapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;
 - (void)shrinkSnapshots:(NSInteger)count exception:(ExceptionWrapper *)ex;
-- (void)copySnapshotsFrom:(CapsuleProxy *)source exception:(ExceptionWrapper *)ex;
-- (void)copyScreenshotsFrom:(CapsuleProxy *)source exception:(ExceptionWrapper *)ex;
+- (void)copySnapshotsFrom:(RVMProxy *)source exception:(ExceptionWrapper *)ex;
+- (void)copyScreenshotsFrom:(RVMProxy *)source exception:(ExceptionWrapper *)ex;
 
 @end
 

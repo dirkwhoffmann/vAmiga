@@ -55,7 +55,7 @@ class Screenshot: CustomStringConvertible {
     // The file this screenshot was loaded from or saved to
     var url: URL?
 
-    // The UUID of a screenshot stored in a capsule
+    // The UUID of a screenshot stored in an RVM
     var uuid: String?
 
     init(screen: NSImage, format: NSBitmapImageRep.FileType) {
@@ -74,7 +74,7 @@ class Screenshot: CustomStringConvertible {
         self.url = url
     }
 
-    convenience init?(from screenshot: CapsuleScreenshot) {
+    convenience init?(from screenshot: RVMScreenshot) {
 
         self.init(fromUrl: screenshot.url)
         self.uuid = screenshot.uuid

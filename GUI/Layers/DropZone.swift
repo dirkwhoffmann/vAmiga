@@ -231,7 +231,7 @@ class DropZone: Layer {
                 
                 switch url.pathExtension.lowercased() {
                     
-                case "rcap":
+                case "rvm":
 
                     NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { _, _, error in
                         if let error = error { self.controller.showAlert(.cantOpen(url: url), error: error, async: true) }
