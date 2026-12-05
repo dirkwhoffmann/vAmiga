@@ -460,13 +460,17 @@ ImageInfo scan(const fs::path &url);
 - (void)loadWorkspace:(NSURL *)url exception:(ExceptionWrapper *)ex;
 - (void)saveWorkspace:(NSURL *)url exception:(ExceptionWrapper *)ex;
 - (void)saveWorkspaceAsync:(NSURL *)url;
-- (void)loadWorkspaceFromRVM:(RVMProxy *)rvm exception:(ExceptionWrapper *)ex;
-- (void)saveWorkspaceAsyncToRVM:(RVMProxy *)rvm;
-- (void)saveSnapshotAsyncToRVM:(RVMProxy *)rvm compressor:(Compressor)c;
-- (void)linkRVM:(RVMProxy *)rvm exception:(ExceptionWrapper *)ex;
-- (void)unlinkRVM:(ExceptionWrapper *)ex;
-- (NSString *)saveScreenshot:(NSData *)data extension:(NSString *)ext toRVM:(RVMProxy *)rvm exception:(ExceptionWrapper *)ex;
-- (void)removeScreenshot:(NSString *)uuid fromRVM:(RVMProxy *)rvm exception:(ExceptionWrapper *)ex;
+
+// The RVM the machine is stored in (a copy of its details), or nil
+@property (readonly) RVMProxy *rvm;
+- (void)loadRVM:(NSURL *)url snapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;
+- (void)saveRVMAsyncWorkspace:(BOOL)workspace snapshot:(BOOL)snapshot;
+- (void)saveRVMAsync:(NSURL *)url snapshot:(BOOL)snapshot;
+- (void)saveSnapshotAsync:(Compressor)c;
+- (void)removeSnapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;
+- (void)shrinkSnapshots:(NSInteger)count exception:(ExceptionWrapper *)ex;
+- (NSString *)saveScreenshot:(NSData *)data extension:(NSString *)ext exception:(ExceptionWrapper *)ex;
+- (void)removeScreenshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;
 
 - (BOOL) getMessage:(Message *)msg exception:(ExceptionWrapper *)ex;
 
@@ -1016,9 +1020,12 @@ ImageInfo scan(const fs::path &url);
 // RVM
 //
 
+/* The details of an RVM: its path and a copy of its manifest. The object does
+ * not change when the RVM is written later. The machine's RVM is described by
+ * AmigaProxy.rvm, any other RVM by openWithUrl.
+ */
 @interface RVMProxy : Proxy { }
 
-+ (instancetype)createWithUrl:(NSURL *)url name:(NSString *)name exception:(ExceptionWrapper *)ex;
 + (instancetype)openWithUrl:(NSURL *)url exception:(ExceptionWrapper *)ex;
 
 @property (readonly) NSURL *url;
@@ -1029,26 +1036,18 @@ ImageInfo scan(const fs::path &url);
 @property (readonly) BOOL isAmiga;
 @property (readonly) BOOL isReadOnly;
 
-// Snapshots, newest first. The emulator thread adds to this list while it saves
-// a snapshot into the RVM, so it is only read when no save is in progress.
+// Snapshots, newest first
 @property (readonly) NSInteger snapshotCount;
 - (NSString *)snapshotUuid:(NSInteger)nr;
 - (NSDate *)snapshotDate:(NSInteger)nr;
 - (NSURL *)snapshotUrl:(NSInteger)nr;
 - (NSURL *)snapshotPreviewUrl:(NSInteger)nr;
 
-// Screenshots, newest first. Added and removed through the AmigaProxy, so
-// that this happens on the emulator thread.
+// Screenshots, newest first
 @property (readonly) NSInteger screenshotCount;
 - (NSString *)screenshotUuid:(NSInteger)nr;
 - (NSDate *)screenshotDate:(NSInteger)nr;
 - (NSURL *)screenshotFileUrl:(NSInteger)nr;
-
-// These modify the RVM on disk
-- (void)removeSnapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;
-- (void)shrinkSnapshots:(NSInteger)count exception:(ExceptionWrapper *)ex;
-- (void)copySnapshotsFrom:(RVMProxy *)source exception:(ExceptionWrapper *)ex;
-- (void)copyScreenshotsFrom:(RVMProxy *)source exception:(ExceptionWrapper *)ex;
 
 @end
 

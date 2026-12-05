@@ -318,28 +318,45 @@ Amiga::setOption(Opt option, i64 value)
 fs::path
 Amiga::getRVMPath() const
 {
-    return linkedRVM ? linkedRVM->root() : fs::path();
+    return rvm ? rvm->root() : fs::path();
 }
 
 void
-Amiga::loadRVM(const fs::path &path)
+Amiga::loadRVM(const fs::path &path, const utl::UUID &snapshot)
 {
     using namespace retro::vault;
 
-    // Open the RVM first, so nothing changes if this fails
+    // Check everything first, so nothing changes if this fails
     auto newRVM = std::make_unique<RVMFile>(RVMFile::Open, path);
     auto workspace = newRVM->root() / RVMFile::workspaceDir;
-    auto startup = newRVM->getManifest().startup;
+    auto &manifest = newRVM->getManifest();
+
+    if (!manifest.isAmiga()) {
+        throw Error(0, path.filename().string() + " does not contain an Amiga.");
+    }
+    if (snapshot && !manifest.lookupSnapshot(snapshot)) {
+        throw Error(0, "The requested snapshot could not be found.");
+    }
+
+    /* A restored snapshot replaces the startup script. The script has done
+     * its work on the machine the snapshot was taken of.
+     */
+    std::stringstream epilogue;
+
+    if (snapshot) {
+        epilogue << "vm restore " << snapshot.toString() << "\n";
+    } else if (!manifest.startup.empty()) {
+        Script(workspace / manifest.startup).writeToStream(epilogue);
+    }
 
     adoptRVM(std::move(newRVM));
-    loadWorkspace(workspace, startup.empty() ? fs::path() : workspace / startup);
+    loadWorkspace(workspace, epilogue.str());
 }
 
 void
 Amiga::saveRVM(bool workspace, bool snapshot)
 {
-    if (!linkedRVM) throw Error(0, "The machine has not been saved to a virtual machine file.");
-    hibernate(*linkedRVM, snapshot, workspace);
+    hibernate(requireRVM(), snapshot, workspace);
 }
 
 void
@@ -351,7 +368,7 @@ Amiga::saveRVM(const fs::path &path, bool snapshot)
 
     // Saving into the current RVM is a plain save
     std::error_code ec;
-    if (linkedRVM && fs::exists(target) && fs::equivalent(target, linkedRVM->root(), ec)) {
+    if (rvm && fs::exists(target) && fs::equivalent(target, rvm->root(), ec)) {
         saveRVM(true, snapshot);
         return;
     }
@@ -368,9 +385,9 @@ Amiga::saveRVM(const fs::path &path, bool snapshot)
         manifest.platform = Platform::AMIGA;
 
         // Take the snapshots and screenshots along. The new snapshot comes last.
-        if (linkedRVM) {
-            newRVM->copySnapshots(*linkedRVM);
-            newRVM->copyScreenshots(*linkedRVM);
+        if (rvm) {
+            newRVM->copySnapshots(*rvm);
+            newRVM->copyScreenshots(*rvm);
         }
         hibernate(*newRVM, snapshot, true);
 
@@ -388,28 +405,20 @@ void
 Amiga::adoptRVM(std::unique_ptr<retro::vault::RVMFile> newRVM)
 {
     rvm = std::move(newRVM);
-    linkedRVM = rvm.get();
 
     // Inform the GUI
     msgQueue.put(Msg::RVM_CHANGED);
 }
 
-void
-Amiga::linkRVM(retro::vault::RVMFile &other)
+retro::vault::RVMFile &
+Amiga::requireRVM()
 {
-    linkedRVM = &other;
-    rvm.reset();
+    if (!rvm) throw Error(0, "The machine has not been saved to a virtual machine file.");
+    return *rvm;
 }
 
 void
-Amiga::unlinkRVM()
-{
-    linkedRVM = nullptr;
-    rvm.reset();
-}
-
-void
-Amiga::loadWorkspace(const fs::path &path, const fs::path &startup)
+Amiga::loadWorkspace(const fs::path &path, const string &epilogue)
 {
     std::stringstream ss;
     
@@ -435,12 +444,8 @@ Amiga::loadWorkspace(const fs::path &path, const fs::path &startup)
         ss << "\n";
         ss << "try workspace activate";
 
-        // Run the startup script on the loaded machine
-        if (!startup.empty()) {
-
-            ss << "\n";
-            Script(startup).writeToStream(ss);
-        }
+        // Run the epilogue on the loaded machine
+        if (!epilogue.empty()) ss << "\n" << epilogue;
 
     } catch(Error &exc) {
         
@@ -474,31 +479,40 @@ Amiga::saveWorkspace(const fs::path &path)
 }
 
 void
-Amiga::loadWorkspace(retro::vault::RVMFile &rvm)
+Amiga::saveSnapshot(Compressor compressor)
 {
-    loadWorkspace(rvm.root() / retro::vault::RVMFile::workspaceDir);
-}
+    auto &rvm = requireRVM();
 
-void
-Amiga::saveWorkspace(retro::vault::RVMFile &rvm)
-{
-    updateWorkspace(rvm);
-    rvm.persist();
-    reportRVMChange(rvm, "workspace");
-
-    // Inform the GUI
-    msgQueue.put(Msg::WORKSPACE_SAVED);
-}
-
-void
-Amiga::saveSnapshot(retro::vault::RVMFile &rvm, Compressor compressor)
-{
     auto uuid = updateSnapshot(rvm, compressor);
     rvm.persist();
     reportRVMChange(rvm, "snapshot", uuid);
 
     // Inform the GUI
     msgQueue.put(Msg::SNAPSHOT_SAVED);
+}
+
+void
+Amiga::removeSnapshot(const utl::UUID &uuid)
+{
+    auto &rvm = requireRVM();
+
+    // Refuse before the manifest is touched
+    if (rvm.isReadOnly()) throw retro::vault::ImageError(retro::vault::ImageError::VM_READ_ONLY);
+
+    // persist() deletes the files that are no longer referenced
+    rvm.getManifest().removeSnapshot(uuid);
+    rvm.persist();
+}
+
+void
+Amiga::shrinkSnapshots(isize count)
+{
+    auto &rvm = requireRVM();
+
+    if (rvm.isReadOnly()) throw retro::vault::ImageError(retro::vault::ImageError::VM_READ_ONLY);
+
+    rvm.getManifest().snapshots.shrink(count);
+    rvm.persist();
 }
 
 void
@@ -585,22 +599,23 @@ Amiga::updateSnapshot(retro::vault::RVMFile &rvm, Compressor compressor)
 void
 Amiga::reloadManifest()
 {
-    if (linkedRVM) linkedRVM->readManifest();
+    if (rvm) rvm->readManifest();
 }
 
 void
-Amiga::reportRVMChange(const retro::vault::RVMFile &rvm,
+Amiga::reportRVMChange(const retro::vault::RVMFile &changed,
                            const string &kind, const utl::UUID &uuid)
 {
-    if (&rvm == linkedRVM) {
+    if (&changed == rvm.get()) {
         remoteManager.rpcServer.reportRVMChange(kind, uuid ? uuid.toString() : "");
     }
 }
 
 utl::UUID
-Amiga::saveScreenshot(retro::vault::RVMFile &rvm,
-                      const u8 *data, isize size, const string &extension)
+Amiga::saveScreenshot(const u8 *data, isize size, const string &extension)
 {
+    auto &rvm = requireRVM();
+
     auto info = rvm.addScreenshot(data, size, extension);
     reportRVMChange(rvm, "screenshot", info.uuid);
 
@@ -608,8 +623,10 @@ Amiga::saveScreenshot(retro::vault::RVMFile &rvm,
 }
 
 void
-Amiga::removeScreenshot(retro::vault::RVMFile &rvm, const utl::UUID &uuid)
+Amiga::removeScreenshot(const utl::UUID &uuid)
 {
+    auto &rvm = requireRVM();
+
     rvm.removeScreenshot(uuid);
     reportRVMChange(rvm, "screenshot", uuid);
 }
@@ -1996,15 +2013,15 @@ Amiga::serviceSnpEvent(EventID eventId)
     // Ignore the run-ahead instance
     if (objid != 0) { agnus.cancel<SLOT_SNP>(); return; }
 
-    // Snapshots are saved into the linked RVM. Without one, this one is skipped.
-    if (linkedRVM) {
+    // Snapshots are saved into the machine's RVM. Without one, this one is skipped.
+    if (rvm) {
 
         try {
 
             // The GUI finds the snapshot in the manifest
-            auto uuid = updateSnapshot(*linkedRVM, Compressor(agnus.data[SLOT_SNP] >> 24));
-            linkedRVM->persist();
-            reportRVMChange(*linkedRVM, "snapshot", uuid);
+            auto uuid = updateSnapshot(*rvm, Compressor(agnus.data[SLOT_SNP] >> 24));
+            rvm->persist();
+            reportRVMChange(*rvm, "snapshot", uuid);
             msgQueue.put(Msg::SNAPSHOT_TAKEN);
 
         } catch (...) {
@@ -2055,12 +2072,12 @@ Amiga::loadSnapshot(const utl::UUID &uuid)
 
     try {
 
-        if (!linkedRVM) throw Error(0, "The machine has not been saved to a virtual machine file.");
+        auto &rvm = requireRVM();
 
-        auto *info = linkedRVM->getManifest().lookupSnapshot(uuid);
+        auto *info = rvm.getManifest().lookupSnapshot(uuid);
         if (!info) throw Error(0, "The requested snapshot could not be found.");
 
-        path = linkedRVM->root() / retro::vault::RVMFile::snapshotDir / info->binary;
+        path = rvm.root() / retro::vault::RVMFile::snapshotDir / info->binary;
 
     } catch (...) {
 
@@ -2149,15 +2166,10 @@ Amiga::processCommand(const Command &cmd)
             setAutoInspectionMask(cmd.value);
             break;
 
-        // An RVM that is already open travels as a pointer, otherwise as a path
         case Cmd::SAVE_WORKSPACE:
             
             try {
-                if (cmd.value2) {
-                    saveWorkspace(*reinterpret_cast<retro::vault::RVMFile *>(cmd.value2));
-                } else {
-                    saveWorkspace(cmd.str);
-                }
+                saveWorkspace(cmd.str);
             } catch (...) {
                 msgQueue.put(Msg::WORKSPACE_SAVED, std::current_exception());
             }
@@ -2166,9 +2178,10 @@ Amiga::processCommand(const Command &cmd)
     
         case Cmd::SAVE_SNAPSHOT:
             
+            // Without a path, the snapshot goes into the machine's RVM
             try {
-                if (cmd.value2) {
-                    saveSnapshot(*reinterpret_cast<retro::vault::RVMFile *>(cmd.value2), Compressor(cmd.value));
+                if (!cmd.str || !*cmd.str) {
+                    saveSnapshot(Compressor(cmd.value));
                 } else {
                     saveSnapshot(cmd.str, Compressor(cmd.value));
                 }
@@ -2203,11 +2216,7 @@ Amiga::processCommand(const Command &cmd)
 
             // Reports success to the GUI itself, a failure with the same message
             try {
-                if (cmd.value2) {
-                    hibernate(*reinterpret_cast<retro::vault::RVMFile *>(cmd.value2), cmd.value & 1, cmd.value & 2);
-                } else {
-                    hibernate(cmd.str, cmd.value & 1, cmd.value & 2);
-                }
+                hibernate(cmd.str, cmd.value & 1, cmd.value & 2);
             } catch (...) {
                 msgQueue.put(Msg::HIBERNATED, std::current_exception());
             }

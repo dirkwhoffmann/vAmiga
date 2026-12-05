@@ -43,24 +43,25 @@ class MyDocument: NSDocument {
     // Gateway to the core emulator
     var emu: EmulatorProxy?
     
-    // The RVM this document is stored in (nil if it has not been saved yet)
+    /* The RVM this document is stored in (nil if it has not been saved yet).
+     * The core owns the RVM. This is a copy of its details, which is updated
+     * whenever the core has written the RVM or switched to another one (see
+     * refreshRVM). Before the emulator runs, it describes the RVM the document
+     * has been opened from (see read and loadRVM).
+     */
     private(set) var rvm: RVMProxy?
 
-    // Resumed when the core has finished saving a workspace
-    private var workspaceSaved: CheckedContinuation<AppError?, Never>?
+    // Resumed when the core has finished saving the machine (see save(to:))
+    private var hibernated: CheckedContinuation<AppError?, Never>?
 
     // The maximum number of snapshots an RVM keeps
     static let maxSnapshots: Int = 16
 
-    /* The snapshots stored in the RVM, oldest first. This is a main thread
-     * copy of the manifest's list, which the emulator thread modifies while it
-     * saves a snapshot (see refreshSnapshots).
-     */
-    private(set) var snapshots: [RVMSnapshot] = []
+    // The snapshots stored in the RVM, oldest first
+    var snapshots: [RVMSnapshot] { rvm?.snapshots ?? [] }
 
-    // The RVM the emulator thread is saving a snapshot into (nil if none)
-    private var snapshotRVM: RVMProxy?
-    var savingSnapshot: Bool { snapshotRVM != nil }
+    // Indicates if the emulator thread is saving a snapshot into the RVM
+    private(set) var savingSnapshot = false
 
     //
     // Initializing
@@ -125,9 +126,6 @@ class MyDocument: NSDocument {
         
         loginfo(.shutdown, "Remove proxy...")
         
-        // The core lets go of the RVM before the document does
-        try? emu?.amiga.unlinkRVM()
-
         emu?.kill()
         emu = nil
         
@@ -164,8 +162,7 @@ class MyDocument: NSDocument {
         loginfo(.media)
         
         do {
-            try setRVM(RVMProxy.open(url: url))
-            try loadRVM()
+            try loadRVM(url: url)
             fileModificationDate = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
 
         } catch let error as AppError {
@@ -201,73 +198,57 @@ class MyDocument: NSDocument {
         
         loginfo(.media, "url = \(url)")
         
-        if typeName == UTType.rvm.identifier {
-            
-            /* Write into the open RVM if it is the destination. Otherwise
-             * (first save, Save As, Save To), create a new one. Creating
-             * replaces whatever is stored under the URL, which must never
-             * happen to the RVM the hard drives may be sitting on.
+        guard typeName == UTType.rvm.identifier, let emu = emu else { return }
+
+        do {
+            // A copy would leave the document's RVM behind, which the core can't do
+            if saveOperation == .saveToOperation {
+                throw AppError("The machine can't be saved to a copy. Use Save As instead.")
+            }
+
+            /* Write into the machine's RVM if it is the destination. Otherwise
+             * (first save, Save As), the core creates a new RVM, takes the
+             * snapshots and screenshots along, and switches to it. The core
+             * refuses to replace an existing item. The save panel has asked
+             * the user already, so move the item to the trash first.
              */
-            let target: RVMProxy
-            do {
-                if let rvm = rvm, rvm.url.standardizedFileURL == url.standardizedFileURL {
-                    target = rvm
+            let current = emu.amiga.rvm.map { MyDocument.sameItem($0.url, url) } ?? false
+            if !current && FileManager.default.fileExists(atPath: url.path) {
+                try FileManager.default.trashItem(at: url, resultingItemURL: nil)
+            }
+
+            // The emulator thread does the work and reports completion
+            let error = await withCheckedContinuation { (continuation: CheckedContinuation<AppError?, Never>) in
+                hibernated = continuation
+                if current {
+                    emu.amiga.saveRVMAsyncWorkspace(true, snapshot: false)
                 } else {
-                    target = try RVMProxy.create(url: url, name: url.deletingPathExtension().lastPathComponent)
-                }
-            } catch let error as AppError {
-                throw NSError(error: error)
-            }
-
-            // Save the workspace. The emulator thread does the work and uses
-            // the RVM until the core reports completion.
-            if let emu = emu {
-                let error = await withCheckedContinuation { (continuation: CheckedContinuation<AppError?, Never>) in
-                    workspaceSaved = continuation
-                    emu.amiga.saveWorkspaceAsync(toRVM: target)
-                }
-                if let error = error { throw NSError(error: error) }
-            }
-
-            /* Take the snapshots along to a new RVM. A snapshot requested
-             * before the workspace was saved has been saved by now, as the
-             * emulator thread processes requests in order, and no new one is
-             * started while a workspace is being saved (see takeSnapshot).
-             */
-            if let source = rvm, source !== target, source.snapshotCount > 0 {
-                do {
-                    try target.copySnapshots(from: source)
-                } catch let error as AppError {
-                    throw NSError(error: error)
+                    emu.amiga.saveRVMAsync(url, snapshot: false)
                 }
             }
+            if let error = error { throw error }
 
-            // Take the screenshots along, too
-            if let source = rvm, source !== target, source.screenshotCount > 0 {
-                do {
-                    try target.copyScreenshots(from: source)
-                } catch let error as AppError {
-                    throw NSError(error: error)
-                }
-            }
-
-            /* Let Cocoa do its bookkeeping (file URL and file identity,
-             * modification date, change count, title). Its write step is
-             * skipped, as the RVM has been written already (see writeSafely).
-             */
-            try await super.save(to: url, ofType: typeName, for: saveOperation)
-
-            // Save To writes a copy and leaves the document where it is
-            if saveOperation != .saveToOperation {
-
-                do {
-                    try setRVM(target)
-                } catch let error as AppError {
-                    throw NSError(error: error)
-                }
-                refreshSnapshots()
-            }
+        } catch let error as AppError {
+            throw NSError(error: error)
         }
+
+        /* Let Cocoa do its bookkeeping (file URL and file identity,
+         * modification date, change count, title). Its write step is
+         * skipped, as the RVM has been written already (see writeSafely).
+         */
+        try await super.save(to: url, ofType: typeName, for: saveOperation)
+        refreshRVM()
+    }
+
+    // Checks if two URLs refer to the same item on disk
+    private static func sameItem(_ a: URL, _ b: URL) -> Bool {
+
+        if a.standardizedFileURL == b.standardizedFileURL { return true }
+
+        let key: Set<URLResourceKey> = [.fileResourceIdentifierKey]
+        guard let idA = try? a.resourceValues(forKeys: key).fileResourceIdentifier,
+              let idB = try? b.resourceValues(forKeys: key).fileResourceIdentifier else { return false }
+        return idA.isEqual(idB)
     }
 
     // The core writes RVMs in place (see save(to:ofType:for:))
@@ -275,40 +256,53 @@ class MyDocument: NSDocument {
 
     }
     
-    // Called by the controller when the core has finished saving a workspace
-    func workspaceDidSave(error: AppError?) {
-        
-        workspaceSaved?.resume(returning: error)
-        workspaceSaved = nil
+    // Called by the controller when the core has finished saving the machine
+    func hibernateDidFinish(error: AppError?) {
+
+        hibernated?.resume(returning: error)
+        hibernated = nil
+        refreshRVM()
+    }
+
+    /* Called by the controller when the core has switched to another RVM.
+     * This happens when the document is saved under a new name and when an
+     * RVM is loaded or saved in RetroShell. The document follows the core.
+     */
+    func rvmDidChange() {
+
+        refreshRVM()
+
+        if let url = rvm?.url, fileURL.map({ !MyDocument.sameItem($0, url) }) ?? true {
+
+            fileURL = url
+            noteRVMWrite()
+        }
     }
     
     //
     // Handling workspaces
     //
     
-    /* Replaces the document's RVM. The machine is linked to the new
-     * RVM before the old one is let go of, as the core holds on to it.
-     */
-    private func setRVM(_ newRVM: RVMProxy) throws {
-
-        try emu?.amiga.link(rvm: newRVM)
-        rvm = newRVM
-    }
-
-    // Loads the workspace stored in the document's RVM and runs its startup script
+    // Loads the RVM the document has been opened from (see read)
     func loadRVM() throws {
 
-        guard let rvm = rvm else { return }
+        if let url = rvm?.url { try loadRVM(url: url) }
+    }
 
-        // The RVM is set before the emulator runs (see read), so link it here
-        try emu?.amiga.link(rvm: rvm)
+    /* Loads an RVM, which becomes the machine's RVM. The core runs the
+     * RVM's startup script after the workspace script.
+     */
+    private func loadRVM(url: URL) throws {
 
-        refreshSnapshots()
-        try emu?.amiga.loadWorkspace(rvm: rvm)
-        noteMediaFiles(in: rvm.workspaceUrl)
+        try emu?.amiga.loadRVM(url: url)
+        refreshRVM()
+        if let rvm = rvm { noteMediaFiles(in: rvm.workspaceUrl) }
+    }
 
-        // The script is queued behind the workspace script, so it runs on the loaded machine
-        if let script = rvm.startupUrl { try emu?.retroShell.executeScript(url: script) }
+    // Rereads the details of the machine's RVM from the core
+    func refreshRVM() {
+
+        rvm = emu?.amiga.rvm
     }
 
     // Imports a workspace bundle (.vamiga) into this document
@@ -347,15 +341,6 @@ class MyDocument: NSDocument {
         try emu?.amiga.loadSnapshot(url: url)
     }
 
-    // Rereads the snapshot list from the RVM's manifest
-    func refreshSnapshots() {
-
-        // The emulator thread is still adding to the list (see snapshotDidSave)
-        if savingSnapshot { return }
-
-        snapshots = rvm?.snapshots ?? []
-    }
-
     /* Snapshots and screenshots are stored in the RVM. Returns false and
      * tells the user why if this machine has none (or none it may write to).
      * 'items' names what is stored (e.g., "snapshots").
@@ -381,12 +366,10 @@ class MyDocument: NSDocument {
     // Saves a snapshot into the RVM. The emulator thread does the work.
     func takeSnapshot() {
 
-        guard checkRVM(writable: true, for: "snapshots"), let rvm = rvm else { return }
+        guard checkRVM(writable: true, for: "snapshots"), let emu = emu else { return }
 
-        /* Don't add to the RVM while the emulator thread writes into it.
-         * This also keeps Save As from copying a list that is still growing.
-         */
-        if savingSnapshot || workspaceSaved != nil { NSSound.beep(); return }
+        // Don't take the next snapshot before the last one is stored
+        if savingSnapshot { NSSound.beep(); return }
 
         do {
             // Make room by deleting the oldest snapshots if the preferences say so
@@ -399,14 +382,14 @@ class MyDocument: NSDocument {
                               "auto-deletion in the settings.")
                     return
                 }
-                try rvm.shrinkSnapshots(to: MyDocument.maxSnapshots - 1)
-                refreshSnapshots()
+                try emu.amiga.shrinkSnapshots(to: MyDocument.maxSnapshots - 1)
+                refreshRVM()
                 noteRVMWrite()
             }
 
-            // The emulator thread uses the RVM until it reports completion
-            snapshotRVM = rvm
-            emu?.amiga.saveSnapshotAsync(toRVM: rvm, compressor: pref.snapshotCompressor)
+            // The emulator thread does the work and reports completion
+            savingSnapshot = true
+            emu.amiga.saveSnapshotAsync(pref.snapshotCompressor)
 
         } catch {
 
@@ -417,9 +400,13 @@ class MyDocument: NSDocument {
     // Called by the controller when the core has finished saving a snapshot
     func snapshotDidSave(error: AppError?) {
 
-        // Ignore snapshots saved to a file
+        // Snapshots may also be saved in RetroShell
+        refreshRVM()
+        noteRVMWrite()
+
+        // Ignore snapshots saved elsewhere
         guard savingSnapshot else { return }
-        snapshotRVM = nil
+        savingSnapshot = false
 
         if let error = error {
             showAlert(.cantSaveSnapshot, what: error.what, async: true)
@@ -427,18 +414,16 @@ class MyDocument: NSDocument {
             controller.renderer.flash()
         }
 
-        refreshSnapshots()
-        noteRVMWrite()
         controller.toolbar.validateVisibleItems()
     }
 
     // Deletes a snapshot from the RVM
     func removeSnapshot(_ snapshot: RVMSnapshot) throws {
 
-        guard let rvm = rvm, !savingSnapshot else { NSSound.beep(); return }
+        guard let emu = emu else { return }
 
-        defer { refreshSnapshots(); noteRVMWrite() }
-        try rvm.removeSnapshot(uuid: snapshot.uuid)
+        defer { refreshRVM(); noteRVMWrite() }
+        try emu.amiga.removeSnapshot(uuid: snapshot.uuid)
     }
 
     func restoreSnapshot(_ snapshot: RVMSnapshot) throws {
@@ -461,30 +446,25 @@ class MyDocument: NSDocument {
     //
 
     // The screenshots stored in the RVM, oldest first
-    var screenshots: [RVMScreenshot] {
+    var screenshots: [RVMScreenshot] { rvm?.screenshots ?? [] }
 
-        return rvm?.screenshots ?? []
-    }
-
-    /* Saves a screenshot into the RVM. The emulator thread does the work,
-     * so it does not interfere with a snapshot being saved at the same time.
-     */
+    // Saves a screenshot into the RVM
     func saveScreenshot(_ screenshot: Screenshot) throws {
 
-        guard let rvm = rvm, let emu = emu else { return }
+        guard rvm != nil, let emu = emu else { return }
         guard let data = screenshot.data else { throw AppError("Failed to encode the screenshot.") }
 
-        defer { noteRVMWrite() }
-        screenshot.uuid = try emu.amiga.saveScreenshot(data: data, extension: screenshot.fileExtension, rvm: rvm)
+        defer { refreshRVM(); noteRVMWrite() }
+        screenshot.uuid = try emu.amiga.saveScreenshot(data: data, extension: screenshot.fileExtension)
     }
 
     // Deletes a screenshot from the RVM
     func removeScreenshot(uuid: String) throws {
 
-        guard let rvm = rvm, let emu = emu else { return }
+        guard rvm != nil, let emu = emu else { return }
 
-        defer { noteRVMWrite() }
-        try emu.amiga.removeScreenshot(uuid: uuid, rvm: rvm)
+        defer { refreshRVM(); noteRVMWrite() }
+        try emu.amiga.removeScreenshot(uuid: uuid)
     }
 
     //

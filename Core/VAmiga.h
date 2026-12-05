@@ -14,6 +14,7 @@
 #include "CoreError.h"
 #include "Snapshot.h"
 #include "utl/types/UUID.h"
+#include "Manifest.h"
 #include <array>
 #include <functional>
 #include <span>
@@ -123,6 +124,19 @@ public:
 // Components
 //
 
+/** @brief  Describes the RVM a machine is stored in (see AmigaAPI::getRVMInfo)
+ *
+ *  This is a copy. It does not change when the RVM is written later.
+ */
+struct RVMInfo {
+
+    /// The path of the RVM
+    std::filesystem::path path;
+
+    /// The RVM's manifest (name, snapshots, screenshots, ...)
+    retro::vault::Manifest manifest;
+};
+
 /// API of the Amiga as a whole.
 class AmigaAPI : public API {
 
@@ -184,17 +198,27 @@ public:
      */
     std::filesystem::path getRVMPath() const;
 
+    /** @brief  Describes the RVM the machine is stored in
+     *
+     *  @return A copy of the RVM's path and manifest, or nothing if the
+     *          machine has not been stored in an RVM yet.
+     */
+    std::optional<RVMInfo> getRVMInfo() const;
+
     /** @brief  Loads a virtual machine
      *
      *  Opens the RVM, which becomes the machine's RVM, then loads its
-     *  workspace and runs its startup script. The GUI is told with an
-     *  RVM_CHANGED message. Nothing changes if the RVM cannot be opened.
+     *  workspace and runs its startup script. If a snapshot is given, it is
+     *  restored instead of running the startup script. The GUI is told with
+     *  an RVM_CHANGED message. Nothing changes if the RVM cannot be opened
+     *  or has no such snapshot.
      *
-     *  @param  path    Path of the RVM
+     *  @param  path        Path of the RVM
+     *  @param  snapshot    UUID of a snapshot to restore (optional)
      *
-     *  @throw Error if the RVM cannot be opened.
+     *  @throw Error if the RVM cannot be opened or has no such snapshot.
      */
-    void loadRVM(const std::filesystem::path &path);
+    void loadRVM(const std::filesystem::path &path, const utl::UUID &snapshot = {});
 
     /** @brief  Saves the machine into its RVM
      *
@@ -268,23 +292,6 @@ public:
      */
     void saveWorkspaceAsync(const std::filesystem::path &path) const;
 
-    /** @brief  Loads, saves, or asynchronously saves the workspace of an RVM
-     *
-     *  These work on the workspace folder of an RVM that is already open.
-     *  Saving replaces the workspace, notes its preview image in the manifest
-     *  and persists the RVM. The asynchronous version uses the object on the
-     *  emulator thread: it must stay alive, and untouched, until the
-     *  WORKSPACE_SAVED message has arrived.
-     *
-     *  @throw Error if the RVM cannot be read or written, or if its content
-     *  is invalid (synchronous versions).
-     */
-    void loadWorkspace(retro::vault::RVMFile &rvm);
-    /// Saves the workspace into an RVM that is already open.
-    void saveWorkspace(retro::vault::RVMFile &rvm) const;
-    /// Asynchronous version of saveWorkspace(): queues the request and returns at once.
-    void saveWorkspaceAsync(retro::vault::RVMFile &rvm) const;
-
     /** @brief  Takes a snapshot
      *
      *  @param  compressor   The snapshot compression method
@@ -296,7 +303,7 @@ public:
      */
     std::unique_ptr<Snapshot> takeSnapshot(utl::Compressor compressor);
 
-    /** @brief  Saves snapshots into the linked RVM at a later time
+    /** @brief  Saves snapshots into the machine's RVM at a later time
      *
      *  @param  compressor   The snapshot compression method
      *  @param  delay        Delay in seconds (1 to 65535)
@@ -304,8 +311,8 @@ public:
      *
      *  @note   Each snapshot is reported with a SNAPSHOT_TAKEN message, which
      *          carries the exception if saving failed. A failure ends the
-     *          series. A snapshot that is due while no RVM is linked is
-     *          skipped (see linkRVM).
+     *          series. A snapshot that is due while the machine has no RVM is
+     *          skipped (see saveRVM).
      */
     void scheduleSnapshot(utl::Compressor compressor, isize delay, bool repeat = false);
 
@@ -318,24 +325,6 @@ public:
      *  @param  snapshot    Reference to a snapshot
      */
     void loadSnapshot(const Snapshot &snapshot);
-
-    /** @brief  Links the machine to the RVM it belongs to
-     *
-     *  @param  rvm     The RVM
-     *
-     *  @note   The RVM must stay alive until it is unlinked or replaced
-     *          by another one. Scheduled snapshots are saved into it. The
-     *          RPC client (Silicium's Hub) is notified whenever it is
-     *          written, and may ask to restore one of its snapshots.
-     *
-     *  @note   Deprecated. Let the core own the RVM instead (see loadRVM
-     *          and saveRVM). Will be removed with the functions taking an RVM.
-     */
-    void linkRVM(retro::vault::RVMFile &rvm);
-
-    /** @brief  Unlinks the RVM (see linkRVM)
-     */
-    void unlinkRVM();
 
     /** @brief  Loads a snapshot
      *
@@ -351,12 +340,12 @@ public:
      */
     void loadSnapshotAsync(const std::filesystem::path &path);
 
-    /** @brief  Loads a snapshot of the linked RVM asynchronously
+    /** @brief  Loads a snapshot of the machine's RVM asynchronously
      *
      *  @param  uuid    The snapshot's UUID in the RVM's manifest
      *
      *  Success and failure are both reported by the SNAPSHOT_RESTORED
-     *  message. The request fails if no RVM is linked or if the RVM
+     *  message. The request fails if the machine has no RVM or if the RVM
      *  has no snapshot with this UUID.
      */
     void loadSnapshotAsync(const utl::UUID &uuid);
@@ -381,23 +370,31 @@ public:
      */
     void saveSnapshotAsync(const std::filesystem::path &path, utl::Compressor compressor) const;
 
-    /** @brief  Saves a snapshot, including a screenshot, into an RVM
+    /** @brief  Saves a snapshot, including a screenshot, into the machine's RVM
      *
-     *  Works on an RVM that is already open: the snapshot is added to its
-     *  manifest, and the RVM is persisted. The asynchronous version uses the
-     *  object on the emulator thread: it must stay alive, and untouched,
-     *  until the SNAPSHOT_SAVED message has arrived.
-     *
-     *  @throw Error if the RVM cannot be read or written, or if its content
-     *  is invalid (synchronous versions).
+     *  Queues the request and returns at once. The snapshot is added to the
+     *  manifest, and the RVM is persisted. Success and failure are both
+     *  reported by the SNAPSHOT_SAVED message. The request fails if the
+     *  machine has no RVM or if the RVM is read-only.
      */
-    void saveSnapshot(retro::vault::RVMFile &rvm, utl::Compressor compressor) const;
-    /// Asynchronous version of saveSnapshot(): queues the request and returns at once.
-    void saveSnapshotAsync(retro::vault::RVMFile &rvm, utl::Compressor compressor) const;
+    void saveSnapshotAsync(utl::Compressor compressor) const;
 
-    /** @brief  Stores a screenshot in an RVM
+    /** @brief  Deletes a snapshot from the machine's RVM
      *
-     *  @param  rvm     The RVM
+     *  @throw  Error if the machine has no RVM or if the RVM is read-only.
+     */
+    void removeSnapshot(const utl::UUID &uuid);
+
+    /** @brief  Deletes the oldest snapshots from the machine's RVM
+     *
+     *  @param  count   The number of snapshots to keep
+     *
+     *  @throw  Error if the machine has no RVM or if the RVM is read-only.
+     */
+    void shrinkSnapshots(isize count);
+
+    /** @brief  Stores a screenshot in the machine's RVM
+     *
      *  @param  data        The encoded image (e.g., the bytes of a PNG file)
      *  @param  size        Size of the image in bytes
      *  @param  extension   File extension without the dot (e.g., "png")
@@ -408,25 +405,25 @@ public:
      *  interfere with snapshots being saved into the same RVM.
      *
      *  @return The UUID of the new screenshot
-     *  @throw  Error if the RVM is read-only or cannot be written.
+     *  @throw  Error if the machine has no RVM, or if the RVM is read-only or
+     *          cannot be written.
      */
-    utl::UUID saveScreenshot(retro::vault::RVMFile &rvm,
-                             const u8 *data, isize size, const std::string &extension);
+    utl::UUID saveScreenshot(const u8 *data, isize size, const std::string &extension);
 
-    /** @brief  Deletes a screenshot from an RVM
+    /** @brief  Deletes a screenshot from the machine's RVM
      *
-     *  @param  rvm     The RVM
-     *  @param  uuid        The screenshot's UUID in the RVM's manifest
+     *  @param  uuid    The screenshot's UUID in the RVM's manifest
      *
-     *  @throw  Error if the RVM is read-only or cannot be written.
+     *  @throw  Error if the machine has no RVM, or if the RVM is read-only or
+     *          cannot be written.
      */
-    void removeScreenshot(retro::vault::RVMFile &rvm, const utl::UUID &uuid);
+    void removeScreenshot(const utl::UUID &uuid);
 
     /** @brief  Hibernates the machine into a virtual machine bundle
      *
      *  Saves the workspace (if workspace is true) and a snapshot including a
-     *  screenshot (if snapshot is true) into the RVM, and updates its
-     *  manifest. The GUI is told with a WORKSPACE_SAVED and a SNAPSHOT_SAVED
+     *  screenshot (if snapshot is true) into an existing RVM, and updates its
+     *  manifest. The RVM does not become the machine's RVM (see saveRVM). The GUI is told with a WORKSPACE_SAVED and a SNAPSHOT_SAVED
      *  message as soon as the respective part is done.
      *
      *  @param  path        Path of the RVM
@@ -444,21 +441,7 @@ public:
      */
     void hibernateAsync(const std::filesystem::path &path, bool snapshot, bool workspace) const;
 
-    /** @brief  Hibernates the machine into an RVM that is already open
-     *
-     *  Works like the versions that take a path, but updates and persists the
-     *  given object. The asynchronous version uses it on the emulator thread:
-     *  it must stay alive, and untouched, until the HIBERNATED message has
-     *  arrived.
-     *
-     *  @throw Error if the RVM cannot be read or written, or if its content
-     *  is invalid (synchronous versions).
-     */
-    void hibernate(retro::vault::RVMFile &rvm, bool snapshot, bool workspace) const;
-    /// Asynchronous version of hibernate(): queues the request and returns at once.
-    void hibernateAsync(retro::vault::RVMFile &rvm, bool snapshot, bool workspace) const;
 
-    
     /// @}
     /// @name Auto-inspecting components
     /// @{

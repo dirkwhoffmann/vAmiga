@@ -648,8 +648,11 @@ extension MyController {
         case .SNAPSHOT_SAVED:
             mydocument.snapshotDidSave(error: exception.map { AppError($0) })
 
-        case .WORKSPACE_SAVED:
-            mydocument.workspaceDidSave(error: exception.map { AppError($0) })
+        case .HIBERNATED:
+            mydocument.hibernateDidFinish(error: exception.map { AppError($0) })
+
+        case .RVM_CHANGED:
+            mydocument.rvmDidChange()
 
         case .WORKSPACE_LOADED:
             break
@@ -674,7 +677,7 @@ extension MyController {
             // A failure is reported to the caller of the load function
             statusBarIsDirty = true
             
-        case .HIBERNATED, .HDR_IMPORTED, .STOP:
+        case .WORKSPACE_SAVED, .HDR_IMPORTED, .STOP:
             // Results of requests that this app does not send
             break
             

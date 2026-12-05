@@ -37,56 +37,47 @@ extension AmigaProxy {
         if exception.fault != 0 { throw AppError(exception) }
     }
 
-    func loadWorkspace(rvm: RVMProxy) throws {
+    // Loads an RVM, which becomes the machine's RVM
+    func loadRVM(url: URL, snapshot: String? = nil) throws {
 
         let exception = ExceptionWrapper()
-        loadWorkspace(fromRVM: rvm, exception: exception)
+        loadRVM(url, snapshot: snapshot, exception: exception)
         if exception.fault != 0 { throw AppError(exception) }
     }
 
-    func link(rvm: RVMProxy) throws {
+    func removeSnapshot(uuid: String) throws {
 
         let exception = ExceptionWrapper()
-        linkRVM(rvm, exception: exception)
+        removeSnapshot(uuid, exception: exception)
         if exception.fault != 0 { throw AppError(exception) }
     }
 
-    func unlinkRVM() throws {
+    func shrinkSnapshots(to count: Int) throws {
 
         let exception = ExceptionWrapper()
-        unlinkRVM(exception)
+        shrinkSnapshots(count, exception: exception)
         if exception.fault != 0 { throw AppError(exception) }
     }
 
-    // Stores an encoded image in the RVM. Returns the screenshot's UUID.
+    // Stores an encoded image in the machine's RVM. Returns the screenshot's UUID.
     @discardableResult
-    func saveScreenshot(data: Data, extension ext: String, rvm: RVMProxy) throws -> String {
+    func saveScreenshot(data: Data, extension ext: String) throws -> String {
 
         let exception = ExceptionWrapper()
-        let uuid = saveScreenshot(data, extension: ext, toRVM: rvm, exception: exception)
+        let uuid = saveScreenshot(data, extension: ext, exception: exception)
         if exception.fault != 0 { throw AppError(exception) }
         return uuid ?? ""
     }
 
-    func removeScreenshot(uuid: String, rvm: RVMProxy) throws {
+    func removeScreenshot(uuid: String) throws {
 
         let exception = ExceptionWrapper()
-        removeScreenshot(uuid, fromRVM: rvm, exception: exception)
+        removeScreenshot(uuid, exception: exception)
         if exception.fault != 0 { throw AppError(exception) }
     }
 }
 
 extension RVMProxy {
-
-    // Creates a new RVM for an Amiga on disk
-    static func create(url: URL, name: String) throws -> RVMProxy {
-
-        let exception = ExceptionWrapper()
-        let result = RVMProxy.create(with: url, name: name, exception: exception)
-        if exception.fault != 0 { throw AppError(exception) }
-        guard let rvm = result else { throw AppError("Failed to create \(url.path).") }
-        return rvm
-    }
 
     // Opens an existing RVM, refusing those of other platforms
     static func open(url: URL) throws -> RVMProxy {
@@ -111,27 +102,6 @@ extension RVMProxy {
         return result
     }
 
-    func removeSnapshot(uuid: String) throws {
-
-        let exception = ExceptionWrapper()
-        removeSnapshot(uuid, exception: exception)
-        if exception.fault != 0 { throw AppError(exception) }
-    }
-
-    func shrinkSnapshots(to count: Int) throws {
-
-        let exception = ExceptionWrapper()
-        shrinkSnapshots(count, exception: exception)
-        if exception.fault != 0 { throw AppError(exception) }
-    }
-
-    func copySnapshots(from source: RVMProxy) throws {
-
-        let exception = ExceptionWrapper()
-        copySnapshots(from: source, exception: exception)
-        if exception.fault != 0 { throw AppError(exception) }
-    }
-
     // The screenshots stored in the RVM, oldest first
     var screenshots: [RVMScreenshot] {
 
@@ -142,13 +112,6 @@ extension RVMProxy {
             }
         }
         return result
-    }
-
-    func copyScreenshots(from source: RVMProxy) throws {
-
-        let exception = ExceptionWrapper()
-        copyScreenshots(from: source, exception: exception)
-        if exception.fault != 0 { throw AppError(exception) }
     }
 }
 
