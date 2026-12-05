@@ -809,7 +809,7 @@ Memory::loadRom(const u8 *buf, isize len)
 fs::path
 Memory::romFileName(u32 crc)
 {
-    return fs::path("roms") / std::format("{:08X}.rom", crc);
+    return fs::path("roms") / std::format("{:08x}.rom", crc);
 }
 
 fs::path
