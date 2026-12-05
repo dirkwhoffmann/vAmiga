@@ -12,6 +12,8 @@
 #include "RSError.h"
 #include "Emulator.h"
 #include "Option.h"
+#include <algorithm>
+#include <cctype>
 #include <istream>
 #include <sstream>
 #include <string>
@@ -845,6 +847,20 @@ long
 Console::parseNum(const Arguments &argv, const string &token, long fallback) const
 {
     return argv.contains(token) ? parseNum(argv.at(token)) : fallback;
+}
+
+u32
+Console::parseCRC32(const string &argv) const
+{
+    auto digits = argv;
+    if (digits.starts_with("0x") || digits.starts_with("0X")) digits.erase(0, 2);
+    else if (digits.starts_with("$")) digits.erase(0, 1);
+
+    bool valid = !digits.empty() && digits.size() <= 8 &&
+    std::all_of(digits.begin(), digits.end(), [](char c) { return std::isxdigit((unsigned char)c); });
+
+    if (!valid) throw utl::ParseError(utl::ParseError::PARSE_NUM_ERROR, argv);
+    return u32(std::stoul(digits, nullptr, 16));
 }
 
 u32

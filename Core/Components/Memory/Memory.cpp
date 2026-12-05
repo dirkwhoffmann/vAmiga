@@ -24,6 +24,7 @@
 #include "ZorroManager.h"
 #include "MediaError.h"
 #include "utl/io.h"
+#include <format>
 
 namespace vamiga {
 
@@ -108,24 +109,22 @@ Memory::_dump(Category category, std::ostream &os) const
 
 void
 Memory::_initialize()
-{    
-    if (auto romPath = Emulator::defaults.getRaw("ROM_PATH"); romPath != "") {
+{
+    // Installs the Roms the user defaults name by checksum (see loadRomCRC32)
+    auto install = [&](const char *key, const char *kind, auto load) {
 
-        logmsg(LOG_CNF, "Trying to load Rom from %s...\n", romPath.c_str());
-        
-        try { loadRom(romPath); } catch (std::exception& e) {
+        auto crc = Emulator::defaults.getRaw(key);
+        if (crc == "") return;
+
+        logmsg(LOG_CNF, "Trying to load %s with CRC32 %s...\n", kind, crc.c_str());
+
+        try { load(u32(std::stoul(crc, nullptr, 16))); } catch (std::exception& e) {
             logmsg(LOG_CNF, "Error: %s\n", e.what());
         }
-    }
-    
-    if (auto extPath = Emulator::defaults.getRaw("EXT_PATH"); extPath != "") {
+    };
 
-        logmsg(LOG_CNF, "Trying to load extension Rom from %s...\n", extPath.c_str());
-        
-        try { loadExt(extPath); } catch (std::exception& e) {
-            logmsg(LOG_CNF, "Error: %s\n", e.what());
-        }
-    }
+    install("ROM_CRC", "Rom", [&](u32 crc) { loadRomCRC32(crc); });
+    install("EXT_CRC", "extension Rom", [&](u32 crc) { loadExtCRC32(crc); });
 }
 
 i64
@@ -805,6 +804,41 @@ Memory::loadRom(const u8 *buf, isize len)
         msgQueue.put(Message { .type = Msg::ROM_LOADED, .value = 0 }, "", std::current_exception());
         throw;
     }
+}
+
+fs::path
+Memory::romFileName(u32 crc)
+{
+    return fs::path("roms") / std::format("{:08X}.rom", crc);
+}
+
+fs::path
+Memory::locateRom(u32 crc) const
+{
+    // Look in the roms folder of the current search path
+    auto path = host.makeAbsolute(romFileName(crc));
+    if (fs::exists(path)) return path;
+
+    // Look among the Roms located by the Rom manager
+    auto &manager = retro::vault::RomManager::shared();
+    if (auto found = manager.getRomCRC32(crc)) return *found;
+
+    // Name the missing Rom as precisely as possible
+    auto traits = manager.resolveCRC32(crc);
+    auto name = std::format("CRC32 {:08X}", crc);
+    throw CoreError(CoreError::ROM_NOT_FOUND, traits ? string(traits->title) + " (" + name + ")" : name);
+}
+
+void
+Memory::loadRomCRC32(u32 crc)
+{
+    loadRom(locateRom(crc));
+}
+
+void
+Memory::loadExtCRC32(u32 crc)
+{
+    loadExt(locateRom(crc));
 }
 
 void

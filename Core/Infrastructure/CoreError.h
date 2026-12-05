@@ -56,6 +56,7 @@ struct CoreError : public utl::Error {
     static constexpr long AROS_RAM_LIMIT    = 503; ///< The Aros Kickstart needs more memory than installed
     static constexpr long ROM_MISSING       = 504; ///< No Kickstart Rom is installed
     static constexpr long AROS_NO_EXTROM    = 505; ///< The Aros Kickstart needs an Extension Rom, but none is installed
+    static constexpr long ROM_NOT_FOUND     = 506; ///< A Rom with the requested checksum is not available
     // Hard drive controller
     static constexpr long HDC_INIT          = 600; ///< A hard drive could not be initialized
     // Debugger
@@ -108,6 +109,7 @@ struct CoreError : public utl::Error {
             case AROS_RAM_LIMIT:              return "AROS_RAM_LIMIT";
             case ROM_MISSING:                 return "ROM_MISSING";
             case AROS_NO_EXTROM:              return "AROS_NO_EXTROM";
+            case ROM_NOT_FOUND:               return "ROM_NOT_FOUND";
 
             case HDC_INIT:                    return "HDC_INIT";
 

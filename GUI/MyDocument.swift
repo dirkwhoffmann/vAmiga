@@ -88,6 +88,9 @@ class MyDocument: NSDocument {
         
         // Load the user default settings
         EmulatorProxy.defaults.load()
+
+        // Locate the Roms the emulator installs at startup
+        UserDefaults.setupRomLibrary()
         
         // Create an emulator instance
         emu = EmulatorProxy()

@@ -134,6 +134,10 @@ CoreError::CoreError(long code, const string &s) : Error(code)
         case AROS_NO_EXTROM:
             set_msg("No Extension Rom installed.");
             break;
+
+        case ROM_NOT_FOUND:
+            set_msg("Rom not found: " + s);
+            break;
             
         case HDC_INIT:
             set_msg("Failed to initialize hard drive: " + s);

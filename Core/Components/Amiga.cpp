@@ -602,11 +602,22 @@ Amiga::writeWorkspace(const fs::path &path)
     // Dump the current config
     exportConfig(ss, false, { Class::Host } );
 
-    // Export ROMs
+    /* Export ROMs. They are stored under their checksum and installed by
+     * checksum, which lets the config script name the Rom it needs. The Wom
+     * is not a Rom: it is RAM the A1000 Boot Rom fills with a Kickstart.
+     */
+    auto exportRom = [&](u32 crc, const char *kind, auto save) {
+
+        auto file = Memory::romFileName(crc);
+        fs::create_directories(path / file.parent_path());
+        save(path / file);
+        ss << "try mem load " << kind << " crc=" << std::format("{:08X}", crc) << "\n";
+    };
+
     ss << "\n# ROMs\n\n";
-    if (mem.hasRom()) { mem.saveRom(path / "rom.bin"); ss << "try mem load rom rom.bin\n"; }
+    if (mem.hasRom()) exportRom(mem.romFingerprint(), "rom", [&](const fs::path &p) { mem.saveRom(p); });
     if (mem.hasWom()) { mem.saveWom(path / "wom.bin"); ss << "try mem load wom wom.bin\n"; }
-    if (mem.hasExt()) { mem.saveExt(path / "ext.bin"); ss << "try mem load ext ext.bin\n"; }
+    if (mem.hasExt()) exportRom(mem.extFingerprint(), "ext", [&](const fs::path &p) { mem.saveExt(p); });
 
     // Export floppy disks
     exportADF(df0, "df0");

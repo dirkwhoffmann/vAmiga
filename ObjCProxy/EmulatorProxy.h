@@ -347,9 +347,8 @@ ImageInfo scan(const fs::path &url);
 + (NSArray<NSNumber *> *)availableRoms:(BOOL)extensions;
 // Adds a folder to the list of folders searched for Rom files
 + (void)addRomFolder:(NSURL *)url;
-// Rescans all Rom folders, skipping the given file names, and returns the
-// number of Roms located
-+ (NSInteger)scanRomFoldersExcluding:(NSArray<NSString *> *)names;
+// Rescans all Rom folders and returns the number of Roms located
++ (NSInteger)scanRomFolders;
 
 - (void)putAsync:(Cmd)cmd;
 - (void)putAsync:(Cmd)type value:(NSInteger)value;

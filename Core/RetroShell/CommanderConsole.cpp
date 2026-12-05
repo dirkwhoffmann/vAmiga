@@ -11,6 +11,7 @@
 #include "Console.h"
 #include "Emulator.h"
 #include "Option.h"
+#include "RSError.h"
 
 namespace vamiga {
 
@@ -346,24 +347,40 @@ Console::initCommanderCommands(RSCommand &root)
     root.add({
         
         .tokens = { cmd, "load", "rom" },
-        .chelp  = { "Installs a Kickstart Rom" },
-        .args   = { { .name = { "path", "File path" } } },
+        .chelp  = { "Installs a Kickstart Rom from a file or by checksum" },
+        .args   = {
+            { .name = { "path", "File path" }, .flags = rs::opt },
+            { .name = { "crc", "CRC32 checksum (hex)" }, .flags = rs::keyval | rs::opt }
+        },
         .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
-            
-            auto path = host.makeAbsolute(args.at("path"));
-            mem.loadRom(path);
+
+            if (args.contains("crc")) {
+                mem.loadRomCRC32(parseCRC32(args.at("crc")));
+            } else if (args.contains("path")) {
+                mem.loadRom(host.makeAbsolute(args.at("path")));
+            } else {
+                throw RSError(RSError::TOO_FEW_ARGUMENTS, "mem load rom");
+            }
         }
     });
     
     root.add({
         
         .tokens = { cmd, "load", "ext" },
-        .chelp  = { "Installs an extension Rom" },
-        .args   = { { .name = { "path", "File path" } } },
+        .chelp  = { "Installs an extension Rom from a file or by checksum" },
+        .args   = {
+            { .name = { "path", "File path" }, .flags = rs::opt },
+            { .name = { "crc", "CRC32 checksum (hex)" }, .flags = rs::keyval | rs::opt }
+        },
         .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
-            
-            auto path = host.makeAbsolute(args.at("path"));
-            mem.loadExt(path);
+
+            if (args.contains("crc")) {
+                mem.loadExtCRC32(parseCRC32(args.at("crc")));
+            } else if (args.contains("path")) {
+                mem.loadExt(host.makeAbsolute(args.at("path")));
+            } else {
+                throw RSError(RSError::TOO_FEW_ARGUMENTS, "mem load ext");
+            }
         }
     });
     

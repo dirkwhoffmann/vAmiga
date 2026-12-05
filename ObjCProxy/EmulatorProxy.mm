@@ -2989,14 +2989,9 @@ toArray(const OptionList &options)
     retro::vault::RomManager::shared().addFolder([url fileSystemRepresentation]);
 }
 
-+ (NSInteger)scanRomFoldersExcluding:(NSArray<NSString *> *)names
++ (NSInteger)scanRomFolders
 {
-    std::vector<string> excluded;
-    for (NSString *name in names) excluded.push_back([name UTF8String]);
-
-    return retro::vault::RomManager::shared().scanFolders([&](const fs::path &path) {
-        return std::find(excluded.begin(), excluded.end(), path.filename().string()) == excluded.end();
-    });
+    return retro::vault::RomManager::shared().scanFolders();
 }
 
 - (NSInteger)get:(Opt)opt id:(NSInteger)id

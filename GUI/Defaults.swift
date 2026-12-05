@@ -18,8 +18,6 @@ extension DefaultsProxy {
     
     func resetSearchPaths() {
         
-        set("ROM_PATH", UserDefaults.romUrl!.path)
-        set("EXT_PATH", UserDefaults.extUrl!.path)
         set("HD0_PATH", UserDefaults.hd0Url!.path)
         set("HD1_PATH", UserDefaults.hd1Url!.path)
         set("HD2_PATH", UserDefaults.hd2Url!.path)
@@ -232,18 +230,61 @@ extension UserDefaults {
         return mediaUrl(name: "hd\(n).hdf")
     }
     
-    static var romUrl: URL? { return romUrl(name: "rom.bin") }
-    static var extUrl: URL? { return romUrl(name: "ext.bin") }
-
-    /* Rescans the Roms folder. Call this after a Rom has been written into it.
-     * rom.bin and ext.bin are skipped: they hold whatever Roms are currently
-     * installed and get overwritten, so the Rom manager must not index them.
+    /* Rescans the Rom library. Call this after a Rom has been written into it.
      */
     @discardableResult
     static func rescanRoms() -> Int {
 
-        return EmulatorProxy.scanRomFoldersExcluding(["rom.bin", "ext.bin"])
+        return EmulatorProxy.scanRomFolders()
     }
+
+    /* Registers and scans the Rom library. The emulator looks up the Roms the
+     * user defaults name by checksum, so this must happen before the first
+     * emulator instance is created.
+     */
+    static func setupRomLibrary() {
+
+        struct Once { @MainActor static var done = false }
+        if Once.done { return }
+        Once.done = true
+
+        guard let folder = try? URL.appSupportFolder("Roms") else { return }
+
+        migrateLegacyRoms()
+        EmulatorProxy.addRomFolder(folder)
+        let count = rescanRoms()
+        loginfo(.lifetime, "Found \(count) Roms in \(folder.path)")
+    }
+
+    /* Older releases kept the installed Roms in rom.bin and ext.bin. They are
+     * moved into the library and referenced by checksum. (The old ROM_PATH and
+     * EXT_PATH keys vanish by themselves, as loading drops unknown keys.)
+     */
+    private static func migrateLegacyRoms() {
+
+        let fm = FileManager.default
+        let defaults = EmulatorProxy.defaults!
+
+        for (name, key) in [("rom.bin", "ROM_CRC"), ("ext.bin", "EXT_CRC")] {
+
+            guard let url = romUrl(name: name), let data = try? Data(contentsOf: url) else { continue }
+
+            let crc = data.crc32
+            guard let target = romUrl(crc32: crc) else { continue }
+
+            loginfo(.defaults, "Migrating \(url.path) to \(target.path)")
+            if fm.fileExists(atPath: target.path) {
+                try? fm.removeItem(at: url)
+            } else {
+                try? fm.moveItem(at: url, to: target)
+            }
+            if defaults.getString(key) == "" {
+                defaults.setKey(key, value: String(format: "%08X", crc))
+                defaults.save()
+            }
+        }
+    }
+
     static var hd0Url: URL? { return hdUrl(0) }
     static var hd1Url: URL? { return hdUrl(1) }
     static var hd2Url: URL? { return hdUrl(2) }
@@ -664,37 +705,30 @@ extension Configuration {
         guard let emu = emu else { return }
         
         let defaults = EmulatorProxy.defaults!
-        let fm = FileManager.default
-        var url: URL?
-        
+
         emu.suspend()
-        
+        defer { emu.resume() }
+
+        // Roms are referenced by checksum and kept in the Rom library
+        func save(_ key: String, crc: UInt32, ext: Bool) throws {
+
+            if crc == 0 { defaults.setKey(key, value: ""); return }
+
+            guard let url = UserDefaults.romUrl(crc32: crc) else {
+                throw AppError("Failed to save Rom to app support folder")
+            }
+            if !FileManager.default.fileExists(atPath: url.path) {
+                if ext { try emu.mem.saveExt(url) } else { try emu.mem.saveRom(url) }
+                UserDefaults.rescanRoms()
+            }
+            defaults.setKey(key, value: String(format: "%08X", crc))
+        }
+
+        try save("ROM_CRC", crc: emu.mem.info.hasRom ? emu.mem.romTraits.crc : 0, ext: false)
+        try save("EXT_CRC", crc: emu.mem.info.hasExt ? emu.mem.extTraits.crc : 0, ext: true)
+
         defaults.set(.MEM_EXT_START, extStart)
         defaults.save()
-        
-        do {
-            
-            // Kickstart
-            url = UserDefaults.romUrl
-            // if url == nil { throw AppError(.FILE_CANT_WRITE) }
-            if url == nil { throw AppError("Failed to save Kickstart ROM to app support folder") }
-            try? fm.removeItem(at: url!)
-            if emu.mem.info.hasRom { try emu.mem.saveRom(url!) }
-            
-            // Kickstart extension
-            url = UserDefaults.extUrl
-            // if url == nil { throw AppError(.FILE_CANT_WRITE) }
-            if url == nil { throw AppError("Failed to save Extension ROM to app support folder") }
-            try? fm.removeItem(at: url!)
-            if emu.mem.info.hasExt { try emu.mem.saveExt(url!) }
-            
-        } catch {
-            
-            emu.resume()
-            throw error
-        }
-        
-        emu.resume()
     }
 }
 

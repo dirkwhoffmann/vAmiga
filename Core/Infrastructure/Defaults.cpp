@@ -255,8 +255,8 @@ Defaults::fallbacks()
     registerDefaults(Opt::SRV_TRANSPORT,             (i64)TransportProtocol::HTTP, { (i64)ServerType::MCP });
     registerDefaults(Opt::SRV_VERBOSE,               false,                  { (i64)ServerType::MCP });
 
-    defaults.values["ROM_PATH"] = "";
-    defaults.values["EXT_PATH"] = "";
+    defaults.values["ROM_CRC"] = "";
+    defaults.values["EXT_CRC"] = "";
     defaults.values["HD0_PATH"] = "";
     defaults.values["HD1_PATH"] = "";
     defaults.values["HD2_PATH"] = "";
