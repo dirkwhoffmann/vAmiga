@@ -14,6 +14,8 @@
 #include "Option.h"
 #include "Media.h"
 #include "RVMFile.h"
+#include "RomFile.h"
+#include "Roms/RomManager.h"
 #include "utl/chrono.h"
 #include "utl/gfx/Images.h"
 #include "utl/io.h"
@@ -1069,7 +1071,86 @@ Amiga::set(ModelPreset model)
     // Hardware options can only be changed in power-off state
     emulator.powerOff();
     set(options);
+    installShippedRom(model);
     emulator.hardReset();
+}
+
+std::vector<u32>
+Amiga::shippedRoms(ModelPreset model)
+{
+    using namespace retro::vault;
+
+    ModelPresetEnum::validate(model);
+
+    switch (model) {
+
+        case ModelPreset::A500:
+        case ModelPreset::A2000:
+
+            return { CRC32_KICK13_34_005_A500 };
+
+        case ModelPreset::A1000:
+
+            return { CRC32_BOOT_A1000_8K,
+                     CRC32_BOOT_A1000_64K };
+
+        case ModelPreset::A500P:
+
+            return { CRC32_KICK204_37_175_A500 };
+
+        case ModelPreset::A600:
+
+            return { CRC32_KICK205_37_350_A600HD,
+                     CRC32_KICK205_37_300_A600HD,
+                     CRC32_KICK205_37_299_A600 };
+
+        case ModelPreset::A1200:
+
+            return { CRC32_KICK30_39_106_A1200 };
+
+        case ModelPreset::A3000:
+
+            return { CRC32_KICK204_37_175_A3000,
+                     CRC32_KICK202_36_207_A3000 };
+
+        case ModelPreset::A4000:
+
+            return { CRC32_KICK31_40_068_A4000,
+                     CRC32_KICK31_40_070_A4000,
+                     CRC32_KICK30_39_106_A4000 };
+
+        default:
+            fatalError;
+    }
+}
+
+void
+Amiga::installShippedRom(ModelPreset model)
+{
+    auto &manager = retro::vault::RomManager::shared();
+
+    for (auto crc : shippedRoms(model)) {
+
+        auto path = manager.getRomCRC32(crc);
+        if (!path) continue;
+
+        try {
+
+            // Loading also removes the extension Rom and sets up the Wom
+            RomFile file(*path);
+            mem.loadRom(file);
+            return;
+
+        } catch (...) {
+
+            // The file is unreadable or has changed since the scan. Try the next one.
+        }
+    }
+
+    // No Rom is available. Remove the installed one, which belongs to another model.
+    mem.deleteRom();
+    mem.deleteWom();
+    mem.deleteExt();
 }
 
 void

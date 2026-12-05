@@ -384,7 +384,12 @@ public:
     void set(Opt opt, const string &value, const std::vector<isize> objids = { });
     void set(const string &opt, const string &value, const std::vector<isize> objids = { });
 
-    // Configures the emulator to match a specific Amiga model
+    /* Configures the emulator to match a specific Amiga model. Besides the
+     * hardware options, the Kickstart is changed: the first Rom the model
+     * shipped with that the Rom manager has located on disk is installed. If
+     * none is available, the installed Rom is removed, leaving it to the
+     * caller to provide one (e.g., the Aros Kickstart replacement).
+     */
     void set(ModelPreset model);
 
     // Configures the monitor to match a specific monitor type
@@ -398,7 +403,15 @@ public:
     static OptionList presetOptions(MonitorPreset monitor);
     static OptionList presetOptions(ProfilePreset profile);
 
+    // Returns the CRC32 checksums of the Roms a model shipped with, in order
+    // of preference
+    static std::vector<u32> shippedRoms(ModelPreset model);
+
 private:
+
+    // Installs the first available Rom a model shipped with (see set(ModelPreset))
+    void installShippedRom(ModelPreset model);
+
 
     // Sets a list of options
     void set(const OptionList &options);

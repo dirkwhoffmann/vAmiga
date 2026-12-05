@@ -2896,6 +2896,11 @@ ImageInfo scan(const fs::path &url)
     return [self emu]->get(opt);
 }
 
+- (void)setModel:(ModelPreset)model
+{
+    [self emu]->set(model);
+}
+
 - (void)setAsyncModel:(ModelPreset)model
 {
     [self emu]->setAsync(model);
@@ -2942,6 +2947,13 @@ toArray(const OptionList &options)
         return [NSURL fileURLWithPath:@(path->c_str())];
     }
     return nil;
+}
+
++ (NSArray<NSNumber *> *)shippedRomsForModel:(ModelPreset)model
+{
+    NSMutableArray<NSNumber *> *result = [NSMutableArray array];
+    for (auto crc : VAmiga::shippedRoms(model)) [result addObject:@(crc)];
+    return result;
 }
 
 + (RomTraits)romTraitsForCRC32:(uint32_t)crc

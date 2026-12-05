@@ -3201,8 +3201,13 @@ public:
 
     /** Configures the emulator to match a specific Amiga model
      *
+     *  Besides the hardware options, the Kickstart is changed: the first Rom
+     *  the model shipped with that the Rom manager has located on disk is
+     *  installed. If none is available, the installed Rom is removed and the
+     *  caller has to provide one (e.g., the Aros Kickstart replacement).
+     *
      *  @param model    The Amiga model to emulate
-     *  @see set(Opt, i64)
+     *  @see set(Opt, i64), shippedRoms(ModelPreset)
      */
     void set(ModelPreset model);
 
@@ -3265,6 +3270,13 @@ public:
     static OptionList presetOptions(MonitorPreset monitor);
     /// Same as above, for a profile preset.
     static OptionList presetOptions(ProfilePreset profile);
+
+    /** @brief  Returns the Roms a model shipped with.
+     *
+     *  @param model    The Amiga model to look up
+     *  @return The CRC32 checksums of the Roms, in order of preference
+     */
+    static std::vector<u32> shippedRoms(ModelPreset model);
 
     /** @brief  Checks if a configuration option would be accepted.
      *

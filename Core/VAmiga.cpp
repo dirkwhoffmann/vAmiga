@@ -2744,6 +2744,12 @@ VAmiga::presetOptions(ProfilePreset profile)
     return Amiga::presetOptions(profile);
 }
 
+std::vector<u32>
+VAmiga::shippedRoms(ModelPreset model)
+{
+    return Amiga::shippedRoms(model);
+}
+
 void
 VAmiga::set(Opt opt, i64 value)
 {

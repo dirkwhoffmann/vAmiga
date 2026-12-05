@@ -137,39 +137,7 @@ class SummarySettingsViewController: SettingsViewController {
     // Returns the Roms a model shipped with, in order of preference
     func shippedRoms(_ model: ModelPreset) -> [UInt32] {
 
-        switch model {
-        case .A500, .A2000:
-            return [retro.vault.CRC32_KICK13_34_005_A500]
-        case .A1000:
-            return [retro.vault.CRC32_BOOT_A1000_8K,
-                    retro.vault.CRC32_BOOT_A1000_64K]
-        case .A500P:
-            return [retro.vault.CRC32_KICK204_37_175_A500]
-        case .A600:
-            return [retro.vault.CRC32_KICK205_37_350_A600HD,
-                    retro.vault.CRC32_KICK205_37_300_A600HD,
-                    retro.vault.CRC32_KICK205_37_299_A600]
-        case .A1200:
-            return [retro.vault.CRC32_KICK30_39_106_A1200]
-        case .A3000:
-            return [retro.vault.CRC32_KICK204_37_175_A3000,
-                    retro.vault.CRC32_KICK202_36_207_A3000]
-        case .A4000:
-            return [retro.vault.CRC32_KICK31_40_068_A4000,
-                    retro.vault.CRC32_KICK31_40_070_A4000,
-                    retro.vault.CRC32_KICK30_39_106_A4000]
-        default:
-            return []
-        }
-    }
-
-    // Returns the first shipped Rom the Rom manager has located on disk
-    func shippedRom(_ model: ModelPreset) -> (crc: UInt32, url: URL)? {
-
-        for crc in shippedRoms(model) {
-            if let url = EmulatorProxy.romURL(forCRC32: crc) { return (crc, url) }
-        }
-        return nil
+        EmulatorProxy.shippedRoms(forModel: model).map { $0.uint32Value }
     }
 
     //
@@ -445,15 +413,13 @@ class SummarySettingsViewController: SettingsViewController {
 
         guard let emu = emu, emu.poweredOff else { return }
 
-        // Install the Rom the model shipped with, or Aros if it is missing
-        if let rom = shippedRom(model) {
-            emu.mem.deleteExt()
-            try? emu.mem.loadRom(rom.url)
-        } else {
-            controller?.mm.installAros()
-        }
+        // Configure the model. The core installs the Rom the model shipped
+        // with, or removes the installed Rom if none is available.
+        emu.setModel(model)
 
-        emu.setAsyncModel(model)
+        // Install Aros if the machine is left without a Rom
+        if emu.mem.romTraits.crc == 0 { controller?.mm.installAros() }
+
         emu.setAsync(.AMIGA_VIDEO_FORMAT, value: (pal ? VideoFormat.PAL : VideoFormat.NTSC).rawValue)
     }
 

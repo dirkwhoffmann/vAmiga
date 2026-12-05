@@ -324,6 +324,7 @@ ImageInfo scan(const fs::path &url);
 - (void)exportConfig:(NSURL *)url exception:(ExceptionWrapper *)ex;
 
 // Presets
+- (void)setModel:(ModelPreset)model;
 - (void)setAsyncModel:(ModelPreset)model;
 - (void)setAsyncMonitor:(MonitorPreset)monitor;
 - (void)setAsyncProfile:(ProfilePreset)profile;
@@ -331,6 +332,8 @@ ImageInfo scan(const fs::path &url);
 + (NSArray<NSArray<NSNumber *> *> *)optionsForModel:(ModelPreset)model;
 + (NSArray<NSArray<NSNumber *> *> *)optionsForMonitor:(MonitorPreset)monitor;
 + (NSArray<NSArray<NSNumber *> *> *)optionsForProfile:(ProfilePreset)profile;
+// The CRC32 checksums of the Roms a model shipped with, in order of preference
++ (NSArray<NSNumber *> *)shippedRomsForModel:(ModelPreset)model;
 
 // Rom database
 // Returns the Rom file with this checksum, as found by the most recent folder scan
