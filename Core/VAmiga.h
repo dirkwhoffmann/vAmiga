@@ -20,7 +20,6 @@
 #include <span>
 
 namespace retro::vault::amiga { class FileSystem; }
-namespace retro::vault { class RVMFile; }
 
 namespace vamiga {
 
@@ -1536,7 +1535,7 @@ public:
     void attach(const std::filesystem::path &path);
 
     /** @brief  Attaches a hard drive provided by a media file and makes it
-     *          part of the workspace of an RVM.
+     *          part of the workspace of the machine's RVM.
      *
      *  The file is copied into the workspace folder of the RVM, under the
      *  name of the drive (hd0.hdf for drive 0, and so on), and the drive is
@@ -1544,46 +1543,40 @@ public:
      *  way. A folder is imported as it is.
      *
      *  @param  path    Path to the media file.
-     *  @param  rvm The RVM whose workspace takes the file
      *  @note   Saving the workspace afterwards makes the drive part of its
      *          configuration.
      *
-     *  @throw Error if the RVM cannot be read or written, or if its content
-     *  is invalid (synchronous versions).
+     *  @throw Error if the machine has no RVM, if the RVM cannot be written,
+     *  or if the file cannot be read (synchronous versions).
      */
-    void attach(const std::filesystem::path &path, retro::vault::RVMFile &rvm);
+    void attachToRVM(const std::filesystem::path &path);
 
     /** @brief  Attaches a hard drive asynchronously and makes it part of the
-     *          workspace of an RVM (see the version of attach() above).
+     *          workspace of the machine's RVM (see attachToRVM()).
      *
      *  The request is handed to the emulator thread, which carries it out
      *  when it processes its command queue. The function returns immediately.
      *  The GUI is informed by an HDR_ATTACH message, which carries the number
-     *  of the drive and, if the operation failed, the exception. The RVM is
-     *  used on the emulator thread: it must stay alive, and untouched, until
-     *  the message has arrived.
+     *  of the drive and, if the operation failed, the exception.
      *
      *  @param  path    Path to the media file.
-     *  @param  rvm The RVM whose workspace takes the file
      */
-    void attachAsync(const std::filesystem::path &path, retro::vault::RVMFile &rvm);
+    void attachToRVMAsync(const std::filesystem::path &path);
 
-    /** @brief  Creates a new hard drive in the workspace of an RVM
+    /** @brief  Creates a new hard drive in the workspace of the machine's RVM
      *
      *  An empty image of the given size is created as hdN.hdf, attached, and
      *  formatted. This is quick, even for a large drive. Use importFolder()
      *  to fill it.
      *
-     *  @param  rvm     The RVM whose workspace takes the image
      *  @param  megabytes   Size of the drive
      *  @param  fs          File system to install (NODOS leaves the drive blank)
      *  @param  name        Name of the volume
      *
-     *  @throw Error if the RVM cannot be read or written, or if its content
-     *  is invalid (synchronous versions).
+     *  @throw Error if the machine has no RVM, or if the RVM cannot be
+     *  written.
      */
-    void create(retro::vault::RVMFile &rvm, isize megabytes, retro::vault::amiga::FSFormat fs,
-                const string &name);
+    void create(isize megabytes, retro::vault::amiga::FSFormat fs, const string &name);
 
     /** @brief  Attaches a hard drive with a particular geometry.
      *  @param  c       Number of cylinders

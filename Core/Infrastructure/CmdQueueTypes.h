@@ -56,7 +56,7 @@ enum class Cmd : long
     SAVE_WORKSPACE,         ///< Save the workspace to a folder (path attached)
     SAVE_SNAPSHOT,          ///< Save a snapshot to a file (path attached)
     HIBERNATE,              ///< Hibernate into an RVM (path attached, value = bit 0: snapshot, bit 1: workspace)
-    HDR_ATTACH,             ///< Attach a hard drive and put it into an RVM (path attached, value = drive, value2 = RVM)
+    HDR_ATTACH,             ///< Attach a hard drive and put it into the machine's RVM (path attached, value = drive)
     HDR_IMPORT,             ///< Import a folder into a hard drive (path attached, value = drive)
     
     // CPU (Breakpoints, Watchpoints, Catchpoints)

@@ -1552,29 +1552,28 @@ HardDriveAPI::attach(const fs::path &path)
 }
 
 void
-HardDriveAPI::attach(const fs::path &path, retro::vault::RVMFile &rvm)
+HardDriveAPI::attachToRVM(const fs::path &path)
 {
     VAMIGA_PUBLIC
     emu->call([&]{
-        drive->init(path, rvm);
+        drive->init(path, drive->amiga.requireRVM());
     });
 }
 
 void
-HardDriveAPI::create(retro::vault::RVMFile &rvm, isize megabytes, amiga::FSFormat fs,
-                     const string &name)
+HardDriveAPI::create(isize megabytes, amiga::FSFormat fs, const string &name)
 {
     VAMIGA_PUBLIC
     emu->call([&]{
-        drive->create(rvm, megabytes, fs, name);
+        drive->create(drive->amiga.requireRVM(), megabytes, fs, name);
     });
 }
 
 void
-HardDriveAPI::attachAsync(const fs::path &path, retro::vault::RVMFile &rvm)
+HardDriveAPI::attachToRVMAsync(const fs::path &path)
 {
     VAMIGA_PUBLIC
-    emu->put(Command(Cmd::HDR_ATTACH, i64(drive->objid), i64(&rvm)), path.string());
+    emu->put(Command(Cmd::HDR_ATTACH, i64(drive->objid)), path.string());
 }
 
 void

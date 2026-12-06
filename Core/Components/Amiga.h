@@ -492,7 +492,9 @@ public:
     void loadRVM(const fs::path &path, const utl::UUID &snapshot = {});
 
     /* Saves the workspace and/or a snapshot into the machine's RVM (see
-     * hibernate). Throws if the machine has no RVM yet.
+     * hibernate). Throws if the machine has no RVM yet. Once the workspace
+     * is saved, file-backed hard drives continue on top of their images in
+     * the workspace (see moveDrivesInto).
      */
     void saveRVM(bool workspace, bool snapshot);
 
@@ -502,16 +504,28 @@ public:
      * is added if requested. If the path names the current RVM, this is the
      * same as saveRVM(true, snapshot). Any other existing item is refused
      * (VM_EXISTS): creating an RVM replaces what is stored under its name.
+     *
+     * The new RVM becomes the machine's RVM, and file-backed hard drives move
+     * into its workspace, as soon as its workspace is saved. If the snapshot
+     * fails after that, the machine stays with the new RVM.
      */
     void saveRVM(const fs::path &path, bool snapshot);
+
+    // Returns the machine's RVM, or throws if the machine has none
+    retro::vault::RVMFile &requireRVM();
 
 private:
 
     // Makes an RVM the machine's RVM and informs the GUI
     void adoptRVM(std::unique_ptr<retro::vault::RVMFile> newRVM);
 
-    // Returns the machine's RVM, or throws if the machine has none
-    retro::vault::RVMFile &requireRVM();
+    /* Lets the file-backed hard drives continue on top of the images that
+     * have just been written into the workspace of an RVM. Without this, a
+     * drive would go on writing to the file it was attached from, e.g., the
+     * workspace of the previous RVM, or a file outside of any RVM.
+     * Memory-backed drives stay in memory.
+     */
+    void moveDrivesInto(const retro::vault::RVMFile &rvm);
 
 public:
 
@@ -558,6 +572,12 @@ public:
 private:
 
     void hibernate(retro::vault::RVMFile &rvm, bool snapshot, bool workspace);
+
+    /* The parts of hibernating: each saves its part into an RVM, persists the
+     * manifest, and informs the GUI (WORKSPACE_SAVED, SNAPSHOT_SAVED)
+     */
+    void hibernateWorkspace(retro::vault::RVMFile &rvm);
+    void hibernateSnapshot(retro::vault::RVMFile &rvm);
 
     // Writes the workspace into a folder
     void writeWorkspace(const fs::path &path);

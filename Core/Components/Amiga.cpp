@@ -356,7 +356,17 @@ Amiga::loadRVM(const fs::path &path, const utl::UUID &snapshot)
 void
 Amiga::saveRVM(bool workspace, bool snapshot)
 {
-    hibernate(requireRVM(), snapshot, workspace);
+    auto &rvm = requireRVM();
+
+    // Refuse before anything is done
+    if ((snapshot || workspace) && rvm.isReadOnly()) throw Error(0, "The virtual machine is read-only.");
+
+    // Move the drives before the snapshot is taken, which records their files
+    if (workspace) { hibernateWorkspace(rvm); moveDrivesInto(rvm); }
+    if (snapshot) hibernateSnapshot(rvm);
+
+    // Inform the GUI
+    msgQueue.put(Msg::HIBERNATED);
 }
 
 void
@@ -389,7 +399,7 @@ Amiga::saveRVM(const fs::path &path, bool snapshot)
             newRVM->copySnapshots(*rvm);
             newRVM->copyScreenshots(*rvm);
         }
-        hibernate(*newRVM, snapshot, true);
+        hibernateWorkspace(*newRVM);
 
     } catch (...) {
 
@@ -398,7 +408,17 @@ Amiga::saveRVM(const fs::path &path, bool snapshot)
         throw;
     }
 
+    /* The new RVM is complete. The drives move into it, and it becomes the
+     * machine's RVM, before the snapshot is taken, which records the files
+     * of the drives. From here on, the RVM is kept even if something fails.
+     */
+    moveDrivesInto(*newRVM);
     adoptRVM(std::move(newRVM));
+
+    if (snapshot) hibernateSnapshot(*rvm);
+
+    // Inform the GUI
+    msgQueue.put(Msg::HIBERNATED);
 }
 
 void
@@ -408,6 +428,29 @@ Amiga::adoptRVM(std::unique_ptr<retro::vault::RVMFile> newRVM)
 
     // Inform the GUI
     msgQueue.put(Msg::RVM_CHANGED);
+}
+
+void
+Amiga::moveDrivesInto(const retro::vault::RVMFile &rvm)
+{
+    using namespace retro::vault;
+
+    for (auto *drive : { &hd0, &hd1, &hd2, &hd3 }) {
+
+        // Memory-backed drives have no file
+        if (drive->getPath().empty()) continue;
+
+        // The image writeWorkspace() has written (it skips drives it fails on)
+        auto file = rvm.root() / RVMFile::workspaceDir / std::format("hd{}.hdf", drive->objid);
+        if (!fs::exists(file)) continue;
+
+        try {
+            drive->switchTo(file);
+        } catch (std::exception &e) {
+            logmsg(LOG_HDR, "hd%ld stays on %s: %s\n",
+                   long(drive->objid), drive->getPath().string().c_str(), e.what());
+        }
+    }
 }
 
 retro::vault::RVMFile &
@@ -529,24 +572,29 @@ Amiga::hibernate(retro::vault::RVMFile &rvm, bool snapshot, bool workspace)
     if ((snapshot || workspace) && rvm.isReadOnly()) throw Error(0, "The virtual machine is read-only.");
 
     // Each part is persisted and reported when it is done
-    if (workspace) {
-
-        updateWorkspace(rvm);
-        rvm.persist();
-        reportRVMChange(rvm, "workspace");
-        msgQueue.put(Msg::WORKSPACE_SAVED);
-    }
-
-    if (snapshot) {
-
-        auto uuid = updateSnapshot(rvm, Compressor::LZ4);
-        rvm.persist();
-        reportRVMChange(rvm, "snapshot", uuid);
-        msgQueue.put(Msg::SNAPSHOT_SAVED);
-    }
+    if (workspace) hibernateWorkspace(rvm);
+    if (snapshot) hibernateSnapshot(rvm);
 
     // Inform the GUI
     msgQueue.put(Msg::HIBERNATED);
+}
+
+void
+Amiga::hibernateWorkspace(retro::vault::RVMFile &rvm)
+{
+    updateWorkspace(rvm);
+    rvm.persist();
+    reportRVMChange(rvm, "workspace");
+    msgQueue.put(Msg::WORKSPACE_SAVED);
+}
+
+void
+Amiga::hibernateSnapshot(retro::vault::RVMFile &rvm)
+{
+    auto uuid = updateSnapshot(rvm, Compressor::LZ4);
+    rvm.persist();
+    reportRVMChange(rvm, "snapshot", uuid);
+    msgQueue.put(Msg::SNAPSHOT_SAVED);
 }
 
 void
@@ -2194,7 +2242,7 @@ Amiga::processCommand(const Command &cmd)
 
             // Success is reported by the drive itself, a failure with the same message
             try {
-                hd[cmd.value]->init(cmd.str, *reinterpret_cast<retro::vault::RVMFile *>(cmd.value2));
+                hd[cmd.value]->init(cmd.str, requireRVM());
             } catch (...) {
                 msgQueue.put(Msg::HDR_ATTACH, cmd.value, 0, "", std::current_exception());
             }
