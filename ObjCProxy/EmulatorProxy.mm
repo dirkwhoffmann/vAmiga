@@ -2496,17 +2496,6 @@ ImageInfo scan(const fs::path &url)
     catch(Error &error) { [ex save:error]; }
 }
 
-- (void)saveWorkspace:(NSURL *)url exception:(ExceptionWrapper *)ex
-{
-    try { [self amiga]->saveWorkspace([url fileSystemRepresentation]); }
-    catch(Error &error) { [ex save:error]; }
-}
-
-- (void)saveWorkspaceAsync:(NSURL *)url
-{
-    [self amiga]->saveWorkspaceAsync([url fileSystemRepresentation]);
-}
-
 - (RVMProxy *)rvm
 {
     auto info = [self amiga]->getRVMInfo();
@@ -2545,7 +2534,7 @@ ImageInfo scan(const fs::path &url)
 
 + (NSInteger)maxSnapshots
 {
-    return AmigaAPI::maxSnapshots();
+    return AmigaAPI::defaultSnapshotLimit();
 }
 
 - (NSString *)saveScreenshot:(NSData *)data extension:(NSString *)ext exception:(ExceptionWrapper *)ex

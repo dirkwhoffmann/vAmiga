@@ -121,7 +121,7 @@ private:
 public:
 
     /* The file this drive's image is loaded from, empty when it was built in
-     * memory. Amiga::saveWorkspace() uses it to recognize a drive that is
+     * memory. Amiga::writeWorkspace() uses it to recognize a drive that is
      * already sitting on one of the workspace's own files.
      */
     fs::path imagePath() const { return image ? image->path : fs::path(); }

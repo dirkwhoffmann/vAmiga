@@ -315,12 +315,6 @@ Amiga::setOption(Opt option, i64 value)
     }
 }
 
-fs::path
-Amiga::getRVMPath() const
-{
-    return rvm ? rvm->root() : fs::path();
-}
-
 void
 Amiga::loadRVM(const fs::path &path, const utl::UUID &snapshot)
 {
@@ -357,9 +351,6 @@ void
 Amiga::saveRVM(bool workspace, bool snapshot)
 {
     auto &rvm = requireRVM();
-
-    // Refuse before anything is done
-    if ((snapshot || workspace) && rvm.isReadOnly()) throw Error(0, "The virtual machine is read-only.");
 
     // Move the drives before the snapshot is taken, which records their files
     if (workspace) { hibernateWorkspace(rvm); moveDrivesInto(rvm); }
@@ -513,18 +504,16 @@ Amiga::loadWorkspace(const fs::path &path, const string &epilogue)
 }
 
 void
-Amiga::saveWorkspace(const fs::path &path)
-{
-    writeWorkspace(path);
-
-    // Inform the GUI
-    msgQueue.put(Msg::WORKSPACE_SAVED);
-}
-
-void
 Amiga::saveSnapshot(Compressor compressor)
 {
     storeSnapshot(requireRVM(), compressor);
+}
+
+void
+Amiga::setSnapshotLimit(isize limit)
+{
+    if (limit < 1) throw Error(0, "The snapshot limit must be at least 1.");
+    snapshotLimit = limit;
 }
 
 void
@@ -533,33 +522,12 @@ Amiga::removeSnapshot(const utl::UUID &uuid)
     auto &rvm = requireRVM();
 
     // Refuse before the manifest is touched
-    if (rvm.isReadOnly()) throw retro::vault::ImageError(retro::vault::ImageError::VM_READ_ONLY);
+    rvm.requireWritable();
 
     // persist() deletes the files that are no longer referenced
     rvm.getManifest().removeSnapshot(uuid);
     rvm.persist();
     reportRVMChange(rvm, "snapshots");
-}
-
-void
-Amiga::hibernate(const fs::path &path, bool snapshot, bool workspace)
-{
-    retro::vault::RVMFile rvm(retro::vault::RVMFile::Open, path);
-    hibernate(rvm, snapshot, workspace);
-}
-
-void
-Amiga::hibernate(retro::vault::RVMFile &rvm, bool snapshot, bool workspace)
-{
-    // Refuse before anything is done
-    if ((snapshot || workspace) && rvm.isReadOnly()) throw Error(0, "The virtual machine is read-only.");
-
-    // Each part is persisted and reported when it is done
-    if (workspace) hibernateWorkspace(rvm);
-    if (snapshot) storeSnapshot(rvm, Compressor::LZ4);
-
-    // Inform the GUI
-    msgQueue.put(Msg::HIBERNATED);
 }
 
 void
@@ -588,7 +556,7 @@ Amiga::updateWorkspace(retro::vault::RVMFile &rvm)
     using namespace retro::vault;
 
     // Refuse before old files are removed
-    if (rvm.isReadOnly()) throw Error(0, "The virtual machine is read-only.");
+    rvm.requireWritable();
 
     /* No need to clear the folder. writeWorkspace() removes old files itself,
      * but spares the images the hard drives are sitting on.
@@ -604,7 +572,8 @@ Amiga::updateSnapshot(retro::vault::RVMFile &rvm, Compressor compressor)
 {
     using namespace retro::vault;
 
-    if (rvm.isReadOnly()) throw Error(0, "The virtual machine is read-only.");
+    // Refuse before files are written
+    rvm.requireWritable();
 
     /* Bring the snapshot folder into being. Nothing else creates it, and the
      * first snapshot of an RVM is exactly the case where it is not there yet.
@@ -628,7 +597,7 @@ Amiga::updateSnapshot(retro::vault::RVMFile &rvm, Compressor compressor)
     // Make room by deleting the oldest snapshots (persist() removes their files)
     auto &manifest = rvm.getManifest();
     manifest.appendSnapshot(info);
-    manifest.snapshots.shrink(maxSnapshots);
+    manifest.snapshots.shrink(snapshotLimit);
 
     return info.uuid;
 }
@@ -1706,9 +1675,7 @@ Amiga::update(CmdQueue &queue)
                 case Cmd::ALARM_ABS:
                 case Cmd::ALARM_REL:
                 case Cmd::INSPECTION_TARGET:
-                case Cmd::SAVE_WORKSPACE:
                 case Cmd::SAVE_SNAPSHOT:
-                case Cmd::HIBERNATE:
                 case Cmd::HDR_ATTACH:
                 case Cmd::HDR_IMPORT:
 
@@ -2205,15 +2172,6 @@ Amiga::processCommand(const Command &cmd)
             setAutoInspectionMask(cmd.value);
             break;
 
-        case Cmd::SAVE_WORKSPACE:
-            
-            try {
-                saveWorkspace(cmd.str);
-            } catch (...) {
-                msgQueue.put(Msg::WORKSPACE_SAVED, std::current_exception());
-            }
-            break;
-        
     
         case Cmd::SAVE_SNAPSHOT:
             
@@ -2251,16 +2209,6 @@ Amiga::processCommand(const Command &cmd)
             }
             break;
 
-        case Cmd::HIBERNATE:
-
-            // Reports success to the GUI itself, a failure with the same message
-            try {
-                hibernate(cmd.str, cmd.value & 1, cmd.value & 2);
-            } catch (...) {
-                msgQueue.put(Msg::HIBERNATED, std::current_exception());
-            }
-            break;
-        
         case Cmd::HARD_RESET:
             
             emulator.hardReset();

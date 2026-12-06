@@ -2857,15 +2857,6 @@ AmigaAPI::scheduleSnapshot(Compressor compressor, isize delay, bool repeat)
     emu->call([&]{ amiga->scheduleSnapshot(compressor, delay, repeat); });
 }
 
-fs::path
-AmigaAPI::getRVMPath() const
-{
-    VAMIGA_PUBLIC
-    fs::path result;
-    emu->call([&]{ result = amiga->getRVMPath(); });
-    return result;
-}
-
 std::optional<RVMInfo>
 AmigaAPI::getRVMInfo() const
 {
@@ -2936,19 +2927,6 @@ AmigaAPI::loadWorkspace(const fs::path &path)
     });
 }
 
-void
-AmigaAPI::saveWorkspace(const fs::path &path) const
-{
-    VAMIGA_PUBLIC_SUSPEND
-    amiga->saveWorkspace(path);
-}
-
-void
-AmigaAPI::saveWorkspaceAsync(const fs::path &path) const
-{
-    VAMIGA_PUBLIC
-    emu->put(Cmd::SAVE_WORKSPACE, path.string());
-}
 
 void
 AmigaAPI::loadSnapshot(const Snapshot &snapshot)
@@ -3009,9 +2987,25 @@ AmigaAPI::removeSnapshot(const utl::UUID &uuid)
 }
 
 isize
-AmigaAPI::maxSnapshots()
+AmigaAPI::defaultSnapshotLimit()
 {
-    return Amiga::maxSnapshots;
+    return Amiga::defaultSnapshotLimit;
+}
+
+isize
+AmigaAPI::getSnapshotLimit() const
+{
+    VAMIGA_PUBLIC
+    isize result = 0;
+    emu->call([&]{ result = amiga->getSnapshotLimit(); });
+    return result;
+}
+
+void
+AmigaAPI::setSnapshotLimit(isize limit)
+{
+    VAMIGA_PUBLIC
+    emu->call([&]{ amiga->setSnapshotLimit(limit); });
 }
 
 utl::UUID
@@ -3028,20 +3022,6 @@ AmigaAPI::removeScreenshot(const utl::UUID &uuid)
 {
     VAMIGA_PUBLIC
     emu->call([&]{ amiga->removeScreenshot(uuid); });
-}
-
-void
-AmigaAPI::hibernate(const fs::path &path, bool snapshot, bool workspace) const
-{
-    VAMIGA_PUBLIC_SUSPEND
-    amiga->hibernate(path, snapshot, workspace);
-}
-
-void
-AmigaAPI::hibernateAsync(const fs::path &path, bool snapshot, bool workspace) const
-{
-    VAMIGA_PUBLIC
-    emu->put(Command(Cmd::HIBERNATE, i64(snapshot) | i64(workspace) << 1), path.string());
 }
 
 u64

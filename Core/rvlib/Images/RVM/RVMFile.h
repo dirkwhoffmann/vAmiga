@@ -140,6 +140,9 @@ class RVMFile : public AnyImage {
 
     bool isReadOnly() const { return manifest.isReadOnly(); }
 
+    // Throws VM_READ_ONLY if the RVM must not be written
+    void requireWritable() const;
+
 
     //
     // Accessing assets

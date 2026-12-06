@@ -196,8 +196,13 @@ private:
 
 public:
 
-    // The maximum number of snapshots an RVM keeps (the oldest ones go first)
-    static constexpr isize maxSnapshots = 16;
+    // The number of snapshots an RVM keeps by default
+    static constexpr isize defaultSnapshotLimit = 16;
+
+private:
+
+    // The number of snapshots an RVM keeps (the oldest ones go first)
+    isize snapshotLimit = defaultSnapshotLimit;
 
 
     //
@@ -486,9 +491,6 @@ public:
     // Returns the RVM the machine is stored in, or nullptr
     const retro::vault::RVMFile *getRVM() const { return rvm.get(); }
 
-    // Returns the path of the RVM the machine is stored in, or an empty path
-    fs::path getRVMPath() const;
-
     /* Opens an RVM and makes it the machine's RVM. Then loads its workspace
      * and runs its startup script. If a snapshot is given, it is restored
      * instead of running the startup script. Nothing changes if the RVM
@@ -496,10 +498,13 @@ public:
      */
     void loadRVM(const fs::path &path, const utl::UUID &snapshot = {});
 
-    /* Saves the workspace and/or a snapshot into the machine's RVM (see
-     * hibernate). Throws if the machine has no RVM yet. Once the workspace
-     * is saved, file-backed hard drives continue on top of their images in
-     * the workspace (see moveDrivesInto).
+    /* Saves the workspace and/or a snapshot (including a screenshot) into the
+     * machine's RVM and updates its manifest. The GUI is told with a
+     * WORKSPACE_SAVED and a SNAPSHOT_SAVED message as soon as the respective
+     * part is done, and with a HIBERNATED message at the end. Throws if the
+     * machine has no RVM yet. Once the workspace is saved, file-backed hard
+     * drives continue on top of their images in the workspace (see
+     * moveDrivesInto).
      */
     void saveRVM(bool workspace, bool snapshot);
 
@@ -562,21 +567,7 @@ public:
      */
     void loadWorkspace(const fs::path &path, const string &epilogue = "");
 
-    // Saves the current workspace to a folder
-    void saveWorkspace(const fs::path &path);
-
-    /* Hibernates the machine: saves the workspace and/or a snapshot
-     * (including a screenshot) into an RVM and updates its manifest. The GUI
-     * is told with a WORKSPACE_SAVED and a SNAPSHOT_SAVED message as soon as
-     * the respective part is done, and with a HIBERNATED message at the end.
-     * The version taking a path works on an existing RVM, which does not
-     * become the machine's RVM.
-     */
-    void hibernate(const fs::path &path, bool snapshot, bool workspace);
-
 private:
-
-    void hibernate(retro::vault::RVMFile &rvm, bool snapshot, bool workspace);
 
     /* Saves the workspace into an RVM, persists the manifest, and informs
      * the GUI (WORKSPACE_SAVED)
@@ -599,7 +590,7 @@ private:
     void updateWorkspace(retro::vault::RVMFile &rvm);
 
     /* Adds a snapshot, including a screenshot, to an RVM and notes it in
-     * the manifest. The oldest snapshots are deleted beyond maxSnapshots.
+     * the manifest. The oldest snapshots are deleted beyond snapshotLimit.
      * Returns the UUID of the new snapshot.
      */
     utl::UUID updateSnapshot(retro::vault::RVMFile &rvm, Compressor compressor);
@@ -637,6 +628,12 @@ public:
 
     // Deletes a snapshot from the machine's RVM
     void removeSnapshot(const utl::UUID &uuid);
+
+    /* Gets or sets the number of snapshots an RVM keeps. A new limit takes
+     * effect when the next snapshot is added.
+     */
+    isize getSnapshotLimit() const { return snapshotLimit; }
+    void setSnapshotLimit(isize limit);
 
     // Services a snapshot event (saves a scheduled snapshot)
     void serviceSnpEvent(EventID id);

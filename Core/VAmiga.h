@@ -190,13 +190,6 @@ public:
     /// @name Working with virtual machines
     /// @{
 
-    /** @brief  Returns the path of the RVM the machine is stored in
-     *
-     *  @return The path, or an empty path if the machine has not been
-     *          stored in an RVM yet.
-     */
-    std::filesystem::path getRVMPath() const;
-
     /** @brief  Describes the RVM the machine is stored in
      *
      *  @return A copy of the RVM's path and manifest, or nothing if the
@@ -273,23 +266,6 @@ public:
      */
     void loadWorkspace(const std::filesystem::path &path);
 
-    /** @brief  Saves a workspace to disk.
-     *
-     *  @param  path    Destination path
-     *
-     *  @throw Error if the file cannot be written.
-     */
-    void saveWorkspace(const std::filesystem::path &path) const;
-
-    /** @brief  Saves a workspace to disk asynchronously.
-     *
-     *  The request is handed to the emulator thread, which carries it out
-     *  when it processes its command queue. The function returns immediately.
-     *  The GUI is informed by a WORKSPACE_SAVED message.
-     *
-     *  @param  path    Destination path
-     */
-    void saveWorkspaceAsync(const std::filesystem::path &path) const;
 
     /** @brief  Takes a snapshot
      *
@@ -310,7 +286,7 @@ public:
      *
      *  @note   Each snapshot is reported with a SNAPSHOT_SAVED message, which
      *          carries the exception if saving failed. A failure ends the
-     *          series. The RVM keeps the newest maxSnapshots() snapshots. A snapshot that is due while the machine has no RVM is
+     *          series. The RVM keeps the newest getSnapshotLimit() snapshots. A snapshot that is due while the machine has no RVM is
      *          skipped (see saveRVM).
      */
     void scheduleSnapshot(utl::Compressor compressor, isize delay, bool repeat = false);
@@ -373,7 +349,7 @@ public:
      *
      *  Queues the request and returns at once. The snapshot is added to the
      *  manifest, and the RVM is persisted. The oldest snapshots are deleted
-     *  beyond maxSnapshots(). Success and failure are both reported by the
+     *  beyond getSnapshotLimit(). Success and failure are both reported by the
      *  SNAPSHOT_SAVED message. The request fails if the
      *  machine has no RVM or if the RVM is read-only.
      */
@@ -385,11 +361,19 @@ public:
      */
     void removeSnapshot(const utl::UUID &uuid);
 
-    /** @brief  Returns the maximum number of snapshots an RVM keeps
-     *
-     *  Adding a snapshot to a full RVM deletes the oldest one.
+    /** @brief  Returns the number of snapshots an RVM keeps by default
      */
-    static isize maxSnapshots();
+    static isize defaultSnapshotLimit();
+
+    /** @brief  Gets or sets the number of snapshots an RVM keeps
+     *
+     *  Adding a snapshot to a full RVM deletes the oldest one. A new limit
+     *  takes effect when the next snapshot is added.
+     *
+     *  @throw  Error if the limit is smaller than 1 (setter).
+     */
+    isize getSnapshotLimit() const;
+    void setSnapshotLimit(isize limit);
 
     /** @brief  Stores a screenshot in the machine's RVM
      *
@@ -417,27 +401,6 @@ public:
      */
     void removeScreenshot(const utl::UUID &uuid);
 
-    /** @brief  Hibernates the machine into a virtual machine bundle
-     *
-     *  Saves the workspace (if workspace is true) and a snapshot including a
-     *  screenshot (if snapshot is true) into an existing RVM, and updates its
-     *  manifest. The RVM does not become the machine's RVM (see saveRVM). The GUI is told with a WORKSPACE_SAVED and a SNAPSHOT_SAVED
-     *  message as soon as the respective part is done.
-     *
-     *  @param  path        Path of the RVM
-     *  @param  snapshot    Save a snapshot
-     *  @param  workspace   Save the workspace
-     */
-    void hibernate(const std::filesystem::path &path, bool snapshot, bool workspace) const;
-
-    /** @brief  Hibernates the machine asynchronously.
-     *
-     *  The request is handed to the emulator thread, which carries it out
-     *  when it processes its command queue. The function returns immediately.
-     *  The GUI is informed by a HIBERNATED message at the end, which carries
-     *  the exception if the operation failed.
-     */
-    void hibernateAsync(const std::filesystem::path &path, bool snapshot, bool workspace) const;
 
 
     /// @}

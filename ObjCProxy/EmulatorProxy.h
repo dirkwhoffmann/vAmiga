@@ -458,8 +458,6 @@ ImageInfo scan(const fs::path &url);
 - (void)saveSnapshotToUrl:(NSURL *)url compressor:(Compressor)c exception:(ExceptionWrapper *)ex;
 
 - (void)loadWorkspace:(NSURL *)url exception:(ExceptionWrapper *)ex;
-- (void)saveWorkspace:(NSURL *)url exception:(ExceptionWrapper *)ex;
-- (void)saveWorkspaceAsync:(NSURL *)url;
 
 // The RVM the machine is stored in (a copy of its details), or nil
 @property (readonly) RVMProxy *rvm;
@@ -468,6 +466,7 @@ ImageInfo scan(const fs::path &url);
 - (void)saveRVMAsync:(NSURL *)url snapshot:(BOOL)snapshot;
 - (void)saveSnapshotAsync:(Compressor)c;
 - (void)removeSnapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;
+// The number of snapshots an RVM keeps (the GUI leaves the core's default)
 @property (class, readonly) NSInteger maxSnapshots;
 - (NSString *)saveScreenshot:(NSData *)data extension:(NSString *)ext exception:(ExceptionWrapper *)ex;
 - (void)removeScreenshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;

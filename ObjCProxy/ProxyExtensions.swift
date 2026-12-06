@@ -30,13 +30,6 @@ extension AmigaProxy {
         if exception.fault != 0 { throw AppError(exception) }
     }
 
-    func saveWorkspace(url: URL) throws {
-        
-        let exception = ExceptionWrapper()
-        saveWorkspace(url, exception: exception)
-        if exception.fault != 0 { throw AppError(exception) }
-    }
-
     // Loads an RVM, which becomes the machine's RVM
     func loadRVM(url: URL, snapshot: String? = nil) throws {
 

@@ -178,10 +178,16 @@ namespace retro::vault {
     }
 
     void
+    RVMFile::requireWritable() const
+    {
+        if (isReadOnly()) throw ImageError(ImageError::VM_READ_ONLY);
+    }
+
+    void
     RVMFile::persist()
     {
         // Only proceed if we have write permission
-        if (isReadOnly()) throw ImageError(ImageError::VM_READ_ONLY);
+        requireWritable();
 
         // Make sure that a consistent machine is written
         tidyUp();
@@ -233,7 +239,7 @@ namespace retro::vault {
     ScreenshotInfo
     RVMFile::addScreenshot(const u8 *data, isize size, const string &extension)
     {
-        if (isReadOnly()) throw ImageError(ImageError::VM_READ_ONLY);
+        requireWritable();
 
         const auto folder = root() / screenshotDir;
         const auto now = std::time(nullptr);
@@ -279,7 +285,7 @@ namespace retro::vault {
     void
     RVMFile::removeScreenshot(utl::UUID uuid)
     {
-        if (isReadOnly()) throw ImageError(ImageError::VM_READ_ONLY);
+        requireWritable();
 
         if (auto *info = manifest.lookupScreenshot(uuid)) {
 
@@ -298,7 +304,7 @@ namespace retro::vault {
     void
     RVMFile::copyScreenshots(const RVMFile &source)
     {
-        if (isReadOnly()) throw ImageError(ImageError::VM_READ_ONLY);
+        requireWritable();
 
         const auto &list = source.getManifest().screenshots;
         if (list.empty()) return;
@@ -321,7 +327,7 @@ namespace retro::vault {
     void
     RVMFile::copySnapshots(const RVMFile &source)
     {
-        if (isReadOnly()) throw ImageError(ImageError::VM_READ_ONLY);
+        requireWritable();
 
         const auto &list = source.getManifest().snapshots.get();
         if (list.empty()) return;

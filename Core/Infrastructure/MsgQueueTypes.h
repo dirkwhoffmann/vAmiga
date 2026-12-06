@@ -140,7 +140,7 @@ enum class Msg : long
     HIBERNATED,         ///< The machine has been hibernated (carries the exception if it failed)
 
     // Virtual machines
-    RVM_CHANGED,        ///< The machine is stored in another RVM now (see AmigaAPI::getRVMPath)
+    RVM_CHANGED,        ///< The machine is stored in another RVM now (see AmigaAPI::getRVMInfo)
     RVM_UPDATED,        ///< The machine's RVM has been written, or its manifest re-read (see AmigaAPI::getRVMInfo)
 
     // Command queue

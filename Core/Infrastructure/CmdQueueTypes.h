@@ -53,9 +53,7 @@ enum class Cmd : long
     ALARM_ABS,              ///< Schedule an alarm (absolute cycle)
     ALARM_REL,              ///< Schedule an alarm (relative cycle)
     INSPECTION_TARGET,      ///< Sets the auto-inspection mask
-    SAVE_WORKSPACE,         ///< Save the workspace to a folder (path attached)
     SAVE_SNAPSHOT,          ///< Save a snapshot to a file (path attached)
-    HIBERNATE,              ///< Hibernate into an RVM (path attached, value = bit 0: snapshot, bit 1: workspace)
     HDR_ATTACH,             ///< Attach a hard drive and put it into the machine's RVM (path attached, value = drive)
     HDR_IMPORT,             ///< Import a folder into a hard drive (path attached, value = drive)
     
@@ -146,9 +144,7 @@ struct CmdEnum : utl::Reflectable<CmdEnum, Cmd> {
             case Cmd::ALARM_ABS:             return "ALARM_ABS";
             case Cmd::ALARM_REL:             return "ALARM_REL";
             case Cmd::INSPECTION_TARGET:     return "INSPECTION_TARGET";
-            case Cmd::SAVE_WORKSPACE:        return "SAVE_WORKSPACE";
             case Cmd::SAVE_SNAPSHOT:         return "SAVE_SNAPSHOT";
-            case Cmd::HIBERNATE:             return "HIBERNATE";
             case Cmd::HDR_ATTACH:            return "HDR_ATTACH";
             case Cmd::HDR_IMPORT:            return "HDR_IMPORT";
                 
