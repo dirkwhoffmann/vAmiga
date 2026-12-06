@@ -468,7 +468,7 @@ ImageInfo scan(const fs::path &url);
 - (void)saveRVMAsync:(NSURL *)url snapshot:(BOOL)snapshot;
 - (void)saveSnapshotAsync:(Compressor)c;
 - (void)removeSnapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;
-- (void)shrinkSnapshots:(NSInteger)count exception:(ExceptionWrapper *)ex;
+@property (class, readonly) NSInteger maxSnapshots;
 - (NSString *)saveScreenshot:(NSData *)data extension:(NSString *)ext exception:(ExceptionWrapper *)ex;
 - (void)removeScreenshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;
 

@@ -3008,11 +3008,10 @@ AmigaAPI::removeSnapshot(const utl::UUID &uuid)
     emu->call([&]{ amiga->removeSnapshot(uuid); });
 }
 
-void
-AmigaAPI::shrinkSnapshots(isize count)
+isize
+AmigaAPI::maxSnapshots()
 {
-    VAMIGA_PUBLIC
-    emu->call([&]{ amiga->shrinkSnapshots(count); });
+    return Amiga::maxSnapshots;
 }
 
 utl::UUID

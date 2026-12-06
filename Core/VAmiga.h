@@ -308,9 +308,9 @@ public:
      *  @param  delay        Delay in seconds (1 to 65535)
      *  @param  repeat       If true, snapshots are taken continuously
      *
-     *  @note   Each snapshot is reported with a SNAPSHOT_TAKEN message, which
+     *  @note   Each snapshot is reported with a SNAPSHOT_SAVED message, which
      *          carries the exception if saving failed. A failure ends the
-     *          series. A snapshot that is due while the machine has no RVM is
+     *          series. The RVM keeps the newest maxSnapshots() snapshots. A snapshot that is due while the machine has no RVM is
      *          skipped (see saveRVM).
      */
     void scheduleSnapshot(utl::Compressor compressor, isize delay, bool repeat = false);
@@ -372,8 +372,9 @@ public:
     /** @brief  Saves a snapshot, including a screenshot, into the machine's RVM
      *
      *  Queues the request and returns at once. The snapshot is added to the
-     *  manifest, and the RVM is persisted. Success and failure are both
-     *  reported by the SNAPSHOT_SAVED message. The request fails if the
+     *  manifest, and the RVM is persisted. The oldest snapshots are deleted
+     *  beyond maxSnapshots(). Success and failure are both reported by the
+     *  SNAPSHOT_SAVED message. The request fails if the
      *  machine has no RVM or if the RVM is read-only.
      */
     void saveSnapshotAsync(utl::Compressor compressor) const;
@@ -384,13 +385,11 @@ public:
      */
     void removeSnapshot(const utl::UUID &uuid);
 
-    /** @brief  Deletes the oldest snapshots from the machine's RVM
+    /** @brief  Returns the maximum number of snapshots an RVM keeps
      *
-     *  @param  count   The number of snapshots to keep
-     *
-     *  @throw  Error if the machine has no RVM or if the RVM is read-only.
+     *  Adding a snapshot to a full RVM deletes the oldest one.
      */
-    void shrinkSnapshots(isize count);
+    static isize maxSnapshots();
 
     /** @brief  Stores a screenshot in the machine's RVM
      *

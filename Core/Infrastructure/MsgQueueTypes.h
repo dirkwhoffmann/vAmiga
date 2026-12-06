@@ -129,9 +129,8 @@ enum class Msg : long
     ROM_LOADED,         ///< A ROM was loaded (value = 0: Kickstart ROM, 1: extension ROM; carries the exception if it failed)
 
     // Snapshots
-    SNAPSHOT_TAKEN,     ///< A scheduled snapshot was saved into the RVM (carries the exception if it failed)
     SNAPSHOT_RESTORED,  ///< A snapshot was restored (carries the exception if it failed)
-    SNAPSHOT_SAVED,     ///< A snapshot has been saved (carries the exception if it failed)
+    SNAPSHOT_SAVED,     ///< A snapshot has been saved, to a file or into the RVM (carries the exception if it failed)
     
     // Workspaces
     WORKSPACE_LOADED,   ///< A workspace was loaded
@@ -142,6 +141,7 @@ enum class Msg : long
 
     // Virtual machines
     RVM_CHANGED,        ///< The machine is stored in another RVM now (see AmigaAPI::getRVMPath)
+    RVM_UPDATED,        ///< The machine's RVM has been written, or its manifest re-read (see AmigaAPI::getRVMInfo)
 
     // Command queue
     QUEUE_FULL,         ///< The command queue is full and commands are dropped
@@ -255,11 +255,11 @@ struct MsgEnum : utl::Reflectable<MsgEnum, Msg>
             case Msg::SER_OUT:               return "SER_OUT";
                 
             case Msg::ROM_LOADED:            return "ROM_LOADED";
-            case Msg::SNAPSHOT_TAKEN:        return "SNAPSHOT_TAKEN";
             case Msg::SNAPSHOT_RESTORED:     return "SNAPSHOT_RESTORED";
             case Msg::SNAPSHOT_SAVED:        return "SNAPSHOT_SAVED";
             case Msg::HIBERNATED:            return "HIBERNATED";
             case Msg::RVM_CHANGED:           return "RVM_CHANGED";
+            case Msg::RVM_UPDATED:           return "RVM_UPDATED";
             case Msg::QUEUE_FULL:            return "QUEUE_FULL";
                 
             case Msg::WORKSPACE_LOADED:      return "WORKSPACE_LOADED";

@@ -363,7 +363,7 @@ Amiga::saveRVM(bool workspace, bool snapshot)
 
     // Move the drives before the snapshot is taken, which records their files
     if (workspace) { hibernateWorkspace(rvm); moveDrivesInto(rvm); }
-    if (snapshot) hibernateSnapshot(rvm);
+    if (snapshot) storeSnapshot(rvm, Compressor::LZ4);
 
     // Inform the GUI
     msgQueue.put(Msg::HIBERNATED);
@@ -415,7 +415,7 @@ Amiga::saveRVM(const fs::path &path, bool snapshot)
     moveDrivesInto(*newRVM);
     adoptRVM(std::move(newRVM));
 
-    if (snapshot) hibernateSnapshot(*rvm);
+    if (snapshot) storeSnapshot(*rvm, Compressor::LZ4);
 
     // Inform the GUI
     msgQueue.put(Msg::HIBERNATED);
@@ -524,14 +524,7 @@ Amiga::saveWorkspace(const fs::path &path)
 void
 Amiga::saveSnapshot(Compressor compressor)
 {
-    auto &rvm = requireRVM();
-
-    auto uuid = updateSnapshot(rvm, compressor);
-    rvm.persist();
-    reportRVMChange(rvm, "snapshot", uuid);
-
-    // Inform the GUI
-    msgQueue.put(Msg::SNAPSHOT_SAVED);
+    storeSnapshot(requireRVM(), compressor);
 }
 
 void
@@ -545,17 +538,7 @@ Amiga::removeSnapshot(const utl::UUID &uuid)
     // persist() deletes the files that are no longer referenced
     rvm.getManifest().removeSnapshot(uuid);
     rvm.persist();
-}
-
-void
-Amiga::shrinkSnapshots(isize count)
-{
-    auto &rvm = requireRVM();
-
-    if (rvm.isReadOnly()) throw retro::vault::ImageError(retro::vault::ImageError::VM_READ_ONLY);
-
-    rvm.getManifest().snapshots.shrink(count);
-    rvm.persist();
+    reportRVMChange(rvm, "snapshots");
 }
 
 void
@@ -573,7 +556,7 @@ Amiga::hibernate(retro::vault::RVMFile &rvm, bool snapshot, bool workspace)
 
     // Each part is persisted and reported when it is done
     if (workspace) hibernateWorkspace(rvm);
-    if (snapshot) hibernateSnapshot(rvm);
+    if (snapshot) storeSnapshot(rvm, Compressor::LZ4);
 
     // Inform the GUI
     msgQueue.put(Msg::HIBERNATED);
@@ -588,13 +571,15 @@ Amiga::hibernateWorkspace(retro::vault::RVMFile &rvm)
     msgQueue.put(Msg::WORKSPACE_SAVED);
 }
 
-void
-Amiga::hibernateSnapshot(retro::vault::RVMFile &rvm)
+utl::UUID
+Amiga::storeSnapshot(retro::vault::RVMFile &rvm, Compressor compressor)
 {
-    auto uuid = updateSnapshot(rvm, Compressor::LZ4);
+    auto uuid = updateSnapshot(rvm, compressor);
     rvm.persist();
     reportRVMChange(rvm, "snapshot", uuid);
     msgQueue.put(Msg::SNAPSHOT_SAVED);
+
+    return uuid;
 }
 
 void
@@ -640,14 +625,23 @@ Amiga::updateSnapshot(retro::vault::RVMFile &rvm, Compressor compressor)
     savePreview(folder / info.screenshot);
     Snapshot(*this, compressor).writeToFile(folder / info.binary);
 
-    rvm.getManifest().appendSnapshot(info);
+    // Make room by deleting the oldest snapshots (persist() removes their files)
+    auto &manifest = rvm.getManifest();
+    manifest.appendSnapshot(info);
+    manifest.snapshots.shrink(maxSnapshots);
+
     return info.uuid;
 }
 
 void
 Amiga::reloadManifest()
 {
-    if (rvm) rvm->readManifest();
+    if (!rvm) return;
+
+    rvm->readManifest();
+
+    // Inform the GUI (but not the Hub, which has asked for this)
+    msgQueue.put(Msg::RVM_UPDATED);
 }
 
 void
@@ -656,6 +650,7 @@ Amiga::reportRVMChange(const retro::vault::RVMFile &changed,
 {
     if (&changed == rvm.get()) {
         remoteManager.rpcServer.reportRVMChange(kind, uuid ? uuid.toString() : "");
+        msgQueue.put(Msg::RVM_UPDATED);
     }
 }
 
@@ -2066,16 +2061,12 @@ Amiga::serviceSnpEvent(EventID eventId)
 
         try {
 
-            // The GUI finds the snapshot in the manifest
-            auto uuid = updateSnapshot(*rvm, Compressor(agnus.data[SLOT_SNP] >> 24));
-            rvm->persist();
-            reportRVMChange(*rvm, "snapshot", uuid);
-            msgQueue.put(Msg::SNAPSHOT_TAKEN);
+            storeSnapshot(*rvm, Compressor(agnus.data[SLOT_SNP] >> 24));
 
         } catch (...) {
 
             // Stop here instead of failing again and again
-            msgQueue.put(Msg::SNAPSHOT_TAKEN, std::current_exception());
+            msgQueue.put(Msg::SNAPSHOT_SAVED, std::current_exception());
             cancelScheduledSnapshots();
             return;
         }

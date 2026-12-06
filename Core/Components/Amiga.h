@@ -194,6 +194,11 @@ private:
     // The RVM the machine is stored in (see loadRVM and saveRVM)
     std::unique_ptr<retro::vault::RVMFile> rvm;
 
+public:
+
+    // The maximum number of snapshots an RVM keeps (the oldest ones go first)
+    static constexpr isize maxSnapshots = 16;
+
 
     //
     // Static methods
@@ -538,9 +543,9 @@ public:
 
 private:
 
-    /* Tells the RPC client (Silicium's Hub) that an RVM has been written,
-     * provided it is the machine's RVM. The UUID names the added snapshot or
-     * the added or removed screenshot.
+    /* Tells the RPC client (Silicium's Hub) and the GUI (RVM_UPDATED) that
+     * an RVM has been written, provided it is the machine's RVM. The UUID
+     * names the added snapshot or the added or removed screenshot.
      */
     void reportRVMChange(const retro::vault::RVMFile &rvm,
                              const string &kind, const utl::UUID &uuid = {});
@@ -573,11 +578,16 @@ private:
 
     void hibernate(retro::vault::RVMFile &rvm, bool snapshot, bool workspace);
 
-    /* The parts of hibernating: each saves its part into an RVM, persists the
-     * manifest, and informs the GUI (WORKSPACE_SAVED, SNAPSHOT_SAVED)
+    /* Saves the workspace into an RVM, persists the manifest, and informs
+     * the GUI (WORKSPACE_SAVED)
      */
     void hibernateWorkspace(retro::vault::RVMFile &rvm);
-    void hibernateSnapshot(retro::vault::RVMFile &rvm);
+
+    /* Adds a snapshot to an RVM, persists the manifest, and informs the GUI
+     * (SNAPSHOT_SAVED). This is the only way snapshots get into an RVM.
+     * Returns the UUID of the new snapshot.
+     */
+    utl::UUID storeSnapshot(retro::vault::RVMFile &rvm, Compressor compressor);
 
     // Writes the workspace into a folder
     void writeWorkspace(const fs::path &path);
@@ -589,7 +599,8 @@ private:
     void updateWorkspace(retro::vault::RVMFile &rvm);
 
     /* Adds a snapshot, including a screenshot, to an RVM and notes it in
-     * the manifest. Returns the UUID of the new snapshot.
+     * the manifest. The oldest snapshots are deleted beyond maxSnapshots.
+     * Returns the UUID of the new snapshot.
      */
     utl::UUID updateSnapshot(retro::vault::RVMFile &rvm, Compressor compressor);
 
@@ -626,9 +637,6 @@ public:
 
     // Deletes a snapshot from the machine's RVM
     void removeSnapshot(const utl::UUID &uuid);
-
-    // Deletes the oldest snapshots from the machine's RVM until 'count' are left
-    void shrinkSnapshots(isize count);
 
     // Services a snapshot event (saves a scheduled snapshot)
     void serviceSnpEvent(EventID id);

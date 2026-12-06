@@ -2543,10 +2543,9 @@ ImageInfo scan(const fs::path &url)
     catch (const std::exception &error) { [ex save:error]; }
 }
 
-- (void)shrinkSnapshots:(NSInteger)count exception:(ExceptionWrapper *)ex
++ (NSInteger)maxSnapshots
 {
-    try { [self amiga]->shrinkSnapshots(isize(count)); }
-    catch (const std::exception &error) { [ex save:error]; }
+    return AmigaAPI::maxSnapshots();
 }
 
 - (NSString *)saveScreenshot:(NSData *)data extension:(NSString *)ext exception:(ExceptionWrapper *)ex

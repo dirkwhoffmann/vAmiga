@@ -52,13 +52,6 @@ extension AmigaProxy {
         if exception.fault != 0 { throw AppError(exception) }
     }
 
-    func shrinkSnapshots(to count: Int) throws {
-
-        let exception = ExceptionWrapper()
-        shrinkSnapshots(count, exception: exception)
-        if exception.fault != 0 { throw AppError(exception) }
-    }
-
     // Stores an encoded image in the machine's RVM. Returns the screenshot's UUID.
     @discardableResult
     func saveScreenshot(data: Data, extension ext: String) throws -> String {

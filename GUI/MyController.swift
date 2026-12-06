@@ -654,6 +654,9 @@ extension MyController {
         case .RVM_CHANGED:
             mydocument.rvmDidChange()
 
+        case .RVM_UPDATED:
+            mydocument.refreshRVM()
+
         case .WORKSPACE_LOADED:
             break
             
