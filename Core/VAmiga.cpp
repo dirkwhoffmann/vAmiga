@@ -2966,13 +2966,6 @@ AmigaAPI::saveSnapshot(const fs::path &path, Compressor compressor) const
 }
 
 void
-AmigaAPI::saveSnapshotAsync(const fs::path &path, Compressor compressor) const
-{
-    VAMIGA_PUBLIC
-    emu->put(Command(Cmd::SAVE_SNAPSHOT, i64(compressor)), path.string());
-}
-
-void
 AmigaAPI::saveSnapshotAsync(Compressor compressor) const
 {
     VAMIGA_PUBLIC

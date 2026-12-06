@@ -622,8 +622,10 @@ public:
     void loadSnapshot(const Snapshot &file);
     void loadSnapshot(const utl::UUID &uuid);
 
-    // Saves a snapshot to a file, or into the machine's RVM
+    // Saves a snapshot to a file (without telling the GUI)
     void saveSnapshot(const fs::path &path, Compressor compressor);
+
+    // Saves a snapshot into the machine's RVM (SNAPSHOT_SAVED)
     void saveSnapshot(Compressor compressor);
 
     // Deletes a snapshot from the machine's RVM

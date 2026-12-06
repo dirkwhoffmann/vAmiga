@@ -60,8 +60,6 @@ class MyDocument: NSDocument {
     // The snapshots stored in the RVM, oldest first
     var snapshots: [RVMSnapshot] { rvm?.snapshots ?? [] }
 
-    // Indicates if the emulator thread is saving a snapshot into the RVM
-    private(set) var savingSnapshot = false
 
     //
     // Initializing
@@ -372,9 +370,6 @@ class MyDocument: NSDocument {
 
         guard checkRVM(writable: true, for: "snapshots"), let emu = emu else { return }
 
-        // Don't take the next snapshot before the last one is stored
-        if savingSnapshot { NSSound.beep(); return }
-
         // A full RVM loses its oldest snapshot. Ask first if the preferences say so.
         if snapshots.count >= MyDocument.maxSnapshots && !pref.snapshotAutoDelete {
 
@@ -384,18 +379,14 @@ class MyDocument: NSDocument {
             return
         }
 
-        // The emulator thread does the work and reports completion
-        savingSnapshot = true
+        // The emulator thread does the work and reports completion (see snapshotDidSave)
         emu.amiga.saveSnapshotAsync(pref.snapshotCompressor)
     }
 
     // Called by the controller when the core has finished saving a snapshot
     func snapshotDidSave(error: AppError?) {
 
-        // Ignore snapshots saved elsewhere (e.g., in RetroShell)
-        guard savingSnapshot else { return }
-        savingSnapshot = false
-
+        // Every snapshot that goes into the RVM counts, wherever it comes from
         if let error = error {
             showAlert(.cantSaveSnapshot, what: error.what, async: true)
         } else {

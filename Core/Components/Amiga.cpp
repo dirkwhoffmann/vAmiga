@@ -2130,9 +2130,6 @@ void
 Amiga::saveSnapshot(const fs::path &path, Compressor compressor)
 {
     Snapshot(*this, compressor).writeToFile(path);
-
-    // Inform the GUI
-    msgQueue.put(Msg::SNAPSHOT_SAVED);
 }
 
 GuardList &
@@ -2175,13 +2172,9 @@ Amiga::processCommand(const Command &cmd)
     
         case Cmd::SAVE_SNAPSHOT:
             
-            // Without a path, the snapshot goes into the machine's RVM
+            // Reports success to the GUI itself, a failure with the same message
             try {
-                if (!cmd.str || !*cmd.str) {
-                    saveSnapshot(Compressor(cmd.value));
-                } else {
-                    saveSnapshot(cmd.str, Compressor(cmd.value));
-                }
+                saveSnapshot(Compressor(cmd.value));
             } catch (...) {
                 msgQueue.put(Msg::SNAPSHOT_SAVED, std::current_exception());
             }

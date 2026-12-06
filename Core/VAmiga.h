@@ -331,27 +331,19 @@ public:
      *  @param  compressor  Compression method
      *
      *  @throw Error if the file cannot be written.
+     *  @note   No message is sent: SNAPSHOT_SAVED reports snapshots that are
+     *          saved into the machine's RVM.
      */
     void saveSnapshot(const std::filesystem::path &path, utl::Compressor compressor) const;
-
-    /** @brief  Saves a snapshot to disk asynchronously.
-     *
-     *  The request is handed to the emulator thread, which carries it out
-     *  when it processes its command queue. The function returns immediately.
-     *  The GUI is informed by a SNAPSHOT_SAVED message.
-     *
-     *  @param  path        Destination path
-     *  @param  compressor  Compression method
-     */
-    void saveSnapshotAsync(const std::filesystem::path &path, utl::Compressor compressor) const;
 
     /** @brief  Saves a snapshot, including a screenshot, into the machine's RVM
      *
      *  Queues the request and returns at once. The snapshot is added to the
      *  manifest, and the RVM is persisted. The oldest snapshots are deleted
      *  beyond getSnapshotLimit(). Success and failure are both reported by the
-     *  SNAPSHOT_SAVED message. The request fails if the
-     *  machine has no RVM or if the RVM is read-only.
+     *  SNAPSHOT_SAVED message, which reports every snapshot that goes into
+     *  the machine's RVM (e.g., from RetroShell, too). The request fails if
+     *  the machine has no RVM or if the RVM is read-only.
      */
     void saveSnapshotAsync(utl::Compressor compressor) const;
 

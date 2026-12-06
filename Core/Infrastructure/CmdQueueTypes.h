@@ -53,7 +53,7 @@ enum class Cmd : long
     ALARM_ABS,              ///< Schedule an alarm (absolute cycle)
     ALARM_REL,              ///< Schedule an alarm (relative cycle)
     INSPECTION_TARGET,      ///< Sets the auto-inspection mask
-    SAVE_SNAPSHOT,          ///< Save a snapshot to a file (path attached)
+    SAVE_SNAPSHOT,          ///< Save a snapshot into the machine's RVM (value = compressor)
     HDR_ATTACH,             ///< Attach a hard drive and put it into the machine's RVM (path attached, value = drive)
     HDR_IMPORT,             ///< Import a folder into a hard drive (path attached, value = drive)
     

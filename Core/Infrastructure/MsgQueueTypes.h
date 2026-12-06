@@ -130,7 +130,7 @@ enum class Msg : long
 
     // Snapshots
     SNAPSHOT_RESTORED,  ///< A snapshot was restored (carries the exception if it failed)
-    SNAPSHOT_SAVED,     ///< A snapshot has been saved, to a file or into the RVM (carries the exception if it failed)
+    SNAPSHOT_SAVED,     ///< A snapshot has been saved into the machine's RVM (carries the exception if it failed)
     
     // Workspaces
     WORKSPACE_LOADED,   ///< A workspace was loaded
