@@ -475,6 +475,7 @@ public:
 
     // Queries ROM information
     static RomTraits getRomTraits(u32 crc);
+    static RomTraits getRomTraits(const u8 *image, isize size);
     RomTraits getRomTraits() const;
     RomTraits getWomTraits() const;
     RomTraits getExtTraits() const;

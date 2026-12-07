@@ -36,9 +36,9 @@ Memory::Memory(Amiga& ref) : SubComponent(ref)
     };
 
     info.bind([this] { return cacheInfo(); } );
-    romTraits.bind([this] { return getRomTraits(Hashable::crc32(rom, config.romSize)); } );
-    womTraits.bind([this] { return getRomTraits(Hashable::crc32(wom, config.womSize)); } );
-    extTraits.bind([this] { return getRomTraits(Hashable::crc32(ext, config.extSize)); } );
+    romTraits.bind([this] { return getRomTraits(rom, config.romSize); } );
+    womTraits.bind([this] { return getRomTraits(wom, config.womSize); } );
+    extTraits.bind([this] { return getRomTraits(ext, config.extSize); } );
 }
 
 void
@@ -719,6 +719,18 @@ Memory::getRomTraits(u32 crc)
         .vendor = RomVendor::UNKNOWN,
         .type = RomType::UNKNOWN
     };
+}
+
+RomTraits
+Memory::getRomTraits(const u8 *image, isize size)
+{
+    if (!image || size <= 0) return getRomTraits(0);
+
+    // Identify the Rom by checksum or by content (e.g., KickSlopStart builds)
+    auto &manager = retro::vault::RomManager::shared();
+    if (auto traits = manager.identify({ image, usize(size) })) return *traits;
+
+    return getRomTraits(Hashable::crc32(image, size));
 }
 
 RomTraits
