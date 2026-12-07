@@ -79,6 +79,8 @@
 		501FB3172762008C00D0A57B /* OSDebuggerRead.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 501FB3162762008C00D0A57B /* OSDebuggerRead.cpp */; };
 		501FB319276200A000D0A57B /* OSDebuggerDump.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 501FB318276200A000D0A57B /* OSDebuggerDump.cpp */; };
 		502023EA27B6BDEA00820DB6 /* ZorroBoard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 502023E827B6BDEA00820DB6 /* ZorroBoard.cpp */; };
+		5A3C0F1227DA19A900ABCDEF /* ZorroHdBoard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0F1127DA19A900ABCDEF /* ZorroHdBoard.cpp */; };
+		5A3C0F1327DA19A900ABCDEF /* ZorroHdBoard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0F1127DA19A900ABCDEF /* ZorroHdBoard.cpp */; };
 		502023ED27B6BE7200820DB6 /* RamExpansion.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 502023EB27B6BE7200820DB6 /* RamExpansion.cpp */; };
 		5020B17D21EF121E00B9E80E /* Agnus.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5020B17B21EF121E00B9E80E /* Agnus.cpp */; };
 		5020B18021EF136100B9E80E /* Denise.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5020B17E21EF136100B9E80E /* Denise.cpp */; };
@@ -803,6 +805,8 @@
 		501FB318276200A000D0A57B /* OSDebuggerDump.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = OSDebuggerDump.cpp; sourceTree = "<group>"; };
 		502023E827B6BDEA00820DB6 /* ZorroBoard.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ZorroBoard.cpp; sourceTree = "<group>"; };
 		502023E927B6BDEA00820DB6 /* ZorroBoard.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ZorroBoard.h; sourceTree = "<group>"; };
+		5A3C0F1027DA19A900ABCDEF /* ZorroHdBoard.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ZorroHdBoard.h; sourceTree = "<group>"; };
+		5A3C0F1127DA19A900ABCDEF /* ZorroHdBoard.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ZorroHdBoard.cpp; sourceTree = "<group>"; };
 		502023EB27B6BE7200820DB6 /* RamExpansion.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = RamExpansion.cpp; sourceTree = "<group>"; };
 		502023EC27B6BE7200820DB6 /* RamExpansion.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RamExpansion.h; sourceTree = "<group>"; };
 		502023EE27B6BF3900820DB6 /* ZorroBoardTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ZorroBoardTypes.h; sourceTree = "<group>"; };
@@ -824,7 +828,7 @@
 		5029C6E427CA6209002F6CCC /* FileSystem.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FileSystem.cpp; sourceTree = "<group>"; };
 		5029C6E527CA6209002F6CCC /* FileSystem.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FileSystem.h; sourceTree = "<group>"; };
 		502B303728469CF600673377 /* Beam.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Beam.cpp; sourceTree = "<group>"; };
-		502C135027C613DB009534BD /* HdControllerRom.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HdControllerRom.h; sourceTree = "<group>"; };
+		502C135027C613DB009534BD /* ZorroHdBoardRom.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ZorroHdBoardRom.h; sourceTree = "<group>"; };
 		502DD2CA2F9CAE5B00ACBE45 /* httplib.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = httplib.h; sourceTree = "<group>"; };
 		502DD2CB2F9CAE5B00ACBE45 /* json.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = json.h; sourceTree = "<group>"; };
 		502DD2CC2F9CAE5B00ACBE45 /* json_fwd.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = json_fwd.h; sourceTree = "<group>"; };
@@ -2088,6 +2092,9 @@
 				50A61445260CF23D00A01428 /* ControlPortTypes.h */,
 				50A2953E21FF12EF0046BAA0 /* ControlPort.h */,
 				50A2953D21FF12EF0046BAA0 /* ControlPort.cpp */,
+				5073C59527BA79B200A9EF6F /* HdControllerTypes.h */,
+				508AC36827B7F6FC006AD2E7 /* HdController.h */,
+				508AC36727B7F6FC006AD2E7 /* HdController.cpp */,
 				50A61442260CF00200A01428 /* SerialPortTypes.h */,
 				50B35B6122B2382E001A9C17 /* SerialPort.h */,
 				50B35B6022B2382E001A9C17 /* SerialPort.cpp */,
@@ -2178,10 +2185,9 @@
 				502023EB27B6BE7200820DB6 /* RamExpansion.cpp */,
 				5A3C0E700000000000000004 /* Z3RamExpansion.h */,
 				5A3C0E700000000000000003 /* Z3RamExpansion.cpp */,
-				5073C59527BA79B200A9EF6F /* HdControllerTypes.h */,
-				502C135027C613DB009534BD /* HdControllerRom.h */,
-				508AC36827B7F6FC006AD2E7 /* HdController.h */,
-				508AC36727B7F6FC006AD2E7 /* HdController.cpp */,
+				5A3C0F1027DA19A900ABCDEF /* ZorroHdBoard.h */,
+				5A3C0F1127DA19A900ABCDEF /* ZorroHdBoard.cpp */,
+				502C135027C613DB009534BD /* ZorroHdBoardRom.h */,
 				50DFA84027F350680009C216 /* DiagBoardTypes.h */,
 				50826F7927F0B2C5005FBF3B /* DiagBoardRom.h */,
 				50826F7727F0B2AD005FBF3B /* DiagBoard.h */,
@@ -3664,6 +3670,7 @@
 				501D686028085131000BB5E9 /* Defaults.cpp in Sources */,
 				5042F2DD26BE57E600126C05 /* Thread.cpp in Sources */,
 				502023EA27B6BDEA00820DB6 /* ZorroBoard.cpp in Sources */,
+				5A3C0F1227DA19A900ABCDEF /* ZorroHdBoard.cpp in Sources */,
 				50F5A84E2214112F00AD5611 /* PaulaPanel.swift in Sources */,
 				509D04972EDA471900355638 /* FSExporter.cpp in Sources */,
 				509D04982EDA471900355638 /* FSImporter.cpp in Sources */,
@@ -3831,6 +3838,7 @@
 				509D049A2EDA471900355638 /* FSImporter.cpp in Sources */,
 				50FC04BF27DA19CE00C3E566 /* KeyboardEvents.cpp in Sources */,
 				50FC04B727DA19A900C3E566 /* ZorroBoard.cpp in Sources */,
+				5A3C0F1327DA19A900ABCDEF /* ZorroHdBoard.cpp in Sources */,
 				50FC04DE27DA1A1400C3E566 /* u_medium.c in Sources */,
 				50BF4BDE2F0ADF3200F1B9F2 /* FSAllocator.cpp in Sources */,
 				50FC04C727DA19E900C3E566 /* EXEFile.cpp in Sources */,

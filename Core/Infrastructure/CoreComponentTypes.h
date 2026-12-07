@@ -42,7 +42,6 @@ enum class Class : long
     FatGary,
     Gayle,
     XRay,
-    HdController,
     Host,
     IDEController,
     LogicAnalyzer,
@@ -64,11 +63,13 @@ enum class Class : long
     TOD,
     UART,
     ZorroBoard,
+    ZorroHdBoard,
     ZorroManager,
     
     // Ports
     AudioPort,
     ControlPort,
+    HdController,
     MidiManager,
     SerialPort,
     VideoPort,

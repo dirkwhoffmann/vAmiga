@@ -679,6 +679,10 @@ AtaPort::identify(isize nr)
     d.phase = AtaPhase::DATA_IN;
     d.status = ATA_STATUS_DRDY | ATA_STATUS_DSC | ATA_STATUS_DRQ;
     setIntrq(nr, true);
+
+    // The operating system has detected the drive
+    auto &hdc = *amiga.hdcon[nr];
+    if (hdc.getHdcState() == HdcState::UNDETECTED) hdc.changeHdcState(HdcState::INITIALIZING);
 }
 
 void
@@ -702,6 +706,12 @@ AtaPort::startRead(isize nr)
     d.block = *block;
     d.remaining = num;
     d.blockSize = d.command == ATA_CMD_READ_MULTIPLE ? d.multiple : 1;
+
+    /* The Rigid Disk Block lies within the first 16 blocks (RDB_LOCATION_LIMIT
+     * in devices/hardblocks.h). A read beyond means that a file system has
+     * taken over the drive.
+     */
+    if (d.block >= 16) amiga.hdcon[nr]->changeHdcState(HdcState::READY);
 
     fetchBlock(nr);
 }
