@@ -2084,7 +2084,7 @@ Amiga::loadSnapshot(const Snapshot &snapshot)
     try {
 
         // Restore the saved state (may throw)
-        load(snap.getData() + sizeof(SnapshotHeader));
+        loadState(snap.getData() + sizeof(SnapshotHeader));
 
     } catch (...) {
 

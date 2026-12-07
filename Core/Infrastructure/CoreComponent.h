@@ -185,11 +185,11 @@ public:
     void softReset() { reset(false); }
 
     // Loads the internal state from a memory buffer
-    isize load(const u8 *buf);
+    isize loadState(const u8 *buf);
     virtual void _didLoad() { }
 
     // Saves the internal state to a memory buffer
-    isize save(u8 *buf);
+    isize saveState(u8 *buf);
     virtual void _didSave() { }
 
 

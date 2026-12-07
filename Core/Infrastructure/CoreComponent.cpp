@@ -245,7 +245,7 @@ CoreComponent::reset(bool hard)
 }
 
 isize
-CoreComponent::load(const u8 *buf)
+CoreComponent::loadState(const u8 *buf)
 {
     isize result = 0;
 
@@ -283,7 +283,7 @@ CoreComponent::load(const u8 *buf)
 }
 
 isize
-CoreComponent::save(u8 *buffer)
+CoreComponent::saveState(u8 *buffer)
 {
     isize result = 0;
 
