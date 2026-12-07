@@ -56,6 +56,7 @@ HdController::cacheInfo() const
 
     info.nr        = objid;
     info.pluggedIn = pluggedIn();
+    info.native    = isNative();
     info.state     = getHdcState();
 
     return info;
@@ -98,6 +99,8 @@ HdController::getOption(Opt option) const
             
         case Opt::HDC_CONNECT:       return (i64)config.connected;
         case Opt::HDC_MB_LIMIT:      return (i64)config.mbLimit;
+        case Opt::HDC_TYPE:          return (i64)config.type;
+        case Opt::HDC_RDB_EMULATION: return (i64)config.rdbEmulation;
 
         default:
             fatalError;
@@ -116,6 +119,26 @@ HdController::checkOption(Opt opt, i64 value)
 
             if (value < 1 || value > 16384) {
                 throw CoreError(CoreError::OPT_INV_ARG, "1...16384");
+            }
+            return;
+
+        case Opt::HDC_TYPE:
+
+            if (!HdcTypeEnum::isValid(value)) {
+                throw CoreError(CoreError::OPT_INV_ARG, HdcTypeEnum::keyList());
+            }
+            if (HdcType(value) == HdcType::NATIVE && objid > 1) {
+                throw CoreError(CoreError::OPT_INV_ARG, "The IDE port connects hd0 and hd1 only");
+            }
+            if (HdcType(value) != config.type && !isPoweredOff()) {
+                throw CoreError(CoreError::OPT_LOCKED);
+            }
+            return;
+
+        case Opt::HDC_RDB_EMULATION:
+
+            if (bool(value) != config.rdbEmulation && !isPoweredOff()) {
+                throw CoreError(CoreError::OPT_LOCKED);
             }
             return;
 
@@ -160,6 +183,16 @@ HdController::setOption(Opt option, i64 value)
             config.mbLimit = isize(value);
             return;
 
+        case Opt::HDC_TYPE:
+
+            config.type = HdcType(value);
+            return;
+
+        case Opt::HDC_RDB_EMULATION:
+
+            config.rdbEmulation = bool(value);
+            return;
+
         default:
             fatalError;
     }
@@ -168,7 +201,14 @@ HdController::setOption(Opt option, i64 value)
 bool
 HdController::pluggedIn() const
 {
-    return drive.isConnected() && drive.hasDisk();
+    // A drive connected to the IDE port leaves the Zorro board unplugged
+    return drive.isConnected() && drive.hasDisk() && !isNative();
+}
+
+bool
+HdController::isNative() const
+{
+    return config.type == HdcType::NATIVE && motherboard.hasAta();
 }
 
 void

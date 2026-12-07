@@ -912,6 +912,7 @@ extension DefaultsProxy {
         remove(.DRIVE_RPM, [0, 1, 2, 3])
         remove(.HDC_CONNECT, [0, 1, 2, 3])
         remove(.HDR_TYPE, [0, 1, 2, 3])
+        remove(.HDC_TYPE, [0, 1, 2, 3])
         remove(.SER_DEVICE)
         remove(.SRV_PORT, nr: ServerType.SER.rawValue)
         remove(.JOY_AUTOFIRE, [0, 1])
@@ -957,6 +958,11 @@ extension Configuration {
         defaults.set(.HDR_TYPE, 1, hd1Type)
         defaults.set(.HDR_TYPE, 2, hd2Type)
         defaults.set(.HDR_TYPE, 3, hd3Type)
+
+        defaults.set(.HDC_TYPE, 0, hd0Controller)
+        defaults.set(.HDC_TYPE, 1, hd1Controller)
+        defaults.set(.HDC_TYPE, 2, hd2Controller)
+        defaults.set(.HDC_TYPE, 3, hd3Controller)
         
         defaults.set(.SER_DEVICE, serialDevice)
         defaults.set(.SRV_PORT, ServerType.SER.rawValue, serialDevicePort)
@@ -1005,6 +1011,11 @@ extension Configuration {
         hd1Type = defaults.get(.HDR_TYPE, 1)
         hd2Type = defaults.get(.HDR_TYPE, 2)
         hd3Type = defaults.get(.HDR_TYPE, 3)
+
+        hd0Controller = defaults.get(.HDC_TYPE, 0)
+        hd1Controller = defaults.get(.HDC_TYPE, 1)
+        hd2Controller = defaults.get(.HDC_TYPE, 2)
+        hd3Controller = defaults.get(.HDC_TYPE, 3)
         
         serialDevice = defaults.get(.SER_DEVICE)
         serialDevicePort = defaults.get(.SRV_PORT, ServerType.SER.rawValue)

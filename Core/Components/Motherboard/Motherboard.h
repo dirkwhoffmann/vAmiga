@@ -16,6 +16,7 @@
 #include "Ramsey.h"
 #include "SuperDMAC.h"
 #include "IDEController.h"
+#include "AtaPort.h"
 
 namespace vamiga {
 
@@ -68,6 +69,9 @@ public:
     SuperDMAC sdmac = SuperDMAC(amiga);
     IDEController ide = IDEController(amiga);
 
+    // The IDE channel (A600, A1200, A4000)
+    AtaPort ata = AtaPort(amiga);
+
 
     //
     // Methods
@@ -84,6 +88,7 @@ public:
         CLONE(ramsey)
         CLONE(sdmac)
         CLONE(ide)
+        CLONE(ata)
         CLONE(config)
 
         return *this;
@@ -151,9 +156,25 @@ public:
     bool hasGayle() const;
     bool hasZorro3() const;
 
+    // Checks whether the motherboard has an IDE channel (A600, A1200, A4000)
+    bool hasAta() const { return hasIde() || hasGayle(); }
+
     // Returns the revisions of the installed chips
     RamseyRevision ramseyRevision() const;
     SDMACRevision sdmacRevision() const;
+
+
+    //
+    // Managing interrupts
+    //
+
+public:
+
+    // Returns true if the IDE channel requests a level 2 interrupt
+    bool int2Line() const;
+
+    // Informs the IDE front end that the interrupt line of the ATA port has changed
+    void updateAtaIrq();
 
 
     //

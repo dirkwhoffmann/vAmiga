@@ -94,10 +94,10 @@ class PeripheralsSettingsViewController: SettingsViewController {
         hd1Connect.state = config.hd1Connected ? .on : .off
         hd2Connect.state = config.hd2Connected ? .on : .off
         hd3Connect.state = config.hd3Connected ? .on : .off
-        hd0Type.selectItem(withTag: config.hd0Type)
-        hd1Type.selectItem(withTag: config.hd1Type)
-        hd2Type.selectItem(withTag: config.hd2Type)
-        hd3Type.selectItem(withTag: config.hd3Type)
+        hd0Type.selectItem(withTag: config.hd0Controller)
+        hd1Type.selectItem(withTag: config.hd1Controller)
+        hd2Type.selectItem(withTag: config.hd2Controller)
+        hd3Type.selectItem(withTag: config.hd3Controller)
         
         // Ports
         let nullmodem = SerialPortDevice.NULLMODEM.rawValue
@@ -238,7 +238,14 @@ class PeripheralsSettingsViewController: SettingsViewController {
     }
     
     @IBAction func hdrTypeAction(_ sender: NSPopUpButton!) {
-        
+
+        switch sender.tag {
+        case 0: config?.hd0Controller = sender.selectedTag()
+        case 1: config?.hd1Controller = sender.selectedTag()
+        case 2: config?.hd2Controller = sender.selectedTag()
+        case 3: config?.hd3Controller = sender.selectedTag()
+        default: fatalError()
+        }
     }
     
     @IBAction func gameDeviceAction(_ sender: NSPopUpButton!) {

@@ -101,6 +101,28 @@ public:
 
 
     //
+    // Creating a layout
+    //
+
+public:
+
+    /* Creates the blocks of a minimal Rigid Disk Block area
+     *
+     * The result holds 'numBlocks' blocks: a Rigid Disk Block in block 0 and
+     * a single partition block in block 1, followed by unused blocks. The
+     * layout follows devices/hardblocks.h of the NDK. 'disk' describes the
+     * whole drive, the RDB area included. 'part' describes the partition with
+     * cylinder numbers counted in its own geometry. 'strings' provides the
+     * disk vendor, disk product and disk revision, in this order.
+     */
+    static std::vector<u8> makeRDB(const GeometryDescriptor &disk,
+                                   isize numBlocks,
+                                   const PartitionDescriptor &part,
+                                   const string &driveName,
+                                   const std::array<string, 3> &strings);
+
+
+    //
     // Scanning raw disk data
     //
 

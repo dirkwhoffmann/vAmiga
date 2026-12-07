@@ -641,6 +641,8 @@
 		5A3C0E262F40A00100ABCDEF /* Ramsey.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E242F40A00100ABCDEF /* Ramsey.cpp */; };
 		5A3C0E352F40A00100ABCDEF /* SuperDMAC.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E342F40A00100ABCDEF /* SuperDMAC.cpp */; };
 		5A3C0E362F40A00100ABCDEF /* SuperDMAC.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E342F40A00100ABCDEF /* SuperDMAC.cpp */; };
+		5A3C0F052F40A00100ABCDEF /* AtaPort.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0F042F40A00100ABCDEF /* AtaPort.cpp */; };
+		5A3C0F062F40A00100ABCDEF /* AtaPort.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0F042F40A00100ABCDEF /* AtaPort.cpp */; };
 		5A3C0E452F40A00100ABCDEF /* IDEController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E442F40A00100ABCDEF /* IDEController.cpp */; };
 		5A3C0E462F40A00100ABCDEF /* IDEController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E442F40A00100ABCDEF /* IDEController.cpp */; };
 		5A3C0E552F40A00100ABCDEF /* Motherboard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E542F40A00100ABCDEF /* Motherboard.cpp */; };
@@ -1496,6 +1498,10 @@
 		5A3C0E332F40A00100ABCDEF /* SuperDMAC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SuperDMAC.h; sourceTree = "<group>"; };
 		5A3C0E342F40A00100ABCDEF /* SuperDMAC.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SuperDMAC.cpp; sourceTree = "<group>"; };
 		5A3C0E412F40A00100ABCDEF /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
+		5A3C0F012F40A00100ABCDEF /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
+		5A3C0F022F40A00100ABCDEF /* AtaTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AtaTypes.h; sourceTree = "<group>"; };
+		5A3C0F032F40A00100ABCDEF /* AtaPort.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AtaPort.h; sourceTree = "<group>"; };
+		5A3C0F042F40A00100ABCDEF /* AtaPort.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = AtaPort.cpp; sourceTree = "<group>"; };
 		5A3C0E432F40A00100ABCDEF /* IDEController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = IDEController.h; sourceTree = "<group>"; };
 		5A3C0E442F40A00100ABCDEF /* IDEController.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = IDEController.cpp; sourceTree = "<group>"; };
 		5A3C0E512F40A00100ABCDEF /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
@@ -3176,6 +3182,17 @@
 			path = SuperDMAC;
 			sourceTree = "<group>";
 		};
+		5A3C0F002F40A00100ABCDEF /* ATA */ = {
+			isa = PBXGroup;
+			children = (
+				5A3C0F012F40A00100ABCDEF /* CMakeLists.txt */,
+				5A3C0F022F40A00100ABCDEF /* AtaTypes.h */,
+				5A3C0F032F40A00100ABCDEF /* AtaPort.h */,
+				5A3C0F042F40A00100ABCDEF /* AtaPort.cpp */,
+			);
+			path = ATA;
+			sourceTree = "<group>";
+		};
 		5A3C0E402F40A00100ABCDEF /* IDEController */ = {
 			isa = PBXGroup;
 			children = (
@@ -3193,6 +3210,7 @@
 				5A3C0E522F40A00100ABCDEF /* MotherboardTypes.h */,
 				5A3C0E532F40A00100ABCDEF /* Motherboard.h */,
 				5A3C0E542F40A00100ABCDEF /* Motherboard.cpp */,
+				5A3C0F002F40A00100ABCDEF /* ATA */,
 				5A3C0E602F40A00100ABCDEF /* FatGary */,
 				5A3C0E712F40A00100ABCDEF /* Gayle */,
 				5A3C0E402F40A00100ABCDEF /* IDEController */,
@@ -3562,6 +3580,7 @@
 				5A3C0E552F40A00100ABCDEF /* Motherboard.cpp in Sources */,
 				5A3C0E652F40A00100ABCDEF /* FatGary.cpp in Sources */,
 				5A3C0E742F40A00100ABCDEF /* Gayle.cpp in Sources */,
+				5A3C0F052F40A00100ABCDEF /* AtaPort.cpp in Sources */,
 				5A3C0E452F40A00100ABCDEF /* IDEController.cpp in Sources */,
 				500B0D3A2E80180E008FC5E1 /* AudioSettings.swift in Sources */,
 				50E2BE39240D41EE00155AE4 /* Moira.cpp in Sources */,
@@ -3989,6 +4008,7 @@
 				5A3C0E562F40A00100ABCDEF /* Motherboard.cpp in Sources */,
 				5A3C0E662F40A00100ABCDEF /* FatGary.cpp in Sources */,
 				5A3C0E752F40A00100ABCDEF /* Gayle.cpp in Sources */,
+				5A3C0F062F40A00100ABCDEF /* AtaPort.cpp in Sources */,
 				5A3C0E462F40A00100ABCDEF /* IDEController.cpp in Sources */,
 				50FC048227DA190400C3E566 /* MsgQueue.cpp in Sources */,
 				50BF4BE42F0C0DB000F1B9F2 /* ImageError.cpp in Sources */,

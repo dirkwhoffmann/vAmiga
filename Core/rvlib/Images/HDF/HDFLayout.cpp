@@ -299,4 +299,104 @@ HDFLayout::rdbString(isize offset, isize len) const
     return { };
 }
 
+std::vector<u8>
+HDFLayout::makeRDB(const GeometryDescriptor &disk,
+                   isize numBlocks,
+                   const PartitionDescriptor &part,
+                   const string &driveName,
+                   const std::array<string, 3> &strings)
+{
+    assert(numBlocks >= 2);
+    assert(disk.bsize == bsize);
+
+    std::vector<u8> result(numBlocks * bsize, 0);
+
+    auto rdb = result.data();
+    auto pb = result.data() + bsize;
+
+    auto put = [](u8 *block, isize nr, u32 value) { W32BE(block + 4 * nr, value); };
+
+    auto putString = [](u8 *dst, const string &str, isize len) {
+        for (isize i = 0; i < len; i++) dst[i] = i < isize(str.size()) ? u8(str[i]) : ' ';
+    };
+
+    // Makes the longwords of a block sum up to zero
+    auto checksum = [&](u8 *block) {
+        u32 sum = 0;
+        for (isize i = 0; i < 64; i++) sum += R32BE(block + 4 * i);
+        put(block, 2, u32(-i32(sum)));
+    };
+
+    auto cylBlocks = u32(disk.heads * disk.sectors);
+
+    // Rigid Disk Block
+    for (isize i = 3; i < 64; i++) put(rdb, i, u32(-1));
+    put(rdb, 0, 0x5244534B);                        // rdb_ID ('RDSK')
+    put(rdb, 1, 64);                                // rdb_SummedLongs
+    put(rdb, 3, 7);                                 // rdb_HostID
+    put(rdb, 4, u32(bsize));                        // rdb_BlockBytes
+    put(rdb, 5, 0);                                 // rdb_Flags
+    put(rdb, 6, u32(-1));                           // rdb_BadBlockList
+    put(rdb, 7, 1);                                 // rdb_PartitionList
+    put(rdb, 8, u32(-1));                           // rdb_FileSysHeaderList
+    put(rdb, 9, u32(-1));                           // rdb_DriveInit
+    put(rdb, 16, u32(disk.cylinders));              // rdb_Cylinders
+    put(rdb, 17, u32(disk.sectors));                // rdb_Sectors
+    put(rdb, 18, u32(disk.heads));                  // rdb_Heads
+    put(rdb, 19, 1);                                // rdb_Interleave
+    put(rdb, 20, u32(disk.cylinders));              // rdb_Park
+    put(rdb, 24, u32(disk.cylinders));              // rdb_WritePreComp
+    put(rdb, 25, u32(disk.cylinders));              // rdb_ReducedWrite
+    put(rdb, 26, 3);                                // rdb_StepRate
+    put(rdb, 32, 0);                                // rdb_RDBBlocksLo
+    put(rdb, 33, u32(numBlocks - 1));               // rdb_RDBBlocksHi
+    put(rdb, 34, u32(numBlocks / cylBlocks));       // rdb_LoCylinder
+    put(rdb, 35, u32(disk.cylinders - 1));          // rdb_HiCylinder
+    put(rdb, 36, cylBlocks);                        // rdb_CylBlocks
+    put(rdb, 37, 0);                                // rdb_AutoParkSeconds
+    put(rdb, 38, 1);                                // rdb_HighRDSKBlock
+    for (isize i = 40; i < 56; i++) put(rdb, i, 0);
+    putString(rdb + 160, strings[0], 8);            // rdb_DiskVendor
+    putString(rdb + 168, strings[1], 16);           // rdb_DiskProduct
+    putString(rdb + 184, strings[2], 4);            // rdb_DiskRevision
+    checksum(rdb);
+
+    // Partition block
+    for (isize i = 3; i < 64; i++) put(pb, i, u32(-1));
+    put(pb, 0, 0x50415254);                         // pb_ID ('PART')
+    put(pb, 1, 64);                                 // pb_SummedLongs
+    put(pb, 3, 7);                                  // pb_HostID
+    put(pb, 4, u32(-1));                            // pb_Next
+    put(pb, 5, part.flags);                         // pb_Flags
+    put(pb, 8, 0);                                  // pb_DevFlags
+
+    // pb_DriveName (BSTR)
+    auto len = std::min(isize(driveName.size()), isize(30));
+    for (isize i = 9; i < 17; i++) put(pb, i, 0);
+    pb[36] = u8(len);
+    for (isize i = 0; i < len; i++) pb[37 + i] = u8(driveName[i]);
+
+    // pb_Environment (DosEnvec)
+    put(pb, 32, 16);                                // de_TableSize
+    put(pb, 33, part.sizeBlock);                    // de_SizeBlock
+    put(pb, 34, 0);                                 // de_SecOrg
+    put(pb, 35, part.heads);                        // de_Surfaces
+    put(pb, 36, 1);                                 // de_SectorPerBlock
+    put(pb, 37, part.sectors);                      // de_BlocksPerTrack
+    put(pb, 38, part.reserved);                     // de_Reserved
+    put(pb, 39, 0);                                 // de_PreAlloc
+    put(pb, 40, part.interleave);                   // de_Interleave
+    put(pb, 41, part.lowCyl);                       // de_LowCyl
+    put(pb, 42, part.highCyl);                      // de_HighCyl
+    put(pb, 43, part.numBuffers);                   // de_NumBuffers
+    put(pb, 44, part.bufMemType);                   // de_BufMemType
+    put(pb, 45, part.maxTransfer);                  // de_MaxTransfer
+    put(pb, 46, part.mask);                         // de_Mask
+    put(pb, 47, part.bootPri);                      // de_BootPri
+    put(pb, 48, part.dosType);                      // de_DosType
+    checksum(pb);
+
+    return result;
+}
+
 }

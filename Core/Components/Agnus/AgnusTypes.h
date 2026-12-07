@@ -454,6 +454,7 @@ enum EventID : u8
     
     // Hard drive slot
     HDR_IDLE            = 1,
+    HDR_ATA,
     HDR_EVENT_COUNT,
     
     // Mouse

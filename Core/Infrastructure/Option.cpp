@@ -161,6 +161,8 @@ OptionParser::create(Opt opt, i64 arg)
 
         case Opt::HDC_CONNECT:              return boolParser();
         case Opt::HDC_MB_LIMIT:             return numParser(" MB");
+        case Opt::HDC_TYPE:                 return enumParser.template operator()<HdcTypeEnum,HdcType>();
+        case Opt::HDC_RDB_EMULATION:        return boolParser();
 
         case Opt::HDR_TYPE:                 return enumParser.template operator()<HardDriveTypeEnum,HardDriveType>();
         case Opt::HDR_PAN:                  return numParser();

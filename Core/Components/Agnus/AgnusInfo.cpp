@@ -474,6 +474,7 @@ Agnus::eventName(EventSlot slot, EventID id)
 
                 case EVENT_NONE:    return "none";
                 case HDR_IDLE:      return "HDR_IDLE";
+                case HDR_ATA:       return "HDR_ATA";
                 default:            return "*** INVALID ***";
             }
             break;

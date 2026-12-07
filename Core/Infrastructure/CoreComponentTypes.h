@@ -27,6 +27,7 @@ enum class Class : long
     Agnus,
     AgnusDebugger,
     Amiga,
+    AtaPort,
     AudioFilter,
     Blitter,
     Copper,

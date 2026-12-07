@@ -49,7 +49,9 @@ class HdController : public ZorroBoard {
     Options options = {
 
         Opt::HDC_CONNECT,
-        Opt::HDC_MB_LIMIT
+        Opt::HDC_MB_LIMIT,
+        Opt::HDC_TYPE,
+        Opt::HDC_RDB_EMULATION
     };
 
 public:
@@ -130,7 +132,9 @@ private:
         worker
 
         << config.connected
-        << config.mbLimit;
+        << config.mbLimit
+        << config.type
+        << config.rdbEmulation;
 
     } SERIALIZERS(serialize);
 
@@ -204,6 +208,13 @@ public:
         
     // Returns the current controller state
     HdcState getHdcState() const { return hdcState; }
+
+    /* Checks whether the drive is connected to the built-in IDE port
+     *
+     * The setting is honored on models with an IDE port only. On all other
+     * models, the drive is connected to the Zorro board.
+     */
+    bool isNative() const;
 
     // Informs whether the controller is compatible with a certain Kickstart
     bool isCompatible(u32 crc32) const;
