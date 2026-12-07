@@ -2781,11 +2781,6 @@ toArray(const OptionList &options)
     return Memory::getRomTraits(crc);
 }
 
-+ (BOOL)isKnownRom:(uint32_t)crc
-{
-    return retro::vault::RomManager::shared().isKnownCRC32(crc);
-}
-
 + (NSArray<NSNumber *> *)availableRoms:(BOOL)extensions
 {
     using namespace retro::vault;

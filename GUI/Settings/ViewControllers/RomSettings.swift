@@ -261,15 +261,17 @@ class RomSettingsViewController: SettingsViewController {
     }
 
     /* Keeps a copy of the installed Rom in the Rom library, provided that the
-     * Rom database knows it. The copy is named after the Rom's checksum, which
-     * is where the preset menu and the Rom library selectors look for it.
+     * Rom is known, by checksum or by content (e.g., KickSlopStart builds).
+     * The copy is named after the Rom's checksum, which is where the preset
+     * menu and the Rom library selectors look for it.
      */
     func saveToLibrary(extension ext: Bool) {
 
         guard let emu = emu else { return }
 
-        let crc = ext ? emu.mem.extTraits.crc : emu.mem.romTraits.crc
-        guard EmulatorProxy.isKnownRom(crc), let url = UserDefaults.romUrl(crc32: crc) else { return }
+        let traits = ext ? emu.mem.extTraits : emu.mem.romTraits
+        let crc = traits.crc
+        guard traits.type != .UNKNOWN, let url = UserDefaults.romUrl(crc32: crc) else { return }
 
         // Nothing to do if the library has it already
         if FileManager.default.fileExists(atPath: url.path) { return }
