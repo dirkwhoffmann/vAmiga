@@ -368,9 +368,6 @@ public:
     i64 getOption(Opt option) const override;
     void checkOption(Opt opt, i64 value) override;
     void setOption(Opt option, i64 value) override;
-    
-    // Reverts to factory settings
-    void revertToFactorySettings();
 
 
     //
@@ -599,6 +596,12 @@ private:
 
 public:
     
+    /* Components whose options are not part of a workspace. Workspace scripts
+     * leave them out (see writeWorkspace), and loading a workspace leaves
+     * them alone (see initWorkspace).
+     */
+    inline static const std::vector<Class> workspaceExclusions = { Class::Host };
+
     // Called by (hidden) RetroShell 'workspace' commands
     void initWorkspace();
     void activateWorkspace();

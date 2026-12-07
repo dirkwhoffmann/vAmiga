@@ -741,7 +741,7 @@ Amiga::writeWorkspace(const fs::path &path)
     ss << "\n";
 
     // Dump the current config
-    exportConfig(ss, false, { Class::Host } );
+    exportConfig(ss, false, workspaceExclusions);
 
     /* Export ROMs. They are stored under their checksum and installed by
      * checksum, which lets the config script name the Rom it needs. The Wom
@@ -794,8 +794,13 @@ void
 Amiga::initWorkspace()
 {
     /* This function is called at the beginning of a workspace script */
-    
-    emulator.powerOff();
+
+    /* Start from the factory configuration. A workspace script sets all
+     * options, except those that did not exist when it was written. These
+     * take the values that reproduce the machine of that time. The user's
+     * defaults, or what the previous machine used, would not (#1047).
+     */
+    emulator.revertToFactoryConfig(workspaceExclusions);
 }
 
 void
@@ -805,16 +810,6 @@ Amiga::activateWorkspace()
 
     emulator.run();
     msgQueue.put(Msg::WORKSPACE_LOADED);
-}
-
-void
-Amiga::revertToFactorySettings()
-{
-    // Switch the emulator off
-    powerOff();
-
-    // Revert to the initial state
-    initialize();
 }
 
 i64

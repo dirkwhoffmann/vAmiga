@@ -121,6 +121,17 @@ CoreComponent::resetConfig()
     });
 }
 
+void
+CoreComponent::resetConfigToFactory(std::vector<Class> exclude)
+{
+    // Without user settings, every lookup answers with the factory value
+    Defaults factory;
+
+    postorderWalk([&](CoreComponent *c) {
+        if (c->exportsConfig(exclude)) c->resetConfigItems(factory, c->objid);
+    });
+}
+
 Configurable *
 CoreComponent::routeOption(Opt opt, isize objid)
 {
@@ -381,10 +392,8 @@ void
 CoreComponent::exportConfig(std::ostream &ss, bool diff, std::vector<Class> exclude) const
 {
     bool first = true;
-    auto type = getDescriptions().at(0).type;
-    bool skip = std::find(exclude.begin(), exclude.end(), type) != exclude.end();
-    
-    if (!skip && string(shellName()) != "") {
+
+    if (exportsConfig(exclude)) {
         
         auto cmd = "try " + string(shellName());
         
@@ -418,6 +427,15 @@ CoreComponent::exportConfig(std::ostream &ss, bool diff, std::vector<Class> excl
 
         sub->exportConfig(ss, diff, exclude);
     }
+}
+
+bool
+CoreComponent::exportsConfig(const std::vector<Class> &exclude) const
+{
+    auto type = getDescriptions().at(0).type;
+    bool excluded = std::find(exclude.begin(), exclude.end(), type) != exclude.end();
+
+    return !excluded && string(shellName()) != "";
 }
 
 void
