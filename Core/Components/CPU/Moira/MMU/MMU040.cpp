@@ -20,6 +20,7 @@ MMU040::reset()
     // Reset caches
     for (auto &e : iatc) e = { };
     for (auto &e : datc) e = { };
+    icounter = dcounter = 0;
 }
 
 void
@@ -80,30 +81,8 @@ MMU040::testTT(u32 addr, u8 fc, bool write) const
            testTT(tt1, addr, super, write) != TTResult::NO_MATCH;
 }
 
-MMU040::TTResult
-MMU040::testTT(u32 ttx, u32 addr, bool super, bool write)
-{
-    u32 addrBase  = ________xxxxxxxx (ttx >> 24);
-    u32 addrMask  = ________xxxxxxxx (ttx >> 16);
-    auto e        = x_______________ (ttx);
-    auto sIgnore  = ttx & (1 << 14);
-    auto sSuper   = ttx & (1 << 13);
-    auto w        = ttx & (1 << 2);
-
-    if (!e) {
-        return TTResult::NO_MATCH;
-    }
-    if ((addr >> 24 | addrMask) != (addrBase | addrMask)) {
-        return TTResult::NO_MATCH;
-    }
-    if (!sIgnore && super != bool(sSuper)) {
-        return TTResult::NO_MATCH;
-    }
-    return (write && w) ? TTResult::NO_WRITE : TTResult::MATCH;
-}
-
 std::optional<u32>
-MMU040::translate(u32 addr, u8 fc, bool write, bool *ci)
+MMU040::translateSlow(u32 addr, u8 fc, bool write, bool *ci, Atc040Entry *hit)
 {
     if (ci) *ci = false;
 
@@ -124,11 +103,15 @@ MMU040::translate(u32 addr, u8 fc, bool write, bool *ci)
         }
     }
 
-    // Check the cache
-    auto line = atcFind(addr, fc, write);
+    /* The ATC has been searched by translate(), which also counted the access.
+     * The table is searched if the ATC misses, and also for the first write to
+     * an unmodified page. In the latter case, the new descriptor information
+     * overwrites the old entry (MC68040UM 3.3).
+     */
+    Atc040Entry *e = hit;
 
-    // On a cache miss, walk the tables and update the cache
-    if (!line) {
+    if (!e || (write && !(e->status & MMUSR040_MODIFIED) && !(e->status & MMUSR040_WRITE_PROTECTED) &&
+               (e->status & MMUSR040_RESIDENT) && (super || !(e->status & MMUSR040_SUPERVISOR_ONLY)))) {
 
         u32 status = 0, physAddr = 0;
 
@@ -138,25 +121,23 @@ MMU040::translate(u32 addr, u8 fc, bool write, bool *ci)
         // 8.2.1, 8.4.6.2). A frame supplied by the host is passed on.
         try {
             physAddr = walk(addr, super, write, status);
-        } catch (const BusError &e) {
-            if (e.custom) throw;
+        } catch (const BusError &err) {
+            if (err.custom) throw;
         }
-        line = atcInsert(addr, fc, physAddr, status);
+        e = &atcInsert(addr, fc, physAddr, status, e);
     }
 
-    auto &e = atc(fc)[*line];
-
     // Invalid descriptors cause a bus error
-    if (!(e.status & MMUSR040_RESIDENT)) return std::nullopt;
+    if (!(e->status & MMUSR040_RESIDENT)) return std::nullopt;
 
     // And so do write accesses to write-protected pages
-    if (write && (e.status & MMUSR040_WRITE_PROTECTED)) return std::nullopt;
+    if (write && (e->status & MMUSR040_WRITE_PROTECTED)) return std::nullopt;
 
     // And so do user accesses to supervisor-only pages
-    if (!super && (e.status & MMUSR040_SUPERVISOR_ONLY)) return std::nullopt;
+    if (!super && (e->status & MMUSR040_SUPERVISOR_ONLY)) return std::nullopt;
 
-    if (ci) *ci = e.status & 0x40;
-    return e.physical | (addr & pageMask());
+    if (ci) *ci = e->status & 0x40;
+    return e->physical | (addr & pageMask());
 }
 
 std::optional<u32>
@@ -188,20 +169,13 @@ MMU040::peek(u32 addr, u8 fc, bool write) const
         return true;
     };
 
-    // Check the cache (without touching the history bits)
-    u32 page = addr & ~pageMask();
-    const Atc040Entry *cache = data ? datc : iatc;
+    // Check the cache (without advancing the replacement counter)
+    if (auto *e = atcFind(addr, fc)) {
 
-    for (int i = 0; i < ATC040_ENTRIES; i++) {
-
-        auto &e = cache[i];
-        if (!e.valid || e.logical != page || e.super != super) continue;
-
-        if (!allowed(e.status)) return std::nullopt;
+        if (!allowed(e->status)) return std::nullopt;
 
         // A write to an unmodified page would walk the tables to set the M bit
-        if (!write || (e.status & MMUSR040_MODIFIED)) return e.physical | (addr & pageMask());
-        break;
+        if (!write || (e->status & MMUSR040_MODIFIED)) return e->physical | (addr & pageMask());
     }
 
     // Walk the tables without updating the descriptors
@@ -250,6 +224,7 @@ MMU040::test(u32 addr, u8 fc, bool write)
     // Walk the tables and create an ATC entry
     u32 status;
     u32 physAddr = walk(addr, super, write, status);
+    atcAccess(fc);
     atcInsert(addr, fc, physAddr, status);
 
     return (status & MMUSR040_RESIDENT) ? (physAddr & ~pageMask()) | status : 0;
@@ -259,85 +234,24 @@ MMU040::test(u32 addr, u8 fc, bool write)
 // Address translation cache
 //
 
-void
-MMU040::atcTouch(Atc040Entry *atc, int line)
+Atc040Entry &
+MMU040::atcInsert(u32 addr, u8 fc, u32 physical, u32 status, Atc040Entry *line)
 {
-    // Flag the entry as recently used
-    atc[line].history = true;
+    if (!line) {
 
-    // If all history bits are set, clear all but the new one
-    for (int i = 0; i < ATC040_ENTRIES; i++) if (!atc[i].history) return;
-    for (int i = 0; i < ATC040_ENTRIES; i++) atc[i].history = false;
-    atc[line].history = true;
-}
+        auto *set = atc(fc) + atcSet(addr);
 
-std::optional<int>
-MMU040::atcFind(u32 addr, u8 fc, bool write)
-{
-    u32 page = addr & ~pageMask();
-    bool super = fc & 4;
-    auto *cache = atc(fc);
-
-    for (int i = 0; i < ATC040_ENTRIES; i++) {
-
-        auto &e = cache[i];
-
-        // Check if the entry is valid
-        if (!e.valid) continue;
-
-        // Check if the logical page and the supervisor bit match
-        if (e.logical != page || e.super != super) continue;
-
-        // A write access to a page that hasn't been marked as modified yet
-        // needs a table walk to set the M bit. The entry is invalidated.
-        // Note: An address is mapped by at most one entry, so the search ends here.
-        if (!write || (e.status & MMUSR040_MODIFIED) || !(e.status & MMUSR040_RESIDENT) ||
-            (e.status & MMUSR040_WRITE_PROTECTED) ||
-            (!super && (e.status & MMUSR040_SUPERVISOR_ONLY))) {
-
-            atcTouch(cache, i);
-            return i;
+        /* An invalid entry is replaced first. The manual does not say which
+         * one if there are several, so the first one is taken. If all entries
+         * are valid, the replacement counter selects one (MC68040UM 3.3).
+         */
+        line = &set[counter(fc)];
+        for (int i = 0; i < ATC040_WAYS; i++) {
+            if (!set[i].valid) { line = &set[i]; break; }
         }
-
-        e.valid = false;
-        break;
     }
 
-    return std::nullopt;
-}
-
-std::optional<int>
-MMU040::atcFindFree(Atc040Entry *atc)
-{
-    for (int i = 0; i < ATC040_ENTRIES; i++) if (!atc[i].valid) return i;
-    return std::nullopt;
-}
-
-std::optional<int>
-MMU040::atcFindUnused(Atc040Entry *atc)
-{
-    for (int i = 0; i < ATC040_ENTRIES; i++) if (!atc[i].history) return i;
-    return std::nullopt;
-}
-
-int
-MMU040::atcInsert(u32 addr, u8 fc, u32 physical, u32 status)
-{
-    auto *cache = atc(fc);
-
-    // Find the first free entry
-    auto line = atcFindFree(cache);
-
-    // If there is none, use the first entry with no history bit
-    if (!line) line = atcFindUnused(cache);
-
-    // If there is none, fallback to the first entry
-    if (!line) line = 0;
-
-    // Mark the picked entry as used
-    atcTouch(cache, *line);
-
-    auto &e = cache[*line];
+    auto &e = *line;
 
     e.logical  = addr & ~pageMask();
     e.physical = physical & ~pageMask();
@@ -345,7 +259,7 @@ MMU040::atcInsert(u32 addr, u8 fc, u32 physical, u32 status)
     e.valid    = true;
     e.status   = status;
 
-    return *line;
+    return e;
 }
 
 void
@@ -369,9 +283,11 @@ MMU040::atcFlushPage(u32 addr, bool super, bool global)
 
     for (auto *cache : { iatc, datc }) {
 
-        for (int i = 0; i < ATC040_ENTRIES; i++) {
+        auto *set = cache + atcSet(addr);
 
-            auto &e = cache[i];
+        for (int i = 0; i < ATC040_WAYS; i++) {
+
+            auto &e = set[i];
             if (e.logical == page && e.super == super && (global || !(e.status & MMUSR040_GLOBAL))) {
                 e.valid = false;
             }

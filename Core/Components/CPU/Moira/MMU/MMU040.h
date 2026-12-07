@@ -9,6 +9,7 @@
 
 #include "../MoiraTypes.h"
 #include <optional>
+#include <utility>
 
 namespace MOIRA_NAMESPACE {
 
@@ -20,11 +21,16 @@ struct Atc040Entry {
     bool super;             ///< Supervisor space (FC2)
     bool valid;             ///<
     u32 status;             ///< Page attributes in MMUSR layout (G, U1, U0, S, CM, M, W, R)
-    bool history;           ///< Set if the entry was used recently (guides the replacement policy)
 };
 
-/// Number of entries of each address translation cache (instruction and data)
-static constexpr int ATC040_ENTRIES             = 64;
+/* Geometry of the address translation caches (MC68040UM 3.3). Each ATC is a
+ * four-way set-associative cache with 16 sets. The set is selected by the four
+ * logical address bits above the page offset. The entries of set s are stored
+ * in lines 4s to 4s + 3.
+ */
+static constexpr int ATC040_SETS                = 16;
+static constexpr int ATC040_WAYS                = 4;
+static constexpr int ATC040_ENTRIES             = ATC040_SETS * ATC040_WAYS;
 
 /// MMUSR bit: bus error
 static constexpr u32 MMUSR040_BUS_ERROR         = 1 << 11;
@@ -97,6 +103,12 @@ public:
     /// Address translation cache for data accesses
     Atc040Entry datc[ATC040_ENTRIES] = { };
 
+    /// Replacement counters of the instruction ATC and the data ATC. The 2-bit
+    /// counter is incremented for each ATC access and selects the entry that is
+    /// replaced when all entries of a set are valid (MC68040UM 3.3).
+    u8 icounter = 0;
+    u8 dcounter = 0;
+
 
     //
     // Constructing
@@ -112,11 +124,11 @@ public:
     /// Passes the state to an archive (see MoiraSerialization.h)
     template <class A> void serialize(A &ar)
     {
-        ar << urp << srp << tc << itt0 << itt1 << dtt0 << dtt1 << mmusr;
+        ar << urp << srp << tc << itt0 << itt1 << dtt0 << dtt1 << mmusr << icounter << dcounter;
         for (auto *atc : { iatc, datc }) {
             for (int i = 0; i < ATC040_ENTRIES; i++) {
                 auto &e = atc[i];
-                ar << e.logical << e.physical << e.super << e.valid << e.status << e.history;
+                ar << e.logical << e.physical << e.super << e.valid << e.status;
             }
         }
     }
@@ -156,7 +168,8 @@ public:
     bool testTT(u32 addr, u8 fc, bool write) const;
 
     /// Translates a logical address to a physical address. If 'ci' is provided,
-    /// it is set if the access must bypass the on-chip caches.
+    /// it is set if the access must bypass the on-chip caches. ATC hits are
+    /// handled inline, everything else by translateSlow().
     std::optional<u32> translate(u32 addr, u8 fc, bool write, bool *ci = nullptr);
 
     /// Translates an address like translate(), but without side effects: The ATC
@@ -174,11 +187,14 @@ public:
 
 public:
 
-    /// Searches the ATC. Returns the line number of a matching entry.
-    std::optional<int> atcFind(u32 addr, u8 fc, bool write);
+    /// Searches the ATC without side effects. Returns the matching entry, if any.
+    Atc040Entry *atcFind(u32 addr, u8 fc);
+    const Atc040Entry *atcFind(u32 addr, u8 fc) const;
 
-    /// Creates an ATC entry and returns its line number
-    int atcInsert(u32 addr, u8 fc, u32 physical, u32 status);
+    /// Creates an ATC entry and returns it. If 'line' is given, this entry is
+    /// overwritten. Otherwise, the first invalid entry of the set is taken or,
+    /// if all are valid, the entry the replacement counter points to.
+    Atc040Entry &atcInsert(u32 addr, u8 fc, u32 physical, u32 status, Atc040Entry *line = nullptr);
 
     /// Invalidates all ATC entries
     void atcFlush();
@@ -191,19 +207,36 @@ private:
 
     // Returns the ATC that serves an access
     Atc040Entry *atc(u8 fc) { return (fc & 3) == 2 ? iatc : datc; }
+    const Atc040Entry *atc(u8 fc) const { return (fc & 3) == 2 ? iatc : datc; }
 
-    // Returns the first unused line, if any
-    static std::optional<int> atcFindFree(Atc040Entry *atc);
+    // Returns the replacement counter of the ATC that serves an access
+    u8 &counter(u8 fc) { return (fc & 3) == 2 ? icounter : dcounter; }
 
-    // Returns the first line without history bit, if any
-    static std::optional<int> atcFindUnused(Atc040Entry *atc);
+    // Returns the first line of the set a logical address belongs to
+    int atcSet(u32 addr) const { return int((addr >> ((tc & TC040_PAGE_8K) ? 13 : 12)) & 0xF) * ATC040_WAYS; }
 
-    // Marks an entry as recently used
-    static void atcTouch(Atc040Entry *atc, int line);
+    // Counts an ATC access (advances the replacement counter)
+    void atcAccess(u8 fc) { auto &c = counter(fc); c = (c + 1) & 3; }
+
+    // Handles everything translate() does not handle inline
+    std::optional<u32> translateSlow(u32 addr, u8 fc, bool write, bool *ci, Atc040Entry *hit);
 
     // Checks whether an access matches a single transparent translation register
     enum class TTResult { NO_MATCH, MATCH, NO_WRITE };
-    static TTResult testTT(u32 ttx, u32 addr, bool super, bool write);
+    static TTResult testTT(u32 ttx, u32 addr, bool super, bool write)
+    {
+        // Disabled registers are by far the most common case
+        if (!(ttx & 0x8000)) return TTResult::NO_MATCH;
+
+        u32 addrBase = ttx >> 24;
+        u32 addrMask = (ttx >> 16) & 0xFF;
+        bool sIgnore = ttx & (1 << 14);
+        bool sSuper  = ttx & (1 << 13);
+
+        if ((addr >> 24 | addrMask) != (addrBase | addrMask)) return TTResult::NO_MATCH;
+        if (!sIgnore && super != sSuper) return TTResult::NO_MATCH;
+        return (write && (ttx & (1 << 2))) ? TTResult::NO_WRITE : TTResult::MATCH;
+    }
 
     // Walks the translation tables
     u32 walk(u32 addr, bool super, bool write, u32 &status);
@@ -211,5 +244,64 @@ private:
     // Reads a descriptor (with read16Dasm() while peeking)
     u32 readDescriptor(u32 addr) const;
 };
+
+inline const Atc040Entry *
+MMU040::atcFind(u32 addr, u8 fc) const
+{
+    u32 page = addr & ~pageMask();
+    bool super = fc & 4;
+    auto *set = atc(fc) + atcSet(addr);
+
+    // An address is mapped by at most one entry
+    for (int i = 0; i < ATC040_WAYS; i++) {
+        if (set[i].valid && set[i].logical == page && set[i].super == super) return &set[i];
+    }
+    return nullptr;
+}
+
+inline Atc040Entry *
+MMU040::atcFind(u32 addr, u8 fc)
+{
+    return const_cast<Atc040Entry *>(std::as_const(*this).atcFind(addr, fc));
+}
+
+inline std::optional<u32>
+MMU040::translate(u32 addr, u8 fc, bool write, bool *ci)
+{
+    /* The common case is handled here, inline: no transparent translation
+     * applies and the ATC holds a usable entry. Everything else (CPU space,
+     * transparent translation, misses, faults, and the first write to an
+     * unmodified page) is left to translateSlow().
+     */
+    if (fc != 7) {
+
+        bool super = fc & 4;
+        bool data  = (fc & 3) != 2;
+
+        if (testTT(data ? dtt0 : itt0, addr, super, write) == TTResult::NO_MATCH &&
+            testTT(data ? dtt1 : itt1, addr, super, write) == TTResult::NO_MATCH) {
+
+            atcAccess(fc);
+            auto *e = atcFind(addr, fc);
+
+            if (e) {
+
+                u32 st = e->status;
+                bool fault = !(st & MMUSR040_RESIDENT) ||
+                             (write && (st & MMUSR040_WRITE_PROTECTED)) ||
+                             (!super && (st & MMUSR040_SUPERVISOR_ONLY));
+                bool setM = write && !(st & MMUSR040_MODIFIED);
+
+                if (!fault && !setM) {
+
+                    if (ci) *ci = st & 0x40;
+                    return e->physical | (addr & pageMask());
+                }
+            }
+            return translateSlow(addr, fc, write, ci, e);
+        }
+    }
+    return translateSlow(addr, fc, write, ci, nullptr);
+}
 
 }
