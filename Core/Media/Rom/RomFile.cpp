@@ -141,9 +141,10 @@ RomFile::isCompatible(const u8 *buf, isize length)
         for (isize i = 0; i < cnt; i++) {
             if (utl::matchingBufferHeader(buf, encrRomHeaders[i], len)) return true;
         }
+        return ALLOW_ALL_ROMS;
     }
 
-    return ALLOW_ALL_ROMS;
+    return false;
 }
 
 bool

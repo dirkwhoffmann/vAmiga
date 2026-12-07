@@ -224,7 +224,7 @@
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
                                         <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Ojw-M6-Jyd">
-                                            <rect key="frame" x="590" y="18" width="28" height="28"/>
+                                            <rect key="frame" x="598" y="13" width="28" height="28"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="Lock" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="Etc-fU-8dI">
                                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -464,7 +464,7 @@
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
                                         <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="rfv-wP-MEN">
-                                            <rect key="frame" x="590" y="18" width="28" height="28"/>
+                                            <rect key="frame" x="598" y="13" width="28" height="28"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="Lock" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="C83-du-ezt">
                                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -484,7 +484,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="KDl-V6-mjv">
-                                            <rect key="frame" x="393" y="13" width="191" height="14"/>
+                                            <rect key="frame" x="393" y="12" width="191" height="14"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Click to power down and unlock." id="fZc-Ic-IQJ">
                                                 <font key="font" metaFont="smallSystem"/>
@@ -1329,7 +1329,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="6KJ-Gg-uiE">
-                                            <rect key="frame" x="590" y="18" width="28" height="28"/>
+                                            <rect key="frame" x="598" y="13" width="28" height="28"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="Lock" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="Fka-18-qrd">
                                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -1340,7 +1340,7 @@
                                             </connections>
                                         </button>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="UWQ-Tc-usa">
-                                            <rect key="frame" x="393" y="30" width="191" height="14"/>
+                                            <rect key="frame" x="393" y="27" width="191" height="14"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Some options are locked." id="aes-bw-9AK">
                                                 <font key="font" metaFont="smallSystemBold"/>
@@ -1349,7 +1349,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="2ph-l4-3Yl">
-                                            <rect key="frame" x="393" y="16" width="191" height="14"/>
+                                            <rect key="frame" x="393" y="12" width="191" height="14"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Click to power down and unlock." id="Qop-NV-QKN">
                                                 <font key="font" metaFont="smallSystem"/>
@@ -1465,7 +1465,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="s9y-wV-Go1">
-                                            <rect key="frame" x="393" y="13" width="191" height="14"/>
+                                            <rect key="frame" x="393" y="12" width="191" height="14"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Click to power down and unlock." id="iLz-Fn-sgp">
                                                 <font key="font" metaFont="smallSystem"/>
@@ -1859,7 +1859,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="l5c-bZ-iYF">
-                                            <rect key="frame" x="590" y="18" width="28" height="28"/>
+                                            <rect key="frame" x="598" y="13" width="28" height="28"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="Lock" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="02N-HS-Y4m">
                                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -1879,7 +1879,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="bbr-sI-IhY">
-                                            <rect key="frame" x="393" y="13" width="191" height="14"/>
+                                            <rect key="frame" x="393" y="12" width="191" height="14"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Click to power down and unlock." id="SXE-FV-O7j">
                                                 <font key="font" metaFont="smallSystem"/>
@@ -2071,7 +2071,7 @@
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
                                         <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="4nv-uz-AqV">
-                                            <rect key="frame" x="590" y="18" width="28" height="28"/>
+                                            <rect key="frame" x="598" y="13" width="28" height="28"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="Lock" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="zgN-QD-ANu">
                                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -2176,7 +2176,7 @@
                                 </connections>
                             </popUpButton>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="MXo-nx-Ean">
-                                <rect key="frame" x="29" y="54" width="34" height="16"/>
+                                <rect key="frame" x="29" y="52" width="34" height="16"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" alignment="right" title="RTC:" id="thW-7d-732">
                                     <font key="font" metaFont="system"/>
@@ -2185,7 +2185,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="rVH-9s-2VA">
-                                <rect key="frame" x="18" y="197" width="50" height="16"/>
+                                <rect key="frame" x="18" y="195" width="50" height="16"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" alignment="right" title="Denise:" id="p3G-LK-hc6">
                                     <font key="font" metaFont="system"/>
@@ -2257,7 +2257,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="At3-F1-Fo5">
-                                <rect key="frame" x="335" y="257" width="60" height="16"/>
+                                <rect key="frame" x="336" y="262" width="60" height="16"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" alignment="right" title="Model:" id="82B-28-pqB">
                                     <font key="font" metaFont="system"/>
@@ -2266,7 +2266,7 @@
                                 </textFieldCell>
                             </textField>
                             <popUpButton fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="p7a-iK-byc" userLabel="System">
-                                <rect key="frame" x="398" y="250" width="156" height="25"/>
+                                <rect key="frame" x="400" y="257" width="156" height="25"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <popUpButtonCell key="cell" type="push" title="Amiga 500" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" selectedItem="64Z-N5-zZt" id="MTp-01-308" userLabel="System">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -2299,7 +2299,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Vzx-lr-m0E">
-                                <rect key="frame" x="113" y="27" width="149" height="16"/>
+                                <rect key="frame" x="115" y="27" width="149" height="16"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" title="Lorem Ipsum" id="o0l-CS-n19">
                                     <font key="font" usesAppearanceFont="YES"/>
@@ -2308,7 +2308,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="uSO-5S-ftR">
-                                <rect key="frame" x="113" y="11" width="149" height="14"/>
+                                <rect key="frame" x="115" y="11" width="149" height="14"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" title="Lorem Ipsum" id="mUO-Yw-Ix2">
                                     <font key="font" metaFont="smallSystem"/>
@@ -2317,7 +2317,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="qep-cI-CYW">
-                                <rect key="frame" x="24" y="266" width="46" height="16"/>
+                                <rect key="frame" x="24" y="264" width="46" height="16"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" alignment="right" title="Agnus:" id="zlf-Yz-dgb">
                                     <font key="font" metaFont="system"/>
@@ -2386,7 +2386,7 @@
                                 </buttonCell>
                             </button>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="XbH-EN-dYp">
-                                <rect key="frame" x="114" y="101" width="192" height="16"/>
+                                <rect key="frame" x="115" y="101" width="192" height="16"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" title="Lorem Ipsum" id="qJ0-Jr-5IZ">
                                     <font key="font" usesAppearanceFont="YES"/>
@@ -2395,7 +2395,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="FBl-Zz-Om5">
-                                <rect key="frame" x="114" y="84" width="194" height="14"/>
+                                <rect key="frame" x="115" y="84" width="194" height="14"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" title="Lorem Ipsum" id="9KN-oM-F6X">
                                     <font key="font" metaFont="smallSystem"/>
@@ -2404,7 +2404,7 @@
                                 </textFieldCell>
                             </textField>
                             <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="lt6-hi-csm">
-                                <rect key="frame" x="76" y="84" width="40" height="33"/>
+                                <rect key="frame" x="77" y="84" width="40" height="33"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="rom_medium" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="vU6-1X-Mdj">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -2412,7 +2412,7 @@
                                 </buttonCell>
                             </button>
                             <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="7xc-HP-4Ri">
-                                <rect key="frame" x="75" y="10" width="40" height="33"/>
+                                <rect key="frame" x="76" y="10" width="40" height="33"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="rom_medium" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="cXw-r5-pOt">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -2437,7 +2437,7 @@
                                 </connections>
                             </popUpButton>
                             <popUpButton fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="nnM-oD-oh9" userLabel="System">
-                                <rect key="frame" x="78" y="361" width="156" height="25"/>
+                                <rect key="frame" x="73" y="361" width="156" height="25"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <popUpButtonCell key="cell" type="push" title="68000" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" selectedItem="UqQ-f0-WNp" id="41C-Jl-alX" userLabel="System">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -2461,7 +2461,7 @@
                                 </connections>
                             </popUpButton>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="aba-1f-AWq">
-                                <rect key="frame" x="29" y="366" width="46" height="17"/>
+                                <rect key="frame" x="24" y="366" width="46" height="17"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" alignment="right" title="Model:" id="xYV-iH-emS">
                                     <font key="font" metaFont="system"/>
@@ -2470,7 +2470,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="wkm-96-NNn">
-                                <rect key="frame" x="351" y="365" width="46" height="17"/>
+                                <rect key="frame" x="350" y="365" width="46" height="17"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" alignment="right" title="Model:" id="i38-N8-Ohf">
                                     <font key="font" metaFont="system"/>
@@ -2479,7 +2479,7 @@
                                 </textFieldCell>
                             </textField>
                             <popUpButton fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="AoV-n0-N1W" userLabel="System">
-                                <rect key="frame" x="239" y="361" width="87" height="25"/>
+                                <rect key="frame" x="234" y="361" width="87" height="25"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <popUpButtonCell key="cell" type="push" title="7 MHz" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" selectedItem="AK0-nP-1ly" id="YOR-2H-gvg" userLabel="System">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -2528,7 +2528,7 @@
                                 </connections>
                             </popUpButton>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="8P8-I1-a7D">
-                                <rect key="frame" x="120" y="341" width="180" height="16"/>
+                                <rect key="frame" x="115" y="341" width="180" height="16"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" title="Lorem Ipsum" id="UWh-1C-GNO">
                                     <font key="font" usesAppearanceFont="YES"/>
@@ -2537,7 +2537,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Q0m-qW-3aS">
-                                <rect key="frame" x="120" y="324" width="180" height="14"/>
+                                <rect key="frame" x="115" y="324" width="180" height="14"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" title="Lorem Ipsum" id="FB7-8b-7HW">
                                     <font key="font" metaFont="smallSystem"/>
@@ -2546,7 +2546,7 @@
                                 </textFieldCell>
                             </textField>
                             <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="v9n-cs-0fs">
-                                <rect key="frame" x="82" y="324" width="40" height="33"/>
+                                <rect key="frame" x="77" y="324" width="40" height="33"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="rom_medium" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="Tqh-3W-Y2p">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -2644,7 +2644,7 @@
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
                                         <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="NSy-iC-WDc">
-                                            <rect key="frame" x="590" y="18" width="28" height="28"/>
+                                            <rect key="frame" x="598" y="13" width="28" height="28"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="Lock" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="NA2-wu-C8D">
                                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -3186,7 +3186,7 @@
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
                                         <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BdG-3m-nLJ">
-                                            <rect key="frame" x="590" y="18" width="28" height="28"/>
+                                            <rect key="frame" x="598" y="13" width="28" height="28"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="Lock" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="YrC-P4-WNM">
                                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -3206,7 +3206,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="U3S-J8-UsE">
-                                            <rect key="frame" x="393" y="13" width="191" height="14"/>
+                                            <rect key="frame" x="393" y="12" width="191" height="14"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Click to power down and unlock." id="yLv-t5-QUo">
                                                 <font key="font" metaFont="smallSystem"/>
@@ -3314,10 +3314,10 @@
                             <popUpButton verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="qEf-1O-5Aw">
                                 <rect key="frame" x="427" y="351" width="182" height="26"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
-                                <popUpButtonCell key="cell" type="push" title="Zorro board" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" selectedItem="3y9-ga-hb0" id="QN8-fd-cRI" autoenablesItems="NO">
+                                <popUpButtonCell key="cell" type="push" title="Zorro board" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" autoenablesItems="NO" selectedItem="3y9-ga-hb0" id="QN8-fd-cRI">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="message"/>
-                                    <menu key="menu" title="OtherViews" id="rui-cf-b9M" autoenablesItems="NO">
+                                    <menu key="menu" title="OtherViews" autoenablesItems="NO" id="rui-cf-b9M">
                                         <items>
                                             <menuItem title="IDE" tag="1" id="Nat-0a-Ide">
                                                 <modifierMask key="keyEquivalentModifierMask"/>
@@ -3357,10 +3357,10 @@
                             <popUpButton tag="1" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="yWe-CH-8SC">
                                 <rect key="frame" x="427" y="322" width="182" height="26"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
-                                <popUpButtonCell key="cell" type="push" title="Zorro board" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" selectedItem="lgV-8r-VRM" id="MpQ-6d-mgK" autoenablesItems="NO">
+                                <popUpButtonCell key="cell" type="push" title="Zorro board" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" autoenablesItems="NO" selectedItem="lgV-8r-VRM" id="MpQ-6d-mgK">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="message"/>
-                                    <menu key="menu" title="OtherViews" id="gcu-iJ-4cq" autoenablesItems="NO">
+                                    <menu key="menu" title="OtherViews" autoenablesItems="NO" id="gcu-iJ-4cq">
                                         <items>
                                             <menuItem title="IDE" tag="1" id="Nat-1a-Ide">
                                                 <modifierMask key="keyEquivalentModifierMask"/>
@@ -3400,10 +3400,10 @@
                             <popUpButton tag="2" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="1M2-TO-KrX">
                                 <rect key="frame" x="427" y="293" width="182" height="26"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
-                                <popUpButtonCell key="cell" type="push" title="Zorro board" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" selectedItem="dpm-Ut-hyE" id="afy-FX-Fbd" autoenablesItems="NO">
+                                <popUpButtonCell key="cell" type="push" title="Zorro board" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" autoenablesItems="NO" selectedItem="dpm-Ut-hyE" id="afy-FX-Fbd">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="message"/>
-                                    <menu key="menu" title="OtherViews" id="sMp-uA-qay" autoenablesItems="NO">
+                                    <menu key="menu" title="OtherViews" autoenablesItems="NO" id="sMp-uA-qay">
                                         <items>
                                             <menuItem title="IDE" tag="1" id="Nat-2a-Scs">
                                                 <modifierMask key="keyEquivalentModifierMask"/>
@@ -3443,10 +3443,10 @@
                             <popUpButton tag="3" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Tgj-pV-oOf">
                                 <rect key="frame" x="427" y="264" width="182" height="26"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
-                                <popUpButtonCell key="cell" type="push" title="Zorro board" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" selectedItem="lqp-5q-Pbu" id="mzO-oa-wWe" autoenablesItems="NO">
+                                <popUpButtonCell key="cell" type="push" title="Zorro board" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" autoenablesItems="NO" selectedItem="lqp-5q-Pbu" id="mzO-oa-wWe">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="message"/>
-                                    <menu key="menu" title="OtherViews" id="h7m-KG-Bde" autoenablesItems="NO">
+                                    <menu key="menu" title="OtherViews" autoenablesItems="NO" id="h7m-KG-Bde">
                                         <items>
                                             <menuItem title="IDE" tag="1" id="Nat-3a-Scs">
                                                 <modifierMask key="keyEquivalentModifierMask"/>
@@ -3951,17 +3951,17 @@
                         <outlet property="gameDevice1" destination="0sc-sW-Uwc" id="bcO-nx-eWf"/>
                         <outlet property="gameDevice2" destination="VYL-DQ-C84" id="m8A-K0-jgD"/>
                         <outlet property="hd0Connect" destination="eAr-Ez-11l" id="0Gv-FV-wye"/>
-                        <outlet property="hd0Warning" destination="HdW-0a-Btn" id="HdW-0o-Out"/>
-                        <outlet property="hd1Warning" destination="HdW-1a-Btn" id="HdW-1o-Out"/>
-                        <outlet property="hd2Warning" destination="HdW-2a-Btn" id="HdW-2o-Out"/>
-                        <outlet property="hd3Warning" destination="HdW-3a-Btn" id="HdW-3o-Out"/>
                         <outlet property="hd0Type" destination="qEf-1O-5Aw" id="xU4-1C-LFa"/>
+                        <outlet property="hd0Warning" destination="HdW-0a-Btn" id="HdW-0o-Out"/>
                         <outlet property="hd1Connect" destination="rg9-bA-SyZ" id="9XB-5E-lXR"/>
                         <outlet property="hd1Type" destination="yWe-CH-8SC" id="CUu-Mq-pSx"/>
+                        <outlet property="hd1Warning" destination="HdW-1a-Btn" id="HdW-1o-Out"/>
                         <outlet property="hd2Connect" destination="gih-KY-kPt" id="I7t-tu-MCN"/>
                         <outlet property="hd2Type" destination="1M2-TO-KrX" id="Ch3-g4-gJ8"/>
+                        <outlet property="hd2Warning" destination="HdW-2a-Btn" id="HdW-2o-Out"/>
                         <outlet property="hd3Connect" destination="3Q8-ht-Zvw" id="4Tr-XR-OqZ"/>
                         <outlet property="hd3Type" destination="Tgj-pV-oOf" id="TWY-2h-iwS"/>
+                        <outlet property="hd3Warning" destination="HdW-3a-Btn" id="HdW-3o-Out"/>
                         <outlet property="lockImage" destination="BdG-3m-nLJ" id="6EB-Sd-VBv"/>
                         <outlet property="lockInfo1" destination="sGw-18-UFg" id="Uin-3G-DYW"/>
                         <outlet property="lockInfo2" destination="U3S-J8-UsE" id="bxe-OD-Q2V"/>
@@ -3994,7 +3994,7 @@
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
                                         <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="HdI-rw-DQS">
-                                            <rect key="frame" x="590" y="18" width="28" height="28"/>
+                                            <rect key="frame" x="598" y="13" width="28" height="28"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="Lock" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="dtA-Qi-0aD">
                                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -4014,7 +4014,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="0sn-kT-dLO">
-                                            <rect key="frame" x="393" y="13" width="191" height="14"/>
+                                            <rect key="frame" x="393" y="12" width="191" height="14"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Click to power down and unlock." id="4Rx-bb-ZwA">
                                                 <font key="font" metaFont="smallSystem"/>
@@ -4305,7 +4305,7 @@
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
                                         <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="8nZ-Xm-cjt">
-                                            <rect key="frame" x="590" y="18" width="28" height="28"/>
+                                            <rect key="frame" x="598" y="13" width="28" height="28"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="Lock" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="7x8-kW-8It">
                                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -4325,7 +4325,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="2Pm-QZ-lnO">
-                                            <rect key="frame" x="393" y="13" width="191" height="14"/>
+                                            <rect key="frame" x="393" y="12" width="191" height="14"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Click to power down and unlock." id="yH8-37-yMa">
                                                 <font key="font" metaFont="smallSystem"/>
@@ -4705,7 +4705,7 @@
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
                                         <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="7Gc-sf-7gp">
-                                            <rect key="frame" x="590" y="18" width="28" height="28"/>
+                                            <rect key="frame" x="598" y="13" width="28" height="28"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="Lock" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="WxO-CN-I8r">
                                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -4725,7 +4725,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="oGL-zH-dDf">
-                                            <rect key="frame" x="393" y="13" width="191" height="14"/>
+                                            <rect key="frame" x="393" y="12" width="191" height="14"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Click to power down and unlock." id="HIx-O1-fKS">
                                                 <font key="font" metaFont="smallSystem"/>
@@ -5577,7 +5577,7 @@
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
                                         <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="WjM-sm-Gv7">
-                                            <rect key="frame" x="590" y="18" width="28" height="28"/>
+                                            <rect key="frame" x="598" y="13" width="28" height="28"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="Lock" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="ekO-z0-mc2">
                                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -5597,7 +5597,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="cA9-kr-hS4">
-                                            <rect key="frame" x="393" y="13" width="191" height="14"/>
+                                            <rect key="frame" x="393" y="12" width="191" height="14"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Click to power down and unlock." id="LO2-KX-B8A">
                                                 <font key="font" metaFont="smallSystem"/>
@@ -6643,7 +6643,7 @@
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
                                         <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="OOb-k4-Reo">
-                                            <rect key="frame" x="590" y="18" width="28" height="28"/>
+                                            <rect key="frame" x="598" y="13" width="28" height="28"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="Lock" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="MUF-UL-kxg">
                                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -6663,7 +6663,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Z7d-PD-wIK">
-                                            <rect key="frame" x="393" y="13" width="191" height="14"/>
+                                            <rect key="frame" x="393" y="12" width="191" height="14"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Click to power down and unlock." id="HuA-bl-Fc2">
                                                 <font key="font" metaFont="smallSystem"/>
@@ -6834,7 +6834,7 @@
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
                                         <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="KkV-LP-9f2">
-                                            <rect key="frame" x="590" y="18" width="28" height="28"/>
+                                            <rect key="frame" x="598" y="13" width="28" height="28"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="Lock" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="jC7-Yl-MXc">
                                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -6854,7 +6854,7 @@
                                             </textFieldCell>
                                         </textField>
                                         <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="hPA-qd-UV7">
-                                            <rect key="frame" x="393" y="13" width="191" height="14"/>
+                                            <rect key="frame" x="393" y="12" width="191" height="14"/>
                                             <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                             <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" alignment="right" title="Click to power down and unlock." id="iHb-Y7-Vqv">
                                                 <font key="font" metaFont="smallSystem"/>
@@ -7245,9 +7245,8 @@
                             <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="8tw-jP-xQv">
                                 <rect key="frame" x="215" y="16" width="405" height="59"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <textFieldCell key="cell" selectable="YES" id="NUQ-7L-phL">
+                                <textFieldCell key="cell" selectable="YES" title="Lets AI assistants inspect and control the emulator via the Model Context Protocol (HTTP endpoint /mcp)." id="NUQ-7L-phL">
                                     <font key="font" metaFont="system"/>
-                                    <string key="title">Lets AI assistants inspect and control the emulator via the Model Context Protocol (HTTP endpoint /mcp).</string>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                 </textFieldCell>
