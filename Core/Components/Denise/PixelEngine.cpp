@@ -21,18 +21,6 @@
 
 namespace vamiga {
 
-namespace {
-
-/* Amiga video output targeted CRT displays with a gamma of roughly 2.8,
- * while host displays are calibrated for the sRGB-ish standard gamma of
- * 2.2. GAMMA_IN undoes the former to obtain linear light, GAMMA_OUT
- * re-applies the latter to encode the result for the host display.
- */
-constexpr double GAMMA_IN = 2.8;
-constexpr double GAMMA_OUT = 2.2;
-
-}
-
 void
 PixelEngine::clearAll()
 {
@@ -305,6 +293,8 @@ PixelEngine::updateAdjLut()
     double brightness = double(monitor.getConfig().brightness) - 50.0;
     double contrast = double(monitor.getConfig().contrast) / 100.0;
     double saturation = double(monitor.getConfig().saturation) / 50.0;
+    double gammaIn = double(monitor.getConfig().gammaIn) / 100.0;
+    double gammaOut = double(monitor.getConfig().gammaOut) / 100.0;
 
     // Coefficients of the RGB to YUV conversion. The luminance always depends
     // on the input color, whereas the chrominance is replaced by a constant
@@ -380,7 +370,7 @@ PixelEngine::updateAdjLut()
                 // so brightness, contrast and saturation are applied to
                 // linear light rather than to gamma-encoded values
                 
-                double linear = std::pow(double(val) / 255.0, GAMMA_IN) * 255.0;
+                double linear = std::pow(double(val) / 255.0, gammaIn) * 255.0;
                 auto adjIdx = (out * 3 + in) * 256;
                 double t = m[out][in] * linear + (in == 0 ? off[out] : 0.0);
                 adjLut[adjIdx + val] = i32(std::round(t * 65536.0));
@@ -394,7 +384,7 @@ PixelEngine::updateAdjLut()
     for (isize i = 0; i < 256; i++) {
 
         double linear = std::clamp(double(i) / 255.0, 0.0, 1.0);
-        double display = std::pow(linear, 1.0 / GAMMA_OUT) * 255.0;
+        double display = std::pow(linear, 1.0 / gammaOut) * 255.0;
         gammaLut[i] = u8(std::round(std::clamp(display, 0.0, 255.0)));
     }
 }

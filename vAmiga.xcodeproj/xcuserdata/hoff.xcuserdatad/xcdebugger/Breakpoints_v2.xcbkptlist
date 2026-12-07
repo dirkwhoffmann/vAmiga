@@ -385,7 +385,7 @@
             endingColumnNumber = "9223372036854775807"
             startingLineNumber = "159"
             endingLineNumber = "159"
-            landmarkName = "PixelEngine::updateRGBA(nr)"
+            landmarkName = "PixelEngine::updateRGBA()"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
@@ -401,7 +401,7 @@
             endingColumnNumber = "9223372036854775807"
             startingLineNumber = "164"
             endingLineNumber = "164"
-            landmarkName = "PixelEngine::updateRGBA(nr)"
+            landmarkName = "PixelEngine::updateRGBA()"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
@@ -431,8 +431,8 @@
             filePath = "Core/Components/Denise/PixelEngine.cpp"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "439"
-            endingLineNumber = "439"
+            startingLineNumber = "432"
+            endingLineNumber = "432"
             landmarkName = "PixelEngine::getStableXrayBuffer(offset)"
             landmarkType = "7">
          </BreakpointContent>
