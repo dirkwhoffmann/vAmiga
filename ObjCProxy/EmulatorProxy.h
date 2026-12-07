@@ -462,7 +462,6 @@ ImageInfo scan(const fs::path &url);
 // The RVM the machine is stored in (a copy of its details), or nil
 @property (readonly) RVMProxy *rvm;
 - (void)loadRVM:(NSURL *)url snapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;
-- (void)saveRVMAsyncWorkspace:(BOOL)workspace snapshot:(BOOL)snapshot;
 - (void)saveRVMAsync:(NSURL *)url snapshot:(BOOL)snapshot;
 - (void)saveSnapshotAsync:(Compressor)c;
 - (void)removeSnapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;

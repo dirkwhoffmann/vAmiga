@@ -680,7 +680,7 @@ extension MyController {
             // A failure is reported to the caller of the load function
             statusBarIsDirty = true
             
-        case .WORKSPACE_SAVED, .HDR_IMPORTED, .STOP:
+        case .HDR_IMPORTED, .STOP:
             // Results of requests that this app does not send
             break
             

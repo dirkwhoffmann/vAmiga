@@ -216,8 +216,8 @@ public:
      *
      *  Saves the workspace (if workspace is true) and a snapshot including a
      *  screenshot (if snapshot is true), and updates the manifest. The GUI is
-     *  told with a WORKSPACE_SAVED and a SNAPSHOT_SAVED message as soon as
-     *  the respective part is done, and with a HIBERNATED message at the end.
+     *  told with a SNAPSHOT_SAVED message as soon as the snapshot is saved,
+     *  and with a HIBERNATED message at the end.
      *
      *  @throw Error if the machine has no RVM yet, or if the RVM is
      *  read-only or cannot be written.
@@ -1508,10 +1508,10 @@ public:
     /** @brief  Attaches a hard drive asynchronously and makes it part of the
      *          workspace of the machine's RVM (see attachToRVM()).
      *
-     *  The request is handed to the emulator thread, which carries it out
-     *  when it processes its command queue. The function returns immediately.
-     *  The GUI is informed by an HDR_ATTACH message, which carries the number
-     *  of the drive and, if the operation failed, the exception.
+     *  The request is handed to the emulator thread. The function returns
+     *  immediately. The GUI is informed by an HDR_ATTACH message, which
+     *  carries the number of the drive and, if the operation failed, the
+     *  exception.
      *
      *  @param  path    Path to the media file.
      */

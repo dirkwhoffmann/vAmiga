@@ -2511,11 +2511,6 @@ ImageInfo scan(const fs::path &url)
     catch (const std::exception &error) { [ex save:error]; }
 }
 
-- (void)saveRVMAsyncWorkspace:(BOOL)workspace snapshot:(BOOL)snapshot
-{
-    [self amiga]->saveRVMAsync(workspace, snapshot);
-}
-
 - (void)saveRVMAsync:(NSURL *)url snapshot:(BOOL)snapshot
 {
     [self amiga]->saveRVMAsync([url fileSystemRepresentation], snapshot);

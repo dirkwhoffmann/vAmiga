@@ -1573,7 +1573,11 @@ void
 HardDriveAPI::attachToRVMAsync(const fs::path &path)
 {
     VAMIGA_PUBLIC
-    emu->put(Command(Cmd::HDR_ATTACH, i64(drive->objid)), path.string());
+    emu->callAsync([this, path]{
+        try { drive->init(path, drive->amiga.requireRVM()); } catch (...) {
+            drive->amiga.msgQueue.put(Msg::HDR_ATTACH, drive->objid, 0, "", std::current_exception());
+        }
+    });
 }
 
 void
@@ -2969,7 +2973,11 @@ void
 AmigaAPI::saveSnapshotAsync(Compressor compressor) const
 {
     VAMIGA_PUBLIC
-    emu->put(Command(Cmd::SAVE_SNAPSHOT, i64(compressor)));
+    emu->callAsync([this, compressor]{
+        try { amiga->saveSnapshot(compressor); } catch (...) {
+            amiga->msgQueue.put(Msg::SNAPSHOT_SAVED, std::current_exception());
+        }
+    });
 }
 
 void

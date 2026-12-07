@@ -720,4 +720,29 @@ RomManager::registerAmigaRoms()
     });
 }
 
+std::vector<u32>
+RomManager::shippedAmigaRoms(std::string_view model)
+{
+    static const std::unordered_map<std::string_view, std::vector<u32>> table = {
+
+        { "A500",   { CRC32_KICK13_34_005_A500 } },
+        { "A1000",  { CRC32_BOOT_A1000_8K,
+                      CRC32_BOOT_A1000_64K } },
+        { "A2000",  { CRC32_KICK13_34_005_A500 } },
+        { "A500P",  { CRC32_KICK204_37_175_A500 } },
+        { "A600",   { CRC32_KICK205_37_350_A600HD,
+                      CRC32_KICK205_37_300_A600HD,
+                      CRC32_KICK205_37_299_A600 } },
+        { "A1200",  { CRC32_KICK30_39_106_A1200 } },
+        { "A3000",  { CRC32_KICK204_37_175_A3000,
+                      CRC32_KICK202_36_207_A3000 } },
+        { "A4000",  { CRC32_KICK31_40_068_A4000,
+                      CRC32_KICK31_40_070_A4000,
+                      CRC32_KICK30_39_106_A4000 } }
+    };
+
+    auto it = table.find(model);
+    return it != table.end() ? it->second : std::vector<u32>{};
+}
+
 }

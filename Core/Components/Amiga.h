@@ -500,11 +500,10 @@ public:
 
     /* Saves the workspace and/or a snapshot (including a screenshot) into the
      * machine's RVM and updates its manifest. The GUI is told with a
-     * WORKSPACE_SAVED and a SNAPSHOT_SAVED message as soon as the respective
-     * part is done, and with a HIBERNATED message at the end. Throws if the
-     * machine has no RVM yet. Once the workspace is saved, file-backed hard
-     * drives continue on top of their images in the workspace (see
-     * moveDrivesInto).
+     * SNAPSHOT_SAVED message as soon as the snapshot is saved, and with a
+     * HIBERNATED message at the end. Throws if the machine has no RVM yet.
+     * Once the workspace is saved, file-backed hard drives continue on top
+     * of their images in the workspace (see moveDrivesInto).
      */
     void saveRVM(bool workspace, bool snapshot);
 
@@ -569,9 +568,7 @@ public:
 
 private:
 
-    /* Saves the workspace into an RVM, persists the manifest, and informs
-     * the GUI (WORKSPACE_SAVED)
-     */
+    // Saves the workspace into an RVM and persists the manifest
     void hibernateWorkspace(retro::vault::RVMFile &rvm);
 
     /* Adds a snapshot to an RVM, persists the manifest, and informs the GUI

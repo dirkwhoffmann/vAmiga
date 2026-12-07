@@ -134,7 +134,6 @@ enum class Msg : long
     
     // Workspaces
     WORKSPACE_LOADED,   ///< A workspace was loaded
-    WORKSPACE_SAVED,    ///< A workspace has been saved (carries the exception if it failed)
 
     // Hibernation
     HIBERNATED,         ///< The machine has been hibernated (carries the exception if it failed)
@@ -263,7 +262,6 @@ struct MsgEnum : utl::Reflectable<MsgEnum, Msg>
             case Msg::QUEUE_FULL:            return "QUEUE_FULL";
                 
             case Msg::WORKSPACE_LOADED:      return "WORKSPACE_LOADED";
-            case Msg::WORKSPACE_SAVED:       return "WORKSPACE_SAVED";
 
             case Msg::XRAY:             return "XRAY";
                 

@@ -14,6 +14,7 @@
 #include <functional>
 #include <optional>
 #include <unordered_map>
+#include <string_view>
 #include <vector>
 
 namespace retro::vault {
@@ -87,6 +88,13 @@ public:
     // Indicates whether a checksum belongs to a known Rom
     bool isKnownCRC32(u32 crc) const { return crc32Info.contains(crc); }
     bool isKnownFNV64(u64 fnv) const { return fnv64Info.contains(fnv); }
+
+    /* Returns the CRC32 checksums of the Roms an Amiga model shipped with, in
+     * order of preference. Models are named as vAmiga's model presets are
+     * (A500, A1000, A2000, A500P, A600, A1200, A3000, A4000). Returns an empty
+     * list for any other name.
+     */
+    static std::vector<u32> shippedAmigaRoms(std::string_view model);
 
 
     //
