@@ -42,10 +42,10 @@ private:
         
         &ramExpansion,
         &z3RamExpansion,
-        &hd0con,
-        &hd1con,
-        &hd2con,
-        &hd3con,
+        &hd0con.board,
+        &hd1con.board,
+        &hd2con.board,
+        &hd3con.board,
         &diagBoard,
         nullptr
     };

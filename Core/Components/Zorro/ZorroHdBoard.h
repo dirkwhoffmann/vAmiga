@@ -13,91 +13,81 @@
 #include "ZorroBoard.h"
 #include "HDFFile.h"
 #include "RomFileTypes.h"
-#include "utl/wrappers.h"
 
 namespace vamiga {
 
-class HdController : public ZorroBoard {
+/* The Zorro II hard drive board
+ *
+ * The board carries an expansion Rom with a device driver that talks to the
+ * emulator through a set of magic registers. It connects a hard drive to
+ * Amigas without a built-in controller. The board belongs to an HdController,
+ * which holds the configuration and decides whether the board is used.
+ */
+class ZorroHdBoard final : public ZorroBoard {
 
     Descriptions descriptions = {
         {
-            .type           = Class::HdController,
-            .name           = "HdCon0",
-            .description    = "Hard Drive 0 Controller",
-            .shell          = "hdcon0"
+            .type           = Class::ZorroHdBoard,
+            .name           = "HdBoard0",
+            .description    = "Hard Drive 0 Zorro Board",
+            .shell          = ""
         },
         {
-            .type           = Class::HdController,
-            .name           = "HdCon1",
-            .description    = "Hard Drive 1 Controller",
-            .shell          = "hdcon1"
+            .type           = Class::ZorroHdBoard,
+            .name           = "HdBoard1",
+            .description    = "Hard Drive 1 Zorro Board",
+            .shell          = ""
         },
         {
-            .type           = Class::HdController,
-            .name           = "HdCon2",
-            .description    = "Hard Drive 2 Controller",
-            .shell          = "hdcon2"
+            .type           = Class::ZorroHdBoard,
+            .name           = "HdBoard2",
+            .description    = "Hard Drive 2 Zorro Board",
+            .shell          = ""
         },
         {
-            .type           = Class::HdController,
-            .name           = "HdCon3",
-            .description    = "Hard Drive 3 Controller",
-            .shell          = "hdcon3"
+            .type           = Class::ZorroHdBoard,
+            .name           = "HdBoard3",
+            .description    = "Hard Drive 3 Zorro Board",
+            .shell          = ""
         }
     };
 
     Options options = {
 
-        Opt::HDC_CONNECT,
-        Opt::HDC_MB_LIMIT
     };
 
-public:
+    // The controller this board belongs to
+    class HdController &controller;
 
-    // Result of the latest inspection
-    utl::Backed<HdcInfo> info;
-    utl::Backed<HdcMetrics> metrics;
+    // The connected hard drive
+    class HardDrive &drive;
 
-private:
-
-    // Current metrics
-    HdcMetrics _metrics = {};
-
-    // The hard drive this controller is connected to
-    HardDrive &drive;
-
-    // Current configuration
-    HdcConfig config = {};
-    
-    // The current controller state
-    HdcState hdcState = HdcState::UNDETECTED;
-    
-    // Rom code
+    // The expansion Rom
     Buffer<u8> rom;
-    
-    // Number of initialized partitions
+
+    // Number of partitions the driver has mounted so far
     isize numPartitions = 0;
 
-    // Transmitted pointer
+    // Address of the I/O request handed over by the driver
     u32 pointer = 0;
 
+    // Number of executed commands
+    HdcMetrics stats = {};
+
 
     //
-    // Methods
+    // Initializing
     //
-    
+
 public:
-    
-    HdController(Amiga& ref, HardDrive& hdr);
 
-    HdController& operator= (const HdController& other) {
+    ZorroHdBoard(Amiga& ref, HdController& hdc, HardDrive& hdr);
+
+    ZorroHdBoard& operator= (const ZorroHdBoard& other) {
 
         CLONE(baseAddr)
         CLONE(state)
 
-        CLONE(config)
-
-        CLONE(hdcState)
         CLONE(rom)
         CLONE(numPartitions)
         CLONE(pointer)
@@ -109,7 +99,7 @@ public:
     //
     // Methods from Serializable
     //
-    
+
 private:
 
     template <class T>
@@ -121,21 +111,13 @@ private:
 
         << baseAddr
         << state
-        << hdcState
         << numPartitions
         << pointer;
-
-        if (isResetter(worker)) return;
-
-        worker
-
-        << config.connected
-        << config.mbLimit;
 
     } SERIALIZERS(serialize);
 
     void _didReset(bool hard) override;
-    
+
 
     //
     // Methods from CoreComponent
@@ -151,21 +133,20 @@ private:
 
 
     //
-    //  Analyzing
+    // Methods from Configurable
     //
 
 public:
 
-    HdcInfo cacheInfo() const;
-    HdcMetrics cacheMetrics() const;
+    const Options &getOptions() const override { return options; }
 
 
     //
     // Methods from ZorroBoard
     //
-    
+
 public:
-    
+
     virtual bool pluggedIn() const override;
     virtual isize pages() const override         { return 1; }
     virtual u8 type() const override             { return ERT_ZORROII | ERTF_DIAGVALID; }
@@ -179,42 +160,24 @@ public:
     virtual string revisionName() const override { return "0.3"; }
 
 private:
-    
+
     void updateMemSrcTables() override;
-    
-    
-    //
-    // Methods from Configurable
-    //
 
-public:
 
-    const HdcConfig &getConfig() const { return config; }
-    const Options &getOptions() const override { return options; }
-    i64 getOption(Opt option) const override;
-    void checkOption(Opt opt, i64 value) override;
-    void setOption(Opt option, i64 value) override;
-
-    
     //
     // Analyzing
     //
-    
-public:
-        
-    // Returns the current controller state
-    HdcState getHdcState() const { return hdcState; }
 
-    // Informs whether the controller is compatible with a certain Kickstart
-    bool isCompatible(u32 crc32) const;
+public:
+
+    // Returns the number of executed commands
+    const HdcMetrics &getStats() const { return stats; }
+
+    // Informs whether the driver is compatible with a certain Kickstart
+    static bool isCompatible(u32 crc32);
     bool isCompatible() const;
 
-private:
-    
-    void resetHdcState();
-    void changeHdcState(HdcState newState);
 
-    
     //
     // Accessing the board
     //

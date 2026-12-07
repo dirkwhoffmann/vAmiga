@@ -6,8 +6,10 @@ Motherboard.cpp
 
 )
 
+add_subdirectory(ATA)
 add_subdirectory(FatGary)
 add_subdirectory(Gayle)
 add_subdirectory(IDEController)
 add_subdirectory(Ramsey)
+add_subdirectory(SCSI)
 add_subdirectory(SuperDMAC)

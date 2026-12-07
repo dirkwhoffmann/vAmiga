@@ -12,6 +12,7 @@
 #include "Agnus.h"
 #include "CIA.h"
 #include "ControlPort.h"
+#include "Motherboard.h"
 
 namespace vamiga {
 
@@ -118,6 +119,7 @@ Paula::setINTREQ(bool setclr, u16 value)
 
     if (ciaa.getIrq() == 0) SET_BIT(intreq, 3);
     if (ciab.getIrq() == 0) SET_BIT(intreq, 13);
+    if (motherboard.int2Line()) SET_BIT(intreq, 3);
 
     checkInterrupt();
 }

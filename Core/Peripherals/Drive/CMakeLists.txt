@@ -6,6 +6,7 @@ Codecs.cpp
 Drive.cpp
 FloppyDrive.cpp
 HardDrive.cpp
+NativeLayout.cpp
 FloppyDisk.cpp
 
 )

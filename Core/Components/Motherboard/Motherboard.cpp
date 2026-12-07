@@ -22,7 +22,8 @@ Motherboard::Motherboard(Amiga& ref) : SubComponent(ref)
         &gayle,
         &ramsey,
         &sdmac,
-        &ide
+        &ide,
+        &ata
     };
 }
 
@@ -187,6 +188,28 @@ Motherboard::poke8(u32 addr, u8 value)
     } else {
         if (hasFatGary()) fatGary.poke8(addr, value);
     }
+}
+
+bool
+Motherboard::int2Line() const
+{
+    if (hasIde()) return ata.irqLine();
+    if (hasGayle()) return gayle.ideIrqActive();
+    if (hasSdmac()) return sdmac.irqLine();
+
+    return false;
+}
+
+void
+Motherboard::updateAtaIrq()
+{
+    auto line = ata.irqLine();
+
+    // Gayle latches the interrupt and decides on its own whether to raise it
+    if (hasGayle()) { gayle.setIdeIrq(line); return; }
+
+    // The A4000 IDE controller is wired to INT2 directly
+    if (hasIde() && line) paula.raiseIrq(IrqSource::PORTS);
 }
 
 }

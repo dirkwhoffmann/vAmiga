@@ -1099,6 +1099,21 @@ Amiga::presetOptions(ModelPreset model)
     model == ModelPreset::A3000 ||
     model == ModelPreset::A4000 ? 1 : 0;
 
+    // Connect the hard drives to the built-in port, as long as there is one
+    auto hdcType = [model](isize i) {
+
+        switch (model) {
+
+            case ModelPreset::A600:
+            case ModelPreset::A1200:
+            case ModelPreset::A4000:    return i < 2 ? HdcType::IDE : HdcType::ZORRO;
+            case ModelPreset::A3000:    return HdcType::SCSI;
+
+            default:
+                return HdcType::ZORRO;
+        }
+    };
+
     for (isize i = 0; i < 4; i++) {
 
         result.insert(result.end(), {
@@ -1107,6 +1122,7 @@ Amiga::presetOptions(ModelPreset model)
             { Opt::DRIVE_TYPE,      (i64)FloppyDriveType::DD_35,    i },
             { Opt::DRIVE_RPM,       300,                            i },
             { Opt::HDC_CONNECT,     i < hardDrives,                 i },
+            { Opt::HDC_TYPE,        (i64)hdcType(i),                i },
             { Opt::HDR_TYPE,        (i64)HardDriveType::GENERIC,    i }
         });
     }

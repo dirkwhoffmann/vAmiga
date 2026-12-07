@@ -671,6 +671,12 @@ Agnus::executeUntil(Cycle cycle) {
             if (isDue<SLOT_HD3>(cycle)) {
                 hd3.serviceHdrEvent <SLOT_HD3> ();
             }
+            if (isDue<SLOT_SCSI>(cycle)) {
+                sdmac.wd.serviceEvent();
+            }
+            if (isDue<SLOT_SDMA>(cycle)) {
+                sdmac.serviceEvent();
+            }
             if (isDue<SLOT_MSE1>(cycle)) {
                 controlPort1.mouse.serviceMouseEvent <SLOT_MSE1> ();
             }

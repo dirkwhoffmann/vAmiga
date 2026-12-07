@@ -174,6 +174,10 @@ class HardwareSettingsViewController: SettingsViewController {
             agnusInfo1.stringValue = "MOS 8375"
             agnusInfo2.stringValue = "A500+, A600"
 
+        case .AGA:
+            agnusInfo1.stringValue = "MOS 8374"
+            agnusInfo2.stringValue = "A1200, A4000"
+
         default:
             agnusInfo1.stringValue = "Invalid"
             agnusInfo2.stringValue = ""
@@ -190,6 +194,10 @@ class HardwareSettingsViewController: SettingsViewController {
         case .ECS:
             deniseInfo1.stringValue = "MOS 8373R4"
             deniseInfo2.stringValue = "A500+, A600"
+
+        case .AGA:
+            deniseInfo1.stringValue = "MOS 4203"
+            deniseInfo2.stringValue = "A1200, A4000"
 
         default:
             deniseInfo1.stringValue = "Invalid"

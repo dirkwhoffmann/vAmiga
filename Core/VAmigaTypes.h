@@ -32,7 +32,7 @@
 #include "Components/Motherboard/SuperDMAC/SuperDMACTypes.h"
 #include "Components/Paula/PaulaTypes.h"
 #include "Components/RTC/RTCTypes.h"
-#include "Components/Zorro/HdControllerTypes.h"
+#include "Ports/HdControllerTypes.h"
 #include "Components/Zorro/ZorroBoardTypes.h"
 
 // Ports

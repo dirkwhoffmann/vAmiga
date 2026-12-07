@@ -409,7 +409,7 @@ OSDebugger::searchProcess(const string &name, os::Process &result) const
             
             if (processes[i].pr_CLI) {
                 
-                os::CommandLineInterface cli;
+                os::CommandLineInterface cli {};
                 read(BPTR(processes[i].pr_CLI), &cli);
                 
                 string cmdName;

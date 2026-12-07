@@ -8,8 +8,8 @@
 // -----------------------------------------------------------------------------
 
 #include "vaconfig.h"
-#include "HdController.h"
-#include "HdControllerRom.h"
+#include "ZorroHdBoard.h"
+#include "ZorroHdBoardRom.h"
 #include "Amiga.h"
 #include "HDFFile.h"
 #include "FloppyDrive.h"
@@ -19,62 +19,37 @@
 
 namespace vamiga {
 
-HdController::HdController(Amiga& ref, HardDrive& hdr) : ZorroBoard(ref, hdr.objid), drive(hdr)
+ZorroHdBoard::ZorroHdBoard(Amiga& ref, HdController& hdc, HardDrive& hdr) :
+ZorroBoard(ref, hdr.objid), controller(hdc), drive(hdr)
 {
-    info.bind([this] { return cacheInfo(); } );
-    metrics.bind([this] { return cacheMetrics(); } );
+
 }
 
 void
-HdController::_dump(Category category, std::ostream &os) const
+ZorroHdBoard::_dump(Category category, std::ostream &os) const
 {
     using namespace utl;
 
     ZorroBoard::_dump(category, os);
-    
-    if (category == Category::Config) {
-        
-        dumpConfig(os);
-    }
-    
+
     if (category == Category::Stats) {
 
-        auto stats = metrics.current();
-
         for (const auto &i : IoCommandEnum::elements()) {
-            
+
             os << tab(IoCommandEnum::key(i));
             os << stats.cmdCount[long(i)] << std::endl;
         }
     }
 }
 
-HdcInfo
-HdController::cacheInfo() const
-{
-    HdcInfo info;
-
-    info.nr        = objid;
-    info.pluggedIn = pluggedIn();
-    info.state     = getHdcState();
-
-    return info;
-}
-
-HdcMetrics
-HdController::cacheMetrics() const
-{
-    return _metrics;
-}
-
 void
-HdController::_didReset(bool hard)
-{    
+ZorroHdBoard::_didReset(bool hard)
+{
     if (hard) {
-        
+
         // Burn Expansion Rom
         rom.init(exprom, EXPROM_SIZE);
-        
+
         // Make the device name unique
         char dosName[] = "hrddrive?.device"; dosName[8] = char('0' + objid);
         rom.patch("virtualhd.device", dosName);
@@ -84,111 +59,37 @@ HdController::_didReset(bool hard)
 
         // Set initial state
         state = pluggedIn() ? BoardState::AUTOCONF : BoardState::SHUTUP;
-        resetHdcState();
-        
+
         // Wipe out previously recorded usage information
-        _metrics = {};
-    }
-}
-
-i64
-HdController::getOption(Opt option) const
-{
-    switch (option) {
-            
-        case Opt::HDC_CONNECT:       return (i64)config.connected;
-        case Opt::HDC_MB_LIMIT:      return (i64)config.mbLimit;
-
-        default:
-            fatalError;
-    }
-}
-
-void
-HdController::checkOption(Opt opt, i64 value)
-{
-    switch (opt) {
-
-        case Opt::HDC_CONNECT:
-            return;
-
-        case Opt::HDC_MB_LIMIT:
-
-            if (value < 1 || value > 16384) {
-                throw CoreError(CoreError::OPT_INV_ARG, "1...16384");
-            }
-            return;
-
-        default:
-            throw CoreError(CoreError::OPT_UNSUPPORTED);
-    }
-}
-
-void
-HdController::setOption(Opt option, i64 value)
-{
-    switch (option) {
-
-        case Opt::HDC_CONNECT:
-
-            if (bool(value) != config.connected) {
-
-                if (value) {
-
-                    /* The drive is left as it is. Connecting a controller
-                     * used to furnish an empty slot with a blank 10 MB disk
-                     * and format it, which put a disk nobody asked for in
-                     * front of whatever was about to be attached. An empty
-                     * connected drive is a state the controller already
-                     * handles (see isConnected() below, which asks for a disk
-                     * as well).
-                     */
-                    config.connected = true;
-                    msgQueue.put(Msg::HDC_CONNECT, DriveMsg { i16(objid), true, 0, 0 } );
-
-                } else {
-
-                    config.connected = false;
-                    drive.disconnect();
-                    msgQueue.put(Msg::HDC_CONNECT, DriveMsg { i16(objid), false, 0, 0 } );
-                }
-            }
-            return;
-
-        case Opt::HDC_MB_LIMIT:
-
-            config.mbLimit = isize(value);
-            return;
-
-        default:
-            fatalError;
+        stats = {};
     }
 }
 
 bool
-HdController::pluggedIn() const
+ZorroHdBoard::pluggedIn() const
 {
-    return drive.isConnected() && drive.hasDisk();
+    // A drive connected to the built-in controller leaves the board unplugged
+    return drive.isConnected() && drive.hasDisk() && !controller.isNative();
 }
 
 void
-HdController::updateMemSrcTables()
+ZorroHdBoard::updateMemSrcTables()
 {
     // Only proceed if this board has been configured
     if (baseAddr == 0) return;
-    
+
     // Map in this device
     mem.cpuMemSrc[firstPage()] = MemSrc::ZOR2;
 }
 
 bool
-HdController::isCompatible(u32 crc32) const
+ZorroHdBoard::isCompatible(u32 crc32)
 {
     switch (crc32) {
-            
+
         case CRC32_KICK13_34_005_A500:
         case CRC32_KICK13_34_005_A3000:
-            
+
         case CRC32_KICK20_36_028:
         case CRC32_KICK202_36_207_A3000:
         case CRC32_KICK204_37_175_A500:
@@ -196,7 +97,7 @@ HdController::isCompatible(u32 crc32) const
         case CRC32_KICK205_37_299_A600:
         case CRC32_KICK205_37_300_A600HD:
         case CRC32_KICK205_37_350_A600HD:
-            
+
         case CRC32_KICK30_39_106_A1200:
         case CRC32_KICK30_39_106_A4000:
         case CRC32_KICK31_40_063_A500:
@@ -206,39 +107,20 @@ HdController::isCompatible(u32 crc32) const
         case CRC32_KICK31_40_070_A4000:
         case CRC32_KICK31_40_070_A4000T:
             return true;
-            
+
         default:
             return false;
     }
 }
 
 bool
-HdController::isCompatible() const
+ZorroHdBoard::isCompatible() const
 {
     return isCompatible(mem.romFingerprint());
 }
 
-void
-HdController::resetHdcState()
-{
-    hdcState = HdcState::UNDETECTED;
-    msgQueue.put(Msg::HDC_STATE, HdcMsg { i16(objid), hdcState });
-}
-
-void
-HdController::changeHdcState(HdcState newState)
-{
-    if (hdcState != newState) {
-        
-        logmsg(LOG_HDR, "Changing state to %s\n", HdcStateEnum::key(newState));
-        
-        hdcState = newState;
-        msgQueue.put(Msg::HDC_STATE, HdcMsg { i16(objid), hdcState });
-    }
-}
-
 u8
-HdController::peek8(u32 addr)
+ZorroHdBoard::peek8(u32 addr)
 {
     auto result = spypeek8(addr);
 
@@ -247,7 +129,7 @@ HdController::peek8(u32 addr)
 }
 
 u16
-HdController::peek16(u32 addr)
+ZorroHdBoard::peek16(u32 addr)
 {
     auto result = spypeek16(addr);
 
@@ -296,32 +178,32 @@ const u16 nsdCommandList[] = {
 }
 
 const u16 *
-HdController::nsdCommands()
+ZorroHdBoard::nsdCommands()
 {
     return nsdCommandList;
 }
 
 isize
-HdController::nsdCommandCount()
+ZorroHdBoard::nsdCommandCount()
 {
     return isize(sizeof(nsdCommandList) / sizeof(u16));
 }
 
 isize
-HdController::nsdCommandOffset()
+ZorroHdBoard::nsdCommandOffset()
 {
     // Behind the Rom and the four magic registers (see spypeek16)
     return EXPROM_SIZE + 8;
 }
 
 u32
-HdController::nsdCommandAddr() const
+ZorroHdBoard::nsdCommandAddr() const
 {
     return baseAddr + initDiagVec() + u32(nsdCommandOffset());
 }
 
 u8
-HdController::spypeek8(u32 addr) const
+ZorroHdBoard::spypeek8(u32 addr) const
 {
     isize offset = (isize)(addr & 0xFFFF) - (isize)initDiagVec();
     isize index = offset - nsdCommandOffset();
@@ -337,7 +219,7 @@ HdController::spypeek8(u32 addr) const
 }
 
 u16
-HdController::spypeek16(u32 addr) const
+ZorroHdBoard::spypeek16(u32 addr) const
 {
     isize offset = (isize)(addr & 0xFFFF) - (isize)initDiagVec();
     
@@ -387,13 +269,13 @@ HdController::spypeek16(u32 addr) const
 }
 
 void
-HdController::poke8(u32 addr, u8 value)
+ZorroHdBoard::poke8(u32 addr, u8 value)
 {
     logmsg(LOG_ZOR, "poke8(%06x,%02x)\n", addr, value);
 }
 
 void
-HdController::poke16(u32 addr, u16 value)
+ZorroHdBoard::poke16(u32 addr, u16 value)
 {
     logmsg(LOG_ZOR, "poke16(%06x,%04x)\n", addr, value);
     
@@ -435,7 +317,7 @@ HdController::poke16(u32 addr, u16 value)
 }
 
 void
-HdController::processCmd(u32 ptr)
+ZorroHdBoard::processCmd(u32 ptr)
 {
     u8 error = 0;
     u32 actual = 0;
@@ -482,7 +364,7 @@ HdController::processCmd(u32 ptr)
     }
     
     // Update the usage profile
-    if (IoCommandEnum::isValid(cmd)) _metrics.cmdCount[long(cmd)]++;
+    if (IoCommandEnum::isValid(cmd)) stats.cmdCount[long(cmd)]++;
     
     switch (cmd) {
             
@@ -490,7 +372,7 @@ HdController::processCmd(u32 ptr)
         case IoCommand::TD_READ64:
         case IoCommand::NSD_TD_READ64:
 
-            if (offset) changeHdcState(HdcState::READY);
+            if (offset) controller.changeHdcState(HdcState::READY);
             
             error = drive.read(offset, length, addr);
             actual = u32(length);
@@ -604,7 +486,7 @@ HdController::processCmd(u32 ptr)
 }
 
 void
-HdController::processInit(u32 ptr)
+ZorroHdBoard::processInit(u32 ptr)
 {
     logmsg(LOG_HDR, "processInit(%x)\n", ptr);
 
@@ -644,7 +526,7 @@ HdController::processInit(u32 ptr)
     if (unit < drive.ptable.size()) {
 
         logmsg(LOG_HDR, "Initializing partition %d\n", unit);
-        changeHdcState(HdcState::INITIALIZING);
+        controller.changeHdcState(HdcState::INITIALIZING);
         
         // Collect hard drive information
         auto &geometry = drive.geometry;
@@ -705,7 +587,7 @@ HdController::processInit(u32 ptr)
 }
 
 void
-HdController::processResource(u32 ptr)
+ZorroHdBoard::processResource(u32 ptr)
 {
     logmsg(LOG_HDR, "processResource(%x)\n", ptr);
 
@@ -752,7 +634,7 @@ HdController::processResource(u32 ptr)
 }
 
 void
-HdController::processInfoReq(u32 ptr)
+ZorroHdBoard::processInfoReq(u32 ptr)
 {
     logmsg(LOG_HDR, "processInfoReq(%x)\n", ptr);
     
@@ -801,7 +683,7 @@ HdController::processInfoReq(u32 ptr)
 }
 
 void
-HdController::processInitSeg(u32 ptr)
+ZorroHdBoard::processInitSeg(u32 ptr)
 {
     logmsg(LOG_HDR, "processInitSeg(%x)\n", ptr);
     

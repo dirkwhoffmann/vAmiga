@@ -551,6 +551,7 @@ public:
     bool inSlowRam(u32 addr);
     bool inFastRam(u32 addr);
     bool inMoboRam(u32 addr);
+    bool inZ3Ram(u32 addr);
     bool inRam(u32 addr);
     bool inRom(u32 addr);
     bool isUnmapped(u32 addr);

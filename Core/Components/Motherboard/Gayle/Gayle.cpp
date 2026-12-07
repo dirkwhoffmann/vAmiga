@@ -21,12 +21,10 @@ static constexpr u32 GAYLE_IRQ      = 0x9000;
 static constexpr u32 GAYLE_INT      = 0xA000;
 static constexpr u32 GAYLE_CFG      = 0xB000;
 
-// Bits of GAYLE_IRQ that are set (not cleared) by writing a 1
+// Bits of GAYLE_IRQ and GAYLE_INT
+static constexpr u8 GAYLE_IRQ_IDE   = 0x80;
 static constexpr u8 GAYLE_IRQ_RESET = 0x02;
 static constexpr u8 GAYLE_IRQ_BERR  = 0x01;
-
-// IDE status register
-static constexpr isize IDE_STATUS   = 7;
 
 void
 Gayle::_dump(Category category, std::ostream &os) const
@@ -70,17 +68,51 @@ Gayle::getId() const
     return motherboard.getModel() == MotherboardModel::A1200 ? 0xD1 : 0xD0;
 }
 
+bool
+Gayle::ideIrqActive() const
+{
+    return irq & intena & GAYLE_IRQ_IDE;
+}
+
+void
+Gayle::setIdeIrq(bool line)
+{
+    if (line) {
+
+        irq |= GAYLE_IRQ_IDE;
+        if (ideIrqActive()) paula.raiseIrq(IrqSource::PORTS);
+    }
+}
+
+u8
+Gayle::peek8(u32 addr)
+{
+    auto offset = addr & 0xFFFF;
+
+    // IDE registers
+    if (offset < GAYLE_IDE_END) return motherboard.ata.peek8(AtaPort::regNr(offset));
+
+    return spypeek8(addr);
+}
+
+u16
+Gayle::peek16(u32 addr)
+{
+    auto offset = addr & 0xFFFF;
+
+    // IDE registers
+    if (offset < GAYLE_IDE_END) return motherboard.ata.peek16(AtaPort::regNr(offset));
+
+    return spypeek16(addr);
+}
+
 u8
 Gayle::spypeek8(u32 addr) const
 {
     auto offset = addr & 0xFFFF;
 
-    // IDE registers (no drive connected)
-    if (offset < GAYLE_IDE_END) {
-
-        auto reg = ((offset & ~0x2020) >> 2) & 7;
-        return reg == IDE_STATUS ? 0x7F : 0xFF;
-    }
+    // IDE registers
+    if (offset < GAYLE_IDE_END) return motherboard.ata.spypeek8(AtaPort::regNr(offset));
 
     switch (offset) {
 
@@ -97,6 +129,11 @@ Gayle::spypeek8(u32 addr) const
 u16
 Gayle::spypeek16(u32 addr) const
 {
+    auto offset = addr & 0xFFFF;
+
+    // IDE registers
+    if (offset < GAYLE_IDE_END) return motherboard.ata.spypeek16(AtaPort::regNr(offset));
+
     return HI_LO(spypeek8(addr), spypeek8(addr + 1));
 }
 
@@ -105,7 +142,16 @@ Gayle::poke8(u32 addr, u8 value)
 {
     logmsg(LOG_GAY, "poke8(%x, %02x)\n", addr, value);
 
-    switch (addr & 0xFFFF) {
+    auto offset = addr & 0xFFFF;
+
+    // IDE registers
+    if (offset < GAYLE_IDE_END) {
+
+        motherboard.ata.poke8(AtaPort::regNr(offset), value);
+        return;
+    }
+
+    switch (offset) {
 
         case GAYLE_CS:
 
@@ -117,11 +163,17 @@ Gayle::poke8(u32 addr, u8 value)
 
             // Writing a 0 clears a flag, except for RESET and BERR which are set by a 1
             irq = (irq & value) | (value & (GAYLE_IRQ_RESET | GAYLE_IRQ_BERR));
+
+            // The IDE flag is set again while the ATA port keeps requesting
+            setIdeIrq(motherboard.ata.irqLine());
             break;
 
         case GAYLE_INT:
 
             intena = value;
+
+            // Enabling the IDE interrupt may unveil a pending request
+            if (ideIrqActive()) paula.raiseIrq(IrqSource::PORTS);
             break;
 
         case GAYLE_CFG:
@@ -131,7 +183,7 @@ Gayle::poke8(u32 addr, u8 value)
 
         default:
 
-            // IDE registers (no drive connected) and unused addresses
+            // Unused addresses
             break;
     }
 }
@@ -139,6 +191,15 @@ Gayle::poke8(u32 addr, u8 value)
 void
 Gayle::poke16(u32 addr, u16 value)
 {
+    auto offset = addr & 0xFFFF;
+
+    // IDE registers
+    if (offset < GAYLE_IDE_END) {
+
+        motherboard.ata.poke16(AtaPort::regNr(offset), value);
+        return;
+    }
+
     poke8(addr, HI_BYTE(value));
     poke8(addr + 1, LO_BYTE(value));
 }

@@ -911,19 +911,8 @@ HardDrive::read(i64 offset, i64 length, u32 addr)
 
     if (!error) {
 
-        state = HardDriveState::READING;
-
-        // Move the drive head to the specified location
-        moveHead(offset / geometry.bsize);
-
         // Perform the read operation
-        mem.patch(addr, image->byteView(offset, length).data(), length);
-
-        // Inform the GUI
-        msgQueue.put(Msg::HDR_READ);
-
-        // Go back to IDLE state after some time
-        scheduleIdleEvent();
+        load(offset, length, [&](const u8 *data) { mem.patch(addr, data, length); });
     }
 
     return error;
@@ -939,53 +928,122 @@ HardDrive::write(i64 offset, i64 length, u32 addr)
 
     if (!error) {
 
-        state = HardDriveState::WRITING;
+        // Perform the write operation
+        error = store(offset, length, [&](u8 *data) {
+            mem.spypeek <Accessor::CPU> (addr, length, data);
+        });
+    }
 
-        // Move the drive head to the specified location
-        moveHead(offset / geometry.bsize);
+    return error;
+}
 
-        if (getFlag(DiskFlags::PROTECTED)) {
+i8
+HardDrive::loadBlocks(i64 block, isize count, u8 *dst)
+{
+    logmsg(LOG_HDR, "loadBlocks(%lld, %ld)\n", (long long)block, long(count));
 
-            /* Say so, rather than dropping the data and reporting success.
-             * A file system told that its write went through, when it did
-             * not, writes on top of that lie.
+    auto offset = block * geometry.bsize;
+    auto length = i64(count) * geometry.bsize;
+
+    // Check arguments
+    auto error = verify(offset, length);
+
+    if (!error) {
+
+        // Perform the read operation
+        load(offset, length, [&](const u8 *data) { memcpy(dst, data, length); });
+    }
+
+    return error;
+}
+
+i8
+HardDrive::storeBlocks(i64 block, isize count, const u8 *src)
+{
+    logmsg(LOG_HDR, "storeBlocks(%lld, %ld)\n", (long long)block, long(count));
+
+    auto offset = block * geometry.bsize;
+    auto length = i64(count) * geometry.bsize;
+
+    // Check arguments
+    auto error = verify(offset, length);
+
+    if (!error) {
+
+        // Perform the write operation
+        error = store(offset, length, [&](u8 *data) { memcpy(data, src, length); });
+    }
+
+    return error;
+}
+
+void
+HardDrive::load(i64 offset, i64 length, std::function<void(const u8 *)> sink)
+{
+    state = HardDriveState::READING;
+
+    // Move the drive head to the specified location
+    moveHead(offset / geometry.bsize);
+
+    // Hand the data over
+    sink(image->byteView(offset, length).data());
+
+    // Inform the GUI
+    msgQueue.put(Msg::HDR_READ);
+
+    // Go back to IDLE state after some time
+    scheduleIdleEvent();
+}
+
+i8
+HardDrive::store(i64 offset, i64 length, std::function<void(u8 *)> source)
+{
+    i8 error = 0;
+
+    state = HardDriveState::WRITING;
+
+    // Move the drive head to the specified location
+    moveHead(offset / geometry.bsize);
+
+    if (getFlag(DiskFlags::PROTECTED)) {
+
+        /* Say so, rather than dropping the data and reporting success.
+         * A file system told that its write went through, when it did
+         * not, writes on top of that lie.
+         */
+        logmsg(LOG_HDR, "Disk is write protected\n");
+        error = TDERR_WRITEPROT;
+
+    } else {
+
+        /* Only the main instance writes. The run-ahead instance leaves
+         * the shared disk alone; the main instance will perform this very
+         * write once it gets here (see 'image').
+         */
+        if (!isRunAheadInstance()) {
+
+            // Perform the write operation
+            source(image->mutableByteView(offset, length).data());
+
+            /* Let the idle handler deal with the change: it has the
+             * run-ahead instance recreated and, in ON_IDLE mode, brings
+             * the file up to date. Waiting for the end of the access
+             * keeps a long transfer from recreating the run-ahead
+             * instance, or rewriting the file, block by block.
              */
-            logmsg(LOG_HDR, "Disk is write protected\n");
-            error = TDERR_WRITEPROT;
-
-        } else {
-
-            /* Only the main instance writes. The run-ahead instance leaves
-             * the shared disk alone; the main instance will perform this very
-             * write once it gets here (see 'image').
-             */
-            if (!isRunAheadInstance()) {
-
-                // Perform the write operation
-                auto bytes = image->mutableByteView(offset, length);
-                mem.spypeek <Accessor::CPU> (addr, length, bytes.data());
-
-                /* Let the idle handler deal with the change: it has the
-                 * run-ahead instance recreated and, in ON_IDLE mode, brings
-                 * the file up to date. Waiting for the end of the access
-                 * keeps a long transfer from recreating the run-ahead
-                 * instance, or rewriting the file, block by block.
-                 */
-                pending = true;
-
-                if (config.writeThrough == WriteThroughMode::ALWAYS) persist();
-            }
-
-            // Mark disk as modified
-            setFlag(DiskFlags::MODIFIED, true);
+            pending = true;
+            if (config.writeThrough == WriteThroughMode::ALWAYS) persist();
         }
 
-        // Inform the GUI
-        msgQueue.put(Msg::HDR_WRITE);
-
-        // Go back to IDLE state after some time
-        scheduleIdleEvent();
+        // Mark disk as modified
+        setFlag(DiskFlags::MODIFIED, true);
     }
+
+    // Inform the GUI
+    msgQueue.put(Msg::HDR_WRITE);
+
+    // Go back to IDLE state after some time
+    scheduleIdleEvent();
 
     return error;
 }
@@ -1014,7 +1072,7 @@ HardDrive::readDriver(isize nr, Buffer<u8> &driver)
 }
 
 i8
-HardDrive::verify(i64 offset, i64 length, u32 addr)
+HardDrive::verify(i64 offset, i64 length)
 {
     // A drive can lose its disk when a snapshot is restored (see _didLoad)
     if (!image) {
@@ -1040,6 +1098,14 @@ HardDrive::verify(i64 offset, i64 length, u32 addr)
         logmsg(LOG_HDR, "Invalid block location");
         return IOERR_BADADDRESS;
     }
+
+    return 0;
+}
+
+i8
+HardDrive::verify(i64 offset, i64 length, u32 addr)
+{
+    if (auto error = verify(offset, length); error) return error;
 
     /* The last byte of the buffer, not the one behind it: a transfer that
      * ends exactly at the end of the last Ram bank is perfectly fine, and
@@ -1197,7 +1263,16 @@ HardDrive::scheduleIdleEvent()
 template <EventSlot s> void
 HardDrive::serviceHdrEvent()
 {
+    auto id = agnus.id[s];
     agnus.cancel <s> ();
+
+    // Events of the ATA port are scheduled in the slot of the drive
+    if (id == HDR_ATA) {
+
+        motherboard.ata.serviceEvent(objid);
+        return;
+    }
+
     state = HardDriveState::IDLE;
 
     // Deal with what has been written since the drive was last idle

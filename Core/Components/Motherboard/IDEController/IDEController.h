@@ -23,11 +23,11 @@ namespace vamiga {
  * interrupt status (bit 7 = IDE interrupt). Bank addresses beyond $DD4000
  * read as zero.
  *
- * The emulation is a stub. No drives are connected. Following UAE, the
- * controller mimics an "IDE killer": The status register reads $7F and all
- * other registers read $FF. This makes Kickstart give up on the IDE bus
- * immediately instead of waiting for a drive to become ready. Writes are
- * recorded for debugging purposes, only.
+ * The registers belong to the ATA port (see AtaPort). If no drive is
+ * connected, the controller mimics an "IDE killer", following UAE: The
+ * status register reads $7F and all other registers read $FF. This makes
+ * Kickstart give up on the IDE bus immediately instead of waiting for a
+ * drive to become ready. The interrupt line of the port is wired to INT2.
  */
 class IDEController final : public SubComponent {
 
@@ -43,23 +43,8 @@ class IDEController final : public SubComponent {
 
     };
 
-    // Register numbers
-    static constexpr isize IDE_DATA     = 0;
-    static constexpr isize IDE_STATUS   = 7;
-    static constexpr isize IDE_DEVCON   = 0x406;
-
     // Offset of the interrupt status register inside the $DD0000 bank
     static constexpr u32 IDE_IRQ        = 0x3020;
-
-    // Values read from an empty IDE bus
-    static constexpr u8 EMPTY_STATUS    = 0x7F;
-    static constexpr u8 EMPTY_REGISTER  = 0xFF;
-
-    // Last values written into the task file registers
-    u8 regs[8] = {};
-
-    // Last value written into the device control register
-    u8 devcon = 0;
 
 
     //
@@ -71,9 +56,6 @@ public:
     using SubComponent::SubComponent;
 
     IDEController& operator= (const IDEController& other) {
-
-        CLONE_ARRAY(regs)
-        CLONE(devcon)
 
         return *this;
     }
@@ -88,12 +70,7 @@ private:
     template <class T>
     void serialize(T& worker)
     {
-        if (isSoftResetter(worker)) return;
 
-        worker
-
-        << regs
-        << devcon;
     }
 
     void operator << (SerResetter &worker) override { serialize(worker); }
@@ -136,7 +113,7 @@ public:
 
 private:
 
-    // Translates a bank offset into a register number (-1 = none)
+    // Translates a bank offset into a register number of the ATA port (-1 = none)
     static isize regNr(u32 addr);
 
 
@@ -147,8 +124,8 @@ private:
 public:
 
     // Accesses a register (addr is an address inside the $DD0000 bank)
-    u8 peek8(u32 addr) { return spypeek8(addr); }
-    u16 peek16(u32 addr) { return spypeek16(addr); }
+    u8 peek8(u32 addr);
+    u16 peek16(u32 addr);
     u8 spypeek8(u32 addr) const;
     u16 spypeek16(u32 addr) const;
     void poke8(u32 addr, u8 value);

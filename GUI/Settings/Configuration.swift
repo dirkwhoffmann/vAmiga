@@ -158,6 +158,16 @@ class Configuration {
         return emu?.get(.HDR_TYPE, drive: n) ?? 0
     }
 
+    func hdnController(_ n: Int) -> Int {
+        precondition(0 <= n && n <= 3)
+        return emu?.get(.HDC_TYPE, drive: n) ?? 0
+    }
+
+    func setHdnController(_ n: Int, type: Int) {
+        precondition(0 <= n && n <= 3)
+        emu?.setAsync(.HDC_TYPE, drive: n, value: type)
+    }
+
     func setHdnType(_ n: Int, type: Int) {
         precondition(0 <= n && n <= 3)
         emu?.setAsync(.HDR_TYPE, drive: n, value: type)
@@ -243,6 +253,11 @@ class Configuration {
         set { setHdnType(0, type: newValue) }
     }
 
+    var hd0Controller: Int {
+        get { return hdnController(0) }
+        set { setHdnController(0, type: newValue) }
+    }
+
     var hd1Connected: Bool {
         get { return hdnConnected(1) }
         set { setHdnConnected(1, connect: newValue) }
@@ -251,6 +266,11 @@ class Configuration {
     var hd1Type: Int {
         get { return hdnType(1) }
         set { setHdnType(1, type: newValue) }
+    }
+
+    var hd1Controller: Int {
+        get { return hdnController(1) }
+        set { setHdnController(1, type: newValue) }
     }
 
     var hd2Connected: Bool {
@@ -263,6 +283,11 @@ class Configuration {
         set { setHdnType(2, type: newValue) }
     }
 
+    var hd2Controller: Int {
+        get { return hdnController(2) }
+        set { setHdnController(2, type: newValue) }
+    }
+
     var hd3Connected: Bool {
         get { return hdnConnected(3) }
         set { setHdnConnected(3, connect: newValue) }
@@ -271,6 +296,11 @@ class Configuration {
     var hd3Type: Int {
         get { return hdnType(3) }
         set { setHdnType(3, type: newValue) }
+    }
+
+    var hd3Controller: Int {
+        get { return hdnController(3) }
+        set { setHdnController(3, type: newValue) }
     }
 
     var gameDevice1 = -1 {

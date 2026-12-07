@@ -169,6 +169,8 @@ Defaults::fallbacks()
     registerDefaults(Opt::DRIVE_EJECT_VOLUME,        50,                     { 0, 1, 2, 3 });
     registerDefaults(Opt::HDC_CONNECT,               false,                  { 0, 1, 2, 3 });
     registerDefaults(Opt::HDC_MB_LIMIT,              16384,                  { 0, 1, 2, 3 });
+    registerDefaults(Opt::HDC_TYPE,                  (i64)HdcType::ZORRO,    { 0, 1, 2, 3 });
+    registerDefaults(Opt::HDC_RDB_EMULATION,         true,                   { 0, 1, 2, 3 });
     registerDefaults(Opt::HDR_TYPE,                  (i64)HardDriveType::GENERIC, { 0, 1, 2, 3 });
     registerDefaults(Opt::HDR_WRITE_THROUGH,         (i64)WriteThroughMode::NEVER, { 0, 1, 2, 3 });
     registerDefaults(Opt::HDR_SNAPSHOT,              true,                   { 0, 1, 2, 3 });

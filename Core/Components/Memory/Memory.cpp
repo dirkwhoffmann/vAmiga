@@ -1194,9 +1194,15 @@ Memory::inMoboRam(u32 addr)
 }
 
 bool
+Memory::inZ3Ram(u32 addr)
+{
+    return z3RamExpansion.mappedInRam(addr);
+}
+
+bool
 Memory::inRam(u32 addr)
 {
-    return inChipRam(addr) || inSlowRam(addr) || inFastRam(addr) || inMoboRam(addr);
+    return inChipRam(addr) || inSlowRam(addr) || inFastRam(addr) || inMoboRam(addr) || inZ3Ram(addr);
 }
 
 bool
@@ -1665,6 +1671,14 @@ Memory::spypeek16 <Accessor::CPU, MemSrc::SDMAC> (u32 addr) const
     return sdmac.spypeek16(addr);
 }
 
+template<> u32
+Memory::peek32 <Accessor::CPU, MemSrc::SDMAC> (u32 addr)
+{
+    auto result = sdmac.peek32(addr);
+    dataBus = LO_WORD(result);
+    return result;
+}
+
 template<> u8
 Memory::peek8 <Accessor::CPU, MemSrc::IDE> (u32 addr)
 {
@@ -2032,6 +2046,7 @@ Memory::dsack(u32 addr) const
             case MemSrc::ROM:
             case MemSrc::ROM_MIRROR:
             case MemSrc::EXT:
+            case MemSrc::SDMAC:
                 
                 return moira::DSACK_32;
                 
@@ -2099,6 +2114,7 @@ Memory::peek32 <Accessor::CPU> (u32 addr)
             case MemSrc::ROM:
             case MemSrc::ROM_MIRROR:    return peek32 <Accessor::CPU, MemSrc::ROM>  (addr);
             case MemSrc::EXT:           return peek32 <Accessor::CPU, MemSrc::EXT>  (addr);
+            case MemSrc::SDMAC:         return peek32 <Accessor::CPU, MemSrc::SDMAC> (addr);
 
             default:
                 break;
@@ -2520,6 +2536,13 @@ Memory::poke16 <Accessor::CPU, MemSrc::SDMAC> (u32 addr, u16 value)
 }
 
 template <> void
+Memory::poke32 <Accessor::CPU, MemSrc::SDMAC> (u32 addr, u32 value)
+{
+    dataBus = LO_WORD(value);
+    sdmac.poke32(addr, value);
+}
+
+template <> void
 Memory::poke8 <Accessor::CPU, MemSrc::IDE> (u32 addr, u8 value)
 {
     dataBus = value;
@@ -2695,6 +2718,7 @@ Memory::poke32 <Accessor::CPU> (u32 addr, u32 value)
             case MemSrc::ROM:
             case MemSrc::ROM_MIRROR:    poke32 <Accessor::CPU, MemSrc::ROM>  (addr, value); return;
             case MemSrc::EXT:           poke32 <Accessor::CPU, MemSrc::EXT>  (addr, value); return;
+            case MemSrc::SDMAC:         poke32 <Accessor::CPU, MemSrc::SDMAC> (addr, value); return;
 
             default:
                 break;
@@ -3766,6 +3790,13 @@ Memory::patch <MemSrc::MOBO> (u32 addr, u8 value)
 }
 
 template <> void
+Memory::patch <MemSrc::ZOR3> (u32 addr, u8 value)
+{
+    assert(z3RamExpansion.mappedInRam(addr));
+    WRITE_Z3_8(addr, value);
+}
+
+template <> void
 Memory::patch <MemSrc::ROM> (u32 addr, u8 value)
 {
     ASSERT_ROM_ADDR(addr);
@@ -3789,9 +3820,10 @@ Memory::patch <MemSrc::EXT> (u32 addr, u8 value)
 void
 Memory::patch(u32 addr, u8 value)
 {
-    // Beyond the 24-bit space, only Motherboard RAM is patchable yet
+    // Beyond the 24-bit space, only Motherboard RAM and Zorro III RAM are patchable
     if (unlikely(addr >> 24)) {
-        if (getHiMemSrc(addr) == MemSrc::MOBO) patch <MemSrc::MOBO> (addr, value);
+        if (inMoboRam(addr)) patch <MemSrc::MOBO> (addr, value);
+        if (inZ3Ram(addr)) patch <MemSrc::ZOR3> (addr, value);
         return;
     }
     

@@ -35,6 +35,9 @@ class HardDrive final : public Drive, public TrackDevice {
     friend class Codec;
     friend class retro::vault::HDFFile;
     friend class HdController;
+    friend class ZorroHdBoard;
+    friend class AtaPort;
+    friend class NativeLayout;
 
     Descriptions descriptions = {
         {
@@ -567,13 +570,22 @@ public:
     // Reads a data block from RAM and writes it onto the hard drive
     i8 write(i64 offset, i64 length, u32 addr);
 
+    // Reads or writes whole blocks from or into a buffer on the host side
+    i8 loadBlocks(i64 block, isize count, u8 *dst);
+    i8 storeBlocks(i64 block, isize count, const u8 *src);
+
     // Reads a loadable file system
     void readDriver(isize nr, utl::Buffer<u8> &driver);
 
 private:
 
     // Checks the given argument list for consistency
+    i8 verify(i64 offset, i64 length);
     i8 verify(i64 offset, i64 length, u32 addr);
+
+    // Performs a checked read or write access
+    void load(i64 offset, i64 length, std::function<void(const u8 *)> sink);
+    i8 store(i64 offset, i64 length, std::function<void(u8 *)> source);
 
     // Moves the drive head to the specified block
     void moveHead(i64 lba);

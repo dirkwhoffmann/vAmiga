@@ -27,6 +27,8 @@
 		4DAD4BF137D41E6B833E1B46 /* Cache.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D4CBDF87B73AA6D9402D22C5 /* Cache.cpp */; };
 		50001C652593230200D1FC91 /* DeviceDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50001C642593230200D1FC91 /* DeviceDatabase.swift */; };
 		5004C3AA27BD520400A9161A /* HardDrive.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5004C3A527BD516E00A9161A /* HardDrive.cpp */; };
+		5A3C0F200020000000000000 /* NativeLayout.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0F200010000000000000 /* NativeLayout.cpp */; };
+		5A3C0F200030000000000000 /* NativeLayout.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0F200010000000000000 /* NativeLayout.cpp */; };
 		5009B7FC2557051A0037288E /* EADFFile.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5009B7FA2557051A0037288E /* EADFFile.cpp */; };
 		500A4E9F24470713002A4DE1 /* disk_eject.aiff in Resources */ = {isa = PBXBuildFile; fileRef = 500A4E9D24470713002A4DE1 /* disk_eject.aiff */; };
 		500A4EA024470713002A4DE1 /* disk_insert.aiff in Resources */ = {isa = PBXBuildFile; fileRef = 500A4E9E24470713002A4DE1 /* disk_insert.aiff */; };
@@ -78,6 +80,8 @@
 		501FB3172762008C00D0A57B /* OSDebuggerRead.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 501FB3162762008C00D0A57B /* OSDebuggerRead.cpp */; };
 		501FB319276200A000D0A57B /* OSDebuggerDump.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 501FB318276200A000D0A57B /* OSDebuggerDump.cpp */; };
 		502023EA27B6BDEA00820DB6 /* ZorroBoard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 502023E827B6BDEA00820DB6 /* ZorroBoard.cpp */; };
+		5A3C0F1227DA19A900ABCDEF /* ZorroHdBoard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0F1127DA19A900ABCDEF /* ZorroHdBoard.cpp */; };
+		5A3C0F1327DA19A900ABCDEF /* ZorroHdBoard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0F1127DA19A900ABCDEF /* ZorroHdBoard.cpp */; };
 		502023ED27B6BE7200820DB6 /* RamExpansion.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 502023EB27B6BE7200820DB6 /* RamExpansion.cpp */; };
 		5020B17D21EF121E00B9E80E /* Agnus.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5020B17B21EF121E00B9E80E /* Agnus.cpp */; };
 		5020B18021EF136100B9E80E /* Denise.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5020B17E21EF136100B9E80E /* Denise.cpp */; };
@@ -639,7 +643,13 @@
 		5A3C0E252F40A00100ABCDEF /* Ramsey.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E242F40A00100ABCDEF /* Ramsey.cpp */; };
 		5A3C0E262F40A00100ABCDEF /* Ramsey.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E242F40A00100ABCDEF /* Ramsey.cpp */; };
 		5A3C0E352F40A00100ABCDEF /* SuperDMAC.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E342F40A00100ABCDEF /* SuperDMAC.cpp */; };
+		5A3C0F300003000000000000 /* ScsiDisk.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0F300002000000000000 /* ScsiDisk.cpp */; };
+		5A3C0F300004000000000000 /* ScsiDisk.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0F300002000000000000 /* ScsiDisk.cpp */; };
+		5A3C0F300007000000000000 /* Wd33c93.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0F300006000000000000 /* Wd33c93.cpp */; };
+		5A3C0F300008000000000000 /* Wd33c93.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0F300006000000000000 /* Wd33c93.cpp */; };
 		5A3C0E362F40A00100ABCDEF /* SuperDMAC.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E342F40A00100ABCDEF /* SuperDMAC.cpp */; };
+		5A3C0F052F40A00100ABCDEF /* AtaPort.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0F042F40A00100ABCDEF /* AtaPort.cpp */; };
+		5A3C0F062F40A00100ABCDEF /* AtaPort.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0F042F40A00100ABCDEF /* AtaPort.cpp */; };
 		5A3C0E452F40A00100ABCDEF /* IDEController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E442F40A00100ABCDEF /* IDEController.cpp */; };
 		5A3C0E462F40A00100ABCDEF /* IDEController.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E442F40A00100ABCDEF /* IDEController.cpp */; };
 		5A3C0E552F40A00100ABCDEF /* Motherboard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E542F40A00100ABCDEF /* Motherboard.cpp */; };
@@ -730,6 +740,8 @@
 		50001C642593230200D1FC91 /* DeviceDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDatabase.swift; sourceTree = "<group>"; };
 		50045A5C2371D1A8008A2AB0 /* KeyboardTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = KeyboardTypes.h; sourceTree = "<group>"; };
 		5004C3A527BD516E00A9161A /* HardDrive.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = HardDrive.cpp; sourceTree = "<group>"; };
+		5A3C0F200000000000000000 /* NativeLayout.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = NativeLayout.h; sourceTree = "<group>"; };
+		5A3C0F200010000000000000 /* NativeLayout.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = NativeLayout.cpp; sourceTree = "<group>"; };
 		5004C3A627BD516E00A9161A /* HardDrive.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HardDrive.h; sourceTree = "<group>"; };
 		5004C3A727BD519400A9161A /* HardDriveTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HardDriveTypes.h; sourceTree = "<group>"; };
 		500770C1227C9FF3003A5F76 /* DriveTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DriveTypes.h; sourceTree = "<group>"; };
@@ -799,6 +811,8 @@
 		501FB318276200A000D0A57B /* OSDebuggerDump.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = OSDebuggerDump.cpp; sourceTree = "<group>"; };
 		502023E827B6BDEA00820DB6 /* ZorroBoard.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ZorroBoard.cpp; sourceTree = "<group>"; };
 		502023E927B6BDEA00820DB6 /* ZorroBoard.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ZorroBoard.h; sourceTree = "<group>"; };
+		5A3C0F1027DA19A900ABCDEF /* ZorroHdBoard.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ZorroHdBoard.h; sourceTree = "<group>"; };
+		5A3C0F1127DA19A900ABCDEF /* ZorroHdBoard.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ZorroHdBoard.cpp; sourceTree = "<group>"; };
 		502023EB27B6BE7200820DB6 /* RamExpansion.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = RamExpansion.cpp; sourceTree = "<group>"; };
 		502023EC27B6BE7200820DB6 /* RamExpansion.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RamExpansion.h; sourceTree = "<group>"; };
 		502023EE27B6BF3900820DB6 /* ZorroBoardTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ZorroBoardTypes.h; sourceTree = "<group>"; };
@@ -820,7 +834,7 @@
 		5029C6E427CA6209002F6CCC /* FileSystem.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FileSystem.cpp; sourceTree = "<group>"; };
 		5029C6E527CA6209002F6CCC /* FileSystem.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FileSystem.h; sourceTree = "<group>"; };
 		502B303728469CF600673377 /* Beam.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Beam.cpp; sourceTree = "<group>"; };
-		502C135027C613DB009534BD /* HdControllerRom.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HdControllerRom.h; sourceTree = "<group>"; };
+		502C135027C613DB009534BD /* ZorroHdBoardRom.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ZorroHdBoardRom.h; sourceTree = "<group>"; };
 		502DD2CA2F9CAE5B00ACBE45 /* httplib.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = httplib.h; sourceTree = "<group>"; };
 		502DD2CB2F9CAE5B00ACBE45 /* json.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = json.h; sourceTree = "<group>"; };
 		502DD2CC2F9CAE5B00ACBE45 /* json_fwd.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = json_fwd.h; sourceTree = "<group>"; };
@@ -1493,7 +1507,16 @@
 		5A3C0E322F40A00100ABCDEF /* SuperDMACTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SuperDMACTypes.h; sourceTree = "<group>"; };
 		5A3C0E332F40A00100ABCDEF /* SuperDMAC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SuperDMAC.h; sourceTree = "<group>"; };
 		5A3C0E342F40A00100ABCDEF /* SuperDMAC.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SuperDMAC.cpp; sourceTree = "<group>"; };
+		5A3C0F300000000000000000 /* ScsiTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ScsiTypes.h; sourceTree = "<group>"; };
+		5A3C0F300001000000000000 /* ScsiDisk.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ScsiDisk.h; sourceTree = "<group>"; };
+		5A3C0F300002000000000000 /* ScsiDisk.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ScsiDisk.cpp; sourceTree = "<group>"; };
+		5A3C0F300005000000000000 /* Wd33c93.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Wd33c93.h; sourceTree = "<group>"; };
+		5A3C0F300006000000000000 /* Wd33c93.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Wd33c93.cpp; sourceTree = "<group>"; };
 		5A3C0E412F40A00100ABCDEF /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
+		5A3C0F012F40A00100ABCDEF /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
+		5A3C0F022F40A00100ABCDEF /* AtaTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AtaTypes.h; sourceTree = "<group>"; };
+		5A3C0F032F40A00100ABCDEF /* AtaPort.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AtaPort.h; sourceTree = "<group>"; };
+		5A3C0F042F40A00100ABCDEF /* AtaPort.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = AtaPort.cpp; sourceTree = "<group>"; };
 		5A3C0E432F40A00100ABCDEF /* IDEController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = IDEController.h; sourceTree = "<group>"; };
 		5A3C0E442F40A00100ABCDEF /* IDEController.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = IDEController.cpp; sourceTree = "<group>"; };
 		5A3C0E512F40A00100ABCDEF /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
@@ -2080,6 +2103,9 @@
 				50A61445260CF23D00A01428 /* ControlPortTypes.h */,
 				50A2953E21FF12EF0046BAA0 /* ControlPort.h */,
 				50A2953D21FF12EF0046BAA0 /* ControlPort.cpp */,
+				5073C59527BA79B200A9EF6F /* HdControllerTypes.h */,
+				508AC36827B7F6FC006AD2E7 /* HdController.h */,
+				508AC36727B7F6FC006AD2E7 /* HdController.cpp */,
 				50A61442260CF00200A01428 /* SerialPortTypes.h */,
 				50B35B6122B2382E001A9C17 /* SerialPort.h */,
 				50B35B6022B2382E001A9C17 /* SerialPort.cpp */,
@@ -2169,10 +2195,9 @@
 				502023EB27B6BE7200820DB6 /* RamExpansion.cpp */,
 				5A3C0E700000000000000004 /* Z3RamExpansion.h */,
 				5A3C0E700000000000000003 /* Z3RamExpansion.cpp */,
-				5073C59527BA79B200A9EF6F /* HdControllerTypes.h */,
-				502C135027C613DB009534BD /* HdControllerRom.h */,
-				508AC36827B7F6FC006AD2E7 /* HdController.h */,
-				508AC36727B7F6FC006AD2E7 /* HdController.cpp */,
+				5A3C0F1027DA19A900ABCDEF /* ZorroHdBoard.h */,
+				5A3C0F1127DA19A900ABCDEF /* ZorroHdBoard.cpp */,
+				502C135027C613DB009534BD /* ZorroHdBoardRom.h */,
 				50DFA84027F350680009C216 /* DiagBoardTypes.h */,
 				50826F7927F0B2C5005FBF3B /* DiagBoardRom.h */,
 				50826F7727F0B2AD005FBF3B /* DiagBoard.h */,
@@ -2467,6 +2492,8 @@
 				5004C3A727BD519400A9161A /* HardDriveTypes.h */,
 				5004C3A627BD516E00A9161A /* HardDrive.h */,
 				5004C3A527BD516E00A9161A /* HardDrive.cpp */,
+				5A3C0F200000000000000000 /* NativeLayout.h */,
+				5A3C0F200010000000000000 /* NativeLayout.cpp */,
 				5056719327D2377900ECAC0C /* FloppyDriveTypes.h */,
 				50F6EEBD21F4F61F0091155D /* FloppyDrive.h */,
 				50F6EEBC21F4F61F0091155D /* FloppyDrive.cpp */,
@@ -3173,6 +3200,29 @@
 			path = SuperDMAC;
 			sourceTree = "<group>";
 		};
+		5A3C0F3F0000000000000000 /* SCSI */ = {
+			isa = PBXGroup;
+			children = (
+				5A3C0F300000000000000000 /* ScsiTypes.h */,
+				5A3C0F300001000000000000 /* ScsiDisk.h */,
+				5A3C0F300002000000000000 /* ScsiDisk.cpp */,
+				5A3C0F300005000000000000 /* Wd33c93.h */,
+				5A3C0F300006000000000000 /* Wd33c93.cpp */,
+			);
+			path = SCSI;
+			sourceTree = "<group>";
+		};
+		5A3C0F002F40A00100ABCDEF /* ATA */ = {
+			isa = PBXGroup;
+			children = (
+				5A3C0F012F40A00100ABCDEF /* CMakeLists.txt */,
+				5A3C0F022F40A00100ABCDEF /* AtaTypes.h */,
+				5A3C0F032F40A00100ABCDEF /* AtaPort.h */,
+				5A3C0F042F40A00100ABCDEF /* AtaPort.cpp */,
+			);
+			path = ATA;
+			sourceTree = "<group>";
+		};
 		5A3C0E402F40A00100ABCDEF /* IDEController */ = {
 			isa = PBXGroup;
 			children = (
@@ -3190,11 +3240,13 @@
 				5A3C0E522F40A00100ABCDEF /* MotherboardTypes.h */,
 				5A3C0E532F40A00100ABCDEF /* Motherboard.h */,
 				5A3C0E542F40A00100ABCDEF /* Motherboard.cpp */,
+				5A3C0F002F40A00100ABCDEF /* ATA */,
 				5A3C0E602F40A00100ABCDEF /* FatGary */,
 				5A3C0E712F40A00100ABCDEF /* Gayle */,
 				5A3C0E402F40A00100ABCDEF /* IDEController */,
 				5A3C0E202F40A00100ABCDEF /* Ramsey */,
 				5A3C0E302F40A00100ABCDEF /* SuperDMAC */,
+				5A3C0F3F0000000000000000 /* SCSI */,
 			);
 			path = Motherboard;
 			sourceTree = "<group>";
@@ -3488,6 +3540,7 @@
 				503E86A32EEEBBF100ED891D /* BlockDevice.cpp in Sources */,
 				50C8C44A2607396200F4E012 /* Layer.swift in Sources */,
 				5004C3AA27BD520400A9161A /* HardDrive.cpp in Sources */,
+				5A3C0F200020000000000000 /* NativeLayout.cpp in Sources */,
 				50B14C1021EB410B002E32A6 /* Amiga.cpp in Sources */,
 				50B35B6222B2382E001A9C17 /* SerialPort.cpp in Sources */,
 				50BF4B422F03D6D400F1B9F2 /* AmigaEncoder.cpp in Sources */,
@@ -3555,9 +3608,12 @@
 				501B821D2262FFB200042871 /* RTC.cpp in Sources */,
 				5A3C0E252F40A00100ABCDEF /* Ramsey.cpp in Sources */,
 				5A3C0E352F40A00100ABCDEF /* SuperDMAC.cpp in Sources */,
+				5A3C0F300003000000000000 /* ScsiDisk.cpp in Sources */,
+				5A3C0F300007000000000000 /* Wd33c93.cpp in Sources */,
 				5A3C0E552F40A00100ABCDEF /* Motherboard.cpp in Sources */,
 				5A3C0E652F40A00100ABCDEF /* FatGary.cpp in Sources */,
 				5A3C0E742F40A00100ABCDEF /* Gayle.cpp in Sources */,
+				5A3C0F052F40A00100ABCDEF /* AtaPort.cpp in Sources */,
 				5A3C0E452F40A00100ABCDEF /* IDEController.cpp in Sources */,
 				500B0D3A2E80180E008FC5E1 /* AudioSettings.swift in Sources */,
 				50E2BE39240D41EE00155AE4 /* Moira.cpp in Sources */,
@@ -3641,6 +3697,7 @@
 				501D686028085131000BB5E9 /* Defaults.cpp in Sources */,
 				5042F2DD26BE57E600126C05 /* Thread.cpp in Sources */,
 				502023EA27B6BDEA00820DB6 /* ZorroBoard.cpp in Sources */,
+				5A3C0F1227DA19A900ABCDEF /* ZorroHdBoard.cpp in Sources */,
 				50F5A84E2214112F00AD5611 /* PaulaPanel.swift in Sources */,
 				509D04972EDA471900355638 /* FSExporter.cpp in Sources */,
 				509D04982EDA471900355638 /* FSImporter.cpp in Sources */,
@@ -3769,6 +3826,7 @@
 				50FC048B27DA195600C3E566 /* CIAEvents.cpp in Sources */,
 				50E5BF802BB1D2510004712B /* STFile.cpp in Sources */,
 				50FC04BB27DA19B200C3E566 /* HardDrive.cpp in Sources */,
+				5A3C0F200030000000000000 /* NativeLayout.cpp in Sources */,
 				50FC049B27DA197500C3E566 /* AgnusInfo.cpp in Sources */,
 				509D04922EDA46E400355638 /* FSService.cpp in Sources */,
 				50BF4BDD2F0ADF3200F1B9F2 /* FSCache.cpp in Sources */,
@@ -3808,6 +3866,7 @@
 				509D049A2EDA471900355638 /* FSImporter.cpp in Sources */,
 				50FC04BF27DA19CE00C3E566 /* KeyboardEvents.cpp in Sources */,
 				50FC04B727DA19A900C3E566 /* ZorroBoard.cpp in Sources */,
+				5A3C0F1327DA19A900ABCDEF /* ZorroHdBoard.cpp in Sources */,
 				50FC04DE27DA1A1400C3E566 /* u_medium.c in Sources */,
 				50BF4BDE2F0ADF3200F1B9F2 /* FSAllocator.cpp in Sources */,
 				50FC04C727DA19E900C3E566 /* EXEFile.cpp in Sources */,
@@ -3982,9 +4041,12 @@
 				50FC04B127DA199C00C3E566 /* RTC.cpp in Sources */,
 				5A3C0E262F40A00100ABCDEF /* Ramsey.cpp in Sources */,
 				5A3C0E362F40A00100ABCDEF /* SuperDMAC.cpp in Sources */,
+				5A3C0F300004000000000000 /* ScsiDisk.cpp in Sources */,
+				5A3C0F300008000000000000 /* Wd33c93.cpp in Sources */,
 				5A3C0E562F40A00100ABCDEF /* Motherboard.cpp in Sources */,
 				5A3C0E662F40A00100ABCDEF /* FatGary.cpp in Sources */,
 				5A3C0E752F40A00100ABCDEF /* Gayle.cpp in Sources */,
+				5A3C0F062F40A00100ABCDEF /* AtaPort.cpp in Sources */,
 				5A3C0E462F40A00100ABCDEF /* IDEController.cpp in Sources */,
 				50FC048227DA190400C3E566 /* MsgQueue.cpp in Sources */,
 				50BF4BE42F0C0DB000F1B9F2 /* ImageError.cpp in Sources */,

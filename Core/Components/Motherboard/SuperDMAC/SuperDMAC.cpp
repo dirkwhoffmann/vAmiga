@@ -14,6 +14,14 @@
 
 namespace vamiga {
 
+SuperDMAC::SuperDMAC(Amiga& ref) : SubComponent(ref)
+{
+    subComponents = std::vector<CoreComponent *> {
+
+        &wd
+    };
+}
+
 void
 SuperDMAC::_dump(Category category, std::ostream &os) const
 {
@@ -23,8 +31,6 @@ SuperDMAC::_dump(Category category, std::ostream &os) const
 
         os << tab("Revision");
         os << SDMACRevisionEnum::help(getRevision()) << std::endl;
-        os << tab("DAWR");
-        os << hex(dawr) << std::endl;
         os << tab("WTC");
         os << hex(wtc) << std::endl;
         os << tab("CNTR");
@@ -35,20 +41,19 @@ SuperDMAC::_dump(Category category, std::ostream &os) const
         os << hex(istrValue()) << std::endl;
         os << tab("DMA active");
         os << bol(dmaActive) << std::endl;
-        os << std::endl;
-        os << tab("WD33C93 SASR");
-        os << hex(wd.sasr) << std::endl;
-        os << tab("WD33C93 AUX");
-        os << hex(wdPeekAux()) << std::endl;
-        os << tab("WD33C93 INTRQ");
-        os << bol(wd.intrq) << std::endl;
+        os << tab("INT2");
+        os << bol(irqLine()) << std::endl;
         os << std::endl;
 
-        for (isize i = 0; i < 32; i += 8) {
+        wd.dump(category, os);
 
-            os << "    " << hex(u8(i)) << " : ";
-            for (isize j = 0; j < 8; j++) os << hex(wd.regs[i + j]) << " ";
-            os << std::endl;
+        if (category == Category::State) {
+
+            for (auto *d : wd.disks) {
+
+                os << std::endl;
+                d->dump(category, os);
+            }
         }
     }
 }
@@ -70,8 +75,15 @@ SuperDMAC::istrValue() const
 {
     u16 result = istr;
 
-    if (wd.intrq) result |= ISTR_INTS | ISTR_INT_F | ISTR_INT_P;
-    if (!dmaActive) result |= ISTR_FE_FLG;
+    // The SCSI interrupt follows the INTRQ output of the WD33C93A
+    if (wd.irq()) result |= ISTR_INTS;
+
+    if (result & (ISTR_INTX | ISTR_INTS | ISTR_E_INT | ISTR_UE_INT | ISTR_OE_INT)) {
+
+        result |= ISTR_INT_F;
+        if (cntr & CNTR_INTEN) result |= ISTR_INT_P;
+    }
+    if (latchCount == 0) result |= ISTR_FE_FLG;
 
     return result;
 }
@@ -79,156 +91,201 @@ SuperDMAC::istrValue() const
 u8
 SuperDMAC::peek8(u32 addr)
 {
-    switch (addr & 0xFFFF) {
-
-        case 0x41: case 0x49: return wdPeekAux();
-        case 0x43: case 0x47: return wdPeekData();
-
-        default:
-        {
-            auto word = peek16(addr & 0xFFFE);
-            return IS_EVEN(addr) ? HI_BYTE(word) : LO_BYTE(word);
-        }
-    }
+    auto lane = 3 - (addr & 3);
+    return u8(read(addr) >> (8 * lane));
 }
 
 u16
 SuperDMAC::peek16(u32 addr)
 {
-    switch (addr & 0xFFFE) {
+    auto value = read(addr);
+    return addr & 2 ? LO_WORD(value) : HI_WORD(value);
+}
 
-        case 0x12: case 0x16: case 0x1A: case 0x3E:
-
-            strobe(addr);
-            return 0;
-
-        case 0x42: case 0x46:
-
-            return wdPeekData();
-
-        default:
-
-            return spypeek16(addr);
-    }
+u32
+SuperDMAC::peek32(u32 addr)
+{
+    return read(addr);
 }
 
 u8
 SuperDMAC::spypeek8(u32 addr) const
 {
-    switch (addr & 0xFFFF) {
-
-        case 0x41: case 0x49: return wdPeekAux();
-        case 0x43: case 0x47: return wdSpypeekData();
-
-        default:
-        {
-            auto word = spypeek16(addr & 0xFFFE);
-            return IS_EVEN(addr) ? HI_BYTE(word) : LO_BYTE(word);
-        }
-    }
+    auto lane = 3 - (addr & 3);
+    return u8(spyread(addr) >> (8 * lane));
 }
 
 u16
 SuperDMAC::spypeek16(u32 addr) const
 {
-    switch (addr & 0xFFFE) {
+    auto value = spyread(addr);
+    return addr & 2 ? LO_WORD(value) : HI_WORD(value);
+}
 
-        case 0x02: return dawr;
-        case 0x04: return HI_WORD(wtc);
-        case 0x06: return LO_WORD(wtc);
-        case 0x0A: return cntr;
-        case 0x0C: return HI_WORD(acr);
-        case 0x0E: return LO_WORD(acr);
-        case 0x1E: return istrValue();
-        case 0x40: case 0x48: return wdPeekAux();
-        case 0x42: case 0x46: return wdSpypeekData();
+void
+SuperDMAC::poke8(u32 addr, u8 value)
+{
+    write(addr, u32(value) * 0x01010101);
+}
 
+void
+SuperDMAC::poke16(u32 addr, u16 value)
+{
+    write(addr, u32(value) << 16 | value);
+}
+
+void
+SuperDMAC::poke32(u32 addr, u32 value)
+{
+    write(addr, value);
+}
+
+u32
+SuperDMAC::read(u32 addr)
+{
+    auto reg = addr & 0x7C;
+    u32 result;
+
+    switch (reg) {
+
+        case 0x10: case 0x14: case 0x18: case 0x3C:
+
+            strobe(reg);
+            result = 0;
+            break;
+
+        case 0x40: case 0x44: case 0x48: case 0x4C:
+        {
+            auto value = addr & 2 ? wd.peekReg() : wd.peekAux();
+            result = u32(value) << 16 | value;
+            break;
+        }
+        default:
+
+            result = spyread(addr);
+    }
+
+    logmsg(LOG_SDM, "read(%x) = %x\n", addr & 0xFFFF, result);
+    return result;
+}
+
+u32
+SuperDMAC::spyread(u32 addr) const
+{
+    switch (addr & 0x7C) {
+
+        case 0x04:
+
+            // In revision 04, bit 2 always reads as 0
+            return getRevision() == SDMACRevision::REV04 ? wtc & ~4 : wtc;
+
+        case 0x08: return cntr;
+        case 0x0C: return acr;
+        case 0x1C: return istrValue();
+
+        case 0x40: case 0x44: case 0x48: case 0x4C:
+        {
+            auto value = addr & 2 ? wd.spypeekReg() : wd.peekAux();
+            return u32(value) << 16 | value;
+        }
         default:
             return 0;
     }
 }
 
 void
-SuperDMAC::poke8(u32 addr, u8 value)
+SuperDMAC::write(u32 addr, u32 value)
 {
-    logmsg(LOG_SDM, "poke8(%x, %02x)\n", addr, value);
+    auto reg = addr & 0x7C;
 
-    switch (addr & 0xFFFF) {
+    logmsg(LOG_SDM, "write(%x, %x)\n", addr & 0xFFFF, value);
 
-        case 0x41: case 0x49: wdPokeAddr(value); return;
-        case 0x43: case 0x47: wdPokeData(value); return;
+    switch (reg) {
+
+        case 0x00:
+
+            // The DACK width register is not present in revision 04
+            if (getRevision() != SDMACRevision::REV04) dawr = value & 3;
+            break;
+
+        case 0x04:
+
+            wtc = value & 0xFFFFFF;
+            break;
+
+        case 0x08:
+
+            pokeCNTR(u8(value));
+            break;
+
+        case 0x0C:
+
+            // Ramsey-04 accepts longword boundaries only, Ramsey-07 word boundaries
+            acr = value & (motherboard.ramseyRevision() == RamseyRevision::REV04 ? ~3u : ~1u);
+            break;
+
+        case 0x10: case 0x14: case 0x18: case 0x3C:
+
+            strobe(reg);
+            break;
+
+        case 0x40: case 0x44: case 0x48: case 0x4C:
+
+            if (addr & 2) wd.pokeReg(u8(value)); else wd.pokeAddr(u8(value));
+            break;
 
         default:
-        {
-            // Merge the byte into the addressed word register
-            auto word = spypeek16(addr & 0xFFFE);
-            word = u16(IS_EVEN(addr) ? REPLACE_HI(word, value) : REPLACE_LO(word, value));
-            poke16(addr & 0xFFFE, word);
-        }
+            break;
     }
 }
 
 void
-SuperDMAC::poke16(u32 addr, u16 value)
+SuperDMAC::pokeCNTR(u8 value)
 {
-    logmsg(LOG_SDM, "poke16(%x, %04x)\n", addr, value);
+    cntr = value & 0x3F;
 
-    switch (addr & 0xFFFE) {
+    // PREST asserts the reset input of the WD33C93A
+    if (cntr & CNTR_PREST) wd.hardReset();
 
-        case 0x02: dawr = value; return;
-        case 0x04: wtc = REPLACE_HI_WORD(wtc, u32(value)); return;
-        case 0x06: wtc = REPLACE_LO_WORD(wtc, u32(value)); return;
-        case 0x0A: pokeCNTR(value); return;
-        case 0x0C: acr = REPLACE_HI_WORD(acr, u32(value)); return;
-        case 0x0E: acr = REPLACE_LO_WORD(acr, u32(value)); return;
-
-        case 0x12: case 0x16: case 0x1A: case 0x3E: strobe(addr); return;
-
-        case 0x40: case 0x48: wdPokeAddr(LO_BYTE(value)); return;
-        case 0x42: case 0x46: wdPokeData(LO_BYTE(value)); return;
-
-        default:
-            return;
-    }
+    updateIrq();
 }
 
 void
-SuperDMAC::pokeCNTR(u16 value)
+SuperDMAC::strobe(u32 reg)
 {
-    auto enabled = !(cntr & CNTR_INTEN) && (value & CNTR_INTEN);
+    switch (reg) {
 
-    cntr = value;
+        case 0x10: // ST_DMA
 
-    // Reset the SCSI peripheral if requested
-    if (cntr & CNTR_PREST) wdReset();
+            logmsg(LOG_SDM, "ST_DMA (ACR = %x, WTC = %x, %s)\n",
+                   acr, wtc, cntr & CNTR_DDIR ? "write" : "read");
 
-    // Forward a pending interrupt if interrupts have just been enabled
-    if (enabled && wd.intrq) paula.raiseIrq(IrqSource::PORTS);
-}
-
-void
-SuperDMAC::strobe(u32 addr)
-{
-    switch (addr & 0xFFFE) {
-
-        case 0x12: // ST_DMA
-
-            logmsg(LOG_SDM, "ST_DMA (ACR = %x, WTC = %x)\n", acr, wtc);
             dmaActive = true;
+            latch = 0;
+            latchCount = 0;
+            transferred = 0;
+            wdChanged();
             break;
 
-        case 0x16: // FLUSH
+        case 0x14: // FLUSH
 
+            logmsg(LOG_SDM, "FLUSH (%ld bytes)\n", long(latchCount));
+            flush();
+            istr |= ISTR_E_INT;
+            updateIrq();
             break;
 
-        case 0x1A: // CINT
+        case 0x18: // CINT
 
-            istr = 0;
+            istr &= ~(ISTR_E_INT | ISTR_UE_INT | ISTR_OE_INT);
+            updateIrq();
             break;
 
-        case 0x3E: // SP_DMA
+        case 0x3C: // SP_DMA
 
+            logmsg(LOG_SDM, "SP_DMA (%lld bytes transferred)\n", (long long)transferred);
             dmaActive = false;
+            agnus.cancel<SLOT_SDMA>();
             break;
 
         default:
@@ -237,120 +294,115 @@ SuperDMAC::strobe(u32 addr)
 }
 
 void
-SuperDMAC::wdReset()
+SuperDMAC::wdChanged()
 {
-    auto ownId = wd.regs[WD_OWN_ID];
+    updateIrq();
 
-    std::memset(wd.regs, 0, sizeof(wd.regs));
-    wd.regs[WD_OWN_ID] = ownId;
-    wd.sasr = 0;
-    wd.intrq = false;
-}
-
-u8
-SuperDMAC::wdPeekAux() const
-{
-    return wd.intrq ? WD_AUX_INT : 0;
-}
-
-u8
-SuperDMAC::wdPeekData()
-{
-    auto result = wdSpypeekData();
-
-    // Reading the status register clears the interrupt
-    if (wd.sasr == WD_STATUS) wd.intrq = false;
-
-    wdAdvance();
-    return result;
-}
-
-u8
-SuperDMAC::wdSpypeekData() const
-{
-    return wd.regs[wd.sasr & 0x1F];
-}
-
-void
-SuperDMAC::wdPokeAddr(u8 value)
-{
-    wd.sasr = value & 0x1F;
-}
-
-void
-SuperDMAC::wdPokeData(u8 value)
-{
-    logmsg(LOG_SDM, "WD33C93[%02x] = %02x\n", wd.sasr, value);
-
-    switch (wd.sasr) {
-
-        case WD_STATUS:
-        case WD_AUX:
-
-            // Read-only
-            break;
-
-        case WD_COMMAND:
-
-            wd.regs[WD_COMMAND] = value;
-            wdExecute(value);
-            break;
-
-        default:
-
-            wd.regs[wd.sasr & 0x1F] = value;
+    // Start a burst if the WD33C93A requests data
+    if (dmaActive && wd.drq() && !agnus.hasEvent<SLOT_SDMA>()) {
+        agnus.scheduleRel<SLOT_SDMA>(burstTime, SDMA_BURST);
     }
-
-    wdAdvance();
 }
 
 void
-SuperDMAC::wdExecute(u8 cmd)
+SuperDMAC::serviceEvent()
 {
-    logmsg(LOG_SDM, "WD33C93 command %02x\n", cmd);
+    agnus.cancel<SLOT_SDMA>();
 
-    switch (cmd & 0x7F) {
+    for (isize i = 0; i < burstSize && dmaActive && wd.drq(); i++) transferByte();
 
-        case 0x00: // Reset
-        {
-            auto eaf = wd.regs[WD_OWN_ID] & 0x08;
-            wdReset();
-            wdComplete(eaf ? WD_ST_RESET_EAF : WD_ST_RESET);
-            break;
+    if (dmaActive && wd.drq()) {
+        agnus.scheduleRel<SLOT_SDMA>(burstTime, SDMA_BURST);
+    }
+}
+
+void
+SuperDMAC::transferByte()
+{
+    if (cntr & CNTR_DDIR) {
+
+        // Memory to peripheral
+        if (latchCount == 0) {
+
+            for (isize i = 0; i < 4; i++) latch = latch << 8 | readMem(acr + u32(i));
+            latchCount = 4;
+            acr += 4;
         }
-        case 0x06: // Select with ATN
-        case 0x07: // Select without ATN
-        case 0x08: // Select with ATN and transfer
-        case 0x09: // Select without ATN and transfer
+        latchCount--;
+        wd.dmaWrite(u8(latch >> (8 * latchCount)));
 
-            // No target is connected
-            wdComplete(WD_ST_TIMEOUT);
-            break;
+    } else {
 
-        default:
+        // Peripheral to memory
+        latch = latch << 8 | wd.dmaRead();
+        if (++latchCount == 4) {
 
-            wdComplete(WD_ST_INVALID);
-            break;
+            for (isize i = 0; i < 4; i++) writeMem(acr + u32(i), u8(latch >> (24 - 8 * i)));
+            latch = 0;
+            latchCount = 0;
+            acr += 4;
+        }
+    }
+
+    // The word transfer count expires with every other byte
+    if (++transferred % 2 == 0) {
+
+        wtc = (wtc - 1) & 0xFFFFFF;
+        if (wtc == 0 && (cntr & CNTR_TCEN)) terminalCount();
     }
 }
 
 void
-SuperDMAC::wdComplete(u8 status)
+SuperDMAC::flush()
 {
-    wd.regs[WD_STATUS] = status;
-    wd.intrq = true;
+    // Only peripheral-to-memory transfers leave bytes behind
+    if (latchCount == 0 || (cntr & CNTR_DDIR)) { latchCount = 0; return; }
 
-    // Forward the interrupt to Paula (INT2)
-    if (cntr & CNTR_INTEN) paula.raiseIrq(IrqSource::PORTS);
+    // One or two bytes are written as a word, three or four as a longword
+    isize size = latchCount <= 2 ? 2 : 4;
+    auto value = latch << (8 * (size - latchCount));
+
+    for (isize i = 0; i < size; i++) writeMem(acr + u32(i), u8(value >> (8 * (size - 1 - i))));
+
+    acr += u32(size);
+    latch = 0;
+    latchCount = 0;
 }
 
 void
-SuperDMAC::wdAdvance()
+SuperDMAC::terminalCount()
 {
-    // The address register does not advance on these registers
-    if (wd.sasr == WD_COMMAND || wd.sasr == WD_DATA || wd.sasr == WD_AUX) return;
+    logmsg(LOG_SDM, "Terminal count\n");
 
-    wd.sasr = (wd.sasr + 1) & 0x1F;
+    flush();
+    dmaActive = false;
+    istr |= ISTR_E_INT;
+    updateIrq();
+}
+
+void
+SuperDMAC::writeMem(u32 addr, u8 value)
+{
+    // DMA reaches RAM only
+    if (mem.inChipRam(addr) || mem.inSlowRam(addr) || mem.inFastRam(addr) ||
+        mem.inMoboRam(addr) || mem.inZ3Ram(addr)) {
+
+        mem.patch(addr, value);
+    }
+}
+
+u8
+SuperDMAC::readMem(u32 addr) const
+{
+    auto word = mem.spypeek16 <Accessor::CPU> (addr & ~1);
+    return addr & 1 ? LO_BYTE(word) : HI_BYTE(word);
+}
+
+void
+SuperDMAC::updateIrq()
+{
+    // INT2 is a level signal (see Motherboard::int2Line)
+    if (irqLine()) paula.raiseIrq(IrqSource::PORTS);
 }
 
 }

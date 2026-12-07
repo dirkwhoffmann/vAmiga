@@ -114,6 +114,8 @@ enum EventSlot : long
     SLOT_HD1,                       // Hard drive Hd1
     SLOT_HD2,                       // Hard drive Hd2
     SLOT_HD3,                       // Hard drive Hd3
+    SLOT_SCSI,                      // SCSI bus controller (WD33C93A)
+    SLOT_SDMA,                      // SCSI DMA controller (SDMAC)
     SLOT_MSE1,                      // Port 1 mouse
     SLOT_MSE2,                      // Port 2 mouse
     SLOT_SNP,                       // Snapshots
@@ -178,6 +180,8 @@ struct EventSlotEnum : utl::Reflectable<EventSlotEnum, EventSlot>
             case SLOT_HD1:   return "HD1";
             case SLOT_HD2:   return "HD2";
             case SLOT_HD3:   return "HD3";
+            case SLOT_SCSI:  return "SCSI";
+            case SLOT_SDMA:  return "SDMA";
             case SLOT_MSE1:  return "MSE1";
             case SLOT_MSE2:  return "MSE2";
             case SLOT_SNP:   return "SNP";
@@ -228,6 +232,8 @@ struct EventSlotEnum : utl::Reflectable<EventSlotEnum, EventSlot>
             case SLOT_HD1:   return "Hard Drive Hd1";
             case SLOT_HD2:   return "Hard Drive Hd2";
             case SLOT_HD3:   return "Hard Drive Hd3";
+            case SLOT_SCSI:  return "SCSI Bus Controller";
+            case SLOT_SDMA:  return "SCSI DMA Controller";
             case SLOT_MSE1:  return "Port 1 Mouse";
             case SLOT_MSE2:  return "Port 2 Mouse";
             case SLOT_SNP:   return "Snapshots";
@@ -454,7 +460,20 @@ enum EventID : u8
     
     // Hard drive slot
     HDR_IDLE            = 1,
+    HDR_ATA,
     HDR_EVENT_COUNT,
+
+    // SCSI bus controller slot
+    SCSI_RESET          = 1,
+    SCSI_SELECT,
+    SCSI_TIMEOUT,
+    SCSI_STEP,
+    SCSI_SERVICE,
+    SCSI_EVENT_COUNT,
+
+    // SCSI DMA controller slot
+    SDMA_BURST          = 1,
+    SDMA_EVENT_COUNT,
     
     // Mouse
     MSE_PUSH_LEFT       = 1,

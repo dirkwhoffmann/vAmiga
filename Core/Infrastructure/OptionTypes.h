@@ -176,6 +176,8 @@ enum class Opt : long
     // Hard drive controllers
     HDC_CONNECT,            ///< Connection status
     HDC_MB_LIMIT,           ///< Capacity limit in MB
+    HDC_TYPE,               ///< Zorro board, IDE port, or SCSI port
+    HDC_RDB_EMULATION,      ///< Add a virtual RDB to images without one
     
     // Hard drives
     HDR_TYPE,               ///< Drive model
@@ -389,6 +391,8 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt>
                 
             case Opt::HDC_CONNECT:              return "HDC.CONNECT";
             case Opt::HDC_MB_LIMIT:             return "HDC.MB_LIMIT";
+            case Opt::HDC_TYPE:                 return "HDC.TYPE";
+            case Opt::HDC_RDB_EMULATION:        return "HDC.RDB_EMULATION";
                 
             case Opt::HDR_TYPE:                 return "HDR.TYPE";
             case Opt::HDR_PAN:                  return "HDR.PAN";
@@ -587,6 +591,8 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt>
                 
             case Opt::HDC_CONNECT:              return "Connection status";
             case Opt::HDC_MB_LIMIT:             return "Capacity limit in MB";
+            case Opt::HDC_TYPE:                 return "Controller type";
+            case Opt::HDC_RDB_EMULATION:        return "Add a virtual RDB to images without one";
                 
             case Opt::HDR_TYPE:                 return "Drive model";
             case Opt::HDR_PAN:                  return "Pan";

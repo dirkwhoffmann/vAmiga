@@ -13,6 +13,7 @@ class MemorySettingsViewController: SettingsViewController {
     @IBOutlet weak var chipRamPopup: NSPopUpButton!
     @IBOutlet weak var chipRamInfo1: NSTextField!
     @IBOutlet weak var chipRamInfo2: NSTextField!
+    @IBOutlet weak var chipWarning: NSButton!
 
     // Slow RAM
     @IBOutlet weak var slowRamPopup: NSPopUpButton!
@@ -31,19 +32,18 @@ class MemorySettingsViewController: SettingsViewController {
     @IBOutlet weak var moboRamInfo1: NSTextField!
     @IBOutlet weak var moboRamInfo2: NSTextField!
     @IBOutlet weak var moboRamIcon: NSButton!
+    @IBOutlet weak var moboWarning: NSButton!
 
     // Zorro III RAM
     @IBOutlet weak var z3RamPopup: NSPopUpButton!
     @IBOutlet weak var z3RamInfo1: NSTextField!
     @IBOutlet weak var z3RamInfo2: NSTextField!
     @IBOutlet weak var z3RamIcon: NSButton!
+    @IBOutlet weak var z3Warning: NSButton!
 
     // Memory Properties
     @IBOutlet weak var ramInitPattern: NSPopUpButton!
     @IBOutlet weak var unmappingType: NSPopUpButton!
-
-    // Warning
-    @IBOutlet weak var warnImage: NSButton!
 
     override var showLock: Bool { true }
 
@@ -115,16 +115,8 @@ class MemorySettingsViewController: SettingsViewController {
         let board = MotherboardModel(rawValue: config.motherboard)
         let ramsey = board == .A3000 || board == .A4000
         moboRamPopup.selectItem(withTag: config.moboRam)
-        if !ramsey {
-            moboRamInfo1.stringValue = "Not accessible"
-            moboRamInfo2.stringValue = "Requires an A3000 or A4000"
-        } else if cpu24 {
-            moboRamInfo1.stringValue = "Not accessible"
-            moboRamInfo2.stringValue = "Requires a 32-bit CPU"
-        } else {
-            moboRamInfo1.stringValue = "DRAM"
-            moboRamInfo2.stringValue = String(format: "%08X - %08X", moboStart, moboEnd - 1)
-        }
+        moboRamInfo1.stringValue = "DRAM"
+        moboRamInfo2.stringValue = String(format: "%08X - %08X", moboStart, moboEnd - 1)
         moboRamIcon.isHidden = config.moboRam == 0
         moboRamInfo1.isHidden = config.moboRam == 0
         moboRamInfo2.isHidden = config.moboRam == 0
@@ -134,16 +126,8 @@ class MemorySettingsViewController: SettingsViewController {
         let z3End = z3Start + config.z3Ram * 1024
         let zorro3 = board == .A3000 || board == .A4000
         z3RamPopup.selectItem(withTag: config.z3Ram)
-        if !zorro3 {
-            z3RamInfo1.stringValue = "Not accessible"
-            z3RamInfo2.stringValue = "Requires an A3000 or A4000"
-        } else if cpu24 {
-            z3RamInfo1.stringValue = "Not accessible"
-            z3RamInfo2.stringValue = "Requires a 32-bit CPU"
-        } else {
-            z3RamInfo1.stringValue = "DRAM"
-            z3RamInfo2.stringValue = String(format: "%08X - %08X", z3Start, z3End - 1)
-        }
+        z3RamInfo1.stringValue = "DRAM"
+        z3RamInfo2.stringValue = String(format: "%08X - %08X", z3Start, z3End - 1)
         z3RamIcon.isHidden = config.z3Ram == 0
         z3RamInfo1.isHidden = config.z3Ram == 0
         z3RamInfo2.isHidden = config.z3Ram == 0
@@ -161,11 +145,21 @@ class MemorySettingsViewController: SettingsViewController {
         ramInitPattern.isEnabled = poweredOff
         unmappingType.isEnabled = poweredOff
 
-        // Memory warning
-        warnImage.isHidden = !badAgnus
-        warnImage.toolTip =
+        // Memory warnings
+        chipWarning.isHidden = !badAgnus
+        chipWarning.toolTip =
         "Chip Ram is not fully usable. " +
         "The selected Agnus revision is limited to address \(traits.chipRamLimit) KB."
+
+        moboWarning.isHidden = config.moboRam == 0 || (ramsey && !cpu24)
+        moboWarning.toolTip =
+        "Motherboard Ram is not accessible. " +
+        (!ramsey ? "It requires an A3000 or A4000 motherboard." : "It requires a 32-bit CPU.")
+
+        z3Warning.isHidden = config.z3Ram == 0 || (zorro3 && !cpu24)
+        z3Warning.toolTip =
+        "Zorro III Ram is not accessible. " +
+        (!zorro3 ? "It requires an A3000 or A4000 motherboard." : "It requires a 32-bit CPU.")
     }
 
     override func preset(tag: Int) {

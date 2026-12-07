@@ -171,6 +171,41 @@ struct IoCommandEnum : utl::Reflectable<IoCommandEnum, IoCommand>
 };
 
 /// State of a hard drive controller.
+/// Hard drive controller type.
+enum class HdcType : long
+{
+    ZORRO,          ///< Zorro II expansion board (all models)
+    IDE,            ///< Built-in IDE port (A600, A1200, A4000; hd0 and hd1 only)
+    SCSI            ///< Built-in SCSI port (A3000)
+};
+
+struct HdcTypeEnum : utl::Reflectable<HdcTypeEnum, HdcType>
+{
+    static constexpr long minVal = 0;
+    static constexpr long maxVal = long(HdcType::SCSI);
+
+    static const char *_key(HdcType value)
+    {
+        switch (value) {
+
+            case HdcType::ZORRO:    return "ZORRO";
+            case HdcType::IDE:      return "IDE";
+            case HdcType::SCSI:     return "SCSI";
+        }
+        return "???";
+    }
+    static const char *help(HdcType value)
+    {
+        switch (value) {
+
+            case HdcType::ZORRO:    return "Zorro II expansion board";
+            case HdcType::IDE:      return "Built-in IDE port";
+            case HdcType::SCSI:     return "Built-in SCSI port";
+        }
+        return "???";
+    }
+};
+
 enum class HdcState
 {
     UNDETECTED,     // The controller waits to be detected by the OS
@@ -217,6 +252,25 @@ typedef struct
      * option accepts.
      */
     isize mbLimit;
+
+    /** Controller type
+     *
+     * A drive connected to a built-in port (the IDE port of the A600, A1200,
+     * and A4000, or the SCSI port of the A3000) is operated by the
+     * Kickstart's own driver (scsi.device). If the selected port does not
+     * exist on the current model (or does not serve the drive), the drive
+     * falls back to the Zorro board. The setting is kept as it is.
+     */
+    HdcType type;
+
+    /** Adds a virtual Rigid Disk Block to images without one
+     *
+     * Kickstart only mounts drives with an RDB. If this option is set, the
+     * built-in controller places a read-only RDB in front of an image that
+     * has none.
+     * The option has no effect on the Zorro board.
+     */
+    bool rdbEmulation;
 }
 HdcConfig;
 
@@ -225,6 +279,7 @@ typedef struct
 {
     isize nr;                               ///< Number of the controller
     bool pluggedIn;                         ///< The controller is plugged in
+    bool native;                            ///< The drive is connected to the built-in controller
     HdcState state;                         ///< State of the controller
 }
 HdcInfo;

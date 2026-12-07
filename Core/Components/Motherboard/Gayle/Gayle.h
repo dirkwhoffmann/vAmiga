@@ -27,10 +27,15 @@ namespace vamiga {
  * ID in bit 7, starting with the MSB. A write to the $DE0000 bank restarts the
  * sequence. The A600 Gayle identifies as $D0, the A1200 Gayle as $D1.
  *
- * The emulation is a stub that follows UAE. No IDE drive is connected and no
- * card is inserted. Hence, the IDE status register reads $7F, the other IDE
- * registers read $FF, and the card detect bit stays clear. The interrupt and
- * configuration registers are plain storage locations. The PCMCIA memory
+ * The IDE registers belong to the ATA port (see AtaPort). If no drive is
+ * connected, the status register reads $7F and the other IDE registers read
+ * $FF, which makes Kickstart give up on the IDE bus immediately. The
+ * interrupt line of the port sets the IDE bit of GAYLE_IRQ. A level 2
+ * interrupt is requested while this bit is set in GAYLE_IRQ and in GAYLE_INT.
+ *
+ * The card slot is a stub that follows UAE. No card is inserted, hence the
+ * card detect bit stays clear. The other card related bits of the interrupt
+ * and configuration registers are plain storage locations. The PCMCIA memory
  * areas ($600000 - $9FFFFF, $A00000 - $A5FFFF) remain unmapped.
  */
 class Gayle final : public SubComponent {
@@ -148,6 +153,19 @@ public:
     // Returns the chip ID
     u8 getId() const;
 
+    // Returns true if Gayle requests a level 2 interrupt for the IDE port
+    bool ideIrqActive() const;
+
+
+    //
+    // Managing interrupts
+    //
+
+public:
+
+    // Informs Gayle about the state of the interrupt line of the ATA port
+    void setIdeIrq(bool line);
+
 
     //
     // Accessing the $DA0000 bank (IDE and card slot registers)
@@ -155,8 +173,8 @@ public:
 
 public:
 
-    u8 peek8(u32 addr) { return spypeek8(addr); }
-    u16 peek16(u32 addr) { return spypeek16(addr); }
+    u8 peek8(u32 addr);
+    u16 peek16(u32 addr);
     u8 spypeek8(u32 addr) const;
     u16 spypeek16(u32 addr) const;
     void poke8(u32 addr, u8 value);
