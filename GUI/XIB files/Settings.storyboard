@@ -1288,14 +1288,14 @@
                                 <rect key="frame" x="324" y="20" width="296" height="169"/>
                                 <autoresizingMask key="autoresizingMask"/>
                                 <clipView key="contentView" drawsBackground="NO" id="pqT-hI-mht">
-                                    <rect key="frame" x="0.0" y="0.0" width="279" height="169"/>
+                                    <rect key="frame" x="0.0" y="0.0" width="296" height="169"/>
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
                                         <textView wantsLayer="YES" importsGraphics="NO" richText="NO" verticallyResizable="YES" spellingCorrection="YES" smartInsertDelete="YES" id="Id4-fh-SHh">
-                                            <rect key="frame" x="0.0" y="0.0" width="279" height="169"/>
+                                            <rect key="frame" x="0.0" y="0.0" width="296" height="169"/>
                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                             <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                            <size key="minSize" width="279" height="169"/>
+                                            <size key="minSize" width="296" height="169"/>
                                             <size key="maxSize" width="296" height="10000000"/>
                                             <connections>
                                                 <outlet property="delegate" destination="di1-gt-ffY" id="Mwy-8D-gXr"/>
@@ -3108,9 +3108,25 @@
                                 </textFieldCell>
                             </textField>
                             <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="UTM-tn-pH9">
-                                <rect key="frame" x="51" y="359" width="21" height="21"/>
+                                <rect key="frame" x="301" y="359" width="21" height="21"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
                                 <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="NSCaution" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="vGf-HA-LK9">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell>
+                            </button>
+                            <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="DTh-QM-QCe">
+                                <rect key="frame" x="301" y="145" width="21" height="21"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
+                                <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="NSCaution" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="Jir-EM-2Y0">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell>
+                            </button>
+                            <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="31M-Gi-YzB">
+                                <rect key="frame" x="301" y="73" width="21" height="21"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
+                                <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="NSCaution" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="VmN-Lm-kUq">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="system"/>
                                 </buttonCell>
@@ -3123,6 +3139,7 @@
                         <outlet property="chipRamInfo1" destination="f7n-BP-H1M" id="C9s-Y9-rVV"/>
                         <outlet property="chipRamInfo2" destination="qfz-rF-nPI" id="bHq-uf-c1T"/>
                         <outlet property="chipRamPopup" destination="hLi-gE-5i3" id="QLM-Vr-Ay6"/>
+                        <outlet property="chipWarning" destination="UTM-tn-pH9" id="FSQ-y2-P3x"/>
                         <outlet property="fastRamIcon" destination="Btu-GA-qt8" id="Eoj-WJ-KkT"/>
                         <outlet property="fastRamInfo1" destination="e1G-c6-Ovk" id="ITz-Zq-IMr"/>
                         <outlet property="fastRamInfo2" destination="1AB-XV-7CZ" id="wsV-Z9-yKe"/>
@@ -3134,6 +3151,7 @@
                         <outlet property="moboRamInfo1" destination="Rbd-9V-TfP" id="nvj-in-bEz"/>
                         <outlet property="moboRamInfo2" destination="H3Q-vc-S4Z" id="5Qi-v2-1ag"/>
                         <outlet property="moboRamPopup" destination="9vn-nJ-JcG" id="sRD-6y-Daw"/>
+                        <outlet property="moboWarning" destination="DTh-QM-QCe" id="37T-Vg-ozL"/>
                         <outlet property="presetPopup" destination="zJU-by-sRS" id="DG2-za-xwC"/>
                         <outlet property="ramInitPattern" destination="4d6-NC-8xy" id="XjS-qp-wrS"/>
                         <outlet property="slowRamIcon" destination="xaE-N9-6KR" id="MR1-hA-kwE"/>
@@ -3141,11 +3159,11 @@
                         <outlet property="slowRamInfo2" destination="LDg-K5-DST" id="vCc-0g-NRz"/>
                         <outlet property="slowRamPopup" destination="gQX-Hx-yDz" id="qV7-1J-fDn"/>
                         <outlet property="unmappingType" destination="G0q-Ad-5nW" id="AMt-SQ-7Fl"/>
-                        <outlet property="warnImage" destination="UTM-tn-pH9" id="FSQ-y2-P3x"/>
                         <outlet property="z3RamIcon" destination="lwH-lG-BaJ" id="a5y-KS-et3"/>
                         <outlet property="z3RamInfo1" destination="rZk-Ho-uq3" id="hok-Wr-Cho"/>
                         <outlet property="z3RamInfo2" destination="JH6-vs-Pk1" id="vtR-um-PIY"/>
                         <outlet property="z3RamPopup" destination="AzD-al-NZC" id="cOu-pg-rqP"/>
+                        <outlet property="z3Warning" destination="31M-Gi-YzB" id="tUV-qI-gYi"/>
                     </connections>
                 </viewController>
                 <customObject id="w7O-vR-gc9" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
