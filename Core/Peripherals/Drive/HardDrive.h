@@ -37,6 +37,7 @@ class HardDrive final : public Drive, public TrackDevice {
     friend class HdController;
     friend class ZorroHdBoard;
     friend class AtaPort;
+    friend class NativeLayout;
 
     Descriptions descriptions = {
         {

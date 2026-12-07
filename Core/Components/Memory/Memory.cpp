@@ -1637,6 +1637,14 @@ Memory::spypeek16 <Accessor::CPU, MemSrc::SDMAC> (u32 addr) const
     return sdmac.spypeek16(addr);
 }
 
+template<> u32
+Memory::peek32 <Accessor::CPU, MemSrc::SDMAC> (u32 addr)
+{
+    auto result = sdmac.peek32(addr);
+    dataBus = LO_WORD(result);
+    return result;
+}
+
 template<> u8
 Memory::peek8 <Accessor::CPU, MemSrc::IDE> (u32 addr)
 {
@@ -2004,6 +2012,7 @@ Memory::dsack(u32 addr) const
             case MemSrc::ROM:
             case MemSrc::ROM_MIRROR:
             case MemSrc::EXT:
+            case MemSrc::SDMAC:
                 
                 return moira::DSACK_32;
                 
@@ -2071,6 +2080,7 @@ Memory::peek32 <Accessor::CPU> (u32 addr)
             case MemSrc::ROM:
             case MemSrc::ROM_MIRROR:    return peek32 <Accessor::CPU, MemSrc::ROM>  (addr);
             case MemSrc::EXT:           return peek32 <Accessor::CPU, MemSrc::EXT>  (addr);
+            case MemSrc::SDMAC:         return peek32 <Accessor::CPU, MemSrc::SDMAC> (addr);
 
             default:
                 break;
@@ -2492,6 +2502,13 @@ Memory::poke16 <Accessor::CPU, MemSrc::SDMAC> (u32 addr, u16 value)
 }
 
 template <> void
+Memory::poke32 <Accessor::CPU, MemSrc::SDMAC> (u32 addr, u32 value)
+{
+    dataBus = LO_WORD(value);
+    sdmac.poke32(addr, value);
+}
+
+template <> void
 Memory::poke8 <Accessor::CPU, MemSrc::IDE> (u32 addr, u8 value)
 {
     dataBus = value;
@@ -2667,6 +2684,7 @@ Memory::poke32 <Accessor::CPU> (u32 addr, u32 value)
             case MemSrc::ROM:
             case MemSrc::ROM_MIRROR:    poke32 <Accessor::CPU, MemSrc::ROM>  (addr, value); return;
             case MemSrc::EXT:           poke32 <Accessor::CPU, MemSrc::EXT>  (addr, value); return;
+            case MemSrc::SDMAC:         poke32 <Accessor::CPU, MemSrc::SDMAC> (addr, value); return;
 
             default:
                 break;

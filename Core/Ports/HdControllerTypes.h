@@ -175,7 +175,7 @@ struct IoCommandEnum : utl::Reflectable<IoCommandEnum, IoCommand>
 enum class HdcType : long
 {
     ZORRO,          ///< Zorro II expansion board (all models)
-    NATIVE          ///< Built-in IDE port (A600, A1200, A4000; hd0 and hd1 only)
+    NATIVE          ///< Built-in controller (IDE: A600, A1200, A4000, hd0 and hd1 only; SCSI: A3000)
 };
 
 struct HdcTypeEnum : utl::Reflectable<HdcTypeEnum, HdcType>
@@ -197,7 +197,7 @@ struct HdcTypeEnum : utl::Reflectable<HdcTypeEnum, HdcType>
         switch (value) {
 
             case HdcType::ZORRO:    return "Zorro II expansion board";
-            case HdcType::NATIVE:   return "Built-in IDE port";
+            case HdcType::NATIVE:   return "Built-in controller";
         }
         return "???";
     }
@@ -252,16 +252,18 @@ typedef struct
 
     /** Controller type
      *
-     * A drive connected to the built-in IDE port is operated by the
-     * Kickstart's own driver (scsi.device). On models without such a port,
-     * the drive falls back to the Zorro board.
+     * A drive connected to the built-in controller (the IDE port of the
+     * A600, A1200, and A4000, or the SCSI port of the A3000) is operated by
+     * the Kickstart's own driver (scsi.device). On models without such a
+     * controller, the drive falls back to the Zorro board.
      */
     HdcType type;
 
     /** Adds a virtual Rigid Disk Block to images without one
      *
      * Kickstart only mounts drives with an RDB. If this option is set, the
-     * IDE port places a read-only RDB in front of an image that has none.
+     * built-in controller places a read-only RDB in front of an image that
+     * has none.
      * The option has no effect on the Zorro board.
      */
     bool rdbEmulation;
@@ -273,7 +275,7 @@ typedef struct
 {
     isize nr;                               ///< Number of the controller
     bool pluggedIn;                         ///< The controller is plugged in
-    bool native;                            ///< The drive is connected to the IDE port
+    bool native;                            ///< The drive is connected to the built-in controller
     HdcState state;                         ///< State of the controller
 }
 HdcInfo;

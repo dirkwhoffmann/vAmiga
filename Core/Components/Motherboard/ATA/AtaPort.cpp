@@ -10,9 +10,7 @@
 #include "vaconfig.h"
 #include "AtaPort.h"
 #include "Amiga.h"
-#include "Images/HDF/HDFLayout.h"
 #include "utl/io.h"
-#include <numeric>
 
 namespace vamiga {
 
@@ -153,98 +151,28 @@ AtaPort::irqLine() const
     return dev[s].intrq && isPresent(s);
 }
 
-const AtaPort::Layout &
+const NativeLayout &
 AtaPort::getLayout(isize nr) const
 {
     auto &d = drive(nr);
     auto &l = layout[nr];
+    auto emulation = amiga.hdcon[nr]->getConfig().rdbEmulation;
 
     // Rebuild the layout if it no longer matches the drive
-    if (l.image != d.image.get() ||
-        l.emulation != amiga.hdcon[nr]->getConfig().rdbEmulation ||
-        l.geometry != d.geometry) {
-
-        buildLayout(nr);
-    }
-
-    return l;
-}
-
-void
-AtaPort::buildLayout(isize nr) const
-{
-    auto &d = drive(nr);
-    auto &l = layout[nr];
-
-    l = Layout();
-    l.image = d.image.get();
-    l.emulation = amiga.hdcon[nr]->getConfig().rdbEmulation;
-    l.geometry = d.geometry;
-
-    // The ATA interface transfers blocks of 512 bytes
-    if (!d.image || d.geometry.bsize != 512 || d.ptable.empty()) return;
-
-    auto &g = d.geometry;
-
-    // Choose a CHS geometry within the limits of the ATA interface
-    l.heads = g.heads;
-    l.sectors = g.sectors;
-    if (l.heads < 1 || l.heads > 16 || l.sectors < 1 || l.sectors > 63) {
-
-        l.heads = 16;
-        l.sectors = 63;
-    }
-
-    i64 rdbBlocks = 0;
-    auto part = d.ptable[0];
-
-    if (l.emulation && !d.image->hasRDB()) {
-
-        /* The virtual RDB area spans whole cylinders, both in the geometry of
-         * the drive and in the geometry of the partition. Hence, the
-         * partition starts at a cylinder boundary on either side.
-         */
-        i64 driveCyl = l.heads * l.sectors;
-        i64 partCyl = i64(part.heads) * i64(part.sectors);
-        if (partCyl <= 0) partCyl = driveCyl;
-
-        auto unit = std::lcm(driveCyl, partCyl);
-        rdbBlocks = unit * ((2 + unit - 1) / unit);
-
-        // Move the partition behind the RDB area
-        part.lowCyl += u32(rdbBlocks / partCyl);
-        part.highCyl += u32(rdbBlocks / partCyl);
-
-        // Use the same settings as the Zorro controller (see processInit)
-        part.numBuffers = std::max(part.numBuffers, u32(30));
-        part.maxTransfer = 0x1FE00;
-        part.mask = 0xFFFFFFFE;
-        part.bootPri = 0;
-        part.flags = (d.isBootable() && (part.flags & 1)) ? 1 : 0;
-
-        // Take the DOS type from the boot block, as long as there is one
-        auto bootBlock = d.image->byteView(0, 4);
-        if (bootBlock[0]) part.dosType = R32BE(bootBlock.data());
+    if (!l.matches(d, emulation)) {
 
         // Name the partition like the Zorro controller does
         isize first = 0;
         for (isize i = 0; i < nr; i++) first += hd[i]->numPartitions();
-        auto name = "DH" + std::to_string(first);
 
-        l.blocks = rdbBlocks + g.numBlocks();
-        l.cylinders = std::clamp(isize(l.blocks / driveCyl), isize(1), isize(65535));
+        l.build(d, emulation, "DH" + std::to_string(first));
 
-        GeometryDescriptor disk(l.cylinders, l.heads, l.sectors, 512);
-        l.rdb = retro::vault::HDFLayout::makeRDB(disk, rdbBlocks, part, name,
-                                                 { d.diskVendor, d.diskProduct, d.diskRevision });
-
-        logmsg(LOG_IDE, "hd%ld: Virtual RDB with %lld blocks\n", long(nr), (long long)rdbBlocks);
-
-    } else {
-
-        l.blocks = g.numBlocks();
-        l.cylinders = std::clamp(isize(l.blocks / (l.heads * l.sectors)), isize(1), isize(65535));
+        if (l.rdbBlocks()) {
+            logmsg(LOG_IDE, "hd%ld: Virtual RDB with %lld blocks\n", long(nr), (long long)l.rdbBlocks());
+        }
     }
+
+    return l;
 }
 
 
@@ -891,43 +819,28 @@ AtaPort::setTaskBlock(isize nr, i64 block)
 u8
 AtaPort::readBlocks(isize nr, i64 block, isize num, u8 *dst)
 {
-    auto &l = getLayout(nr);
-
-    // Serve the blocks of the virtual RDB
-    while (num && block < l.rdbBlocks()) {
-
-        std::memcpy(dst, l.rdb.data() + block * 512, 512);
-        block++; num--; dst += 512;
-    }
-
-    // Read the remaining blocks from the image
-    if (num && drive(nr).loadBlocks(block - l.rdbBlocks(), num, dst)) {
-
-        return ATA_ERROR_UNC;
-    }
-
-    return 0;
+    auto result = getLayout(nr).read(drive(nr), block, num, dst);
+    return result == NativeLayout::Result::OK ? 0 : ATA_ERROR_UNC;
 }
 
 u8
 AtaPort::writeBlocks(isize nr, i64 block, isize num, const u8 *src)
 {
-    auto &l = getLayout(nr);
+    switch (getLayout(nr).write(drive(nr), block, num, src)) {
 
-    // The virtual RDB is read-only
-    if (block < l.rdbBlocks()) {
+        case NativeLayout::Result::OK:
 
-        logmsg(LOG_IDE, "Device %ld: Write into the virtual RDB refused\n", long(nr));
-        return ATA_ERROR_ABRT;
+            return 0;
+
+        case NativeLayout::Result::PROTECTED:
+
+            logmsg(LOG_IDE, "Device %ld: Write refused\n", long(nr));
+            return ATA_ERROR_ABRT;
+
+        default:
+
+            return ATA_ERROR_UNC;
     }
-
-    // Write the blocks into the image
-    if (auto error = drive(nr).storeBlocks(block - l.rdbBlocks(), num, src); error) {
-
-        return error == TDERR_WRITEPROT ? ATA_ERROR_ABRT : ATA_ERROR_UNC;
-    }
-
-    return 0;
 }
 
 void

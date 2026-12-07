@@ -479,6 +479,30 @@ Agnus::eventName(EventSlot slot, EventID id)
             }
             break;
 
+        case SLOT_SCSI:
+
+            switch (id) {
+
+                case EVENT_NONE:    return "none";
+                case SCSI_RESET:    return "SCSI_RESET";
+                case SCSI_SELECT:   return "SCSI_SELECT";
+                case SCSI_TIMEOUT:  return "SCSI_TIMEOUT";
+                case SCSI_STEP:     return "SCSI_STEP";
+                case SCSI_SERVICE:  return "SCSI_SERVICE";
+                default:            return "*** INVALID ***";
+            }
+            break;
+
+        case SLOT_SDMA:
+
+            switch (id) {
+
+                case EVENT_NONE:    return "none";
+                case SDMA_BURST:    return "SDMA_BURST";
+                default:            return "*** INVALID ***";
+            }
+            break;
+
         case SLOT_MSE1:
         case SLOT_MSE2:
             

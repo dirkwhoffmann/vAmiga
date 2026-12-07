@@ -20,7 +20,7 @@ namespace vamiga {
  *
  * The board carries an expansion Rom with a device driver that talks to the
  * emulator through a set of magic registers. It connects a hard drive to
- * Amigas without a built-in IDE port. The board belongs to an HdController,
+ * Amigas without a built-in controller. The board belongs to an HdController,
  * which holds the configuration and decides whether the board is used.
  */
 class ZorroHdBoard final : public ZorroBoard {

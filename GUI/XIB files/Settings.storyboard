@@ -3322,7 +3322,7 @@
                                             <menuItem title="Zorro board" state="on" id="3y9-ga-hb0">
                                                 <modifierMask key="keyEquivalentModifierMask"/>
                                             </menuItem>
-                                            <menuItem title="Built-in IDE port" tag="1" id="Nat-0a-Ide">
+                                            <menuItem title="Built-in controller" tag="1" id="Nat-0a-Ide">
                                                 <modifierMask key="keyEquivalentModifierMask"/>
                                             </menuItem>
                                         </items>
@@ -3354,7 +3354,7 @@
                                             <menuItem title="Zorro board" state="on" id="lgV-8r-VRM">
                                                 <modifierMask key="keyEquivalentModifierMask"/>
                                             </menuItem>
-                                            <menuItem title="Built-in IDE port" tag="1" id="Nat-1a-Ide">
+                                            <menuItem title="Built-in controller" tag="1" id="Nat-1a-Ide">
                                                 <modifierMask key="keyEquivalentModifierMask"/>
                                             </menuItem>
                                         </items>
@@ -3386,6 +3386,9 @@
                                             <menuItem title="Zorro board" state="on" id="dpm-Ut-hyE">
                                                 <modifierMask key="keyEquivalentModifierMask"/>
                                             </menuItem>
+                                            <menuItem title="Built-in controller" tag="1" id="Nat-2a-Scs">
+                                                <modifierMask key="keyEquivalentModifierMask"/>
+                                            </menuItem>
                                         </items>
                                     </menu>
                                 </popUpButtonCell>
@@ -3413,6 +3416,9 @@
                                     <menu key="menu" title="OtherViews" id="h7m-KG-Bde">
                                         <items>
                                             <menuItem title="Zorro board" state="on" id="lqp-5q-Pbu">
+                                                <modifierMask key="keyEquivalentModifierMask"/>
+                                            </menuItem>
+                                            <menuItem title="Built-in controller" tag="1" id="Nat-3a-Scs">
                                                 <modifierMask key="keyEquivalentModifierMask"/>
                                             </menuItem>
                                         </items>

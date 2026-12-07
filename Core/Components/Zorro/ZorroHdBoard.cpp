@@ -68,7 +68,7 @@ ZorroHdBoard::_didReset(bool hard)
 bool
 ZorroHdBoard::pluggedIn() const
 {
-    // A drive connected to the IDE port leaves the board unplugged
+    // A drive connected to the built-in controller leaves the board unplugged
     return drive.isConnected() && drive.hasDisk() && !controller.isNative();
 }
 

@@ -24,9 +24,12 @@ namespace vamiga {
  *     Zorro board : The controller's own Zorro II board (ZorroHdBoard). It
  *                   works on all models and brings its own device driver.
  *
- *     IDE port    : The built-in IDE port of the A600, the A1200, and the
- *                   A4000 (AtaPort). Kickstart's scsi.device operates the
- *                   drive. Available for hd0 and hd1 only.
+ *     Built-in    : The model's own controller. Kickstart's scsi.device
+ *                   operates the drive.
+ *                   A600, A1200, A4000: The IDE port (AtaPort). Available for
+ *                   hd0 and hd1 only.
+ *                   A3000: The SCSI port (SuperDMAC). Drive hdn becomes SCSI
+ *                   ID n.
  *
  * The controller also tracks how far the operating system has come with the
  * drive (HdcState), no matter which path is used.
@@ -175,17 +178,18 @@ public:
     // Returns the current controller state
     HdcState getHdcState() const { return hdcState; }
 
-    /* Checks whether the drive is connected to the built-in IDE port
+    /* Checks whether the drive is connected to the built-in controller
      *
-     * The setting is honored on models with an IDE port only. On all other
-     * models, the drive is connected to the Zorro board.
+     * The setting is honored on models with a built-in controller only. On
+     * all other models (and for hd2 and hd3 on models with an IDE port), the
+     * drive is connected to the Zorro board.
      */
     bool isNative() const;
 
     /* Informs whether the controller works with the installed Kickstart
      *
-     * The Zorro board's driver depends on the Kickstart version. The IDE port
-     * is operated by the Kickstart itself.
+     * The Zorro board's driver depends on the Kickstart version. The built-in
+     * controllers are operated by the Kickstart itself.
      */
     bool isCompatible() const;
 

@@ -11,7 +11,7 @@
 
 #include "AtaTypes.h"
 #include "SubComponent.h"
-#include "Devices/DeviceDescriptors.h"
+#include "NativeLayout.h"
 
 namespace vamiga {
 
@@ -108,30 +108,6 @@ private:
         isize sectors = 0;
     };
 
-    /* What a device looks like from the outside
-     *
-     * The layout is derived from the image in the drive. It is rebuilt
-     * whenever the image or the RDB emulation setting changes, and it is
-     * neither cloned nor serialized.
-     */
-    struct Layout {
-
-        // The settings this layout was built for
-        const void *image = nullptr;
-        bool emulation = false;
-        retro::vault::GeometryDescriptor geometry;
-
-        // Default CHS geometry and capacity in blocks (virtual RDB included)
-        isize cylinders = 0;
-        isize heads = 0;
-        isize sectors = 0;
-        i64 blocks = 0;
-
-        // The virtual Rigid Disk Block area (empty if not needed)
-        std::vector<u8> rdb;
-        i64 rdbBlocks() const { return i64(rdb.size() / 512); }
-    };
-
     // The task file registers (written to both devices)
     u8 feature = 0;
     u8 count = 0;
@@ -147,7 +123,7 @@ private:
     Device dev[2];
 
     // Layouts of device 0 and device 1
-    mutable Layout layout[2];
+    mutable NativeLayout layout[2];
 
     // Number of executed commands
     isize cmdCount[256] = {};
@@ -264,12 +240,9 @@ public:
     bool irqLine() const;
 
     // Returns the layout of a device, rebuilding it if necessary
-    const Layout &getLayout(isize nr) const;
+    const NativeLayout &getLayout(isize nr) const;
 
 private:
-
-    // Builds the layout of a device
-    void buildLayout(isize nr) const;
 
     // Returns the hard drive connected as device 'nr'
     class HardDrive &drive(isize nr) const;
