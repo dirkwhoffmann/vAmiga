@@ -18,6 +18,7 @@
 #include <span>
 #include <string_view>
 #include <unordered_map>
+#include <unordered_set>
 #include <string_view>
 #include <vector>
 
@@ -146,13 +147,6 @@ public:
     // Indicates whether a checksum belongs to a known Rom
     bool isKnownCRC32(u32 crc) const;
     bool isKnownFNV64(u64 fnv) const;
-
-    /* Returns the CRC32 checksums of the Roms an Amiga model shipped with, in
-     * order of preference. Models are named as vAmiga's model presets are
-     * (A500, A1000, A2000, A500P, A600, A1200, A3000, A4000). Returns an empty
-     * list for any other name.
-     */
-    static std::vector<u32> shippedAmigaRoms(std::string_view model);
 
     /* Returns the CRC32 checksums of the Roms an Amiga model shipped with, in
      * order of preference. Models are named as vAmiga's model presets are
