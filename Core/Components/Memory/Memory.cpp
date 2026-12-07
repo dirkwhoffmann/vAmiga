@@ -1160,9 +1160,15 @@ Memory::inMoboRam(u32 addr)
 }
 
 bool
+Memory::inZ3Ram(u32 addr)
+{
+    return z3RamExpansion.mappedInRam(addr);
+}
+
+bool
 Memory::inRam(u32 addr)
 {
-    return inChipRam(addr) || inSlowRam(addr) || inFastRam(addr) || inMoboRam(addr);
+    return inChipRam(addr) || inSlowRam(addr) || inFastRam(addr) || inMoboRam(addr) || inZ3Ram(addr);
 }
 
 bool
@@ -3732,6 +3738,13 @@ Memory::patch <MemSrc::MOBO> (u32 addr, u8 value)
 }
 
 template <> void
+Memory::patch <MemSrc::ZOR3> (u32 addr, u8 value)
+{
+    assert(z3RamExpansion.mappedInRam(addr));
+    WRITE_Z3_8(addr, value);
+}
+
+template <> void
 Memory::patch <MemSrc::ROM> (u32 addr, u8 value)
 {
     ASSERT_ROM_ADDR(addr);
@@ -3755,9 +3768,10 @@ Memory::patch <MemSrc::EXT> (u32 addr, u8 value)
 void
 Memory::patch(u32 addr, u8 value)
 {
-    // Beyond the 24-bit space, only Motherboard RAM is patchable yet
+    // Beyond the 24-bit space, only Motherboard RAM and Zorro III RAM are patchable
     if (unlikely(addr >> 24)) {
-        if (getHiMemSrc(addr) == MemSrc::MOBO) patch <MemSrc::MOBO> (addr, value);
+        if (inMoboRam(addr)) patch <MemSrc::MOBO> (addr, value);
+        if (inZ3Ram(addr)) patch <MemSrc::ZOR3> (addr, value);
         return;
     }
     
