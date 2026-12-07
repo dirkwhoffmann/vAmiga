@@ -2873,43 +2873,43 @@ AmigaAPI::getRVMInfo() const
 }
 
 void
-AmigaAPI::load(const fs::path &path, const utl::UUID &snapshot)
+AmigaAPI::loadVm(const fs::path &path, const utl::UUID &snapshot)
 {
     VAMIGA_PUBLIC
-    emu->call([&]{ amiga->loadRVM(path, snapshot); });
+    emu->call([&]{ amiga->loadVm(path, snapshot); });
 }
 
 void
-AmigaAPI::save() const
+AmigaAPI::saveVm() const
 {
     VAMIGA_PUBLIC_SUSPEND
-    amiga->saveRVM();
+    amiga->saveVm();
 }
 
 void
-AmigaAPI::saveAsync() const
+AmigaAPI::saveVmAsync() const
 {
     VAMIGA_PUBLIC
     emu->callAsync([this]{
-        try { amiga->saveRVM(); } catch (...) {
+        try { amiga->saveVm(); } catch (...) {
             amiga->msgQueue.put(Msg::HIBERNATED, std::current_exception());
         }
     });
 }
 
 void
-AmigaAPI::saveAs(const fs::path &path) const
+AmigaAPI::saveVmAs(const fs::path &path) const
 {
     VAMIGA_PUBLIC_SUSPEND
-    amiga->saveRVMAs(path);
+    amiga->saveVmAs(path);
 }
 
 void
-AmigaAPI::saveAsAsync(const fs::path &path) const
+AmigaAPI::saveVmAsAsync(const fs::path &path) const
 {
     VAMIGA_PUBLIC
     emu->callAsync([this, path]{
-        try { amiga->saveRVMAs(path); } catch (...) {
+        try { amiga->saveVmAs(path); } catch (...) {
             amiga->msgQueue.put(Msg::HIBERNATED, std::current_exception());
         }
     });

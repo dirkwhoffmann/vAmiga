@@ -213,7 +213,7 @@ Console::initCommanderCommands(RSCommand &root)
                 retro::vault::RVMFile rvm(retro::vault::RVMFile::Open, path);
                 uuid = lookupSnapshot(rvm.getManifest(), args.at("snapshot"));
             }
-            amiga.loadRVM(path, uuid);
+            amiga.loadVm(path, uuid);
         }
     });
 
@@ -227,9 +227,9 @@ Console::initCommanderCommands(RSCommand &root)
         .func   = [this, vmPath] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
             if (args.contains("path")) {
-                amiga.saveRVMAs(vmPath(args.at("path")));
+                amiga.saveVmAs(vmPath(args.at("path")));
             } else {
-                amiga.saveRVM();
+                amiga.saveVm();
             }
         }
     });

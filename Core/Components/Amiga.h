@@ -191,7 +191,7 @@ private:
     typedef struct { Cycle trigger; i64 payload; } Alarm;
     std::vector<Alarm> alarms;
 
-    // The RVM the machine is stored in (see loadRVM and saveRVMAs)
+    // The RVM the machine is stored in (see loadVm and saveVmAs)
     std::unique_ptr<retro::vault::RVMFile> rvm;
 
 public:
@@ -496,25 +496,24 @@ public:
      * instead of running the startup script. Nothing changes if the RVM
      * cannot be opened or has no such snapshot.
      */
-    void loadRVM(const fs::path &path, const utl::UUID &snapshot = {});
+    void loadVm(const fs::path &path, const utl::UUID &snapshot = {});
 
     /* Saves the workspace into the machine's RVM ("Save"). This is the same
-     * as hibernate(true, false). The names differ from the public API
-     * (save, saveAs), which would hide CoreComponent::save().
+     * as hibernate(true, false).
      */
-    void saveRVM();
+    void saveVm();
 
     /* Saves the machine into the RVM at the given path, and makes it the
      * machine's RVM ("Save As"). Snapshots and screenshots of the current
      * RVM are taken along. If the path names the current RVM, this is the
-     * same as saveRVM(). Any other existing item is refused (VM_EXISTS):
+     * same as saveVm(). Any other existing item is refused (VM_EXISTS):
      * creating an RVM replaces what is stored under its name. The GUI is
      * told with a HIBERNATED message at the end.
      *
      * The new RVM becomes the machine's RVM, and file-backed hard drives move
      * into its workspace, as soon as its workspace is saved.
      */
-    void saveRVMAs(const fs::path &path);
+    void saveVmAs(const fs::path &path);
 
     /* Saves the workspace and/or a snapshot (including a screenshot) into the
      * machine's RVM and updates its manifest. The GUI is told with a

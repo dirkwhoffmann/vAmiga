@@ -316,7 +316,7 @@ Amiga::setOption(Opt option, i64 value)
 }
 
 void
-Amiga::loadRVM(const fs::path &path, const utl::UUID &snapshot)
+Amiga::loadVm(const fs::path &path, const utl::UUID &snapshot)
 {
     using namespace retro::vault;
 
@@ -348,7 +348,7 @@ Amiga::loadRVM(const fs::path &path, const utl::UUID &snapshot)
 }
 
 void
-Amiga::saveRVM()
+Amiga::saveVm()
 {
     hibernate(true, false);
 }
@@ -367,7 +367,7 @@ Amiga::hibernate(bool workspace, bool snapshot)
 }
 
 void
-Amiga::saveRVMAs(const fs::path &path)
+Amiga::saveVmAs(const fs::path &path)
 {
     using namespace retro::vault;
 
@@ -376,7 +376,7 @@ Amiga::saveRVMAs(const fs::path &path)
     // Saving into the current RVM is a plain save
     std::error_code ec;
     if (rvm && fs::exists(target) && fs::equivalent(target, rvm->root(), ec)) {
-        saveRVM();
+        saveVm();
         return;
     }
 

@@ -31,10 +31,10 @@ extension AmigaProxy {
     }
 
     // Loads an RVM, which becomes the machine's RVM
-    func load(url: URL, snapshot: String? = nil) throws {
+    func loadVm(url: URL, snapshot: String? = nil) throws {
 
         let exception = ExceptionWrapper()
-        load(url, snapshot: snapshot, exception: exception)
+        loadVm(url, snapshot: snapshot, exception: exception)
         if exception.fault != 0 { throw AppError(exception) }
     }
 

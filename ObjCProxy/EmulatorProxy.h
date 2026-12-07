@@ -459,8 +459,8 @@ ImageInfo scan(const fs::path &url);
 
 // The RVM the machine is stored in (a copy of its details), or nil
 @property (readonly) RVMProxy *rvm;
-- (void)load:(NSURL *)url snapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;
-- (void)saveAsAsync:(NSURL *)url NS_SWIFT_NAME(saveAsAsync(_:));
+- (void)loadVm:(NSURL *)url snapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;
+- (void)saveVmAsAsync:(NSURL *)url NS_SWIFT_NAME(saveVmAsAsync(_:));
 - (void)saveSnapshotAsync:(Compressor)c;
 - (void)removeSnapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;
 // The number of snapshots an RVM keeps (the GUI leaves the core's default)

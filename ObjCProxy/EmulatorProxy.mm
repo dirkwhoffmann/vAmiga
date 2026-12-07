@@ -2502,18 +2502,18 @@ ImageInfo scan(const fs::path &url)
     return info ? [[RVMProxy alloc] initWith:new RVMInfo(*info)] : nil;
 }
 
-- (void)load:(NSURL *)url snapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex
+- (void)loadVm:(NSURL *)url snapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex
 {
     try {
         auto snapshot = uuid ? utl::UUID::fromString([uuid UTF8String]) : utl::UUID();
-        [self amiga]->load([url fileSystemRepresentation], snapshot);
+        [self amiga]->loadVm([url fileSystemRepresentation], snapshot);
     }
     catch (const std::exception &error) { [ex save:error]; }
 }
 
-- (void)saveAsAsync:(NSURL *)url
+- (void)saveVmAsAsync:(NSURL *)url
 {
-    [self amiga]->saveAsAsync([url fileSystemRepresentation]);
+    [self amiga]->saveVmAsAsync([url fileSystemRepresentation]);
 }
 
 - (void)saveSnapshotAsync:(Compressor)c
