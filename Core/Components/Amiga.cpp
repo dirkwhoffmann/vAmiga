@@ -348,7 +348,13 @@ Amiga::loadRVM(const fs::path &path, const utl::UUID &snapshot)
 }
 
 void
-Amiga::saveRVM(bool workspace, bool snapshot)
+Amiga::saveRVM()
+{
+    hibernate(true, false);
+}
+
+void
+Amiga::hibernate(bool workspace, bool snapshot)
 {
     auto &rvm = requireRVM();
 
@@ -361,7 +367,7 @@ Amiga::saveRVM(bool workspace, bool snapshot)
 }
 
 void
-Amiga::saveRVM(const fs::path &path, bool snapshot)
+Amiga::saveRVMAs(const fs::path &path)
 {
     using namespace retro::vault;
 
@@ -370,7 +376,7 @@ Amiga::saveRVM(const fs::path &path, bool snapshot)
     // Saving into the current RVM is a plain save
     std::error_code ec;
     if (rvm && fs::exists(target) && fs::equivalent(target, rvm->root(), ec)) {
-        saveRVM(true, snapshot);
+        saveRVM();
         return;
     }
 
@@ -385,7 +391,7 @@ Amiga::saveRVM(const fs::path &path, bool snapshot)
         manifest.name = target.stem().string();
         manifest.platform = Platform::AMIGA;
 
-        // Take the snapshots and screenshots along. The new snapshot comes last.
+        // Take the snapshots and screenshots along
         if (rvm) {
             newRVM->copySnapshots(*rvm);
             newRVM->copyScreenshots(*rvm);
@@ -399,14 +405,9 @@ Amiga::saveRVM(const fs::path &path, bool snapshot)
         throw;
     }
 
-    /* The new RVM is complete. The drives move into it, and it becomes the
-     * machine's RVM, before the snapshot is taken, which records the files
-     * of the drives. From here on, the RVM is kept even if something fails.
-     */
+    // The new RVM is complete. The drives move into it, and it becomes the machine's RVM.
     moveDrivesInto(*newRVM);
     adoptRVM(std::move(newRVM));
-
-    if (snapshot) storeSnapshot(*rvm, Compressor::LZ4);
 
     // Inform the GUI
     msgQueue.put(Msg::HIBERNATED);

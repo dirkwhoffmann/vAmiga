@@ -526,7 +526,7 @@ public:
 
     /* Continues on top of a file that holds the disk already
      *
-     * Unlike saveAs(), nothing is written. Amiga::saveRVM() uses it to move a
+     * Unlike saveAs(), nothing is written. Amiga::moveDrivesInto() uses it to move a
      * file-backed disk onto the copy it has just written into the workspace
      * of the machine's RVM. Throws if the file does not have the size of the
      * disk. A memory-backed disk is left alone.
