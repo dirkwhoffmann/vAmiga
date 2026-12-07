@@ -140,38 +140,67 @@ OSDebugger::dumpIntVectors(std::ostream &s)
         "0",  "1",  "2",  "3",  "4",  "5",  "6",  "7",
         "8",  "9", "10", "11", "12", "13", "14", "15"
     };
-    
+
+    // Vectors managed by AddIntServer (PORTS, COPER, VERTB, EXTER, NMI)
+    constexpr u16 servers = 1 << 3 | 1 << 4 | 1 << 5 | 1 << 13 | 1 << 15;
+
     using namespace utl;
     auto execBase = getExecBase();
     
     for (isize i = 0; i < 16; i++) {
         
         s << tab("Table entry") << string(name[i]) << std::endl;
-        dumpIntVector(s, execBase.IntVects[i]);
+        dumpIntVector(s, execBase.IntVects[i], GET_BIT(servers, i));
         if (i < 15) s << std::endl;
     }
 }
 
 void
-OSDebugger::dumpIntVector(std::ostream &s, const os::IntVector &intVec)
+OSDebugger::dumpIntVector(std::ostream &s, const os::IntVector &intVec, bool server)
 {
-    os::Interrupt irq;
-    read(intVec.iv_Node, &irq);
-    
-    string name;
-    read(irq.is_Node.ln_Name, name);
-    
     using namespace utl;
 
-    if (!name.empty()) {
-        
-        s << tab("Name");
-        s << name << std::endl;
+    s << tab("Data") << hex(intVec.iv_Data) << std::endl;
+    s << tab("Code") << hex(intVec.iv_Code) << std::endl;
+
+    if (server) {
+
+        // iv_Data points to a list of interrupt servers
+        os::List list {};
+        read(intVec.iv_Data, &list);
+
+        std::vector <os::Interrupt> irqs;
+        read(list.lh_Head, irqs);
+
+        for (auto &irq : irqs) {
+
+            s << std::endl << tab("Server") << hex(irq.addr) << std::endl;
+            dumpInterrupt(s, irq);
+        }
+
+    } else if (intVec.iv_Node) {
+
+        // iv_Node points to the interrupt handler
+        os::Interrupt irq {};
+        read(intVec.iv_Node, &irq);
+
+        s << std::endl << tab("Handler") << hex(intVec.iv_Node) << std::endl;
+        dumpInterrupt(s, irq);
     }
-    s << tab("Data");
-    s << hex(intVec.iv_Data) << " / " << hex(irq.is_Data) << std::endl;
-    s << tab("Code");
-    s << hex(intVec.iv_Code) << " / " << hex(irq.is_Code) << std::endl;
+}
+
+void
+OSDebugger::dumpInterrupt(std::ostream &s, const os::Interrupt &irq)
+{
+    using namespace utl;
+
+    string name;
+    read(irq.is_Node.ln_Name, name);
+
+    if (!name.empty()) s << tab("Name") << name << std::endl;
+    s << tab("Priority") << dec(isize(irq.is_Node.ln_Pri)) << std::endl;
+    s << tab("Data") << hex(irq.is_Data) << std::endl;
+    s << tab("Code") << hex(irq.is_Code) << std::endl;
 }
 
 void
@@ -189,7 +218,7 @@ OSDebugger::dumpLibraries(std::ostream &s)
 void
 OSDebugger::dumpLibrary(std::ostream &s, u32 addr)
 {
-    os::Library library;
+    os::Library library {};
     
     if (searchLibrary(addr, library)) {
         dumpLibrary(s, library, true);
@@ -199,7 +228,7 @@ OSDebugger::dumpLibrary(std::ostream &s, u32 addr)
 void
 OSDebugger::dumpLibrary(std::ostream &s, const string &name)
 {
-    os::Library library;
+    os::Library library {};
     
     if (searchLibrary(name, library)) {
         dumpLibrary(s, library, true);
@@ -264,7 +293,7 @@ OSDebugger::dumpDevices(std::ostream &s)
 void
 OSDebugger::dumpDevice(std::ostream &s, u32 addr)
 {
-    os::Library device;
+    os::Library device {};
     
     if (searchLibrary(addr, device)) {
         dumpLibrary(s, device, true);
@@ -274,7 +303,7 @@ OSDebugger::dumpDevice(std::ostream &s, u32 addr)
 void
 OSDebugger::dumpDevice(std::ostream &s, const string &name)
 {
-    os::Library device;
+    os::Library device {};
     
     if (searchDevice(name, device)) {
         dumpDevice(s, device, true);
@@ -301,7 +330,7 @@ OSDebugger::dumpResources(std::ostream &s)
 void
 OSDebugger::dumpResource(std::ostream &s, u32 addr)
 {
-    os::Library resource;
+    os::Library resource {};
     
     if (searchLibrary(addr, resource)) {
         dumpLibrary(s, resource, true);
@@ -311,7 +340,7 @@ OSDebugger::dumpResource(std::ostream &s, u32 addr)
 void
 OSDebugger::dumpResource(std::ostream &s, const string &name)
 {
-    os::Library resource;
+    os::Library resource {};
     
     if (searchDevice(name, resource)) {
         dumpDevice(s, resource, true);
@@ -338,7 +367,7 @@ OSDebugger::dumpTasks(std::ostream &s)
 void
 OSDebugger::dumpTask(std::ostream &s, u32 addr)
 {
-    os::Task task;
+    os::Task task {};
     
     if (searchTask(addr, task)) {
         dumpTask(s, task, true);
@@ -348,7 +377,7 @@ OSDebugger::dumpTask(std::ostream &s, u32 addr)
 void
 OSDebugger::dumpTask(std::ostream &s, const string &name)
 {
-    os::Task task;
+    os::Task task {};
     
     if (searchTask(name, task)) {
         dumpTask(s, task, true);
@@ -431,7 +460,7 @@ OSDebugger::dumpTask(std::ostream &s, const os::Task &task, bool verbose)
 void
 OSDebugger::dumpProcess(std::ostream &s, u32 addr)
 {
-    os::Process process;
+    os::Process process {};
     
     if (searchProcess(addr, process)) {
         dumpProcess(s, process, true);
@@ -441,7 +470,7 @@ OSDebugger::dumpProcess(std::ostream &s, u32 addr)
 void
 OSDebugger::dumpProcess(std::ostream &s, const string &name)
 {
-    os::Process process;
+    os::Process process {};
     
     if (searchProcess(name, process)) {
         dumpProcess(s, process, true);
@@ -484,7 +513,7 @@ OSDebugger::dumpProcess(std::ostream &s, const os::Process &process, bool verbos
         
         if (process.pr_CLI) {
             
-            os::CommandLineInterface cli;
+            os::CommandLineInterface cli {};
             read(BPTR(process.pr_CLI), &cli);
             
             string cmdDir;
@@ -504,7 +533,7 @@ OSDebugger::dumpProcess(std::ostream &s, const os::Process &process, bool verbos
             s << cmdFile << std::endl;
         }
         
-        os::SegList segList;
+        os::SegList segList {};
         read(process, segList);
         
         string title = "Segment list" ;

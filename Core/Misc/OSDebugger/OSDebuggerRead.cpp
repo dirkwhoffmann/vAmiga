@@ -59,7 +59,7 @@ OSDebugger::read(u32 addr, string &result, isize limit) const
 os::ExecBase
 OSDebugger::getExecBase() const
 {
-    os::ExecBase result;
+    os::ExecBase result {};
     
     read(mem.spypeek32 <Accessor::CPU> (4), &result);
     checkExecBase(result);
@@ -438,7 +438,7 @@ OSDebugger::read(u32 addr, std::vector <os::FileSysEntry> &result) const
 {
     for (isize i = 0; isValidPtr(addr) && i < 128; i++) {
 
-        os::FileSysEntry fse;
+        os::FileSysEntry fse {};
         read(addr, &fse);
 
         addr = fse.fse_Node.ln_Succ;
@@ -451,7 +451,7 @@ OSDebugger::read(std::vector <os::Task> &result) const
 {
     auto execBase = getExecBase();
 
-    os::Task current;
+    os::Task current {};
     read(execBase.ThisTask, &current);
     
     result.push_back(current);
@@ -469,7 +469,7 @@ OSDebugger::read(std::vector <os::Process> &result) const
         
         if (t.tc_Node.ln_Type == os::NT_PROCESS) {
             
-            os::Process process;
+            os::Process process {};
             read(t.addr, &process);
             result.push_back(process);
         }
@@ -481,7 +481,7 @@ OSDebugger::read(u32 addr, std::vector <os::Task> &result) const
 {
     for (isize i = 0; isValidPtr(addr) && i < 128; i++) {
 
-        os::Task task;
+        os::Task task {};
         read(addr, &task);
         
         addr = task.tc_Node.ln_Succ;
@@ -494,7 +494,7 @@ OSDebugger::read(u32 addr, std::vector <os::Library> &result) const
 {
     for (isize i = 0; isValidPtr(addr) && i < 128; i++) {
         
-        os::Library library;
+        os::Library library {};
         read(addr, &library);
         
         addr = library.lib_Node.ln_Succ;
@@ -503,9 +503,22 @@ OSDebugger::read(u32 addr, std::vector <os::Library> &result) const
 }
 
 void
+OSDebugger::read(u32 addr, std::vector <os::Interrupt> &result) const
+{
+    for (isize i = 0; isValidPtr(addr) && i < 128; i++) {
+
+        os::Interrupt irq {};
+        read(addr, &irq);
+
+        addr = irq.is_Node.ln_Succ;
+        if (addr) result.push_back(irq);
+    }
+}
+
+void
 OSDebugger::read(const string &prName, os::SegList &result) const
 {
-    os::Process process;
+    os::Process process {};
     if (searchProcess(prName, process)) {
         
         read(process, result);
@@ -529,7 +542,7 @@ OSDebugger::read(const os::Process &pr, os::SegList &result) const
 
     if (pr.pr_CLI && pr.pr_TaskNum) {
 
-        os::CommandLineInterface cli;
+        os::CommandLineInterface cli {};
         read(BPTR(pr.pr_CLI), &cli);
         read(BPTR(cli.cli_Module), result);
 

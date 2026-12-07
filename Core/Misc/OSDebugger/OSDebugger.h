@@ -165,6 +165,7 @@ public:
     void read(std::vector <os::Process> &result) const;
     void read(u32 addr, std::vector <os::Task> &result) const;
     void read(u32 addr, std::vector <os::Library> &result) const;
+    void read(u32 addr, std::vector <os::Interrupt> &result) const;
     void read(const string &prName, os::SegList &result) const;
     void read(const os::Process &pr, os::SegList &result) const;
     void read(u32 addr, os::SegList &result) const;
@@ -207,7 +208,8 @@ public:
     void dumpExecBase(std::ostream &s);
     
     void dumpIntVectors(std::ostream &s);
-    void dumpIntVector(std::ostream &s, const os::IntVector &intVector);
+    void dumpIntVector(std::ostream &s, const os::IntVector &intVector, bool server);
+    void dumpInterrupt(std::ostream &s, const os::Interrupt &irq);
 
     void dumpLibraries(std::ostream &s);
     void dumpLibrary(std::ostream &s, u32 addr);
