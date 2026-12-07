@@ -19,17 +19,19 @@ namespace vamiga {
 /* The connection of a hard drive to the Amiga
  *
  * Each hard drive has a controller that holds the connection settings and
- * decides which hardware operates the drive. There are two options:
+ * decides which hardware operates the drive. There are three options:
  *
  *     Zorro board : The controller's own Zorro II board (ZorroHdBoard). It
  *                   works on all models and brings its own device driver.
  *
- *     Built-in    : The model's own controller. Kickstart's scsi.device
- *                   operates the drive.
- *                   A600, A1200, A4000: The IDE port (AtaPort). Available for
- *                   hd0 and hd1 only.
- *                   A3000: The SCSI port (SuperDMAC). Drive hdn becomes SCSI
- *                   ID n.
+ *     IDE         : The IDE port (AtaPort) of the A600, A1200, and A4000.
+ *                   Available for hd0 and hd1 only.
+ *
+ *     SCSI        : The SCSI port (SuperDMAC) of the A3000. Drive hdn
+ *                   becomes SCSI ID n.
+ *
+ * Drives on a built-in port are operated by Kickstart's scsi.device. If the
+ * selected port is not available, the drive is connected to the Zorro board.
  *
  * The controller also tracks how far the operating system has come with the
  * drive (HdcState), no matter which path is used.
@@ -178,11 +180,11 @@ public:
     // Returns the current controller state
     HdcState getHdcState() const { return hdcState; }
 
-    /* Checks whether the drive is connected to the built-in controller
+    /* Checks whether the drive is connected to a built-in port
      *
-     * The setting is honored on models with a built-in controller only. On
-     * all other models (and for hd2 and hd3 on models with an IDE port), the
-     * drive is connected to the Zorro board.
+     * This is the case if the selected port exists on the current model and
+     * serves the drive. Otherwise (e.g., IDE on an A3000, or IDE for hd2),
+     * the drive is connected to the Zorro board.
      */
     bool isNative() const;
 

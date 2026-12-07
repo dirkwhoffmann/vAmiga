@@ -3314,15 +3314,18 @@
                             <popUpButton verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="qEf-1O-5Aw">
                                 <rect key="frame" x="427" y="351" width="182" height="26"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
-                                <popUpButtonCell key="cell" type="push" title="Zorro board" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" selectedItem="3y9-ga-hb0" id="QN8-fd-cRI">
+                                <popUpButtonCell key="cell" type="push" title="Zorro board" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" selectedItem="3y9-ga-hb0" id="QN8-fd-cRI" autoenablesItems="NO">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="message"/>
-                                    <menu key="menu" title="OtherViews" id="rui-cf-b9M">
+                                    <menu key="menu" title="OtherViews" id="rui-cf-b9M" autoenablesItems="NO">
                                         <items>
-                                            <menuItem title="Zorro board" state="on" id="3y9-ga-hb0">
+                                            <menuItem title="IDE" tag="1" id="Nat-0a-Ide">
                                                 <modifierMask key="keyEquivalentModifierMask"/>
                                             </menuItem>
-                                            <menuItem title="Built-in controller" tag="1" id="Nat-0a-Ide">
+                                            <menuItem title="SCSI" tag="2" id="Scs-0a-Itm">
+                                                <modifierMask key="keyEquivalentModifierMask"/>
+                                            </menuItem>
+                                            <menuItem title="Zorro board" state="on" id="3y9-ga-hb0">
                                                 <modifierMask key="keyEquivalentModifierMask"/>
                                             </menuItem>
                                         </items>
@@ -3332,6 +3335,14 @@
                                     <action selector="hdrTypeAction:" target="oqP-PU-J20" id="nZa-sl-fRz"/>
                                 </connections>
                             </popUpButton>
+                            <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="HdW-0a-Btn">
+                                <rect key="frame" x="612" y="353" width="21" height="21"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
+                                <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="NSCaution" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="HdW-0c-Cel">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell>
+                            </button>
                             <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="eAr-Ez-11l">
                                 <rect key="frame" x="370" y="357" width="57" height="18"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
@@ -3346,15 +3357,18 @@
                             <popUpButton tag="1" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="yWe-CH-8SC">
                                 <rect key="frame" x="427" y="322" width="182" height="26"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
-                                <popUpButtonCell key="cell" type="push" title="Zorro board" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" selectedItem="lgV-8r-VRM" id="MpQ-6d-mgK">
+                                <popUpButtonCell key="cell" type="push" title="Zorro board" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" selectedItem="lgV-8r-VRM" id="MpQ-6d-mgK" autoenablesItems="NO">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="message"/>
-                                    <menu key="menu" title="OtherViews" id="gcu-iJ-4cq">
+                                    <menu key="menu" title="OtherViews" id="gcu-iJ-4cq" autoenablesItems="NO">
                                         <items>
-                                            <menuItem title="Zorro board" state="on" id="lgV-8r-VRM">
+                                            <menuItem title="IDE" tag="1" id="Nat-1a-Ide">
                                                 <modifierMask key="keyEquivalentModifierMask"/>
                                             </menuItem>
-                                            <menuItem title="Built-in controller" tag="1" id="Nat-1a-Ide">
+                                            <menuItem title="SCSI" tag="2" id="Scs-1a-Itm">
+                                                <modifierMask key="keyEquivalentModifierMask"/>
+                                            </menuItem>
+                                            <menuItem title="Zorro board" state="on" id="lgV-8r-VRM">
                                                 <modifierMask key="keyEquivalentModifierMask"/>
                                             </menuItem>
                                         </items>
@@ -3364,6 +3378,14 @@
                                     <action selector="hdrTypeAction:" target="oqP-PU-J20" id="9nm-K7-c1x"/>
                                 </connections>
                             </popUpButton>
+                            <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="HdW-1a-Btn">
+                                <rect key="frame" x="612" y="324" width="21" height="21"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
+                                <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="NSCaution" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="HdW-1c-Cel">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell>
+                            </button>
                             <button tag="1" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="rg9-bA-SyZ">
                                 <rect key="frame" x="370" y="328" width="55" height="18"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
@@ -3378,15 +3400,18 @@
                             <popUpButton tag="2" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="1M2-TO-KrX">
                                 <rect key="frame" x="427" y="293" width="182" height="26"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
-                                <popUpButtonCell key="cell" type="push" title="Zorro board" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" selectedItem="dpm-Ut-hyE" id="afy-FX-Fbd">
+                                <popUpButtonCell key="cell" type="push" title="Zorro board" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" selectedItem="dpm-Ut-hyE" id="afy-FX-Fbd" autoenablesItems="NO">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="message"/>
-                                    <menu key="menu" title="OtherViews" id="sMp-uA-qay">
+                                    <menu key="menu" title="OtherViews" id="sMp-uA-qay" autoenablesItems="NO">
                                         <items>
-                                            <menuItem title="Zorro board" state="on" id="dpm-Ut-hyE">
+                                            <menuItem title="IDE" tag="1" id="Nat-2a-Scs">
                                                 <modifierMask key="keyEquivalentModifierMask"/>
                                             </menuItem>
-                                            <menuItem title="Built-in controller" tag="1" id="Nat-2a-Scs">
+                                            <menuItem title="SCSI" tag="2" id="Scs-2a-Itm">
+                                                <modifierMask key="keyEquivalentModifierMask"/>
+                                            </menuItem>
+                                            <menuItem title="Zorro board" state="on" id="dpm-Ut-hyE">
                                                 <modifierMask key="keyEquivalentModifierMask"/>
                                             </menuItem>
                                         </items>
@@ -3396,6 +3421,14 @@
                                     <action selector="hdrTypeAction:" target="oqP-PU-J20" id="InO-wa-vg7"/>
                                 </connections>
                             </popUpButton>
+                            <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="HdW-2a-Btn">
+                                <rect key="frame" x="612" y="295" width="21" height="21"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
+                                <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="NSCaution" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="HdW-2c-Cel">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell>
+                            </button>
                             <button tag="2" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="gih-KY-kPt">
                                 <rect key="frame" x="370" y="299" width="57" height="18"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
@@ -3410,15 +3443,18 @@
                             <popUpButton tag="3" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Tgj-pV-oOf">
                                 <rect key="frame" x="427" y="264" width="182" height="26"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
-                                <popUpButtonCell key="cell" type="push" title="Zorro board" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" selectedItem="lqp-5q-Pbu" id="mzO-oa-wWe">
+                                <popUpButtonCell key="cell" type="push" title="Zorro board" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" arrowPosition="arrowAtCenter" preferredEdge="maxY" selectedItem="lqp-5q-Pbu" id="mzO-oa-wWe" autoenablesItems="NO">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="message"/>
-                                    <menu key="menu" title="OtherViews" id="h7m-KG-Bde">
+                                    <menu key="menu" title="OtherViews" id="h7m-KG-Bde" autoenablesItems="NO">
                                         <items>
-                                            <menuItem title="Zorro board" state="on" id="lqp-5q-Pbu">
+                                            <menuItem title="IDE" tag="1" id="Nat-3a-Scs">
                                                 <modifierMask key="keyEquivalentModifierMask"/>
                                             </menuItem>
-                                            <menuItem title="Built-in controller" tag="1" id="Nat-3a-Scs">
+                                            <menuItem title="SCSI" tag="2" id="Scs-3a-Itm">
+                                                <modifierMask key="keyEquivalentModifierMask"/>
+                                            </menuItem>
+                                            <menuItem title="Zorro board" state="on" id="lqp-5q-Pbu">
                                                 <modifierMask key="keyEquivalentModifierMask"/>
                                             </menuItem>
                                         </items>
@@ -3428,6 +3464,14 @@
                                     <action selector="hdrTypeAction:" target="oqP-PU-J20" id="hls-jE-hYF"/>
                                 </connections>
                             </popUpButton>
+                            <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="HdW-3a-Btn">
+                                <rect key="frame" x="612" y="266" width="21" height="21"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
+                                <buttonCell key="cell" type="square" bezelStyle="shadowlessSquare" image="NSCaution" imagePosition="only" alignment="center" imageScaling="proportionallyUpOrDown" inset="2" id="HdW-3c-Cel">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell>
+                            </button>
                             <button tag="3" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="3Q8-ht-Zvw">
                                 <rect key="frame" x="370" y="269" width="57" height="18"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
@@ -3907,6 +3951,10 @@
                         <outlet property="gameDevice1" destination="0sc-sW-Uwc" id="bcO-nx-eWf"/>
                         <outlet property="gameDevice2" destination="VYL-DQ-C84" id="m8A-K0-jgD"/>
                         <outlet property="hd0Connect" destination="eAr-Ez-11l" id="0Gv-FV-wye"/>
+                        <outlet property="hd0Warning" destination="HdW-0a-Btn" id="HdW-0o-Out"/>
+                        <outlet property="hd1Warning" destination="HdW-1a-Btn" id="HdW-1o-Out"/>
+                        <outlet property="hd2Warning" destination="HdW-2a-Btn" id="HdW-2o-Out"/>
+                        <outlet property="hd3Warning" destination="HdW-3a-Btn" id="HdW-3o-Out"/>
                         <outlet property="hd0Type" destination="qEf-1O-5Aw" id="xU4-1C-LFa"/>
                         <outlet property="hd1Connect" destination="rg9-bA-SyZ" id="9XB-5E-lXR"/>
                         <outlet property="hd1Type" destination="yWe-CH-8SC" id="CUu-Mq-pSx"/>

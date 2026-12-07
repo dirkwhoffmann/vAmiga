@@ -18,7 +18,7 @@ namespace vamiga {
 /* The ATA port is the IDE channel of the A600, the A1200, and the A4000. It
  * connects up to two hard drives (device 0 and device 1) to the system. Hard
  * drive hd0 becomes device 0, hd1 becomes device 1, provided that their
- * controllers are set to HdcType::NATIVE. The port is accessed through the
+ * controllers are set to HdcType::IDE. The port is accessed through the
  * IDE controller of the A4000 or through Gayle, which decode the addresses
  * and translate the interrupt line into their own registers.
  *

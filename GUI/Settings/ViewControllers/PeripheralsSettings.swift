@@ -27,6 +27,10 @@ class PeripheralsSettingsViewController: SettingsViewController {
     @IBOutlet weak var hd2Type: NSPopUpButton!
     @IBOutlet weak var hd3Connect: NSButton!
     @IBOutlet weak var hd3Type: NSPopUpButton!
+    @IBOutlet weak var hd0Warning: NSButton!
+    @IBOutlet weak var hd1Warning: NSButton!
+    @IBOutlet weak var hd2Warning: NSButton!
+    @IBOutlet weak var hd3Warning: NSButton!
     
     // Ports
     @IBOutlet weak var gameDevice1: NSPopUpButton!
@@ -59,6 +63,23 @@ class PeripheralsSettingsViewController: SettingsViewController {
         log(.lifetime)
     }
     
+    /* Checks whether the selected model provides a controller type for drive
+     * n (HdcType: ZORRO = 0, IDE = 1, SCSI = 2). The IDE port of the A600,
+     * A1200, and A4000 connects hd0 and hd1, the SCSI port of the A3000 all
+     * four drives.
+     */
+    func isAvailable(_ type: Int, drive n: Int) -> Bool {
+
+        guard let config = config else { return false }
+        let board = MotherboardModel(rawValue: config.motherboard)
+
+        switch type {
+        case 1: return [.A600, .A1200, .A4000].contains(board) && n < 2
+        case 2: return board == .A3000
+        default: return true
+        }
+    }
+
     //
     // Methods from SettingsViewController
     //
@@ -94,10 +115,27 @@ class PeripheralsSettingsViewController: SettingsViewController {
         hd1Connect.state = config.hd1Connected ? .on : .off
         hd2Connect.state = config.hd2Connected ? .on : .off
         hd3Connect.state = config.hd3Connected ? .on : .off
-        hd0Type.selectItem(withTag: config.hd0Controller)
-        hd1Type.selectItem(withTag: config.hd1Controller)
-        hd2Type.selectItem(withTag: config.hd2Controller)
-        hd3Type.selectItem(withTag: config.hd3Controller)
+
+        /* Gray out the controller types the selected model does not provide.
+         * If one of them is selected, the drive ends up on the Zorro board.
+         */
+        let types: [NSPopUpButton] = [hd0Type, hd1Type, hd2Type, hd3Type]
+        let warnings: [NSButton] = [hd0Warning, hd1Warning, hd2Warning, hd3Warning]
+        let controllers = [config.hd0Controller, config.hd1Controller,
+                           config.hd2Controller, config.hd3Controller]
+
+        for n in 0..<4 {
+
+            for item in types[n].itemArray {
+                item.isEnabled = isAvailable(item.tag, drive: n)
+            }
+            types[n].selectItem(withTag: controllers[n])
+            warnings[n].isHidden = isAvailable(controllers[n], drive: n)
+            warnings[n].toolTip =
+            "The selected motherboard has no \(controllers[n] == 2 ? "SCSI" : "IDE") port" +
+            (controllers[n] == 1 && isAvailable(1, drive: 0) ? " for this drive" : "") +
+            ". The drive is connected to the Zorro board."
+        }
         
         // Ports
         let nullmodem = SerialPortDevice.NULLMODEM.rawValue

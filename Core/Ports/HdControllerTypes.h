@@ -175,20 +175,22 @@ struct IoCommandEnum : utl::Reflectable<IoCommandEnum, IoCommand>
 enum class HdcType : long
 {
     ZORRO,          ///< Zorro II expansion board (all models)
-    NATIVE          ///< Built-in controller (IDE: A600, A1200, A4000, hd0 and hd1 only; SCSI: A3000)
+    IDE,            ///< Built-in IDE port (A600, A1200, A4000; hd0 and hd1 only)
+    SCSI            ///< Built-in SCSI port (A3000)
 };
 
 struct HdcTypeEnum : utl::Reflectable<HdcTypeEnum, HdcType>
 {
     static constexpr long minVal = 0;
-    static constexpr long maxVal = long(HdcType::NATIVE);
+    static constexpr long maxVal = long(HdcType::SCSI);
 
     static const char *_key(HdcType value)
     {
         switch (value) {
 
             case HdcType::ZORRO:    return "ZORRO";
-            case HdcType::NATIVE:   return "NATIVE";
+            case HdcType::IDE:      return "IDE";
+            case HdcType::SCSI:     return "SCSI";
         }
         return "???";
     }
@@ -197,7 +199,8 @@ struct HdcTypeEnum : utl::Reflectable<HdcTypeEnum, HdcType>
         switch (value) {
 
             case HdcType::ZORRO:    return "Zorro II expansion board";
-            case HdcType::NATIVE:   return "Built-in controller";
+            case HdcType::IDE:      return "Built-in IDE port";
+            case HdcType::SCSI:     return "Built-in SCSI port";
         }
         return "???";
     }
@@ -252,10 +255,11 @@ typedef struct
 
     /** Controller type
      *
-     * A drive connected to the built-in controller (the IDE port of the
-     * A600, A1200, and A4000, or the SCSI port of the A3000) is operated by
-     * the Kickstart's own driver (scsi.device). On models without such a
-     * controller, the drive falls back to the Zorro board.
+     * A drive connected to a built-in port (the IDE port of the A600, A1200,
+     * and A4000, or the SCSI port of the A3000) is operated by the
+     * Kickstart's own driver (scsi.device). If the selected port does not
+     * exist on the current model (or does not serve the drive), the drive
+     * falls back to the Zorro board. The setting is kept as it is.
      */
     HdcType type;
 

@@ -39,8 +39,7 @@ HdController::_dump(Category category, std::ostream &os) const
     if (category == Category::State) {
 
         os << tab("Connection");
-        os << (!isNative() ? "Zorro board" :
-               motherboard.hasSdmac() ? "Built-in SCSI port" : "Built-in IDE port") << std::endl;
+        os << HdcTypeEnum::help(isNative() ? config.type : HdcType::ZORRO) << std::endl;
         os << tab("Drive state");
         os << HdcStateEnum::key(hdcState) << std::endl;
     }
@@ -180,10 +179,15 @@ HdController::setOption(Opt option, i64 value)
 bool
 HdController::isNative() const
 {
-    if (config.type != HdcType::NATIVE) return false;
+    switch (config.type) {
 
-    // The IDE port connects two drives, the SCSI port of the A3000 four
-    return (motherboard.hasAta() && objid < 2) || motherboard.hasSdmac();
+        // The IDE port connects two drives, the SCSI port of the A3000 four
+        case HdcType::IDE:  return motherboard.hasAta() && objid < 2;
+        case HdcType::SCSI: return motherboard.hasSdmac();
+
+        default:
+            return false;
+    }
 }
 
 bool

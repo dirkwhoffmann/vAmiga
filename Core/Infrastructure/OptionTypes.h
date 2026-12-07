@@ -176,7 +176,7 @@ enum class Opt : long
     // Hard drive controllers
     HDC_CONNECT,            ///< Connection status
     HDC_MB_LIMIT,           ///< Capacity limit in MB
-    HDC_TYPE,               ///< Zorro board or built-in controller
+    HDC_TYPE,               ///< Zorro board, IDE port, or SCSI port
     HDC_RDB_EMULATION,      ///< Add a virtual RDB to images without one
     
     // Hard drives
