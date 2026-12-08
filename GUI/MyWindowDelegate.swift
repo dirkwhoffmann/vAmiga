@@ -54,14 +54,13 @@ extension MyController: NSWindowDelegate {
     }
     
     public func windowShouldClose(_ sender: NSWindow) -> Bool {
-        
+
         loginfo(.lifetime)
-        
-        if proceedWithUnsavedFloppyDisks() {
-            return true
-        } else {
-            return false
-        }
+
+        /* Modified disks make the document unsaved (see update(frames:)).
+         * The "save changes?" sheet of the document covers them.
+         */
+        return true
     }
     
     public func windowWillClose(_ notification: Notification) {

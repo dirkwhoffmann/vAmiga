@@ -2502,6 +2502,11 @@ ImageInfo scan(const fs::path &url)
     return info ? [[RVMProxy alloc] initWith:new RVMInfo(*info)] : nil;
 }
 
+- (BOOL)isWorkspaceOption:(NSInteger)opt
+{
+    return [self amiga]->isWorkspaceOption(Opt(opt));
+}
+
 - (void)loadVm:(NSURL *)url snapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex
 {
     try {

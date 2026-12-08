@@ -54,6 +54,16 @@ class MyDocument: NSDocument {
     // Resumed when the core has finished saving the machine (see save(to:))
     private var hibernated: CheckedContinuation<AppError?, Never>?
 
+    /* Unsaved changes are recorded once the machine has been set up (see
+     * setupDidFinish). What happens before belongs to the setup.
+     */
+    private var tracksChanges = false
+
+    /* Set while the document loads its RVM. The workspace that arrives next
+     * is the stored one, not a change (see workspaceDidLoad).
+     */
+    private var loadingRVM = false
+
     // The maximum number of snapshots an RVM keeps
     static var maxSnapshots: Int { AmigaProxy.maxSnapshots }
 
@@ -114,7 +124,7 @@ class MyDocument: NSDocument {
         
         // Skip the "save changes?" sheet if the user opted out of it
         if pref.closeWithoutAsking { updateChangeCount(.changeCleared) }
-        
+
         super.canClose(withDelegate: delegate,
                        shouldClose: shouldCloseSelector,
                        contextInfo: contextInfo)
@@ -268,6 +278,42 @@ class MyDocument: NSDocument {
     }
     
     //
+    // Tracking unsaved changes
+    //
+
+    /* Records a change of the machine that a save would store: a setting of
+     * the workspace, a disk inserted, ejected, or written, a ROM, and so on.
+     * Only Save, Revert, and loading the document's RVM undo this.
+     */
+    func noteChange() {
+
+        guard tracksChanges, !pref.closeWithoutAsking, !isDocumentEdited else { return }
+        updateChangeCount(.changeDone)
+    }
+
+    // Called by the controller when the machine has been set up and powered on
+    func setupDidFinish() {
+
+        if tracksChanges { return }
+        tracksChanges = true
+        updateChangeCount(.changeCleared)
+    }
+
+    /* Called by the controller when a workspace script has run. The RVM the
+     * document loads leaves it unchanged. Any other workspace (an import, or
+     * one loaded in RetroShell) is a change.
+     */
+    func workspaceDidLoad() {
+
+        if loadingRVM {
+            loadingRVM = false
+            updateChangeCount(.changeCleared)
+        } else {
+            noteChange()
+        }
+    }
+
+    //
     // Handling workspaces
     //
     
@@ -282,7 +328,8 @@ class MyDocument: NSDocument {
      */
     private func loadRVM(url: URL) throws {
 
-        try emu?.amiga.loadVm(url: url)
+        loadingRVM = true
+        do { try emu?.amiga.loadVm(url: url) } catch { loadingRVM = false; throw error }
         refreshRVM()
         if let rvm = rvm { noteMediaFiles(in: rvm.workspaceUrl) }
     }
@@ -306,11 +353,9 @@ class MyDocument: NSDocument {
     // Imports a workspace bundle (.vamiga) into this document
     func importWorkspace(url: URL) throws {
 
+        // The imported machine is not stored in this document yet (see workspaceDidLoad)
         try emu?.amiga.loadWorkspace(url: url)
         noteMediaFiles(in: url)
-
-        // The imported machine is not stored in this document yet
-        self.updateChangeCount(.changeDone)
     }
 
     // Adds the media files of a workspace folder to the recently used lists

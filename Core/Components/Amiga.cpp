@@ -373,7 +373,7 @@ Amiga::saveVmAs(const fs::path &path)
 
     auto target = utl::ensureExtension(path, RVMFile::suffix);
 
-    // Saving into the current RVM is a plain save
+    // Check if the target is the current VM
     std::error_code ec;
     if (rvm && fs::exists(target) && fs::equivalent(target, rvm->root(), ec)) {
         saveVm();
@@ -788,6 +788,19 @@ Amiga::writeWorkspace(const fs::path &path)
     // Write the script into the workspace bundle
     std::ofstream file(path / "config.retrosh");
     file << ss.str();
+}
+
+bool
+Amiga::isWorkspaceOption(Opt opt)
+{
+    bool result = false;
+
+    postorderWalk([&](CoreComponent *c) {
+        for (auto &o : c->getOptions()) {
+            if (o == opt && c->exportsConfig(workspaceExclusions)) result = true;
+        }
+    });
+    return result;
 }
 
 void

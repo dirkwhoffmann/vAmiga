@@ -137,21 +137,7 @@ class MyController: NSWindowController, MessageListener {
 }
 
 extension MyController {
-    
-    // Indicates if the emulator needs saving
-    var needsSaving: Bool {
-        get {
-            return document?.changeCount != 0
-        }
-        set {
-            if newValue && !pref.closeWithoutAsking {
-                document?.updateChangeCount(.changeDone)
-            } else {
-                document?.updateChangeCount(.changeCleared)
-            }
-        }
-    }
-    
+
     //
     // Initializing
     //
@@ -300,18 +286,21 @@ extension MyController {
         // Do less times...
         if frames % 32 == 0 {
             
-            if pref.closeWithoutAsking {
-                needsSaving = false
-            } else {
-                needsSaving =
-                emu.df0.getFlag(.MODIFIED) ||
+            // Disks are written without a message. Saving clears the flags.
+            if emu.df0.getFlag(.MODIFIED) ||
                 emu.df1.getFlag(.MODIFIED) ||
                 emu.df2.getFlag(.MODIFIED) ||
                 emu.df3.getFlag(.MODIFIED) ||
                 emu.hd0.getFlag(.MODIFIED) ||
                 emu.hd1.getFlag(.MODIFIED) ||
                 emu.hd2.getFlag(.MODIFIED) ||
-                emu.hd3.getFlag(.MODIFIED)
+                emu.hd3.getFlag(.MODIFIED) {
+                mydocument.noteChange()
+            }
+
+            // Forget unsaved changes if the user opted out of the "save changes?" sheet
+            if pref.closeWithoutAsking && mydocument.isDocumentEdited {
+                mydocument.updateChangeCount(.changeCleared)
             }
         }
         
@@ -369,12 +358,20 @@ extension MyController {
                     if cfg.id >= 0 { item += " (component \(cfg.id))" }
                 }
                 showAlert(.cantConfigure, what: item + ": " + exception.what, async: true)
+
+            } else if msg.config.option < 0 || emu.amiga.isWorkspaceOption(Int(msg.config.option)) {
+
+                // A setting of the workspace has changed (a scheme changes several)
+                mydocument.noteChange()
             }
 
         case .POWER:
             
             if value != 0 {
-                
+
+                // The setup is complete. From now on, changes need saving.
+                mydocument.setupDidFinish()
+
                 let delay = document?.fileURL != nil ? 1.5 : 1.5
                 renderer.canvas.open(delay: delay)
                 
@@ -567,13 +564,16 @@ extension MyController {
         case .DISK_INSERT:
             macAudio.playSound(MacAudio.Sounds.insert, volume: volume, pan: pan)
             statusBarIsDirty = true
-            
+            if exception == nil { mydocument.noteChange() }
+
         case .DISK_EJECT:
             macAudio.playSound(MacAudio.Sounds.eject, volume: volume, pan: pan)
             statusBarIsDirty = true
-            
+            mydocument.noteChange()
+
         case .DISK_PROTECTED:
             statusBarIsDirty = true
+            mydocument.noteChange()
             
         case .HDC_CONNECT:
             
@@ -600,7 +600,7 @@ extension MyController {
             statusBarIsDirty = true
             
         case .HDR_ATTACH, .HDR_DETACH:
-            break
+            if exception == nil { mydocument.noteChange() }
             
         case .HDR_STEP:
             macAudio.playSound(MacAudio.Sounds.move, volume: volume, pan: pan)
@@ -640,6 +640,7 @@ extension MyController {
             }
             
         case .SNAPSHOT_RESTORED:
+            if exception == nil { mydocument.noteChange() }
             renderer.flash(steps: 40)
             hideOrShowDriveMenus()
             assignSlots()
@@ -658,7 +659,7 @@ extension MyController {
             mydocument.refreshRVM()
 
         case .WORKSPACE_LOADED:
-            break
+            mydocument.workspaceDidLoad()
             
         case .SHAKING:
             metal.lastShake = DispatchTime(uptimeNanoseconds: 0)
@@ -679,6 +680,7 @@ extension MyController {
         case .ROM_LOADED:
             // A failure is reported to the caller of the load function
             statusBarIsDirty = true
+            if exception == nil { mydocument.noteChange() }
             
         case .HDR_IMPORTED, .STOP:
             // Results of requests that this app does not send

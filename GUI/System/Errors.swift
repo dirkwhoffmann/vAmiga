@@ -355,13 +355,6 @@ extension MyDocument {
         
         return proceedWithUnsavedFloppyDisks(drives: [drive])
     }
-            
-    func proceedWithUnsavedFloppyDisks() -> Bool {
-
-        guard let emu = emu else { return true }
-        let drives = [emu.df0!, emu.df1!, emu.df2!, emu.df3!]
-        return proceedWithUnsavedFloppyDisks(drives: drives)
-    }
 
     func proceedWithUnsavedHardDisks(drives: [HardDriveProxy]) -> Bool {
         
@@ -423,10 +416,6 @@ extension MyController {
         return mydocument.proceedWithUnsavedFloppyDisk(drive: drive)
     }
 
-    func proceedWithUnsavedFloppyDisks() -> Bool {
-        return mydocument.proceedWithUnsavedFloppyDisks()
-    }
-
     func proceedWithUnsavedHardDisk(drive: HardDriveProxy) -> Bool {
         return mydocument.proceedWithUnsavedHardDisk(drive: drive)
     }
@@ -449,10 +438,6 @@ extension MediaManager {
     
     func proceedWithUnsavedFloppyDisk(drive: FloppyDriveProxy) -> Bool {
         return mydocument.proceedWithUnsavedFloppyDisk(drive: drive)
-    }
-
-    func proceedWithUnsavedFloppyDisks() -> Bool {
-        return mydocument.proceedWithUnsavedFloppyDisks()
     }
 
     func proceedWithUnsavedHardDisk(drive: HardDriveProxy) -> Bool {

@@ -2861,6 +2861,15 @@ AmigaAPI::scheduleSnapshot(Compressor compressor, isize delay, bool repeat)
     emu->call([&]{ amiga->scheduleSnapshot(compressor, delay, repeat); });
 }
 
+bool
+AmigaAPI::isWorkspaceOption(Opt opt) const
+{
+    VAMIGA_PUBLIC
+
+    // Which component owns an option never changes. No need to sync.
+    return amiga->isWorkspaceOption(opt);
+}
+
 std::optional<RVMInfo>
 AmigaAPI::getRVMInfo() const
 {
