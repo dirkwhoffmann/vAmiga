@@ -134,9 +134,6 @@ Headless::runScript(const char **script)
 void
 Headless::runScript(const fs::path &path)
 {
-    // Ignore the shell messages of the new instance until the script is queued
-    scriptQueued = false;
-
     // Create an emulator instance
     VAmiga vamiga;
 
@@ -150,10 +147,31 @@ Headless::runScript(const fs::path &path)
     if (keys.find("verbose") != keys.end()) vamiga.retroShell.setStream(std::cout);
 
     // Execute script
-    const auto timeout = utl::Time::seconds(500.0);
-    scriptQueued = true;
-    vamiga.retroShell.execScriptAsync(path);
-    waitForWakeUp(timeout);
+    auto job = vamiga.retroShell.execScriptAsync(path);
+
+    // Wait until the script has finished
+    const auto deadline = utl::Time::now() + utl::Time::seconds(500.0);
+    while (true) {
+
+        {   std::lock_guard<std::mutex> lock(jobLock);
+
+            if (aborted) break;
+
+            if (auto it = finishedJobs.find(job); it != finishedJobs.end()) {
+
+                if (it->second) returnCode = 1;
+                break;
+            }
+        }
+
+        if (utl::Time::now() >= deadline) {
+
+            std::cout << "Timeout: The script has not finished" << std::endl;
+            returnCode = 1;
+            break;
+        }
+        waitForWakeUp(utl::Time::seconds(1.0));
+    }
 }
 
 void
@@ -177,20 +195,23 @@ Headless::process(Message msg)
     switch (msg.type) {
             
         case Msg::RSH_ERROR:
-
-            if (!scriptQueued) break;
-            returnCode = 1;
-            wakeUp();
-            break;
-
         case Msg::RSH_DONE:
 
-            // The script runs in the main shell (id 0)
-            if (scriptQueued && msg.value == 0) wakeUp();
+            // The script runs in the main shell (id 0). value2 is the job.
+            if (msg.value == 0) {
+
+                {   std::lock_guard<std::mutex> lock(jobLock);
+                    finishedJobs[isize(msg.value2)] = msg.type == Msg::RSH_ERROR;
+                }
+                wakeUp();
+            }
             break;
 
         case Msg::ABORT:
 
+            {   std::lock_guard<std::mutex> lock(jobLock);
+                aborted = true;
+            }
             wakeUp();
             break;
 

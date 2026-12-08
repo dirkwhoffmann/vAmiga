@@ -17,6 +17,7 @@
 #include <sstream>
 #include <fstream>
 #include <functional>
+#include <atomic>
 
 /* RetroShell is a text-based command shell capable of controlling the emulator.
  * The shell consists of a single console whose command tree is replaced when
@@ -102,6 +103,22 @@ private:
     // Indicates if a command is being executed
     bool executing = false;
 
+    // Identifier of the most recently opened job
+    isize lastJob = 0;
+
+    // Job of the command being executed
+    isize currentJob = 0;
+
+    /* Remaining emulated frames of a pending 'wait' command (0 = no wait).
+     * The counter is not part of the emulator state. It is neither
+     * serialized nor cloned, so snapshots, resets, and the run-ahead
+     * instance leave it alone.
+     */
+    std::atomic<isize> waitFrames = 0;
+
+    // Job that is suspended by the pending 'wait' command
+    isize waitJob = 0;
+
 public:
     
     CommandSet commandSet() const { return console.getCommandSet(); }
@@ -132,16 +149,31 @@ public:
     
     
     //
-    // Scheduling wake-up events
+    // Waiting
     //
-    
+
 public:
-    
-    /* Each shell owns one of the SLOT_RSH<n> event slots. The functions below
-     * map the shell's object id onto the matching slot.
+
+    /* Suspends the command queue for the given amount of emulated time. The
+     * function is called by the 'wait' command. The running command finishes
+     * normally, and the queue resumes once the emulator has computed enough
+     * frames. If the emulator stops running in the meantime (pause, CPU halt,
+     * breakpoint, power off), the suspended job is aborted with an error.
+     *
+     * Throws if the emulator is not running, as the wait would never end.
      */
-    void scheduleWakeup(Cycle delay);
-    void cancelWakeup();
+    void suspend(double seconds);
+
+    /* Indicates that the command queue is suspended. Without the check, any
+     * other source of a Cmd::RSH_EXECUTE -- a nested 'source', a second
+     * --exec argument, an RPC request, a command typed into the shell --
+     * would drain the pending commands right away and run the rest of the
+     * script through the wait.
+     */
+    bool waiting() const { return waitFrames > 0; }
+
+    // Counts down a pending wait (called by Agnus at the end of each frame)
+    void eofHandler();
     
     
     //
@@ -165,6 +197,7 @@ private:
     
     void _dump(Category category, std::ostream &os) const override { }
     void _initialize() override;
+    void _pause() override;
     
     
     //
@@ -212,17 +245,25 @@ public:
     
 public:
     
+    /* The functions below add commands to the list of pending commands. Each
+     * call opens a new job and returns its identifier, except when it is made
+     * by a running command (e.g., 'source'), which extends the running job
+     * instead. Once a job is over, RetroShell sends exactly one Msg::RSH_DONE
+     * or Msg::RSH_ERROR carrying the shell id in 'value' and the job id in
+     * 'value2'.
+     */
+
     // Adds a command to the list of pending commands
-    void asyncExec(const string &command, bool append = true);
-    void asyncExec(const InputLine &command, bool append = true);
+    isize asyncExec(const string &command, bool append = true);
+    isize asyncExec(const InputLine &command, bool append = true);
 
     // Adds the commands of a shell script to the list of pending commands
-    void asyncExecScript(const fs::path &path);
-    void asyncExecScript(std::stringstream &ss, bool append = true);
-    void asyncExecScript(const std::ifstream &fs);
-    void asyncExecScript(const string &contents);
+    isize asyncExecScript(const fs::path &path);
+    isize asyncExecScript(std::stringstream &ss, bool append = true);
+    isize asyncExecScript(const std::ifstream &fs);
+    isize asyncExecScript(const string &contents);
 
-    // Aborts the execution of a script
+    // Aborts all pending jobs
     void abortScript();
     
     // Executes all pending commands
@@ -233,6 +274,15 @@ private:
     
     // Executes a single pending command
     void exec(const InputLine &cmd);
+
+    // Returns the job a new command belongs to
+    isize nextJob();
+
+    // Reports the end of a job if none of its commands is pending
+    void finish(isize job);
+
+    // Drops all pending commands and reports the failure of all their jobs
+    void fail(isize job, std::exception_ptr error);
     
     
     //
@@ -259,8 +309,6 @@ public:
     void press(char c);
     void press(const string &s);
     void setStream(std::ostream &os);
-    
-    void serviceEvent();
 };
 
 }

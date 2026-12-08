@@ -11,8 +11,8 @@
 
 #include "VAmiga.h"
 #include "utl/concurrency.h"
-#include <atomic>
 #include <map>
+#include <mutex>
 
 namespace vamiga {
 
@@ -34,11 +34,17 @@ class Headless : Wakeable {
     // Return code
     int returnCode = 0;
 
-    /* Indicates that the script has been handed to RetroShell. Completion
-     * messages are ignored before, because the main shell executes a startup
-     * command while the emulator is launched and reports its completion, too.
+    /* Outcome of all finished jobs of the main shell (true = failed). The
+     * messages arrive on the emulator thread, possibly before the main thread
+     * knows the id of its job. Hence, they are recorded rather than matched.
      */
-    std::atomic<bool> scriptQueued { false };
+    std::map<isize,bool> finishedJobs;
+
+    // Indicates that the script has requested a shutdown
+    bool aborted = false;
+
+    // Protects the two variables above
+    std::mutex jobLock;
 
     
     //

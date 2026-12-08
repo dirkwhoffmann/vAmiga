@@ -46,9 +46,9 @@ enum class Msg : long
     RSH_CLOSE,          ///< RetroShell has been closed
     RSH_UPDATE,         ///< RetroShell has generated new output
     RSH_SWITCH,         ///< RetroShell has switched to another console
-    RSH_WAIT,           ///< Execution has peen postponed due to a wait command
-    RSH_ERROR,          ///< Command execution has been aborted due to an error
-    RSH_DONE,           ///< All pending commands have been executed
+    RSH_WAIT,           ///< A wait command has suspended a job (value = shell, value2 = job)
+    RSH_ERROR,          ///< A job has been aborted due to an error (value = shell, value2 = job)
+    RSH_DONE,           ///< A job has been completed (value = shell, value2 = job)
     RSH_EXPORT,         ///< Data has been exported to the file system
 
     // Amiga

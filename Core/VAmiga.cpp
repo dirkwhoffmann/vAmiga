@@ -2078,32 +2078,32 @@ RetroShellAPI::press(const string &s)
     emu->put(Cmd::RSH_PRESS_TEXT, s);
 }
 
-void
+isize
 RetroShellAPI::execScriptAsync(const fs::path &path)
 {
     VAMIGA_PUBLIC
-    retroShell->asyncExecScript(path);
+    return retroShell->asyncExecScript(path);
 }
 
-void
+isize
 RetroShellAPI::execScriptAsync(std::stringstream &ss)
 {
     VAMIGA_PUBLIC
-    retroShell->asyncExecScript(ss);
+    return retroShell->asyncExecScript(ss);
 }
 
-void
+isize
 RetroShellAPI::execScriptAsync(const std::ifstream &fs)
 {
     VAMIGA_PUBLIC
-    retroShell->asyncExecScript(fs);
+    return retroShell->asyncExecScript(fs);
 }
 
-void
+isize
 RetroShellAPI::execScriptAsync(const string &contents)
 {
     VAMIGA_PUBLIC
-    retroShell->asyncExecScript(contents);
+    return retroShell->asyncExecScript(contents);
 }
 
 /*

@@ -949,14 +949,6 @@ Console::exec(const InputLine& cmd)
         for (auto &delegate: delegates) delegate->didExecute(cmd, ss);
         complete(nullptr);
 
-    } catch (ScriptInterruption &) {
-
-        // The command ran; it merely suspends the rest of the script
-        shell.switchConsole();
-        for (auto &delegate: delegates) delegate->didExecute(cmd, ss);
-        complete(nullptr);
-        throw;
-
     } catch (std::exception &err) {
 
         // Dispatch error message
@@ -1207,9 +1199,7 @@ Console::initCommonCommands(RSCommand &root)
             },
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
                 
-                auto seconds = parseNum(args.at("seconds"));
-                shell.scheduleWakeup(SEC(seconds));
-                throw ScriptInterruption();
+                shell.suspend(double(parseNum(args.at("seconds"))));
             }
         });
         

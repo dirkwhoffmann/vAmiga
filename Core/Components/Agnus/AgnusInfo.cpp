@@ -527,18 +527,6 @@ Agnus::eventName(EventSlot slot, EventID id)
             }
             break;
 
-        case SLOT_RSH0:
-        case SLOT_RSH1:
-        case SLOT_RSH2:
-
-            switch (id) {
-
-                case EVENT_NONE:        return "none";
-                case RSH_WAKEUP:        return "RSH_WAKEUP";
-                default:                return "*** INVALID ***";
-            }
-            break;
-
         case SLOT_KEY:
             
             switch (id) {
