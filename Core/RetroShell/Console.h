@@ -345,8 +345,17 @@ public:
     
 protected:
     
-    // Splits an input string into an argument list
-    Tokens split(const string& userInput);
+    /* Splits an input string into an argument list. In strict mode, the
+     * function throws on unbalanced curly braces. Lenient mode is meant for
+     * incomplete input, e.g., when the user presses TAB.
+     */
+    Tokens split(const string& userInput, bool strict = true);
+
+    // Executes a split command, writing its output into the given stream
+    void exec(std::ostream &os, Tokens tokens);
+
+    // Same as exec(), but reports errors in the output instead of throwing
+    void tryExec(std::ostream &os, const Tokens &tokens);
     
     // Auto-completes an argument list
     void autoComplete(Tokens &argv);
@@ -373,6 +382,7 @@ protected:
     bool parseOnOff(const Arguments &argv, const string &key, long fallback) const;
     
     long isNum(const string &argv) const;
+    static bool isBraced(const string &argv) { return argv.size() >= 2 && argv.front() == '{' && argv.back() == '}'; }
     long parseNum(const string &argv) const;
     long parseNum(const string &argv, long fallback) const;
     long parseNum(const Arguments &argv, const string &key) const;

@@ -30,57 +30,70 @@ RetroShell::RetroShell(Amiga& ref, isize id) : SubComponent(ref, id)
     info.bind([this] { return cacheInfo(); } );
 }
 
+isize
+RetroShell::frames(double seconds) const
+{
+    return isize(std::ceil(seconds * amiga.nativeRefreshRate()));
+}
+
+isize
+RetroShell::frames(const string &time) const
+{
+    // Split the specification into a number and a unit
+    auto pos = time.find_first_not_of("0123456789.");
+    auto num = time.substr(0, pos);
+    auto unit = pos == string::npos ? "" : time.substr(pos);
+
+    double value;
+    try {
+        if (num.empty()) throw std::invalid_argument(time);
+        usize len; value = std::stod(num, &len);
+        if (len != num.size()) throw std::invalid_argument(time);
+    } catch (...) {
+        throw RSError(RSError::GENERIC, "Invalid time: " + time);
+    }
+
+    if (unit == "" || unit == "s") return frames(value);
+    if (unit == "ms") return frames(value / 1000.0);
+    if (unit == "f" && value == std::floor(value)) return isize(value);
+
+    throw RSError(RSError::GENERIC, "Invalid time: " + time);
+}
+
 void
-RetroShell::suspend(double seconds)
+RetroShell::schedule(InputLine line, isize frames)
 {
     if (!emulator.isRunning()) {
         throw RSError(RSError::GENERIC, "The emulator is not running");
     }
 
-    // Convert the delay into frames (a wait of 0 seconds does nothing)
-    auto frames = isize(std::ceil(seconds * amiga.nativeRefreshRate()));
-    if (frames <= 0) return;
-
     {   SYNCHRONIZED
 
-        waitJob = currentJob;
-        waitFrames = frames;
+        // The line belongs to the running job and runs next
+        line.job = running ? running->job : 0;
+        line.delay = std::max(frames, isize(0));
+        commands.insert(commands.begin(), line);
     }
+}
+
+void
+RetroShell::schedule(const string &command, isize frames)
+{
+    InputLine line = { .type = InputLine::Source::SCRIPT, .input = command };
+    if (running) { line.id = running->id; line.type = running->type; }
+
+    schedule(line, frames);
 }
 
 void
 RetroShell::eofHandler()
 {
-    // Quick exit if no wait is pending
-    if (!waiting()) return;
-
     {   SYNCHRONIZED
 
-        if (!waiting() || --waitFrames > 0) return;
+        if (!waiting() || --commands.front().delay > 0) return;
 
-        // A trailing 'wait' completes its job right here
-        finish(waitJob);
-
-        // Resume the command queue
+        // The delay is over. Execute the line in the next update cycle.
         emulator.put(Command(Cmd::RSH_EXECUTE));
-    }
-}
-
-void
-RetroShell::_pause()
-{
-    {   SYNCHRONIZED
-
-        if (!waiting()) return;
-
-        // The wait would never end. Abort the job instead of hanging.
-        waitFrames = 0;
-
-        auto error = RSError(RSError::GENERIC, "The emulator has stopped during 'wait'");
-        console.describe(error);
-        fail(waitJob, std::make_exception_ptr(error));
-
-        if (console.lastLineIsEmpty()) *this << console.prompt();
     }
 }
 
@@ -93,7 +106,6 @@ RetroShell::newSession()
     {   SYNCHRONIZED
 
         commands = { };
-        waitFrames = 0;
         console.clear();
         enterCommander();
         switchConsole();
@@ -149,7 +161,7 @@ RetroShell::nextJob()
      * running job. Other threads cannot get here while a command is running,
      * because exec() holds the lock.
      */
-    return executing ? currentJob : ++lastJob;
+    return running ? running->job : ++lastJob;
 }
 
 isize
@@ -166,6 +178,7 @@ RetroShell::asyncExec(const InputLine &command, bool append)
         // Join the running job or open a new one
         auto line = command;
         line.job = nextJob();
+        line.delay = 0;
 
         // Feed the command into the command queue
         if (append) {
@@ -247,11 +260,9 @@ RetroShell::abortScript()
 {
     {   SYNCHRONIZED
 
-        if (!commands.empty() || waiting()) {
+        if (!commands.empty()) {
 
-            auto job = waiting() ? waitJob : commands.front().job;
-            waitFrames = 0;
-            fail(job, std::make_exception_ptr(RSError(RSError::GENERIC, "Script aborted")));
+            fail(commands.front().job, std::make_exception_ptr(RSError(RSError::GENERIC, "Script aborted")));
         }
     }
 }
@@ -261,7 +272,7 @@ RetroShell::exec()
 {
     {   SYNCHRONIZED
 
-        // Stay put while a 'wait' command is pending
+        // Stay put while a delayed line is pending
         if (waiting()) return;
 
         // Only proceed if there is anything to process
@@ -282,14 +293,14 @@ RetroShell::exec()
                 break;
             }
 
+            finish(cmd.job);
+
             if (waiting()) {
 
-                // The command was 'wait'. The queue resumes in eofHandler().
+                // The command has scheduled a delayed line (e.g., 'wait')
                 msgQueue.put(Msg::RSH_WAIT, objid, cmd.job);
                 break;
             }
-
-            finish(cmd.job);
         }
 
         // Print prompt
@@ -329,20 +340,11 @@ void
 RetroShell::exec(const InputLine &cmd)
 {
     // Note that a command is running, until this function is left
-    struct Guard { bool &flag; bool old; ~Guard() { flag = old; } } guard { executing, executing };
-    executing = true;
-    currentJob = cmd.job;
+    struct Guard { const InputLine *&ptr; const InputLine *old; ~Guard() { ptr = old; } } guard { running, running };
+    running = &cmd;
 
-    try {
-
-        // Call the interpreter
-        console.exec(cmd);
-
-    } catch (std::exception &) {
-
-        // Rethrow the exception if the command is not prefixed with 'try'
-        if (cmd.input.rfind("try", 0)) throw;
-    }
+    // Call the interpreter
+    console.exec(cmd);
 }
 
 RetroShell &

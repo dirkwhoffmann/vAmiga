@@ -669,7 +669,7 @@ Agnus::executeUntil(Cycle cycle) {
                 controlPort2.mouse.serviceMouseEvent <SLOT_MSE2> ();
             }
             if (isDue<SLOT_SNP>(cycle)) {
-                amiga.serviceSnpEvent(id[SLOT_KEY]);
+                amiga.serviceSnpEvent(id[SLOT_SNP]);
             }
             if (isDue<SLOT_KEY>(cycle)) {
                 keyboard.serviceKeyEvent();

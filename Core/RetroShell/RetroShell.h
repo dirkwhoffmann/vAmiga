@@ -100,24 +100,11 @@ private:
     // Command set to switch to once the running command has finished
     optional<CommandSet> nextCommandSet;
 
-    // Indicates if a command is being executed
-    bool executing = false;
-
     // Identifier of the most recently opened job
     isize lastJob = 0;
 
-    // Job of the command being executed
-    isize currentJob = 0;
-
-    /* Remaining emulated frames of a pending 'wait' command (0 = no wait).
-     * The counter is not part of the emulator state. It is neither
-     * serialized nor cloned, so snapshots, resets, and the run-ahead
-     * instance leave it alone.
-     */
-    std::atomic<isize> waitFrames = 0;
-
-    // Job that is suspended by the pending 'wait' command
-    isize waitJob = 0;
+    // The command being executed (nullptr if none)
+    const InputLine *running = nullptr;
 
 public:
     
@@ -129,7 +116,10 @@ public:
     bool inCBMNavigator() const { return commandSet() == CommandSet::CBMNavigator; }
 
     // Returns true while a command is being executed (e.g., inside a script)
-    bool isExecuting() const { return executing; }
+    bool isExecuting() const { return running != nullptr; }
+
+    // Returns the command being executed (nullptr if none)
+    const InputLine *runningLine() const { return running; }
     
     
     //
@@ -149,30 +139,47 @@ public:
     
     
     //
-    // Waiting
+    // Delaying
     //
 
 public:
 
-    /* Suspends the command queue for the given amount of emulated time. The
-     * function is called by the 'wait' command. The running command finishes
-     * normally, and the queue resumes once the emulator has computed enough
-     * frames. If the emulator stops running in the meantime (pause, CPU halt,
-     * breakpoint, power off), the suspended job is aborted with an error.
+    /* Converts a time specification into frames. The specification is a
+     * number with an optional unit: 's' (seconds, the default), 'ms'
+     * (milliseconds), or 'f' (frames). Seconds are converted with the frame
+     * rate of the emulated machine, rounding up.
+     */
+    isize frames(double seconds) const;
+    isize frames(const string &time) const;
+
+    /* Schedules a line of the running job for delayed execution. The line is
+     * put at the front of the queue, i.e., it runs next, after the given
+     * number of frames. Meanwhile, the queue is blocked. Only computed
+     * frames count, so the delay halts while the emulator is paused or
+     * powered off and continues afterwards. The delay is not part of the
+     * emulator state. Snapshots, resets, and the run-ahead instance leave it
+     * alone.
      *
-     * Throws if the emulator is not running, as the wait would never end.
+     * Throws if the emulator is not running.
      */
-    void suspend(double seconds);
+    void schedule(InputLine line, isize frames);
 
-    /* Indicates that the command queue is suspended. Without the check, any
-     * other source of a Cmd::RSH_EXECUTE -- a nested 'source', a second
-     * --exec argument, an RPC request, a command typed into the shell --
-     * would drain the pending commands right away and run the rest of the
-     * script through the wait.
+    // Schedules a command that inherits its origin from the running command
+    void schedule(const string &command, isize frames);
+
+    // Blocks the queue for the given number of frames (a delay without action)
+    void suspend(isize frames) { schedule(InputLine { .type = InputLine::Source::SCRIPT }, frames); }
+
+    /* Indicates that the command queue is blocked by a delayed line. Without
+     * the check, any other source of a Cmd::RSH_EXECUTE -- a nested
+     * 'source', a second --exec argument, an RPC request, a command typed
+     * into the shell -- would drain the pending commands right away and run
+     * the rest of the script through the delay. The caller must hold the
+     * lock.
      */
-    bool waiting() const { return waitFrames > 0; }
+    bool waiting() const { return !commands.empty() && commands.front().delay > 0; }
 
-    // Counts down a pending wait (called by Agnus at the end of each frame)
+    // Counts down a pending delay (called by Agnus at the end of each frame)
     void eofHandler();
     
     
@@ -197,7 +204,6 @@ private:
     
     void _dump(Category category, std::ostream &os) const override { }
     void _initialize() override;
-    void _pause() override;
     
     
     //

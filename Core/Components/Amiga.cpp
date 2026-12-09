@@ -465,7 +465,7 @@ Amiga::loadWorkspace(const fs::path &path, const string &epilogue)
         
         // Power off the amiga to make it configurable
         ss << "\n";
-        ss << "try workspace init";
+        ss << "try { workspace init }";
         ss << "\n";
         
         // Read the config script
@@ -477,7 +477,7 @@ Amiga::loadWorkspace(const fs::path &path, const string &epilogue)
         
         // Power on the Amiga with the new configuration
         ss << "\n";
-        ss << "try workspace activate";
+        ss << "try { workspace activate }";
 
         // Run the epilogue on the loaded machine
         if (!epilogue.empty()) ss << "\n" << epilogue;
@@ -672,14 +672,14 @@ Amiga::writeWorkspace(const fs::path &path)
                 adf->copy(path / file);
                 drive.markDiskAsUnmodified();
                 
-                df << "try " << name << " insert " << file << "\n";
-                df << "try " << name << (drive.hasProtectedDisk() ? " protect\n" : " unprotect\n");
+                df << "try { " << name << " insert " << file << " }\n";
+                df << "try { " << name << (drive.hasProtectedDisk() ? " protect }\n" : " unprotect }\n");
                 
             } catch (...) { }
 
         } else {
             
-            df << "try " << name << " eject\n";
+            df << "try { " << name << " eject }\n";
         }
     };
     
@@ -694,14 +694,14 @@ Amiga::writeWorkspace(const fs::path &path)
                 drive.writeToFile(path / file);
                 drive.markDiskAsUnmodified();
                                 
-                hd << "try " << name << " attach " << file << "\n";
-                hd << "try " << name << (drive.hasProtectedDisk() ? " protect\n" : " unprotect\n");
+                hd << "try { " << name << " attach " << file << " }\n";
+                hd << "try { " << name << (drive.hasProtectedDisk() ? " protect }\n" : " unprotect }\n");
                 
             } catch (...) { }
             
         } else {
             
-            hd << "try " << name << " disconnect\n";
+            hd << "try { " << name << " disconnect }\n";
         }
     };
 
@@ -752,12 +752,12 @@ Amiga::writeWorkspace(const fs::path &path)
         auto file = Memory::romFileName(crc);
         fs::create_directories(path / file.parent_path());
         save(path / file);
-        ss << "try mem load " << kind << " crc=" << std::format("{:08X}", crc) << "\n";
+        ss << "try { mem load " << kind << " crc=" << std::format("{:08X}", crc) << " }\n";
     };
 
     ss << "\n# ROMs\n\n";
     if (mem.hasRom()) exportRom(mem.romFingerprint(), "rom", [&](const fs::path &p) { mem.saveRom(p); });
-    if (mem.hasWom()) { mem.saveWom(path / "wom.bin"); ss << "try mem load wom wom.bin\n"; }
+    if (mem.hasWom()) { mem.saveWom(path / "wom.bin"); ss << "try { mem load wom wom.bin }\n"; }
     if (mem.hasExt()) exportRom(mem.extFingerprint(), "ext", [&](const fs::path &p) { mem.saveExt(p); });
 
     // Export floppy disks

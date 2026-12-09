@@ -546,7 +546,7 @@ Console::pressReturn(bool shift)
 }
 
 Tokens
-Console::split(const string& userInput)
+Console::split(const string& userInput, bool strict)
 {
     std::stringstream ss(userInput);
     Tokens result;
@@ -559,9 +559,35 @@ Console::split(const string& userInput)
         
         char c = userInput[i];
         
+        /* Copy a brace group verbatim, including the braces. Nested braces
+         * are balanced, and a backslash protects the next character. The
+         * content is not interpreted here (no escapes, strings, or comments),
+         * because it is split again when it gets executed (e.g., by 'after').
+         */
+        if (c == '{' && !str && !esc && token.empty()) {
+
+            isize depth = 0;
+            for (; i < userInput.size(); i++) {
+
+                c = userInput[i];
+                token += c;
+
+                if (c == '\\' && i + 1 < userInput.size()) { token += userInput[++i]; continue; }
+                if (c == '{') depth++;
+                if (c == '}' && --depth == 0) break;
+            }
+            if (strict && depth) throw RSError(RSError::SYNTAX_ERROR, "Missing '}'");
+            result.push_back(token);
+            token = "";
+            continue;
+        }
+
         // Abort if a comment begins
         if (c == '#') break;
         
+        // A closing brace must belong to a brace group
+        if (c == '}' && !str && !esc && strict) throw RSError(RSError::SYNTAX_ERROR, "Unexpected '}'");
+
         // Check for escape mode
         if (c == '\\') { esc = true; continue; }
         
@@ -588,7 +614,7 @@ Console::split(const string& userInput)
 std::pair<RSCommand *, std::vector<string>>
 Console::seekCommand(const string &argv)
 {
-    return seekCommand(split(argv));
+    return seekCommand(split(argv, false));
 }
 
 std::pair<RSCommand *, std::vector<string>>
@@ -608,8 +634,8 @@ Console::seekCommand(const std::vector<string> &argv)
 string
 Console::autoComplete(const string& userInput)
 {
-    // Split the input string
-    Tokens tokens = split(userInput);
+    // Split the input string (which may be incomplete)
+    Tokens tokens = split(userInput, false);
     
     // Complete the last token
     autoComplete(tokens);
@@ -668,7 +694,15 @@ Console::parse(const RSCommand &cmd, const Tokens &args)
         auto token = args[i];
         map[std::to_string(i)] = token;
         
-        if (token[0] == '-') {
+        if (isBraced(token)) {
+
+            // Strip the braces and the surrounding whitespace
+            auto inner = token.substr(1, token.size() - 2);
+            auto first = inner.find_first_not_of(" \t");
+            auto last = inner.find_last_not_of(" \t");
+            std.push_back(first == string::npos ? "" : inner.substr(first, last - first + 1));
+
+        } else if (token[0] == '-') {
             for (usize j = 1; j < token.size(); j++) flags.push_back(string("-") + token[j]);
         } else if (token.find('=') != std::string::npos) {
             keyVal.push_back(token);
@@ -921,26 +955,8 @@ Console::exec(const InputLine& cmd)
 
     try {
 
-        // Split the command string
-        Tokens tokens = split(cmd.input);
-
-        // Remove the 'try' keyword
-        if (!tokens.empty() && tokens.front() == "try") tokens.erase(tokens.begin());
-
-        // Reroute empty commands to the hidden "return" command
-        if (tokens.empty()) tokens = { "return" };
-
-        // Find the command in the command tree
-        auto [c, args] = seekCommand(tokens);
-
-        // Only proceed if a command has been found
-        if (c == &root) throw RSError(RSError::SYNTAX_ERROR, tokens[0]);
-
-        // Parse arguments
-        Arguments parsedArgs = parse(*c, args);
-
-        // Call the command handler
-        c->callback(ss, parsedArgs, c->payload);
+        // Split the command string and execute the command
+        exec(ss, split(cmd.input));
 
         // Switch the command set if the handler has requested it
         shell.switchConsole();
@@ -958,6 +974,47 @@ Console::exec(const InputLine& cmd)
 
         // Rethrow exception
         throw;
+    }
+}
+
+void
+Console::exec(std::ostream &os, Tokens tokens)
+{
+    // Legacy syntax: 'try <command>' without curly braces
+    if (tokens.size() > 1 && tokens[0] == "try" && !isBraced(tokens[1])) {
+
+        tryExec(os, Tokens(tokens.begin() + 1, tokens.end()));
+        return;
+    }
+
+    // Reroute empty commands to the hidden "return" command
+    if (tokens.empty()) tokens = { "return" };
+
+    // Find the command in the command tree
+    auto [c, args] = seekCommand(tokens);
+
+    // Only proceed if a command has been found
+    if (c == &root) throw RSError(RSError::SYNTAX_ERROR, tokens[0]);
+
+    // Parse arguments
+    Arguments parsedArgs = parse(*c, args);
+
+    // Call the command handler
+    c->callback(os, parsedArgs, c->payload);
+}
+
+void
+Console::tryExec(std::ostream &os, const Tokens &tokens)
+{
+    try {
+
+        exec(os, tokens);
+
+    } catch (std::exception &err) {
+
+        // Report the error and carry on
+        auto *line = shell.runningLine();
+        describe(os, err, line ? line->id : 0, line ? line->input : "");
     }
 }
 
@@ -1189,17 +1246,50 @@ Console::initCommonCommands(RSCommand &root)
         });
         
         root.add({
+
+            .tokens = { "try" },
+            .chelp  = { "Execute a command and ignore errors" },
+            .args   = { { .name = { "command", "Command in curly braces" } } },
+
+            .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+                tryExec(os, split(args.at("command")));
+            }
+        });
+
+        root.add({
+
+            .tokens = { "after" },
+            .chelp  = { "Execute a command after a delay" },
+            .flags  = vAmigaDOS ? rs::disabled : 0,
+            .args   = {
+                { .name = { "time", "Delay (e.g., 2, 0.5s, 500ms, 100f)" } },
+                { .name = { "command", "Command in curly braces" }, .flags = rs::opt } },
+
+            .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+                auto frames = shell.frames(args.at("time"));
+
+                if (args.contains("command")) {
+                    shell.schedule(args.at("command"), frames);
+                } else {
+                    shell.suspend(frames);
+                }
+            }
+        });
+
+        root.add({
             
             .tokens = { "wait" },
             .chelp  = { "Pause the execution of a command script" },
             .flags  = vAmigaDOS ? rs::disabled : rs::hidden,
             .args   = {
-                { .name = { "seconds", "Delay" } },
+                { .name = { "time", "Delay (e.g., 2, 0.5s, 500ms, 100f)" } },
                 { .name = { "unit", "Unit" }, .flags = rs::opt } // unused
             },
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
                 
-                shell.suspend(double(parseNum(args.at("seconds"))));
+                shell.suspend(shell.frames(args.at("time")));
             }
         });
         
