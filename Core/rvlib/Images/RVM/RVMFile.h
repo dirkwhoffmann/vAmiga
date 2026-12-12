@@ -196,7 +196,9 @@ class RVMFile : public AnyImage {
 
   public:
 
-    // Copies the snapshots of another RVM into this one (UUIDs are kept)
+    /* Copies the snapshots of another RVM into this one. The copies get new
+     * UUIDs, as Silicium's Hub looks up snapshots across all its machines.
+     */
     void copySnapshots(const RVMFile &source);
 
 private:

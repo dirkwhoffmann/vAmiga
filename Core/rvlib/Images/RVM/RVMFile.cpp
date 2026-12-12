@@ -342,7 +342,11 @@ namespace retro::vault {
             if (!info.screenshot.empty()) {
                 fs::copy_file(from / info.screenshot, to / info.screenshot, fs::copy_options::overwrite_existing);
             }
-            manifest.appendSnapshot(info);
+
+            // The files keep their names, which the manifest refers to
+            auto copy = info;
+            copy.uuid = utl::UUID::v4();
+            manifest.appendSnapshot(copy);
         }
         persist();
     }

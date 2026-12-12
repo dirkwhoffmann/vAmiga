@@ -527,8 +527,10 @@ public:
 
 private:
 
-    // Makes an RVM the machine's RVM and informs the GUI
-    void adoptRVM(std::unique_ptr<retro::vault::RVMFile> newRVM);
+    /* Makes an RVM the machine's RVM and informs the GUI (RVM_CHANGED) and
+     * the RPC client (Silicium's Hub). 'reason' is "load" or "saveAs".
+     */
+    void adoptRVM(std::unique_ptr<retro::vault::RVMFile> newRVM, const string &reason);
 
     /* Lets the file-backed hard drives continue on top of the images that
      * have just been written into the workspace of an RVM. Without this, a

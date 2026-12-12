@@ -343,7 +343,7 @@ Amiga::loadVm(const fs::path &path, const utl::UUID &snapshot)
         Script(workspace / manifest.startup).writeToStream(epilogue);
     }
 
-    adoptRVM(std::move(newRVM));
+    adoptRVM(std::move(newRVM), "load");
     loadWorkspace(workspace, epilogue.str());
 }
 
@@ -407,16 +407,19 @@ Amiga::saveVmAs(const fs::path &path)
 
     // The new RVM is complete. The drives move into it, and it becomes the machine's RVM.
     moveDrivesInto(*newRVM);
-    adoptRVM(std::move(newRVM));
+    adoptRVM(std::move(newRVM), "saveAs");
 
     // Inform the GUI
     msgQueue.put(Msg::HIBERNATED);
 }
 
 void
-Amiga::adoptRVM(std::unique_ptr<retro::vault::RVMFile> newRVM)
+Amiga::adoptRVM(std::unique_ptr<retro::vault::RVMFile> newRVM, const string &reason)
 {
     rvm = std::move(newRVM);
+
+    // Inform the Hub
+    remoteManager.rpcServer.reportRVMSwitch(rvm->root(), rvm->getManifest().uuid.toString(), reason);
 
     // Inform the GUI
     msgQueue.put(Msg::RVM_CHANGED);
