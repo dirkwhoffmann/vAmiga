@@ -586,12 +586,15 @@ Amiga::updateSnapshot(retro::vault::RVMFile &rvm, Compressor compressor)
 
     SnapshotInfo info {};
     info.version    = snapshotVersion();
-    info.uuid       = utl::UUID::v4();
     info.platform   = Platform::AMIGA;
     info.created    = time(nullptr);
     info.modified   = info.created;
-    info.screenshot = fs::path(info.uuid.toString() + ".png");
-    info.binary     = fs::path(info.uuid.toString() + ".vasnap");
+
+    // Give the files a unique name
+    const auto name = utl::UUID::v4().toString();
+    info.screenshot = fs::path(name + ".png");
+    info.binary     = fs::path(name + ".vasnap");
+    info.uuid       = rvm.snapshotUUID(info.binary);
 
     // Take the screenshot and the snapshot, both of the same moment
     savePreview(folder / info.screenshot);
