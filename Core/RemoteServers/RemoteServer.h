@@ -30,26 +30,32 @@ class RemoteServer : public SubComponent, public TransportDelegate {
 
     Descriptions descriptions = {{
 
+        .type           = Class::RemoteManager,
         .name           = "RshServer",
         .description    = "Remote Shell Server",
         .shell          = "server rsh"
     }, {
+        .type           = Class::RemoteManager,
         .name           = "RpcServer",
         .description    = "JSON RPC Server",
         .shell          = "server rpc"
     }, {
+        .type           = Class::RemoteManager,
         .name           = "GdbServer",
         .description    = "GDB Remote Server",
         .shell          = "server gdb"
     }, {
+        .type           = Class::RemoteManager,
         .name           = "PromServer",
         .description    = "Prometheus Server",
         .shell          = "server prom"
     }, {
+        .type           = Class::RemoteManager,
         .name           = "SerServer",
         .description    = "Serial Port Server",
         .shell          = "server ser"
     }, {
+        .type           = Class::RemoteManager,
         .name           = "McpServer",
         .description    = "Model Context Protocol Server",
         .shell          = "server mcp"
@@ -115,17 +121,12 @@ protected:
     
     void _powerOff() override;
 
+    /* The settings are neither part of a snapshot nor of a workspace (see
+     * workspaceExclusions). Restoring either must not cut a connection.
+     */
     template <class T>
     void serialize(T& worker)
     {
-        if (isResetter(worker)) return;
-
-        worker
-
-        << config.enable
-        << config.port
-        << config.transport
-        << config.verbose;
 
     };
     virtual void operator << (SerChecker &worker) override { serialize(worker); }
@@ -133,8 +134,6 @@ protected:
     virtual void operator << (SerResetter &worker) override { serialize(worker); }
     virtual void operator << (SerReader &worker) override { serialize(worker); }
     virtual void operator << (SerWriter &worker) override { serialize(worker); }
-    
-    void _didLoad() override;
 
 
     //
