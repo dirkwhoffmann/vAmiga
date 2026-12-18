@@ -18,12 +18,24 @@ extension Inspector {
 
     private func cachePaula() {
 
-        paulaInfo = emu.paused ? emu.paula.info : emu.paula.cachedInfo
-        audioInfo0 = emu.paula.audioInfo0
-        audioInfo1 = emu.paula.audioInfo1
-        audioInfo2 = emu.paula.audioInfo2
-        audioInfo3 = emu.paula.audioInfo3
-        dcInfo = emu.diskController.info
+        if emu.paused {
+
+            paulaInfo = emu.paula.info
+            audioInfo0 = emu.paula.audioInfo0
+            audioInfo1 = emu.paula.audioInfo1
+            audioInfo2 = emu.paula.audioInfo2
+            audioInfo3 = emu.paula.audioInfo3
+            dcInfo = emu.diskController.info
+
+        } else {
+
+            paulaInfo = emu.paula.cachedInfo
+            audioInfo0 = emu.paula.cachedAudioInfo0
+            audioInfo1 = emu.paula.cachedAudioInfo1
+            audioInfo2 = emu.paula.cachedAudioInfo2
+            audioInfo3 = emu.paula.cachedAudioInfo3
+            dcInfo = emu.diskController.cachedInfo
+        }
     }
 
     func refreshPaula(count: Int = 0, full: Bool = false) {

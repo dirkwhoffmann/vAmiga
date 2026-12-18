@@ -983,6 +983,26 @@ ImageInfo scan(const fs::path &url)
     return [self paula]->audioChannel3.getInfo();
 }
 
+- (StateMachineInfo)cachedAudioInfo0
+{
+    return [self paula]->audioChannel0.getCachedInfo();
+}
+
+- (StateMachineInfo)cachedAudioInfo1
+{
+    return [self paula]->audioChannel1.getCachedInfo();
+}
+
+- (StateMachineInfo)cachedAudioInfo2
+{
+    return [self paula]->audioChannel2.getCachedInfo();
+}
+
+- (StateMachineInfo)cachedAudioInfo3
+{
+    return [self paula]->audioChannel3.getCachedInfo();
+}
+
 - (UARTInfo)uartInfo
 {
     return [self paula]->uart.getInfo();
