@@ -658,7 +658,7 @@ extension Keys {
     
     struct Dev {
         
-        static let schemes            = "Devices.Schemes"
+        static let mappings           = "Devices.Mappings"
     }
 }
 

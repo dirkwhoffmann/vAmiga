@@ -7,3 +7,4 @@
 #import "Constants.h"
 #import "EmulatorProxy.h"
 #import "iCarousel.h"
+#import "GamepadProxy.h"

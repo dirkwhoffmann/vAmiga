@@ -260,6 +260,9 @@ extension MyController {
     
     func update(frames: Int64) {
         
+        // Process pending game pad events
+        myAppDelegate.gamepads.poll()
+
         guard let emu = emu else { return }
         
         // Refresh the settings if the configuration has changed (once per frame)

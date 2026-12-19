@@ -160,8 +160,8 @@ public class MyAppDelegate: NSObject, NSApplicationDelegate {
     // Indicates if the shared preferences have been loaded from disk.
     var prefsLoaded = false
     
-    // Information provider for connected HID devices
-    var database = DeviceDatabase()
+    // Game pad backend (shared by all windows)
+    let gamepads = GamepadBackend()
     
     // Command line options
     let options = LaunchOptions(Array(CommandLine.arguments.dropFirst()))
@@ -263,6 +263,7 @@ public class MyAppDelegate: NSObject, NSApplicationDelegate {
     public func applicationWillTerminate(_ aNotification: Notification) {
         
         loginfo(.lifetime)
+        gamepads.shutDown()
         ProcessInfo.processInfo.endActivity(token)
     }
 }
