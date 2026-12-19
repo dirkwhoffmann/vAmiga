@@ -74,12 +74,6 @@
                                                 <action selector="inspectorAction:" target="-1" id="In1-Ac-001"/>
                                             </connections>
                                         </menuItem>
-                                        <menuItem title="Bus..." tag="2" id="In2-Mi-002">
-                                            <modifierMask key="keyEquivalentModifierMask"/>
-                                            <connections>
-                                                <action selector="inspectorAction:" target="-1" id="In2-Ac-002"/>
-                                            </connections>
-                                        </menuItem>
                                         <menuItem title="CIA..." tag="3" id="In3-Mi-003">
                                             <modifierMask key="keyEquivalentModifierMask"/>
                                             <connections>
@@ -126,6 +120,19 @@
                                             <modifierMask key="keyEquivalentModifierMask"/>
                                             <connections>
                                                 <action selector="inspectorAction:" target="-1" id="InA-Ac-010"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="InS-Mi-sep"/>
+                                        <menuItem title="Logic Analyzer..." tag="11" id="InB-Mi-011">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="InB-Ac-011"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="XRay..." tag="2" id="In2-Mi-002">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In2-Ac-002"/>
                                             </connections>
                                         </menuItem>
                                     </items>

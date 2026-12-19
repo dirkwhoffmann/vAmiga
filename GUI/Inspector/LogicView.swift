@@ -22,7 +22,7 @@ class LogicView: NSView {
     var margin: CGFloat { return (dy - signalHeight) / 2 }
     
     // Reference to the logic analyzer this view is embedded in
-    @IBOutlet weak var inspector: BusInspector!
+    @IBOutlet weak var inspector: LogicAnalyzerInspector!
 
     // Reference to the emulator
     var emu: EmulatorProxy? { return inspector.emu }
@@ -67,10 +67,20 @@ class LogicView: NSView {
 
     func cacheData() {
 
-        guard let inspector = inspector, let la = inspector.emu?.logicAnalyzer else { return }
+        guard let inspector = inspector,
+              let la = inspector.emu?.logicAnalyzer,
+              let xray = inspector.emu?.xray else { return }
 
         lock.lock()
         defer { lock.unlock() }
+
+        // The bus owners appear in the X-Ray colors
+        let info = xray.info
+        func color(_ rgb: (Double, Double, Double)) -> NSColor { NSColor(r: rgb.0, g: rgb.1, b: rgb.2) }
+        let cpuColor = color(info.cpuColor), refreshColor = color(info.refreshColor)
+        let diskColor = color(info.diskColor), audioColor = color(info.audioColor)
+        let bitplaneColor = color(info.bitplaneColor), spriteColor = color(info.spriteColor)
+        let copperColor = color(info.copperColor), blitterColor = color(info.blitterColor)
 
         // Start from scratch
         for i in 0..<segments { positions[i] = nil; labels[i] = nil; colors[i] = nil }
@@ -94,29 +104,29 @@ class LogicView: NSView {
 
             switch sample.owner {
 
-            case .CPU:      labels[i] = "CPU"; colors[i] = inspector.colCPU.color
-            case .REFRESH:  labels[i] = "REF"; colors[i] = inspector.colRefresh.color
-            case .DISK:     labels[i] = "DSK"; colors[i] = inspector.colDisk.color
-            case .AUD0:     labels[i] = "AUD0"; colors[i] = inspector.colAudio.color
-            case .AUD1:     labels[i] = "AUD1"; colors[i] = inspector.colAudio.color
-            case .AUD2:     labels[i] = "AUD2"; colors[i] = inspector.colAudio.color
-            case .AUD3:     labels[i] = "AUD3"; colors[i] = inspector.colAudio.color
-            case .BPL1:     labels[i] = "BPL1"; colors[i] = inspector.colBitplanes.color
-            case .BPL2:     labels[i] = "BPL2"; colors[i] = inspector.colBitplanes.color
-            case .BPL3:     labels[i] = "BPL3"; colors[i] = inspector.colBitplanes.color
-            case .BPL4:     labels[i] = "BPL4"; colors[i] = inspector.colBitplanes.color
-            case .BPL5:     labels[i] = "BPL5"; colors[i] = inspector.colBitplanes.color
-            case .BPL6:     labels[i] = "BPL6"; colors[i] = inspector.colBitplanes.color
-            case .SPRITE0:  labels[i] = "SPR0"; colors[i] = inspector.colSprites.color
-            case .SPRITE1:  labels[i] = "SPR1"; colors[i] = inspector.colSprites.color
-            case .SPRITE2:  labels[i] = "SPR2"; colors[i] = inspector.colSprites.color
-            case .SPRITE3:  labels[i] = "SPR3"; colors[i] = inspector.colSprites.color
-            case .SPRITE4:  labels[i] = "SPR4"; colors[i] = inspector.colSprites.color
-            case .SPRITE5:  labels[i] = "SPR5"; colors[i] = inspector.colSprites.color
-            case .SPRITE6:  labels[i] = "SPR6"; colors[i] = inspector.colSprites.color
-            case .SPRITE7:  labels[i] = "SPR7"; colors[i] = inspector.colSprites.color
-            case .COPPER:   labels[i] = "COP"; colors[i] = inspector.colCopper.color
-            case .BLITTER:  labels[i] = "BLT"; colors[i] = inspector.colBlitter.color
+            case .CPU:      labels[i] = "CPU"; colors[i] = cpuColor
+            case .REFRESH:  labels[i] = "REF"; colors[i] = refreshColor
+            case .DISK:     labels[i] = "DSK"; colors[i] = diskColor
+            case .AUD0:     labels[i] = "AUD0"; colors[i] = audioColor
+            case .AUD1:     labels[i] = "AUD1"; colors[i] = audioColor
+            case .AUD2:     labels[i] = "AUD2"; colors[i] = audioColor
+            case .AUD3:     labels[i] = "AUD3"; colors[i] = audioColor
+            case .BPL1:     labels[i] = "BPL1"; colors[i] = bitplaneColor
+            case .BPL2:     labels[i] = "BPL2"; colors[i] = bitplaneColor
+            case .BPL3:     labels[i] = "BPL3"; colors[i] = bitplaneColor
+            case .BPL4:     labels[i] = "BPL4"; colors[i] = bitplaneColor
+            case .BPL5:     labels[i] = "BPL5"; colors[i] = bitplaneColor
+            case .BPL6:     labels[i] = "BPL6"; colors[i] = bitplaneColor
+            case .SPRITE0:  labels[i] = "SPR0"; colors[i] = spriteColor
+            case .SPRITE1:  labels[i] = "SPR1"; colors[i] = spriteColor
+            case .SPRITE2:  labels[i] = "SPR2"; colors[i] = spriteColor
+            case .SPRITE3:  labels[i] = "SPR3"; colors[i] = spriteColor
+            case .SPRITE4:  labels[i] = "SPR4"; colors[i] = spriteColor
+            case .SPRITE5:  labels[i] = "SPR5"; colors[i] = spriteColor
+            case .SPRITE6:  labels[i] = "SPR6"; colors[i] = spriteColor
+            case .SPRITE7:  labels[i] = "SPR7"; colors[i] = spriteColor
+            case .COPPER:   labels[i] = "COP"; colors[i] = copperColor
+            case .BLITTER:  labels[i] = "BLT"; colors[i] = blitterColor
             case .BLOCKED:  labels[i] = "BLK"; colors[i] = .red
             default:        labels[i] = "-"; colors[i] = .clear; continue
             }

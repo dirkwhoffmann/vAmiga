@@ -15,13 +15,14 @@ class Inspector: DialogController {
     // The available inspector panels
     enum Panel: Int, CaseIterable {
 
-        case cpu, memory, bus, cia, agnus, copper, blitter, denise, paula, ports, events
+        // The raw values are the tags of the menu items
+        case cpu, memory, xray, cia, agnus, copper, blitter, denise, paula, ports, events, logicAnalyzer
 
         var title: String {
             switch self {
             case .cpu:      return "CPU"
             case .memory:   return "Memory"
-            case .bus:      return "Bus"
+            case .xray:     return "XRay"
             case .cia:      return "CIA"
             case .agnus:    return "Agnus"
             case .copper:   return "Copper"
@@ -30,6 +31,7 @@ class Inspector: DialogController {
             case .paula:    return "Paula"
             case .ports:    return "Ports"
             case .events:   return "Events"
+            case .logicAnalyzer: return "Logic Analyzer"
             }
         }
 
@@ -39,7 +41,7 @@ class Inspector: DialogController {
             switch self {
             case .cpu:      return CPUInspector(with: controller, nibName: "CPUInspector")
             case .memory:   return MemoryInspector(with: controller, nibName: "MemoryInspector")
-            case .bus:      return BusInspector(with: controller, nibName: "BusInspector")
+            case .xray:     return XRayInspector(with: controller, nibName: "XRayInspector")
             case .cia:      return CIAInspector(with: controller, nibName: "CIAInspector")
             case .agnus:    return AgnusInspector(with: controller, nibName: "AgnusInspector")
             case .copper:   return CopperInspector(with: controller, nibName: "CopperInspector")
@@ -48,6 +50,7 @@ class Inspector: DialogController {
             case .paula:    return PaulaInspector(with: controller, nibName: "PaulaInspector")
             case .ports:    return PortsInspector(with: controller, nibName: "PortsInspector")
             case .events:   return EventInspector(with: controller, nibName: "EventInspector")
+            case .logicAnalyzer: return LogicAnalyzerInspector(with: controller, nibName: "LogicAnalyzerInspector")
             }
         }
     }

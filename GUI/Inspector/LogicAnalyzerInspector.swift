@@ -8,7 +8,7 @@
 // -----------------------------------------------------------------------------
 
 @MainActor
-class BusInspector: Inspector {
+class LogicAnalyzerInspector: Inspector {
 
     // Outlets
     @IBOutlet weak var busScrollView: NSScrollView!
@@ -22,33 +22,11 @@ class BusInspector: Inspector {
     @IBOutlet weak var laEnable: NSButton!
     @IBOutlet weak var busSymbolic: NSButton!
 
-    @IBOutlet weak var busEnable: NSButton!
-    @IBOutlet weak var busCopper: NSButton!
-    @IBOutlet weak var busBlitter: NSButton!
-    @IBOutlet weak var busDisk: NSButton!
-    @IBOutlet weak var busAudio: NSButton!
-    @IBOutlet weak var busSprites: NSButton!
-    @IBOutlet weak var busBitplanes: NSButton!
-    @IBOutlet weak var busCPU: NSButton!
-    @IBOutlet weak var busRefresh: NSButton!
-    @IBOutlet weak var busOpacity: NSSlider!
-    @IBOutlet weak var busDisplayMode: NSPopUpButton!
-    @IBOutlet weak var busGPU: NSButton!
-    
-    @IBOutlet weak var colCopper: NSColorWell!
-    @IBOutlet weak var colBlitter: NSColorWell!
-    @IBOutlet weak var colDisk: NSColorWell!
-    @IBOutlet weak var colAudio: NSColorWell!
-    @IBOutlet weak var colSprites: NSColorWell!
-    @IBOutlet weak var colBitplanes: NSColorWell!
-    @IBOutlet weak var colCPU: NSColorWell!
-    @IBOutlet weak var colRefresh: NSColorWell!
-
-    override var displayedPanel: Panel { return .bus }
+    override var displayedPanel: Panel { return .logicAnalyzer }
 
     override func refreshPanel(count: Int, full: Bool) {
 
-        refreshBus(count: count, full: full)
+        refreshAnalyzer(count: count, full: full)
     }
 
     override func processMessage(_ msg: Message) {
@@ -91,17 +69,12 @@ class BusInspector: Inspector {
         (nil, (.NONE, 0))
     ]
          
-    private func cacheBus() {
-
-        busLogicView.cacheData()
-    }
- 
     func initProbeSelector(_ channel: Int, _ popup: NSComboButton) {
 
         let menu = NSMenu()
         
         // Add presets
-        for (index, (name, _)) in BusInspector.presets.enumerated() {
+        for (index, (name, _)) in LogicAnalyzerInspector.presets.enumerated() {
 
             if let name = name {
                 let item = NSMenuItem(title: name, action: #selector(busProbeAction(_ :)), keyEquivalent: "")
@@ -173,14 +146,10 @@ class BusInspector: Inspector {
         }
     }
     
-    func refreshBus(count: Int = 0, full: Bool = false) {
+    func refreshAnalyzer(count: Int = 0, full: Bool = false) {
 
-        cacheBus()
+        busLogicView.cacheData()
         
-        //
-        // Logic analyzer
-        //
-
         if full {
 
             if busProbe0.menu.items.isEmpty {
@@ -199,47 +168,6 @@ class BusInspector: Inspector {
         
         laEnable.state = emu.get(.LA_CONNECT) != 0 ? .on : .off
         if count % 2 == 0 { busLogicView.update() }
-
-        //
-        // DMA debugger
-        //
-        
-        let bus = emu.get(.XRAY_MODE) == XRayMode.DMA.rawValue
-        let opacity = emu.get(.XRAY_OVERLAY_OPACITY)
-        let mode = emu.get(.XRAY_OVERLAY_STYLE)
-        let info = emu.xray.info
-        
-        busEnable.state = bus ? .on : .off
-        busCopper.state = info.visualizeCopper ? .on : .off
-        busBlitter.state = info.visualizeBlitter ? .on : .off
-        busDisk.state = info.visualizeDisk ? .on : .off
-        busAudio.state = info.visualizeAudio ? .on : .off
-        busSprites.state = info.visualizeSprites ? .on : .off
-        busBitplanes.state = info.visualizeBitplanes ? .on : .off
-        busCPU.state = info.visualizeCpu ? .on : .off
-        busRefresh.state = info.visualizeRefresh ? .on : .off
-        busOpacity.integerValue = opacity
-        busDisplayMode.selectItem(withTag: mode)
-        busGPU.state = emu.get(.XRAY_COMPOSITOR) != 0 ? .on : .off
-        busBlitter.isEnabled = bus
-        busCopper.isEnabled = bus
-        busDisk.isEnabled = bus
-        busAudio.isEnabled = bus
-        busSprites.isEnabled = bus
-        busBitplanes.isEnabled = bus
-        busCPU.isEnabled = bus
-        busRefresh.isEnabled = bus
-        busOpacity.isEnabled = bus
-        busDisplayMode.isEnabled = bus
-        
-        colCopper.setColor(info.copperColor)
-        colBlitter.setColor(info.blitterColor)
-        colDisk.setColor(info.diskColor)
-        colAudio.setColor(info.audioColor)
-        colSprites.setColor(info.spriteColor)
-        colBitplanes.setColor(info.bitplaneColor)
-        colCPU.setColor(info.cpuColor)
-        colRefresh.setColor(info.refreshColor)
     }
     
     func scrollToLatest() {
@@ -253,7 +181,7 @@ class BusInspector: Inspector {
     }
     
     //
-    // Action methods (Logic Analyzer)
+    // Action methods
     //
 
     @IBAction func laEnableAction(_ sender: NSButton!) {
@@ -298,8 +226,8 @@ class BusInspector: Inspector {
         let channel = sender.tag / 128
         let index = sender.tag % 128
         
-        let probe = BusInspector.presets[index].1.0.rawValue
-        let addr = BusInspector.presets[index].1.1
+        let probe = LogicAnalyzerInspector.presets[index].1.0.rawValue
+        let addr = LogicAnalyzerInspector.presets[index].1.1
                 
         switch channel {
         case 0:  emu?.setAsync(.LA_PROBE0, value: probe);
@@ -341,72 +269,5 @@ class BusInspector: Inspector {
             
             NSSound.beep()
         }
-    }
-    
-    //
-    // Action methods (DMA Debugger)
-    //
-        
-    @IBAction func colorAction(_ sender: NSColorWell!) {
-        
-        let r = Int(sender.color.redComponent * 255.0)
-        let g = Int(sender.color.greenComponent * 255.0)
-        let b = Int(sender.color.blueComponent * 255.0)
-        let rgb = (r << 24) | (g << 16) | (b << 8)
-
-        switch sender.tag {
-        case 0:  emu.setAsync(.XRAY_COLOR0, value: rgb)
-        case 1:  emu.setAsync(.XRAY_COLOR1, value: rgb)
-        case 2:  emu.setAsync(.XRAY_COLOR2, value: rgb)
-        case 3:  emu.setAsync(.XRAY_COLOR3, value: rgb)
-        case 4:  emu.setAsync(.XRAY_COLOR4, value: rgb)
-        case 5:  emu.setAsync(.XRAY_COLOR5, value: rgb)
-        case 6:  emu.setAsync(.XRAY_COLOR6, value: rgb)
-        case 7:  emu.setAsync(.XRAY_COLOR7, value: rgb)
-        default: break
-        }
-
-        fullRefresh()
-    }
-
-    @IBAction func busEnableAction(_ sender: NSButton!) {
-        
-        emu.setAsync(.XRAY_MODE, value: Int(sender.state == .on ? XRayMode.DMA.rawValue : XRayMode.NONE.rawValue))
-        emu.setAsync(.XRAY_OVERLAY, enable: sender.state == .on)
-        fullRefresh()
-    }
-    
-    @IBAction func busDisplayAction(_ sender: NSButton!) {
-        
-        switch sender.tag {
-        case 0:  emu.setAsync(.XRAY_DMA_CHANNEL0, enable: sender.state == .on)
-        case 1:  emu.setAsync(.XRAY_DMA_CHANNEL1, enable: sender.state == .on)
-        case 2:  emu.setAsync(.XRAY_DMA_CHANNEL2, enable: sender.state == .on)
-        case 3:  emu.setAsync(.XRAY_DMA_CHANNEL3, enable: sender.state == .on)
-        case 4:  emu.setAsync(.XRAY_DMA_CHANNEL4, enable: sender.state == .on)
-        case 5:  emu.setAsync(.XRAY_DMA_CHANNEL5, enable: sender.state == .on)
-        case 6:  emu.setAsync(.XRAY_DMA_CHANNEL6, enable: sender.state == .on)
-        case 7:  emu.setAsync(.XRAY_DMA_CHANNEL7, enable: sender.state == .on)
-        default: break
-        }
-        fullRefresh()
-    }
-    
-    @IBAction func busDisplayModeAction(_ sender: NSPopUpButton!) {
-        
-        emu.setAsync(.XRAY_OVERLAY_STYLE, value: sender.selectedTag())
-        fullRefresh()
-    }
-    
-    @IBAction func busOpacityAction(_ sender: NSSlider!) {
-
-        emu.setAsync(.XRAY_OVERLAY_OPACITY, value: sender.integerValue)
-        fullRefresh()
-    }
-    
-    @IBAction func busGPUAction(_ sender: NSButton!) {
-        
-        emu.setAsync(.XRAY_COMPOSITOR, value: sender.state == .on ? 1 : 0)
-        fullRefresh()
     }
 }
