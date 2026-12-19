@@ -10,7 +10,7 @@
 @MainActor
 class SpriteTableView: NSTableView {
 
-    @IBOutlet weak var inspector: Inspector!
+    @IBOutlet weak var inspector: DeniseInspector!
     var deniseInfo: DeniseInfo { return inspector.deniseInfo }
     var spriteInfo: SpriteInfo { return inspector.spriteInfo }
     var spriteDat = [UInt64](repeating: 0, count: VAMIGA.VPOS.CNT)

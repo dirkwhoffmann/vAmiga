@@ -10,7 +10,7 @@
 @MainActor
 class BankTableView: NSTableView {
     
-    @IBOutlet weak var inspector: Inspector!
+    @IBOutlet weak var inspector: MemoryInspector!
     
     // Displayed memory bank
     var bank = 0

@@ -8,7 +8,132 @@
 // -----------------------------------------------------------------------------
 
 @MainActor
-extension Inspector {
+class CPUInspector: Inspector {
+
+    // Outlets
+    @IBOutlet weak var cpuInstrView: InstrTableView!
+    @IBOutlet weak var cpuTraceView: TraceTableView!
+    @IBOutlet weak var cpuBreakView: BreakTableView!
+    @IBOutlet weak var cpuWatchView: WatchTableView!
+    @IBOutlet weak var cpuDasmStyle1: NSPopUpButton!
+    @IBOutlet weak var cpuDasmStyle2: NSPopUpButton!
+    @IBOutlet weak var cpuDasmRev1: NSPopUpButton!
+    @IBOutlet weak var cpuDasmRev2: NSPopUpButton!
+    @IBOutlet weak var cpuPC: NSTextField!
+    @IBOutlet weak var cpuIRD: NSTextField!
+    @IBOutlet weak var cpuIRC: NSTextField!
+    @IBOutlet weak var cpuISP: NSTextField!
+    @IBOutlet weak var cpuUSP: NSTextField!
+    @IBOutlet weak var cpuMSP: NSTextField!
+    @IBOutlet weak var cpuMSPlabel: NSTextField!
+    @IBOutlet weak var cpuVBR: NSTextField!
+    @IBOutlet weak var cpuVBRlabel: NSTextField!
+    @IBOutlet weak var cpuSFC: NSTextField!
+    @IBOutlet weak var cpuSFClabel: NSTextField!
+    @IBOutlet weak var cpuDFC: NSTextField!
+    @IBOutlet weak var cpuDFClabel: NSTextField!
+    @IBOutlet weak var cpuCACR: NSTextField!
+    @IBOutlet weak var cpuCACRlabel: NSTextField!
+    @IBOutlet weak var cpuCAAR: NSTextField!
+    @IBOutlet weak var cpuCAARlabel: NSTextField!
+    @IBOutlet weak var cpuD0: NSTextField!
+    @IBOutlet weak var cpuD1: NSTextField!
+    @IBOutlet weak var cpuD2: NSTextField!
+    @IBOutlet weak var cpuD3: NSTextField!
+    @IBOutlet weak var cpuD4: NSTextField!
+    @IBOutlet weak var cpuD5: NSTextField!
+    @IBOutlet weak var cpuD6: NSTextField!
+    @IBOutlet weak var cpuD7: NSTextField!
+    @IBOutlet weak var cpuA0: NSTextField!
+    @IBOutlet weak var cpuA1: NSTextField!
+    @IBOutlet weak var cpuA2: NSTextField!
+    @IBOutlet weak var cpuA3: NSTextField!
+    @IBOutlet weak var cpuA4: NSTextField!
+    @IBOutlet weak var cpuA5: NSTextField!
+    @IBOutlet weak var cpuA6: NSTextField!
+    @IBOutlet weak var cpuA7: NSTextField!
+
+    @IBOutlet weak var cpuT1: NSButton!
+    @IBOutlet weak var cpuT1label: NSTextField!
+    @IBOutlet weak var cpuT0: NSButton!
+    @IBOutlet weak var cpuT0label: NSTextField!
+    @IBOutlet weak var cpuS: NSButton!
+    @IBOutlet weak var cpuM: NSButton!
+    @IBOutlet weak var cpuMlabel: NSTextField!
+    @IBOutlet weak var cpuI2: NSButton!
+    @IBOutlet weak var cpuI1: NSButton!
+    @IBOutlet weak var cpuI0: NSButton!
+    @IBOutlet weak var cpuX: NSButton!
+    @IBOutlet weak var cpuN: NSButton!
+    @IBOutlet weak var cpuZ: NSButton!
+    @IBOutlet weak var cpuV: NSButton!
+    @IBOutlet weak var cpuC: NSButton!
+    @IBOutlet weak var cpuIPL2: NSButton!
+    @IBOutlet weak var cpuIPL1: NSButton!
+    @IBOutlet weak var cpuIPL0: NSButton!
+    @IBOutlet weak var cpuFC2: NSButton!
+    @IBOutlet weak var cpuFC1: NSButton!
+    @IBOutlet weak var cpuFC0: NSButton!
+    @IBOutlet weak var cpuHalt: NSButton!
+
+    @IBOutlet weak var cpuTraceClearButton: NSButton!
+
+    // Cached state
+    var cpuInfo: CPUInfo!
+
+    override var displayedPanel: Panel { return .cpu }
+
+    override func refreshPanel(count: Int, full: Bool) {
+
+        refreshCPU(count: count, full: full)
+    }
+
+    override func processMessage(_ msg: Message) {
+
+        var pc: Int { return Int(msg.cpu.pc) }
+
+        switch msg.type {
+
+        case .RUN, .STEP, .RESET, .BREAKPOINT_REACHED:
+
+            cpuInstrView.alertAddr = nil
+
+        case .WATCHPOINT_REACHED, .CATCHPOINT_REACHED, .SWTRAP_REACHED:
+
+            cpuInstrView.alertAddr = pc
+
+        default:
+            break
+        }
+
+        super.processMessage(msg)
+
+        switch msg.type {
+
+        case .STEP:
+
+            scrollToPC()
+
+        case .BREAKPOINT_REACHED, .WATCHPOINT_REACHED, .CATCHPOINT_REACHED, .SWTRAP_REACHED:
+
+            scrollToPC(pc: pc)
+
+        default:
+            break
+        }
+    }
+
+    func scrollToPC() {
+
+        if cpuInfo != nil {
+            scrollToPC(pc: Int(cpuInfo.pc0))
+        }
+    }
+
+    func scrollToPC(pc: Int) {
+
+        cpuInstrView.jumpTo(addr: pc)
+    }
 
     private func cacheCPU() {
 

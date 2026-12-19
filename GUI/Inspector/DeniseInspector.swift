@@ -8,7 +8,98 @@
 // -----------------------------------------------------------------------------
 
 @MainActor
-extension Inspector {
+class DeniseInspector: Inspector {
+
+    // Outlets
+    @IBOutlet weak var deniseBPLCON0: NSTextField!
+    @IBOutlet weak var deniseHIRES: NSButton!
+    @IBOutlet weak var deniseBPU: NSTextField!
+    @IBOutlet weak var deniseHOMOD: NSButton!
+    @IBOutlet weak var deniseDBPLF: NSButton!
+    @IBOutlet weak var deniseLACE: NSButton!
+    @IBOutlet weak var deniseSHRES: NSButton!
+
+    @IBOutlet weak var deniseBPLCON1: NSTextField!
+    @IBOutlet weak var deniseP1H: NSTextField!
+    @IBOutlet weak var deniseP2H: NSTextField!
+
+    @IBOutlet weak var deniseBPLCON2: NSTextField!
+    @IBOutlet weak var denisePF2PRI: NSButton!
+    @IBOutlet weak var denisePF2P2: NSButton!
+    @IBOutlet weak var denisePF2P1: NSButton!
+    @IBOutlet weak var denisePF2P0: NSButton!
+    @IBOutlet weak var denisePF1P2: NSButton!
+    @IBOutlet weak var denisePF1P1: NSButton!
+    @IBOutlet weak var denisePF1P0: NSButton!
+
+    @IBOutlet weak var deniseDIWSTRT: NSTextField!
+    @IBOutlet weak var deniseDIWSTRTText: NSTextField!
+    @IBOutlet weak var deniseDIWSTOP: NSTextField!
+    @IBOutlet weak var deniseDIWSTOPText: NSTextField!
+
+    @IBOutlet weak var deniseCLXDAT: NSTextField!
+
+    @IBOutlet weak var deniseCol0: NSColorWell!
+    @IBOutlet weak var deniseCol1: NSColorWell!
+    @IBOutlet weak var deniseCol2: NSColorWell!
+    @IBOutlet weak var deniseCol3: NSColorWell!
+    @IBOutlet weak var deniseCol4: NSColorWell!
+    @IBOutlet weak var deniseCol5: NSColorWell!
+    @IBOutlet weak var deniseCol6: NSColorWell!
+    @IBOutlet weak var deniseCol7: NSColorWell!
+    @IBOutlet weak var deniseCol8: NSColorWell!
+    @IBOutlet weak var deniseCol9: NSColorWell!
+    @IBOutlet weak var deniseCol10: NSColorWell!
+    @IBOutlet weak var deniseCol11: NSColorWell!
+    @IBOutlet weak var deniseCol12: NSColorWell!
+    @IBOutlet weak var deniseCol13: NSColorWell!
+    @IBOutlet weak var deniseCol14: NSColorWell!
+    @IBOutlet weak var deniseCol15: NSColorWell!
+    @IBOutlet weak var deniseCol16: NSColorWell!
+    @IBOutlet weak var deniseCol17: NSColorWell!
+    @IBOutlet weak var deniseCol18: NSColorWell!
+    @IBOutlet weak var deniseCol19: NSColorWell!
+    @IBOutlet weak var deniseCol20: NSColorWell!
+    @IBOutlet weak var deniseCol21: NSColorWell!
+    @IBOutlet weak var deniseCol22: NSColorWell!
+    @IBOutlet weak var deniseCol23: NSColorWell!
+    @IBOutlet weak var deniseCol24: NSColorWell!
+    @IBOutlet weak var deniseCol25: NSColorWell!
+    @IBOutlet weak var deniseCol26: NSColorWell!
+    @IBOutlet weak var deniseCol27: NSColorWell!
+    @IBOutlet weak var deniseCol28: NSColorWell!
+    @IBOutlet weak var deniseCol29: NSColorWell!
+    @IBOutlet weak var deniseCol30: NSColorWell!
+    @IBOutlet weak var deniseCol31: NSColorWell!
+
+    @IBOutlet weak var sprArmed1: NSButton!
+    @IBOutlet weak var sprArmed2: NSButton!
+    @IBOutlet weak var sprArmed3: NSButton!
+    @IBOutlet weak var sprArmed4: NSButton!
+    @IBOutlet weak var sprArmed5: NSButton!
+    @IBOutlet weak var sprArmed6: NSButton!
+    @IBOutlet weak var sprArmed7: NSButton!
+    @IBOutlet weak var sprArmed8: NSButton!
+    @IBOutlet weak var sprSelector: NSSegmentedControl!
+    @IBOutlet weak var sprVStart: NSTextField!
+    @IBOutlet weak var sprVStop: NSTextField!
+    @IBOutlet weak var sprHStart: NSTextField!
+    @IBOutlet weak var sprAttach: NSButton!
+    @IBOutlet weak var sprTableView: SpriteTableView!
+
+    // Cached state
+    var deniseInfo: DeniseInfo!
+    var spriteInfo: SpriteInfo!
+
+    // Returns the number of the currently inspected sprite
+    var selectedSprite: Int { return sprSelector.indexOfSelectedItem }
+
+    override var displayedPanel: Panel { return .denise }
+
+    override func refreshPanel(count: Int, full: Bool) {
+
+        refreshDenise(count: count, full: full)
+    }
 
     private func cacheDenise() {
 

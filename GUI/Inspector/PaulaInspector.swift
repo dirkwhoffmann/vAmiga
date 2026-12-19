@@ -8,7 +8,112 @@
 // -----------------------------------------------------------------------------
 
 @MainActor
-extension Inspector {
+class PaulaInspector: Inspector {
+
+    // Outlets
+    @IBOutlet weak var paulaIntena: NSTextField!
+    @IBOutlet weak var paulaIntreq: NSTextField!
+    @IBOutlet weak var paulaEna14: NSButton!
+    @IBOutlet weak var paulaEna13: NSButton!
+    @IBOutlet weak var paulaEna12: NSButton!
+    @IBOutlet weak var paulaEna11: NSButton!
+    @IBOutlet weak var paulaEna10: NSButton!
+    @IBOutlet weak var paulaEna9: NSButton!
+    @IBOutlet weak var paulaEna8: NSButton!
+    @IBOutlet weak var paulaEna7: NSButton!
+    @IBOutlet weak var paulaEna6: NSButton!
+    @IBOutlet weak var paulaEna5: NSButton!
+    @IBOutlet weak var paulaEna4: NSButton!
+    @IBOutlet weak var paulaEna3: NSButton!
+    @IBOutlet weak var paulaEna2: NSButton!
+    @IBOutlet weak var paulaEna1: NSButton!
+    @IBOutlet weak var paulaEna0: NSButton!
+    @IBOutlet weak var paulaReq14: NSButton!
+    @IBOutlet weak var paulaReq13: NSButton!
+    @IBOutlet weak var paulaReq12: NSButton!
+    @IBOutlet weak var paulaReq11: NSButton!
+    @IBOutlet weak var paulaReq10: NSButton!
+    @IBOutlet weak var paulaReq9: NSButton!
+    @IBOutlet weak var paulaReq8: NSButton!
+    @IBOutlet weak var paulaReq7: NSButton!
+    @IBOutlet weak var paulaReq6: NSButton!
+    @IBOutlet weak var paulaReq5: NSButton!
+    @IBOutlet weak var paulaReq4: NSButton!
+    @IBOutlet weak var paulaReq3: NSButton!
+    @IBOutlet weak var paulaReq2: NSButton!
+    @IBOutlet weak var paulaReq1: NSButton!
+    @IBOutlet weak var paulaReq0: NSButton!
+
+    @IBOutlet weak var audioLen0: NSTextField!
+    @IBOutlet weak var audioPer0: NSTextField!
+    @IBOutlet weak var audioVol0: NSTextField!
+    @IBOutlet weak var audioDat0: NSTextField!
+    @IBOutlet weak var audioImg0: NSButton!
+    @IBOutlet weak var audioLen1: NSTextField!
+    @IBOutlet weak var audioPer1: NSTextField!
+    @IBOutlet weak var audioVol1: NSTextField!
+    @IBOutlet weak var audioDat1: NSTextField!
+    @IBOutlet weak var audioImg1: NSButton!
+    @IBOutlet weak var audioLen2: NSTextField!
+    @IBOutlet weak var audioPer2: NSTextField!
+    @IBOutlet weak var audioVol2: NSTextField!
+    @IBOutlet weak var audioDat2: NSTextField!
+    @IBOutlet weak var audioImg2: NSButton!
+    @IBOutlet weak var audioLen3: NSTextField!
+    @IBOutlet weak var audioPer3: NSTextField!
+    @IBOutlet weak var audioVol3: NSTextField!
+    @IBOutlet weak var audioDat3: NSTextField!
+    @IBOutlet weak var audioImg3: NSButton!
+
+    @IBOutlet weak var dskStateText: NSTextField!
+    @IBOutlet weak var dskSelectDf0: NSButton!
+    @IBOutlet weak var dskSelectDf1: NSButton!
+    @IBOutlet weak var dskSelectDf2: NSButton!
+    @IBOutlet weak var dskSelectDf3: NSButton!
+    @IBOutlet weak var dskDsklen: NSTextField!
+    @IBOutlet weak var dskDmaen: NSButton!
+    @IBOutlet weak var dskWrite: NSButton!
+    @IBOutlet weak var dskDskbytr: NSTextField!
+    @IBOutlet weak var dskByteready: NSButton!
+    @IBOutlet weak var dskDmaon: NSButton!
+    @IBOutlet weak var dskDiskwrite: NSButton!
+    @IBOutlet weak var dskWordequal: NSButton!
+    @IBOutlet weak var dskAdkconHi: NSTextField!
+    @IBOutlet weak var dskPrecomp1: NSButton!
+    @IBOutlet weak var dskPrecomp0: NSButton!
+    @IBOutlet weak var dskMfmprec: NSButton!
+    @IBOutlet weak var dskUartbrk: NSButton!
+    @IBOutlet weak var dskWordsync: NSButton!
+    @IBOutlet weak var dskMsbsync: NSButton!
+    @IBOutlet weak var dskFast: NSButton!
+    @IBOutlet weak var dskDsksync: NSTextField!
+    @IBOutlet weak var dskFifo0: NSTextField!
+    @IBOutlet weak var dskFifo1: NSTextField!
+    @IBOutlet weak var dskFifo2: NSTextField!
+    @IBOutlet weak var dskFifo3: NSTextField!
+    @IBOutlet weak var dskFifo4: NSTextField!
+    @IBOutlet weak var dskFifo5: NSTextField!
+
+    // State to display in the state machine images (Paula panel)
+    var displayState0 = 0
+    var displayState1 = 0
+    var displayState2 = 0
+    var displayState3 = 0
+
+    // Cached state
+    var paulaInfo: PaulaInfo!
+    var audioInfo0: StateMachineInfo!
+    var audioInfo1: StateMachineInfo!
+    var audioInfo2: StateMachineInfo!
+    var audioInfo3: StateMachineInfo!
+    var dcInfo: DiskControllerInfo!
+
+    override var displayedPanel: Panel { return .paula }
+
+    override func refreshPanel(count: Int, full: Bool) {
+
+        refreshPaula(count: count, full: full)
+    }
 
     static let image0 = NSImage(named: "state0Template")!
     static let image1 = NSImage(named: "state1Template")!
@@ -198,11 +303,11 @@ extension Inspector {
 
             // Assign the correct image
             switch displayState {
-            case 0:  button.image = Inspector.image0
-            case 1:  button.image = Inspector.image1
-            case 2:  button.image = Inspector.image2
-            case 3:  button.image = Inspector.image3
-            case 5:  button.image = Inspector.image5
+            case 0:  button.image = PaulaInspector.image0
+            case 1:  button.image = PaulaInspector.image1
+            case 2:  button.image = PaulaInspector.image2
+            case 3:  button.image = PaulaInspector.image3
+            case 5:  button.image = PaulaInspector.image5
             default: button.image = nil
             }
         }

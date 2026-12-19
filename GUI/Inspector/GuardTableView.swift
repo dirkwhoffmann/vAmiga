@@ -10,7 +10,7 @@
 @MainActor
 class GuardTableView: NSTableView {
 
-    @IBOutlet weak var inspector: Inspector!
+    @IBOutlet weak var inspector: CPUInspector!
     var emu: EmulatorProxy? { return inspector?.parent.emu }
 
     // Data caches

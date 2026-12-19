@@ -13,8 +13,6 @@ class InspectorToolbar: NSToolbar {
     @IBOutlet weak var inspector: Inspector!
     @IBOutlet weak var timeStamp: NSButton!
     @IBOutlet weak var execSegCtrl: NSSegmentedControl!
-    @IBOutlet weak var selectorPopup: NSPopUpButton!
-    @IBOutlet weak var selectorToolbarItem: NSToolbarItem!
     @IBOutlet weak var formatPopup: NSPopUpButton!
     @IBOutlet weak var formatToolbarItem: NSToolbarItem!
 
@@ -33,7 +31,6 @@ class InspectorToolbar: NSToolbar {
         for i in 1...4 { execSegCtrl.setEnabled(!running, forSegment: i) }
         
         // Disable shrinked popup buttons to prevent macOS from crashing
-        selectorPopup.isEnabled = selectorToolbarItem.isVisible
         formatPopup.isEnabled = formatToolbarItem.isVisible
     }
     
@@ -62,14 +59,6 @@ class InspectorToolbar: NSToolbar {
     //
     
     @IBAction
-    func panelAction(_ sender: Any) {
-
-        if let popup = sender as? NSPopUpButton {
-            inspector.selectPanel(popup.selectedTag())
-        }
-    }
- 
-    @IBAction
     func formatAction(_ sender: Any) {
 
         if let popup = sender as? NSPopUpButton {
@@ -91,11 +80,5 @@ class InspectorToolbar: NSToolbar {
         default:
             fatalError()
         }
-    }
-    
-    @IBAction
-    func plusAction(_ sender: NSButton) {
-
-        inspector.parent.addInspector()
     }
 }

@@ -8,7 +8,56 @@
 // -----------------------------------------------------------------------------
 
 @MainActor
-extension Inspector {
+class MemoryInspector: Inspector {
+
+    // Outlets
+    @IBOutlet weak var memBankMap: NSPopUpButton!
+    @IBOutlet weak var memSearchField: NSSearchField!
+    @IBOutlet weak var memBankTableView: BankTableView!
+    @IBOutlet weak var memTableView: MemTableView!
+    @IBOutlet weak var memLayoutButton: NSButton!
+    @IBOutlet weak var memLayoutSlider: NSSlider!
+    @IBOutlet weak var memChipRamButton: NSButton!
+    @IBOutlet weak var memChipRamText: NSTextField!
+    @IBOutlet weak var memSlowRamButton: NSButton!
+    @IBOutlet weak var memSlowRamText: NSTextField!
+    @IBOutlet weak var memFastRamButton: NSButton!
+    @IBOutlet weak var memFastRamText: NSTextField!
+    @IBOutlet weak var memRomButton: NSButton!
+    @IBOutlet weak var memRomText: NSTextField!
+    @IBOutlet weak var memWomButton: NSButton!
+    @IBOutlet weak var memWomText: NSTextField!
+    @IBOutlet weak var memExtButton: NSButton!
+    @IBOutlet weak var memExtText: NSTextField!
+    @IBOutlet weak var memCIAButton: NSButton!
+    @IBOutlet weak var memRTCButton: NSButton!
+    @IBOutlet weak var memOCSButton: NSButton!
+    @IBOutlet weak var memAutoConfButton: NSButton!
+
+    var displayedBank = 0
+    var displayedBankType = MemorySource.CHIP
+    var searchAddress = -1
+
+    // Cached state
+    var memInfo: MemInfo!
+
+    override var displayedPanel: Panel { return .memory }
+
+    override func refreshPanel(count: Int, full: Bool) {
+
+        refreshMemory(count: count, full: full)
+    }
+
+    override func dialogWillShow() {
+
+        super.dialogWillShow()
+
+        // Fill the caches before the tables are drawn for the first time
+        cacheMem()
+        memBankTableView.cache()
+
+        jumpTo(addr: 0)
+    }
     
     struct MemColors {
         

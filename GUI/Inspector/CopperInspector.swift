@@ -8,7 +8,37 @@
 // -----------------------------------------------------------------------------
 
 @MainActor
-extension Inspector {
+class CopperInspector: Inspector {
+
+    // Outlets
+    @IBOutlet weak var copList1: CopperTableView!
+    @IBOutlet weak var copList1Format: NSSegmentedControl!
+    @IBOutlet weak var copList1Plus: NSButton!
+    @IBOutlet weak var copList1Minus: NSButton!
+
+    @IBOutlet weak var copList2: CopperTableView!
+    @IBOutlet weak var copList2Format: NSSegmentedControl!
+    @IBOutlet weak var copList2Plus: NSButton!
+    @IBOutlet weak var copList2Minus: NSButton!
+
+    @IBOutlet weak var cop1LC: NSTextField!
+    @IBOutlet weak var cop2LC: NSTextField!
+    @IBOutlet weak var cop1INS: NSTextField!
+    @IBOutlet weak var cop2INS: NSTextField!
+    @IBOutlet weak var copPC: NSTextField!
+    @IBOutlet weak var copCDANG: NSButton!
+
+    @IBOutlet weak var copBreakView: CopperBreakTableView!
+
+    // Cached state
+    var copperInfo: CopperInfo!
+
+    override var displayedPanel: Panel { return .copper }
+
+    override func refreshPanel(count: Int, full: Bool) {
+
+        refreshCopper(count: count, full: full)
+    }
 
     var symbolic1: Bool { return copList1Format.selectedSegment == 1 }
     var symbolic2: Bool { return copList2Format.selectedSegment == 1 }

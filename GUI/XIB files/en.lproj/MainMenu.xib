@@ -58,11 +58,78 @@
                             <menuItem isSeparatorItem="YES" id="l4o-aX-0h9">
                                 <modifierMask key="keyEquivalentModifierMask" command="YES"/>
                             </menuItem>
-                            <menuItem title="Inspector..." keyEquivalent="" id="C9M-zP-0JY" userLabel="Inspector...">
-                                <modifierMask key="keyEquivalentModifierMask" shift="YES"/>
-                                <connections>
-                                    <action selector="inspectorAction:" target="-1" id="bFo-lj-cxL"/>
-                                </connections>
+                            <menuItem title="Inspector" id="C9M-zP-0JY">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Inspector" id="InM-Mn-000">
+                                    <items>
+                                        <menuItem title="CPU..." keyEquivalent="" id="In0-Mi-000">
+                                            <modifierMask key="keyEquivalentModifierMask" shift="YES"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In0-Ac-000"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Memory..." tag="1" id="In1-Mi-001">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In1-Ac-001"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Bus..." tag="2" id="In2-Mi-002">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In2-Ac-002"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="CIA..." tag="3" id="In3-Mi-003">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In3-Ac-003"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Agnus..." tag="4" id="In4-Mi-004">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In4-Ac-004"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Copper..." tag="5" id="In5-Mi-005">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In5-Ac-005"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Blitter..." tag="6" id="In6-Mi-006">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In6-Ac-006"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Denise..." tag="7" id="In7-Mi-007">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In7-Ac-007"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Paula..." tag="8" id="In8-Mi-008">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In8-Ac-008"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Ports..." tag="9" id="In9-Mi-009">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="In9-Ac-009"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Events..." tag="10" id="InA-Mi-010">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="inspectorAction:" target="-1" id="InA-Ac-010"/>
+                                            </connections>
+                                        </menuItem>
+                                    </items>
+                                </menu>
                             </menuItem>
                             <menuItem title="Dashboard..." id="Ckv-dN-xz5" userLabel="Monitor...">
                                 <modifierMask key="keyEquivalentModifierMask"/>

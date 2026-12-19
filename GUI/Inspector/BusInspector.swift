@@ -8,7 +8,54 @@
 // -----------------------------------------------------------------------------
 
 @MainActor
-extension Inspector {
+class BusInspector: Inspector {
+
+    // Outlets
+    @IBOutlet weak var busScrollView: NSScrollView!
+    @IBOutlet weak var busLogicView: LogicView!
+    @IBOutlet weak var busZoomSlider: NSSlider!
+    @IBOutlet weak var busProbe0: NSComboButton!
+    @IBOutlet weak var busProbe1: NSComboButton!
+    @IBOutlet weak var busProbe2: NSComboButton!
+    @IBOutlet weak var busProbe3: NSComboButton!
+
+    @IBOutlet weak var laEnable: NSButton!
+    @IBOutlet weak var busSymbolic: NSButton!
+
+    @IBOutlet weak var busEnable: NSButton!
+    @IBOutlet weak var busCopper: NSButton!
+    @IBOutlet weak var busBlitter: NSButton!
+    @IBOutlet weak var busDisk: NSButton!
+    @IBOutlet weak var busAudio: NSButton!
+    @IBOutlet weak var busSprites: NSButton!
+    @IBOutlet weak var busBitplanes: NSButton!
+    @IBOutlet weak var busCPU: NSButton!
+    @IBOutlet weak var busRefresh: NSButton!
+    @IBOutlet weak var busOpacity: NSSlider!
+    @IBOutlet weak var busDisplayMode: NSPopUpButton!
+    @IBOutlet weak var busGPU: NSButton!
+    
+    @IBOutlet weak var colCopper: NSColorWell!
+    @IBOutlet weak var colBlitter: NSColorWell!
+    @IBOutlet weak var colDisk: NSColorWell!
+    @IBOutlet weak var colAudio: NSColorWell!
+    @IBOutlet weak var colSprites: NSColorWell!
+    @IBOutlet weak var colBitplanes: NSColorWell!
+    @IBOutlet weak var colCPU: NSColorWell!
+    @IBOutlet weak var colRefresh: NSColorWell!
+
+    override var displayedPanel: Panel { return .bus }
+
+    override func refreshPanel(count: Int, full: Bool) {
+
+        refreshBus(count: count, full: full)
+    }
+
+    override func processMessage(_ msg: Message) {
+
+        super.processMessage(msg)
+        if msg.type == .PAUSE { scrollToLatest() }
+    }
          
     var zoom: Double {
         get { busZoomSlider.doubleValue }
@@ -54,7 +101,7 @@ extension Inspector {
         let menu = NSMenu()
         
         // Add presets
-        for (index, (name, _)) in Inspector.presets.enumerated() {
+        for (index, (name, _)) in BusInspector.presets.enumerated() {
 
             if let name = name {
                 let item = NSMenuItem(title: name, action: #selector(busProbeAction(_ :)), keyEquivalent: "")
@@ -251,8 +298,8 @@ extension Inspector {
         let channel = sender.tag / 128
         let index = sender.tag % 128
         
-        let probe = Inspector.presets[index].1.0.rawValue
-        let addr = Inspector.presets[index].1.1
+        let probe = BusInspector.presets[index].1.0.rawValue
+        let addr = BusInspector.presets[index].1.1
                 
         switch channel {
         case 0:  emu?.setAsync(.LA_PROBE0, value: probe);

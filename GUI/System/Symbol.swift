@@ -34,7 +34,10 @@ enum Symbol {
     case warpOff
 
     // Pictograms
+    case alarm
     case biohazard
+    case bus
+    case chip
     case exclamationmark
     case gear
     case magnifyingglass
@@ -93,7 +96,10 @@ enum Symbol {
         case .warpOff:          return [ "warpOffTemplate" ]
 
             // Pictograms
+        case .alarm:            return [ "alarm" ]
         case .biohazard:        return [ "biohazardTemplate" ]
+        case .bus:              return [ "waveform.path.ecg.magnifyingglass", "waveform.path.ecg" ]
+        case .chip:             return [ "memorychip" ]
         case .exclamationmark:  return [ "exclamationmark.octagon" ]
         case .gear:             return [ "gear" ]
         case .magnifyingglass:  return [ "magnifyingglass" ]

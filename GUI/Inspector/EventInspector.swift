@@ -8,7 +8,26 @@
 // -----------------------------------------------------------------------------
 
 @MainActor
-extension Inspector {
+class EventInspector: Inspector {
+
+    // Outlets
+    @IBOutlet weak var evCpuProgress: NSTextField!
+    @IBOutlet weak var evCpuProgress2: NSTextField!
+    @IBOutlet weak var evDmaProgress: NSTextField!
+    @IBOutlet weak var evDmaProgress2: NSTextField!
+    @IBOutlet weak var evCiaAProgress: NSTextField!
+    @IBOutlet weak var evCiaAProgress2: NSTextField!
+    @IBOutlet weak var evCiaBProgress: NSTextField!
+    @IBOutlet weak var evCiaBProgress2: NSTextField!
+
+    @IBOutlet weak var evTableView: EventTableView!
+
+    override var displayedPanel: Panel { return .events }
+
+    override func refreshPanel(count: Int, full: Bool) {
+
+        refreshEvents(count: count, full: full)
+    }
 
     private func cacheEvents() {
 

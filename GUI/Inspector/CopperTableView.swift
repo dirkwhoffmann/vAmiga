@@ -17,7 +17,7 @@ class CopperTableView: NSTableView {
         case disabled
     }
     
-    @IBOutlet weak var inspector: Inspector!
+    @IBOutlet weak var inspector: CopperInspector!
     
     var emu: EmulatorProxy { return inspector.emu }
     var copper: CopperProxy { return emu.copper }

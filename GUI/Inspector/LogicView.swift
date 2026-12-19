@@ -22,7 +22,7 @@ class LogicView: NSView {
     var margin: CGFloat { return (dy - signalHeight) / 2 }
     
     // Reference to the logic analyzer this view is embedded in
-    @IBOutlet weak var inspector: Inspector!
+    @IBOutlet weak var inspector: BusInspector!
 
     // Reference to the emulator
     var emu: EmulatorProxy? { return inspector.emu }
