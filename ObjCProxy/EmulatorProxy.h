@@ -18,6 +18,7 @@ using namespace vamiga;
 using namespace retro::vault;
 using namespace retro::vault::amiga;
 
+
 //
 // Forward declarations
 //
@@ -72,6 +73,7 @@ NS_SWIFT_UI_ACTOR
 @class RtcProxy;
 @class SerialPortProxy;
 @class VideoPortProxy;
+
 
 //
 // Constants
@@ -145,6 +147,11 @@ typedef struct {
 
 extern const VAmigaConstants VAMIGA;
 
+
+//
+// Helper functions
+//
+
 NSString *EventSlotName(EventSlot slot);
 ImageInfo scan(const fs::path &url);
 
@@ -181,8 +188,6 @@ ImageInfo scan(const fs::path &url);
 
 @interface CoreComponentProxy : Proxy { }
 
-@property (readonly) NSInteger objid;
-
 @end
 
 
@@ -190,7 +195,7 @@ ImageInfo scan(const fs::path &url);
 // Emulator
 //
 
-@interface EmulatorProxy : CoreComponentProxy {
+@interface EmulatorProxy : Proxy {
         
     AudioPortProxy *audioPort;
     AgnusProxy *agnus;
@@ -391,7 +396,7 @@ ImageInfo scan(const fs::path &url);
 
 
 //
-// Guards (Breakpoints, Watchpoints, Catchpoints)
+// Guards
 //
 
 @interface GuardsProxy : Proxy { }
@@ -417,26 +422,6 @@ ImageInfo scan(const fs::path &url);
 - (void)enableAt:(NSInteger)addr;
 - (void)disable:(NSInteger)nr;
 - (void)disableAt:(NSInteger)addr;
-
-@end
-
-
-//
-// CPU
-//
-
-@interface CPUProxy : CoreComponentProxy { }
-    
-@property (readonly) CPUInfo info;
-@property (readonly) CPUInfo cachedInfo;
-
-@property (readonly) NSInteger loggedInstructions;
-- (void)clearLog;
-
-- (NSString *)disassemble:(NSInteger)addr format:(NSString *)fmt length:(NSInteger *)len;
-- (NSString *)disassembleRecorded:(NSInteger)nr format:(NSString *)fmt length:(NSInteger *)len;
-
-- (NSString *)vectorName:(NSInteger)nr;
 
 @end
 
@@ -470,6 +455,26 @@ ImageInfo scan(const fs::path &url);
 - (void)removeScreenshot:(NSString *)uuid exception:(ExceptionWrapper *)ex;
 
 - (BOOL) getMessage:(Message *)msg exception:(ExceptionWrapper *)ex;
+
+@end
+
+
+//
+// CPU
+//
+
+@interface CPUProxy : CoreComponentProxy { }
+    
+@property (readonly) CPUInfo info;
+@property (readonly) CPUInfo cachedInfo;
+
+@property (readonly) NSInteger loggedInstructions;
+- (void)clearLog;
+
+- (NSString *)disassemble:(NSInteger)addr format:(NSString *)fmt length:(NSInteger *)len;
+- (NSString *)disassembleRecorded:(NSInteger)nr format:(NSString *)fmt length:(NSInteger *)len;
+
+- (NSString *)vectorName:(NSInteger)nr;
 
 @end
 
@@ -525,31 +530,6 @@ ImageInfo scan(const fs::path &url);
 
 
 //
-// Audio port
-//
-
-@interface AudioPortProxy : CoreComponentProxy {
-
-    // Highest amplitudes seen by the waveform drawing functions (auto-scaling)
-    float maxAmpL;
-    float maxAmpR;
-}
-
-@property (readonly) AudioPortMetrics stats;
-
-- (NSInteger)copyMono:(float *)target size:(NSInteger)n;
-- (NSInteger)copyStereo:(float *)target1 buffer2:(float *)target2 size:(NSInteger)n;
-- (NSInteger)copyInterleaved:(float *)target size:(NSInteger)n;
-
-- (void)drawWaveformL:(u32 *)buffer w:(NSInteger)w h:(NSInteger)h color:(u32)c;
-- (void)drawWaveformL:(u32 *)buffer size:(NSSize)size color:(u32)c;
-- (void)drawWaveformR:(u32 *)buffer w:(NSInteger)w h:(NSInteger)h color:(u32)c;
-- (void)drawWaveformR:(u32 *)buffer size:(NSSize)size color:(u32)c;
-
-@end
-
-
-//
 // Agnus
 //
 
@@ -589,31 +569,6 @@ ImageInfo scan(const fs::path &url);
 
 @property (readonly) BlitterInfo info;
 @property (readonly) BlitterInfo cachedInfo;
-
-@end
-
-
-//
-// DMA Debugger
-//
-
-@interface XRayProxy : Proxy { }
-
-@property (readonly) XRayInfo info;
-
-@end
-
-
-//
-// LogicAnalyzer
-//
-
-@interface LogicAnalyzerProxy : Proxy { }
-
-@property (readonly) LogicAnalyzerInfo info;
-
-@property (readonly) NSInteger traceCount;
-- (LogicAnalyzerSample)traceSample:(NSInteger)nr;
 
 @end
 
@@ -667,20 +622,26 @@ ImageInfo scan(const fs::path &url);
 
 
 //
-// ControlPort
+// Audio port
 //
 
-@interface ControlPortProxy : CoreComponentProxy {
-        
-    MouseProxy *mouse;
-    JoystickProxy *joystick;
+@interface AudioPortProxy : CoreComponentProxy {
+
+    // Highest amplitudes seen by the waveform drawing functions (auto-scaling)
+    float maxAmpL;
+    float maxAmpR;
 }
 
-@property (readonly, strong) MouseProxy *mouse;
-@property (readonly, strong) JoystickProxy *joystick;
+@property (readonly) AudioPortMetrics stats;
 
-@property (readonly) ControlPortInfo info;
-@property (readonly) ControlPortInfo cachedInfo;
+- (NSInteger)copyMono:(float *)target size:(NSInteger)n;
+- (NSInteger)copyStereo:(float *)target1 buffer2:(float *)target2 size:(NSInteger)n;
+- (NSInteger)copyInterleaved:(float *)target size:(NSInteger)n;
+
+- (void)drawWaveformL:(u32 *)buffer w:(NSInteger)w h:(NSInteger)h color:(u32)c;
+- (void)drawWaveformL:(u32 *)buffer size:(NSSize)size color:(u32)c;
+- (void)drawWaveformR:(u32 *)buffer w:(NSInteger)w h:(NSInteger)h color:(u32)c;
+- (void)drawWaveformR:(u32 *)buffer size:(NSSize)size color:(u32)c;
 
 @end
 
@@ -702,7 +663,26 @@ ImageInfo scan(const fs::path &url);
 
 
 //
-// SerialPort
+// Control port
+//
+
+@interface ControlPortProxy : CoreComponentProxy {
+        
+    MouseProxy *mouse;
+    JoystickProxy *joystick;
+}
+
+@property (readonly, strong) MouseProxy *mouse;
+@property (readonly, strong) JoystickProxy *joystick;
+
+@property (readonly) ControlPortInfo info;
+@property (readonly) ControlPortInfo cachedInfo;
+
+@end
+
+
+//
+// Serial port
 //
 
 @interface SerialPortProxy : CoreComponentProxy { }
@@ -716,8 +696,9 @@ ImageInfo scan(const fs::path &url);
 
 @end
 
+
 //
-// MidiManager
+// MIDI manager
 //
 
 @interface MidiManagerProxy : CoreComponentProxy { }
@@ -737,6 +718,31 @@ ImageInfo scan(const fs::path &url);
 - (void)setInputDevice:(NSInteger)index;
 
 @end
+
+
+//
+// Keyboard
+//
+
+@interface KeyboardProxy : CoreComponentProxy { }
+
+- (BOOL)isPressed:(NSInteger)keycode;
+- (void)press:(NSInteger)keycode;
+- (void)press:(NSInteger)keycode delay:(double)delay;
+- (void)press:(NSInteger)keycode delay:(double)delay duration:(double)duration;
+- (void)release:(NSInteger)keycode;
+- (void)release:(NSInteger)keycode delay:(double)delay;
+- (void)toggle:(NSInteger)keycode;
+- (void)releaseAll;
+
+- (BOOL)isLocked:(NSInteger)keycode;
+- (void)lock:(NSInteger)keycode;
+- (void)lock:(NSInteger)keycode delay:(double)delay;
+- (void)unlock:(NSInteger)keycode;
+- (void)unlock:(NSInteger)keycode delay:(double)delay;
+
+@end
+
 
 //
 // Mouse
@@ -768,31 +774,7 @@ ImageInfo scan(const fs::path &url);
 
 
 //
-// Keyboard
-//
-
-@interface KeyboardProxy : CoreComponentProxy { }
-
-- (BOOL)isPressed:(NSInteger)keycode;
-- (void)press:(NSInteger)keycode;
-- (void)press:(NSInteger)keycode delay:(double)delay;
-- (void)press:(NSInteger)keycode delay:(double)delay duration:(double)duration;
-- (void)release:(NSInteger)keycode;
-- (void)release:(NSInteger)keycode delay:(double)delay;
-- (void)toggle:(NSInteger)keycode;
-- (void)releaseAll;
-
-- (BOOL)isLocked:(NSInteger)keycode;
-- (void)lock:(NSInteger)keycode;
-- (void)lock:(NSInteger)keycode delay:(double)delay;
-- (void)unlock:(NSInteger)keycode;
-- (void)unlock:(NSInteger)keycode delay:(double)delay;
-
-@end
-
-
-//
-// DiskController
+// Disk controller
 //
 
 @interface DiskControllerProxy : CoreComponentProxy { }
@@ -805,7 +787,7 @@ ImageInfo scan(const fs::path &url);
 
 
 //
-// FloppyDriveProxy
+// Floppy drive
 //
 
 @interface FloppyDriveProxy : CoreComponentProxy {
@@ -841,7 +823,7 @@ ImageInfo scan(const fs::path &url);
 
 
 //
-// HdController
+// Hard drive controller
 //
 
 @interface HdControllerProxy : CoreComponentProxy { }
@@ -853,7 +835,7 @@ ImageInfo scan(const fs::path &url);
 
 
 //
-// HardDrive
+// Hard drive
 //
 
 @interface HardDriveProxy : CoreComponentProxy { 
@@ -896,8 +878,9 @@ ImageInfo scan(const fs::path &url);
 
 @end
 
+
 //
-// FileSystem
+// File system
 //
 
 @interface FileSystemProxy : Proxy { }
@@ -945,7 +928,32 @@ ImageInfo scan(const fs::path &url);
 
 
 //
-// RemoteManager
+// XRay
+//
+
+@interface XRayProxy : Proxy { }
+
+@property (readonly) XRayInfo info;
+
+@end
+
+
+//
+// Logic analyzer
+//
+
+@interface LogicAnalyzerProxy : Proxy { }
+
+@property (readonly) LogicAnalyzerInfo info;
+
+@property (readonly) NSInteger traceCount;
+- (LogicAnalyzerSample)traceSample:(NSInteger)nr;
+
+@end
+
+
+//
+// Remote manager
 //
 
 @interface RemoteManagerProxy : Proxy { }
@@ -974,7 +982,7 @@ ImageInfo scan(const fs::path &url);
 
 
 //
-// F I L E   T Y P E   P R O X I E S
+// File type protocols
 //
 
 @protocol MakeWithFile <NSObject>
@@ -1053,7 +1061,7 @@ ImageInfo scan(const fs::path &url);
 
 
 //
-// DiskImageProxy
+// DiskImage
 //
 
 @interface DiskImageProxy : Proxy { }
@@ -1087,7 +1095,7 @@ ImageInfo scan(const fs::path &url);
 
 
 //
-// FloppyDiskImageProxy
+// FloppyDiskImage
 //
 
 @interface FloppyDiskImageProxy : DiskImageProxy <MakeWithDrive> { }
@@ -1108,7 +1116,7 @@ ImageInfo scan(const fs::path &url);
 
 
 //
-// HardDiskImageProxy
+// HardDiskImage
 //
 
 @interface HardDiskImageProxy : DiskImageProxy <MakeWithHardDrive> { }

@@ -7,6 +7,131 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
+//
+// Factory extensions
+//
+
+extension FileSystemProxy {
+
+    static func make(with file: FloppyDiskImageProxy) throws -> FileSystemProxy {
+
+        let exception = ExceptionWrapper()
+        let result = FileSystemProxy.make(withImage: file, exception: exception)
+        if exception.fault != 0 { throw AppError(exception) }
+
+        return result!
+    }
+
+    static func make(with file: HardDiskImageProxy, partition: Int = 0) throws -> FileSystemProxy {
+
+        let exception = ExceptionWrapper()
+        let result = FileSystemProxy.make(withImage: file, partition: partition, exception: exception)
+        if exception.fault != 0 { throw AppError(exception) }
+
+        return result!
+    }
+}
+
+extension MakeWithFile {
+
+    static func make(with url: URL) throws -> Self {
+        
+        let exc = ExceptionWrapper()
+        let obj = make(withFile: url.path, exception: exc)
+        if exc.fault != 0 { throw AppError(exc) }
+        return obj!
+    }
+}
+
+extension MakeWithDrive {
+
+    static func make(with drive: FloppyDriveProxy, format: ImageFormat) throws -> Self {
+
+        let exc = ExceptionWrapper()
+        let obj = make(withDrive: drive, format: format, exception: exc)
+        if exc.fault != 0 { throw AppError(exc) }
+        return obj!
+    }
+}
+
+extension MakeWithHardDrive {
+
+    static func make(with drive: HardDriveProxy, format: ImageFormat) throws -> Self {
+
+        let exc = ExceptionWrapper()
+        let obj = make(withDrive: drive, format: format,  exception: exc)
+        if exc.fault != 0 { throw AppError(exc) }
+        return obj!
+    }
+}
+
+extension MakeWithFileSystem {
+
+    static func make(with fs: FileSystemProxy) throws -> Self {
+        
+        let exc = ExceptionWrapper()
+        let obj = make(withFileSystem: fs, exception: exc)
+        if exc.fault != 0 { throw AppError(exc) }
+        return obj!
+    }
+}
+
+extension RVMProxy {
+
+    // Opens an existing RVM, refusing those of other platforms
+    static func open(url: URL) throws -> RVMProxy {
+
+        let exception = ExceptionWrapper()
+        let result = RVMProxy.open(with: url, exception: exception)
+        if exception.fault != 0 { throw AppError(exception) }
+        guard let rvm = result else { throw AppError("Failed to open \(url.path).") }
+        if !rvm.isAmiga { throw AppError("\(url.lastPathComponent) does not contain an Amiga.") }
+        return rvm
+    }
+}
+
+//
+// Exception passing
+//
+
+extension EmulatorProxy {
+
+    func launch() throws {
+        
+        let exception = ExceptionWrapper()
+        launch(exception)
+        if exception.fault != 0 { throw AppError(exception) }
+    }
+
+    func launch(listener: MessageListener) throws
+    {
+        let exception = ExceptionWrapper()
+        launch(listener, exception: exception)
+        if exception.fault != 0 { throw AppError(exception) }
+    }
+
+    func checkReady() throws {
+        
+        let exception = ExceptionWrapper()
+        checkReady(exception)
+        if exception.fault != 0 { throw AppError(exception) }
+    }
+
+    func runAsync() throws {
+        
+        let exception = ExceptionWrapper()
+        runAsync(exception)
+        if exception.fault != 0 { throw AppError(exception) }
+    }
+
+    func exportConfig(url: URL) throws {
+
+        let exception = ExceptionWrapper()
+        exportConfig(url, exception: exception)
+        if exception.fault != 0 { throw AppError(exception) }
+    }
+}
+
 extension AmigaProxy {
 
     func loadSnapshot(url: URL) throws {
@@ -63,163 +188,7 @@ extension AmigaProxy {
     }
 }
 
-extension RVMProxy {
-
-    // Opens an existing RVM, refusing those of other platforms
-    static func open(url: URL) throws -> RVMProxy {
-
-        let exception = ExceptionWrapper()
-        let result = RVMProxy.open(with: url, exception: exception)
-        if exception.fault != 0 { throw AppError(exception) }
-        guard let rvm = result else { throw AppError("Failed to open \(url.path).") }
-        if !rvm.isAmiga { throw AppError("\(url.lastPathComponent) does not contain an Amiga.") }
-        return rvm
-    }
-
-    // The snapshots stored in the RVM, oldest first
-    var snapshots: [RVMSnapshot] {
-
-        var result: [RVMSnapshot] = []
-        for nr in (0..<snapshotCount).reversed() {
-            if let uuid = snapshotUuid(nr), let date = snapshotDate(nr), let url = snapshotUrl(nr) {
-                result.append(RVMSnapshot(uuid: uuid, date: date, url: url, previewUrl: snapshotPreviewUrl(nr)))
-            }
-        }
-        return result
-    }
-
-    // The screenshots stored in the RVM, oldest first
-    var screenshots: [RVMScreenshot] {
-
-        var result: [RVMScreenshot] = []
-        for nr in (0..<screenshotCount).reversed() {
-            if let uuid = screenshotUuid(nr), let date = screenshotDate(nr), let url = screenshotFileUrl(nr) {
-                result.append(RVMScreenshot(uuid: uuid, date: date, url: url))
-            }
-        }
-        return result
-    }
-}
-
-// A screenshot stored in an RVM
-struct RVMScreenshot {
-
-    let uuid: String
-    let date: Date
-    let url: URL
-}
-
-// A snapshot stored in an RVM
-struct RVMSnapshot {
-
-    let uuid: String
-    let date: Date
-    let url: URL
-    let previewUrl: URL?
-
-    // Size of the snapshot file in bytes
-    var size: Int { (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0 }
-
-    var previewImage: NSImage? { previewUrl.flatMap { NSImage(contentsOf: $0) } }
-}
-
-extension MakeWithFile {
-    
-    static func make(with url: URL) throws -> Self {
-        
-        let exc = ExceptionWrapper()
-        let obj = make(withFile: url.path, exception: exc)
-        if exc.fault != 0 { throw AppError(exc) }
-        return obj!
-    }
-}
-
-extension MakeWithDrive {
-    
-    static func make(with drive: FloppyDriveProxy, format: ImageFormat) throws -> Self {
-
-        let exc = ExceptionWrapper()
-        let obj = make(withDrive: drive, format: format, exception: exc)
-        if exc.fault != 0 { throw AppError(exc) }
-        return obj!
-    }
-}
-
-extension MakeWithHardDrive {
-
-    static func make(with drive: HardDriveProxy, format: ImageFormat) throws -> Self {
-
-        let exc = ExceptionWrapper()
-        let obj = make(withDrive: drive, format: format,  exception: exc)
-        if exc.fault != 0 { throw AppError(exc) }
-        return obj!
-    }
-}
-
-/*
-extension HardDiskImageProxy {
-
-    static func make(with hdr: HardDriveProxy, format: ImageFormat) throws -> Self {
-
-        let exc = ExceptionWrapper()
-        let obj = make(withDrive: hdr, format: format,  exception: exc)
-        if exc.fault != 0 { throw AppError(exc) }
-        return obj!
-    }
-}
-*/
-
-extension MakeWithFileSystem {
-    
-    static func make(with fs: FileSystemProxy) throws -> Self {
-        
-        let exc = ExceptionWrapper()
-        let obj = make(withFileSystem: fs, exception: exc)
-        if exc.fault != 0 { throw AppError(exc) }
-        return obj!
-    }
-}
-
-extension EmulatorProxy {
-
-    func launch() throws {
-        
-        let exception = ExceptionWrapper()
-        launch(exception)
-        if exception.fault != 0 { throw AppError(exception) }
-    }
-    
-    func launch(listener: MessageListener) throws
-    {
-        let exception = ExceptionWrapper()
-        launch(listener, exception: exception)
-        if exception.fault != 0 { throw AppError(exception) }
-    }
-    
-    func checkReady() throws {
-        
-        let exception = ExceptionWrapper()
-        checkReady(exception)
-        if exception.fault != 0 { throw AppError(exception) }
-    }
-    
-    func runAsync() throws {
-        
-        let exception = ExceptionWrapper()
-        runAsync(exception)
-        if exception.fault != 0 { throw AppError(exception) }
-    }
-
-    func exportConfig(url: URL) throws {
-
-        let exception = ExceptionWrapper()
-        exportConfig(url, exception: exception)
-        if exception.fault != 0 { throw AppError(exception) }
-    }
-}
-
 extension MemProxy {
-
 
     func loadRom(buffer: Data) throws {
 
@@ -227,7 +196,7 @@ extension MemProxy {
         loadRom(fromBuffer: buffer, exception: exception)
         if exception.fault != 0 { throw AppError(exception) }
     }
-    
+
     func loadRom(_ url: URL) throws {
 
         let exception = ExceptionWrapper()
@@ -241,7 +210,7 @@ extension MemProxy {
         loadExt(fromBuffer: buffer, exception: exception)
         if exception.fault != 0 { throw AppError(exception) }
     }
-    
+
     func loadExt(_ url: URL) throws {
 
         let exception = ExceptionWrapper()
@@ -268,32 +237,6 @@ extension MemProxy {
         let exception = ExceptionWrapper()
         saveExt(url, exception: exception)
         if exception.fault != 0 { throw AppError(exception) }
-    }
-    
-    func symbolize(addr: Int, accessor: Accessor = .CPU) -> String? {
-        
-        switch memSrc(accessor, addr: addr) {
-            
-        case .NONE:                     return "-"
-        case .CHIP, .CHIP_MIRROR:       return "CHIP"
-        case .SLOW, .SLOW_MIRROR:       return "SLOW"
-        case .FAST:                     return "FAST"
-        case .CIA, .CIA_MIRROR:         return "CIA"
-        case .RTC:                      return "RTC"
-        case .CUSTOM, .CUSTOM_MIRROR:   return regName(addr)
-        case .ZOR2_AUTOCONF:            return "ACONF"
-        case .ZOR2:                     return "ZORRO"
-        case .ROM, .ROM_MIRROR:         return "ROM"
-        case .WOM:                      return "WOM"
-        case .EXT:                      return "ROM"
-        case .MOBO:                     return "MOBO"
-        case .ZOR3_AUTOCONF:            return "ACONF"
-        case .ZOR3:                     return "ZORRO"
-        case .MOBO_REGS:                return "MBREG"
-        case .SDMAC:                    return "SDMAC"
-        case .GAYLE:                    return "GAYLE"
-        default:                        return nil
-        }
     }
 }
 
@@ -357,7 +300,7 @@ extension HardDriveProxy {
         save(as: url, exception: exception)
         if exception.fault != 0 { throw AppError(exception) }
     }
-    
+
     func format(fs: FSFormat, name: String) throws {
 
         let exception = ExceptionWrapper()
@@ -380,9 +323,19 @@ extension HardDriveProxy {
     }
 }
 
+extension FileSystemProxy {
+
+    func export(url: URL, recursive: Bool = true, contents: Bool = true) throws {
+
+        let exception = ExceptionWrapper()
+        export(url.path, recursive: recursive, contents: contents, exception: exception)
+        if exception.fault != 0 { throw AppError(exception) }
+    }
+}
+
 @MainActor
 extension RetroShellProxy {
-  
+
     func executeScript(url: URL) throws {
         
         let exception = ExceptionWrapper()
@@ -392,7 +345,7 @@ extension RetroShellProxy {
 }
 
 extension AnyFileProxy {
-    
+
     @discardableResult
     func writeToFile(url: URL) throws -> Int {
         
@@ -413,6 +366,256 @@ extension DiskImageProxy {
         let result = write(toFile: url, exception: exception)
         if exception.fault != 0 { throw AppError(exception) }
 
+        return result
+    }
+}
+
+extension HardDiskImageProxy {
+
+    @discardableResult
+    func writePartitionToFile(url: URL, partition nr: Int) throws -> Int {
+
+        let exception = ExceptionWrapper()
+        let result = write(toFile: url, partition: nr, exception: exception)
+        if exception.fault != 0 { throw AppError(exception) }
+
+        return result
+    }
+}
+
+//
+// Other extensions
+//
+
+@MainActor
+extension EmulatorProxy {
+
+    func df(_ nr: Int) -> FloppyDriveProxy? {
+        
+        switch nr {
+            
+        case 0: return df0
+        case 1: return df1
+        case 2: return df2
+        case 3: return df3
+            
+        default:
+            return nil
+        }
+    }
+
+    func df(_ item: NSButton!) -> FloppyDriveProxy? { return df(item.tag) }
+    func df(_ item: NSMenuItem!) -> FloppyDriveProxy? { return df(item.tag) }
+
+    func hd(_ nr: Int) -> HardDriveProxy? {
+        
+        switch nr {
+
+        case 0: return hd0
+        case 1: return hd1
+        case 2: return hd2
+        case 3: return hd3
+
+        default:
+            return nil
+        }
+    }
+
+    func hd(_ item: NSButton!) -> HardDriveProxy? { return hd(item.tag) }
+    func hd(_ item: NSMenuItem!) -> HardDriveProxy? { return hd(item.tag) }
+
+    func image(data: UnsafeMutablePointer<UInt8>?, size: NSSize) -> NSImage {
+        
+        var bitmap = data
+        let width = Int(size.width)
+        let height = Int(size.height)
+                
+        let imageRep = NSBitmapImageRep(bitmapDataPlanes: &bitmap,
+                                        pixelsWide: width,
+                                        pixelsHigh: height,
+                                        bitsPerSample: 8,
+                                        samplesPerPixel: 4,
+                                        hasAlpha: true,
+                                        isPlanar: false,
+                                        colorSpaceName: NSColorSpaceName.calibratedRGB,
+                                        bytesPerRow: 4 * width,
+                                        bitsPerPixel: 32)
+        
+        let image = NSImage(size: (imageRep?.size)!)
+        image.addRepresentation(imageRep!)
+        // image.makeGlossy()
+        
+        return image
+    }
+}
+
+extension MemProxy {
+
+    func symbolize(addr: Int, accessor: Accessor = .CPU) -> String? {
+        
+        switch memSrc(accessor, addr: addr) {
+            
+        case .NONE:                     return "-"
+        case .CHIP, .CHIP_MIRROR:       return "CHIP"
+        case .SLOW, .SLOW_MIRROR:       return "SLOW"
+        case .FAST:                     return "FAST"
+        case .CIA, .CIA_MIRROR:         return "CIA"
+        case .RTC:                      return "RTC"
+        case .CUSTOM, .CUSTOM_MIRROR:   return regName(addr)
+        case .ZOR2_AUTOCONF:            return "ACONF"
+        case .ZOR2:                     return "ZORRO"
+        case .ROM, .ROM_MIRROR:         return "ROM"
+        case .WOM:                      return "WOM"
+        case .EXT:                      return "ROM"
+        case .MOBO:                     return "MOBO"
+        case .ZOR3_AUTOCONF:            return "ACONF"
+        case .ZOR3:                     return "ZORRO"
+        case .MOBO_REGS:                return "MBREG"
+        case .SDMAC:                    return "SDMAC"
+        case .GAYLE:                    return "GAYLE"
+        default:                        return nil
+        }
+    }
+}
+
+@MainActor
+extension FloppyDriveProxy {
+
+    var templateIcon: NSImage? {
+
+        if !info.hasDisk { return nil }
+        let icon = Symbol.get(info.hasProtectedDisk ? .floppy35wp : .floppy35, size: 25)
+        if info.hasModifiedDisk { icon.tint(.gray) }
+        
+        return icon
+    }
+
+    var toolTip: String? {
+        
+        return nil
+    }
+
+    var ledIcon: NSImage? {
+        
+        let info = info
+
+        if !info.isConnected { return nil }
+
+        if info.motor {
+            if info.writing {
+                return NSImage(named: "ledRed")
+            } else {
+                return NSImage(named: "ledGreen")
+            }
+        } else {
+            return NSImage(named: "ledGrey")
+        }
+    }
+}
+
+@MainActor
+extension HardDriveProxy {
+
+    var templateIcon: NSImage? {
+        
+        var icon: NSImage?
+                
+        switch controller.info.state {
+
+        case .UNDETECTED, .INITIALIZING:
+            icon = Symbol.get(.exclamationmark)
+            
+        default:
+            icon = Symbol.get(.harddrive)
+            if info.hasModifiedDisk { icon?.tint(.gray) }
+        }
+        
+        return icon
+    }
+
+    var toolTip: String? {
+        
+        switch controller.info.state {
+            
+        case .UNDETECTED:
+            return "The hard drive is waiting to be initialized by the OS."
+            
+        case .INITIALIZING:
+            return "The OS has started to initialize the hard drive. If the " +
+            "condition persists the hard drive is not valid or incompatible " +
+            "with the chosen setup."
+            
+        default:
+            return nil
+        }
+    }
+
+    func ledIcon(info: HardDriveInfo) -> NSImage? {
+
+        if !info.isConnected { return nil }
+
+        switch info.state {
+            
+        case .IDLE: return NSImage(named: "ledGrey")
+        case .READING: return NSImage(named: "ledGreen")
+        case .WRITING: return NSImage(named: "ledRed")
+            
+        default: fatalError()
+        }
+    }
+}
+
+@MainActor
+extension RemoteManagerProxy {
+
+    var icon: NSImage? {
+
+        var numActive = 0
+        var numConnected = 0
+
+        func count(_ info: RemoteServerInfo) {
+
+            if info.state != .OFF { numActive += 1 }
+            if info.state == .CONNECTED { numConnected += 1 }
+        }
+
+        let info = info
+        count(info.rshInfo)
+        count(info.gdbInfo)
+        count(info.promInfo)
+        count(info.serInfo)
+        count(info.mcpInfo)
+
+        if numConnected > 0 { return Symbol.get(.serverConnected) }
+        if numActive > 0 { return Symbol.get(.serverListening) }
+
+        return nil
+    }
+}
+
+extension RVMProxy {
+
+    // The snapshots stored in the RVM, oldest first
+    var snapshots: [RVMSnapshot] {
+
+        var result: [RVMSnapshot] = []
+        for nr in (0..<snapshotCount).reversed() {
+            if let uuid = snapshotUuid(nr), let date = snapshotDate(nr), let url = snapshotUrl(nr) {
+                result.append(RVMSnapshot(uuid: uuid, date: date, url: url, previewUrl: snapshotPreviewUrl(nr)))
+            }
+        }
+        return result
+    }
+
+    // The screenshots stored in the RVM, oldest first
+    var screenshots: [RVMScreenshot] {
+
+        var result: [RVMScreenshot] = []
+        for nr in (0..<screenshotCount).reversed() {
+            if let uuid = screenshotUuid(nr), let date = screenshotDate(nr), let url = screenshotFileUrl(nr) {
+                result.append(RVMScreenshot(uuid: uuid, date: date, url: url))
+            }
+        }
         return result
     }
 }
@@ -457,271 +660,28 @@ extension DiskImageProxy {
     }
 }
 
-extension FloppyDiskImageProxy {
-
-    /*
-    func icon(protected: Bool = false) -> NSImage? {
-
-        var name = ""
-
-        switch format {
-
-        case .ADF, .EADF, .IMG:
-
-            name = (density == .HD ? "hd" : "dd") + (format == .IMG ? "_dos" : "_adf")
-            // (format == .IMG ? "_dos" : info.dos == .NODOS ? "_other" : "_adf")
-
-        default:
-
-            name = ""
-        }
-
-        if protected { name += "_protected" }
-        return NSImage(named: name)!
-    }
-    */
-}
-
-extension HardDiskImageProxy {
-
-    /*
-    func icon(protected: Bool = false) -> NSImage {
-
-        var name = ""
-
-        switch format {
-
-        case .HDF, .HDZ:
-
-            name = "hdf"
-
-        default:
-
-            name = ""
-        }
-
-        if protected { name += "_protected" }
-        return NSImage(named: name)!
-    }
-    */
-
-    @discardableResult
-    func writePartitionToFile(url: URL, partition nr: Int) throws -> Int {
-
-        let exception = ExceptionWrapper()
-        let result = write(toFile: url, partition: nr, exception: exception)
-        if exception.fault != 0 { throw AppError(exception) }
-
-        return result
-    }
-}
-
-extension FileSystemProxy {
-
-    static func make(with file: FloppyDiskImageProxy) throws -> FileSystemProxy {
-
-        let exception = ExceptionWrapper()
-        let result = FileSystemProxy.make(withImage: file, exception: exception)
-        if exception.fault != 0 { throw AppError(exception) }
-
-        return result!
-    }
-
-    static func make(with file: HardDiskImageProxy, partition: Int = 0) throws -> FileSystemProxy {
-
-        let exception = ExceptionWrapper()
-        let result = FileSystemProxy.make(withImage: file, partition: partition, exception: exception)
-        if exception.fault != 0 { throw AppError(exception) }
-
-        return result!
-    }
-
-    func export(url: URL, recursive: Bool = true, contents: Bool = true) throws {
-
-        let exception = ExceptionWrapper()
-        export(url.path, recursive: recursive, contents: contents, exception: exception)
-        if exception.fault != 0 { throw AppError(exception) }
-    }
-}
-
-
 //
-// Other extensions
+// Helper types
 //
 
-@MainActor
-extension EmulatorProxy {
-    
-    func df(_ nr: Int) -> FloppyDriveProxy? {
-        
-        switch nr {
-            
-        case 0: return df0
-        case 1: return df1
-        case 2: return df2
-        case 3: return df3
-            
-        default:
-            return nil
-        }
-    }
+// A screenshot stored in an RVM
+struct RVMScreenshot {
 
-    func df(_ item: NSButton!) -> FloppyDriveProxy? { return df(item.tag) }
-    func df(_ item: NSMenuItem!) -> FloppyDriveProxy? { return df(item.tag) }
-
-    func hd(_ nr: Int) -> HardDriveProxy? {
-        
-        switch nr {
-
-        case 0: return hd0
-        case 1: return hd1
-        case 2: return hd2
-        case 3: return hd3
-
-        default:
-            return nil
-        }
-    }
-
-    func hd(_ item: NSButton!) -> HardDriveProxy? { return hd(item.tag) }
-    func hd(_ item: NSMenuItem!) -> HardDriveProxy? { return hd(item.tag) }
-    
-    func image(data: UnsafeMutablePointer<UInt8>?, size: NSSize) -> NSImage {
-        
-        var bitmap = data
-        let width = Int(size.width)
-        let height = Int(size.height)
-                
-        let imageRep = NSBitmapImageRep(bitmapDataPlanes: &bitmap,
-                                        pixelsWide: width,
-                                        pixelsHigh: height,
-                                        bitsPerSample: 8,
-                                        samplesPerPixel: 4,
-                                        hasAlpha: true,
-                                        isPlanar: false,
-                                        colorSpaceName: NSColorSpaceName.calibratedRGB,
-                                        bytesPerRow: 4 * width,
-                                        bitsPerPixel: 32)
-        
-        let image = NSImage(size: (imageRep?.size)!)
-        image.addRepresentation(imageRep!)
-        // image.makeGlossy()
-        
-        return image
-    }
+    let uuid: String
+    let date: Date
+    let url: URL
 }
 
-@MainActor
-extension FloppyDriveProxy {
-    
-    var templateIcon: NSImage? {
+// A snapshot stored in an RVM
+struct RVMSnapshot {
 
-        if !info.hasDisk { return nil }
-        let icon = Symbol.get(info.hasProtectedDisk ? .floppy35wp : .floppy35, size: 25)
-        if info.hasModifiedDisk { icon.tint(.gray) }
-        
-        return icon
-    }
-    
-    var toolTip: String? {
-        
-        return nil
-    }
-    
-    var ledIcon: NSImage? {
-        
-        let info = info
+    let uuid: String
+    let date: Date
+    let url: URL
+    let previewUrl: URL?
 
-        if !info.isConnected { return nil }
+    // Size of the snapshot file in bytes
+    var size: Int { (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0 }
 
-        if info.motor {
-            if info.writing {
-                return NSImage(named: "ledRed")
-            } else {
-                return NSImage(named: "ledGreen")
-            }
-        } else {
-            return NSImage(named: "ledGrey")
-        }
-    }
-}
-
-@MainActor
-extension HardDriveProxy {
-    
-    var templateIcon: NSImage? {
-        
-        var icon: NSImage?
-                
-        switch controller.info.state {
-
-        case .UNDETECTED, .INITIALIZING:
-            icon = Symbol.get(.exclamationmark)
-            
-        default:
-            icon = Symbol.get(.harddrive)
-            if info.hasModifiedDisk { icon?.tint(.gray) }
-        }
-        
-        return icon
-    }
-    
-    var toolTip: String? {
-        
-        switch controller.info.state {
-            
-        case .UNDETECTED:
-            return "The hard drive is waiting to be initialized by the OS."
-            
-        case .INITIALIZING:
-            return "The OS has started to initialize the hard drive. If the " +
-            "condition persists the hard drive is not valid or incompatible " +
-            "with the chosen setup."
-            
-        default:
-            return nil
-        }
-    }
-    
-    func ledIcon(info: HardDriveInfo) -> NSImage? {
-
-        if !info.isConnected { return nil }
-
-        switch info.state {
-            
-        case .IDLE: return NSImage(named: "ledGrey")
-        case .READING: return NSImage(named: "ledGreen")
-        case .WRITING: return NSImage(named: "ledRed")
-            
-        default: fatalError()
-        }
-    }
-}
-
-@MainActor
-extension RemoteManagerProxy {
-    
-    var icon: NSImage? {
-
-        var numActive = 0
-        var numConnected = 0
-
-        func count(_ info: RemoteServerInfo) {
-
-            if info.state != .OFF { numActive += 1 }
-            if info.state == .CONNECTED { numConnected += 1 }
-        }
-
-        let info = info
-        count(info.rshInfo)
-        count(info.gdbInfo)
-        count(info.promInfo)
-        count(info.serInfo)
-        count(info.mcpInfo)
-
-        if numConnected > 0 { return Symbol.get(.serverConnected) }
-        if numActive > 0 { return Symbol.get(.serverListening) }
-
-        return nil
-    }
+    var previewImage: NSImage? { previewUrl.flatMap { NSImage(contentsOf: $0) } }
 }

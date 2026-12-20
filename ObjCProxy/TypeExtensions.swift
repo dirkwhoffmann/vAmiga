@@ -7,29 +7,33 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
+//
+// Type aliases
+//
+
 // 'utl' namespace
 typealias Compressor = utl.Compressor
 
 // 'retro::vault' namespace
-typealias Diameter = retro.vault.Diameter
 typealias Density = retro.vault.Density
-typealias ImageType = retro.vault.ImageType
+typealias Diameter = retro.vault.Diameter
 typealias ImageFormat = retro.vault.ImageFormat
+typealias ImageType = retro.vault.ImageType
 typealias RomTraits = retro.vault.RomTraits
 
 // 'retro::vault::amiga' namespace
 typealias BootBlockId = retro.vault.amiga.BootBlockId
 typealias FSBlockError = retro.vault.amiga.FSBlockError
 typealias FSBlockType = retro.vault.amiga.FSBlockType
-typealias FSItemType = retro.vault.amiga.FSItemType
 typealias FSFormat = retro.vault.amiga.FSFormat
+typealias FSItemType = retro.vault.amiga.FSItemType
 
 // 'vamiga' namespace
 typealias Accessor = vamiga.Accessor
-typealias AmigaInfo = vamiga.AmigaInfo
 typealias AgnusInfo = vamiga.AgnusInfo
 typealias AgnusRevision = vamiga.AgnusRevision
 typealias AgnusStats = vamiga.AgnusMetrics
+typealias AmigaInfo = vamiga.AmigaInfo
 typealias BlitterInfo = vamiga.BlitterInfo
 typealias CIAInfo = vamiga.CIAInfo
 typealias CIARevision = vamiga.CIARev
@@ -37,9 +41,9 @@ typealias CIAStats = vamiga.CIAMetrics
 typealias ControlPortDevice = vamiga.ControlPortDevice
 typealias ControlPortInfo = vamiga.ControlPortInfo
 typealias CopperInfo = vamiga.CopperInfo
+typealias CPRevision = vamiga.Copro
 typealias CPUInfo = vamiga.CPUInfo
 typealias CPURevision = vamiga.CPURev
-typealias CPRevision = vamiga.Copro
 typealias DasmNumbers = vamiga.DasmNumbers
 typealias DasmSyntax = vamiga.DasmSyntax
 typealias DeniseInfo = vamiga.DeniseInfo
@@ -52,8 +56,8 @@ typealias FloppyDriveInfo = vamiga.FloppyDriveInfo
 typealias FloppyDriveType = vamiga.FloppyDriveType
 typealias GamePadAction = vamiga.GamePadAction
 typealias HardDriveInfo = vamiga.HardDriveInfo
-typealias MemorySource = vamiga.MemSrc
 typealias MemInfo = vamiga.MemInfo
+typealias MemorySource = vamiga.MemSrc
 typealias MemStats = vamiga.MemMetrics
 typealias Message = vamiga.Message
 typealias ModelPreset = vamiga.ModelPreset
@@ -75,10 +79,14 @@ typealias SrvState = vamiga.SrvState
 typealias StateMachineInfo = vamiga.StateMachineInfo
 typealias UARTInfo = vamiga.UARTInfo
 typealias VideoFormat = vamiga.TV
-typealias WriteThroughMode = vamiga.WriteThroughMode
 typealias Warp = vamiga.Warp
-typealias XRayMode = vamiga.XRayMode
+typealias WriteThroughMode = vamiga.WriteThroughMode
 typealias XRayCompositor = vamiga.XRayCompositor
+typealias XRayMode = vamiga.XRayMode
+
+//
+// Type extensions
+//
 
 /*
 extension HIDEvent: CustomStringConvertible {

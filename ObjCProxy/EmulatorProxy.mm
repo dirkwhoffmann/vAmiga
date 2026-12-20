@@ -22,6 +22,7 @@
 using namespace vamiga;
 using namespace vamiga::moira;
 
+
 //
 // Message passing
 //
@@ -84,6 +85,11 @@ static void forwardMessage(const void *context, Message msg, std::exception_ptr 
     MessageBridge *messageBridge;
 }
 @end
+
+
+//
+// Constants
+//
 
 const VAmigaConstants VAMIGA = {
 
@@ -175,6 +181,11 @@ const VAmigaConstants VAMIGA = {
     }
 };
 
+
+//
+// Helper functions
+//
+
 NSString *EventSlotName(EventSlot slot)
 {
     return @(EventSlotEnum::help(slot));
@@ -188,6 +199,11 @@ ImageInfo scan(const fs::path &url)
         return { ImageType::UNKNOWN, ImageFormat::UNKNOWN };
     }
 }
+
+
+//
+// Exception wrapper
+//
 
 @implementation ExceptionWrapper
 
@@ -229,8 +245,9 @@ ImageInfo scan(const fs::path &url)
 
 @end
 
+
 //
-// Base Proxy
+// Base proxies
 //
 
 @implementation Proxy
@@ -248,2337 +265,7 @@ ImageInfo scan(const fs::path &url)
 
 @end
 
-//
-// CoreComponent proxy
-//
-
 @implementation CoreComponentProxy
-
-@end
-
-//
-// Properties
-//
-
-@implementation DefaultsProxy
-
-- (DefaultsAPI *)props
-{
-    return (DefaultsAPI *)obj;
-}
-
-- (void)load:(NSURL *)url exception:(ExceptionWrapper *)ex
-{
-    try { return [self props]->load([url fileSystemRepresentation]); }
-    catch(Error &error) { [ex save:error]; }
-}
-
-- (void)save:(NSURL *)url exception:(ExceptionWrapper *)ex
-{
-    try { return [self props]->save([url fileSystemRepresentation]); }
-    catch(Error &error) { [ex save:error]; }
-}
-
-- (void)register:(NSString *)key value:(NSString *)value
-{
-    [self props]->setFallback(string([key UTF8String]), string([value UTF8String]));
-}
-
-- (NSString *)getString:(NSString *)key
-{
-    auto result = [self props]->getRaw([key UTF8String]);
-    return @(result.c_str());
-}
-
-- (NSInteger)getInt:(NSString *)key
-{
-    return [self props]->get([key UTF8String]);
-}
-
-- (NSInteger)getOpt:(Opt)option
-{
-    return [self props]->get(option);
-}
-
-- (NSInteger)getOpt:(Opt)option nr:(NSInteger)nr
-{
-    return [self props]->get(option, nr);
-}
-
-- (void)setKey:(NSString *)key value:(NSString *)value
-{
-    [self props]->set(string([key UTF8String]), string([value UTF8String]));
-}
-
-- (void)setOpt:(Opt)option value:(NSInteger)value
-{
-    [self props]->set(option, value);
-}
-
-- (void)setOpt:(Opt)option nr:(NSInteger)nr value:(NSInteger)value
-{
-    [self props]->set(option, value, { nr });
-}
-
-- (void)removeAll
-{
-    [self props]->remove();
-}
-
-- (void)removeKey:(NSString *)key
-{
-    [self props]->remove(string([key UTF8String]));
-}
-
-- (void)remove:(Opt)option
-{
-    [self props]->remove(option);
-}
-
-- (void)remove:(Opt) option nr:(NSInteger)nr
-{
-    [self props]->remove(option, { nr });
-}
-
-@end
-
-
-//
-// Guards (Breakpoints, Watchpoints)
-//
-
-@implementation GuardsProxy
-
-- (GuardsAPI *)guards
-{
-    return (GuardsAPI *)obj;
-}
-
-- (NSInteger)count
-{
-    return [self guards]->elements();
-}
-
-- (NSInteger)addr:(NSInteger)nr
-{
-    auto guard = [self guards]->guardNr(nr);
-    return guard ? (*guard).addr : 0;
-}
-
-- (BOOL)isSet:(NSInteger)nr
-{
-    auto guard = [self guards]->guardNr(nr);
-    return guard.has_value();
-}
-
-- (BOOL)isSetAt:(NSInteger)addr
-{
-    auto guard = [self guards]->guardAt(u32(addr));
-    return guard.has_value();
-}
-
-- (void)setAt:(NSInteger)addr
-{
-    [self guards]->setAtAsync((u32)addr);
-}
-
-- (void)remove:(NSInteger)nr
-{
-    [self guards]->removeAsync(nr);
-}
-
-- (void)removeAt:(NSInteger)addr
-{
-    [self guards]->removeAtAsync((u32)addr);
-}
-
-- (void)removeAll
-{
-    return [self guards]->removeAllAsync();
-}
-
-- (void)replace:(NSInteger)nr addr:(NSInteger)addr
-{
-    [self guards]->moveToAsync(nr, (u32)addr);
-}
-
-- (BOOL)isEnabled:(NSInteger)nr
-{
-    auto guard = [self guards]->guardNr(nr);
-    return guard ? (*guard).enabled : false;
-}
-
-- (BOOL)isEnabledAt:(NSInteger)addr
-{
-    auto guard = [self guards]->guardAt(u32(addr));
-    return guard ? (*guard).enabled : false;
-}
-
-- (BOOL)isDisabled:(NSInteger)nr
-{
-    auto guard = [self guards]->guardNr(nr);
-    return guard ? (*guard).enabled == false : false;
-}
-
-- (BOOL)isDisabledAt:(NSInteger)addr
-{
-    auto guard = [self guards]->guardAt(u32(addr));
-    return guard ? (*guard).enabled == false : false;
-}
-
-- (void)enable:(NSInteger)nr
-{
-    [self guards]->enableAsync(nr);
-}
-
-- (void)enableAt:(NSInteger)addr
-{
-    [self guards]->enableAtAsync((u32)addr);
-}
-
-- (void)disable:(NSInteger)nr
-{
-    [self guards]->disableAsync(nr);
-}
-
-- (void)disableAt:(NSInteger)addr
-{
-    [self guards]->disableAtAsync((u32)addr);
-}
-
-@end
-
-//
-// CPU proxy
-//
-
-@implementation CPUProxy
-
-- (CPUAPI *)cpu
-{
-    return (CPUAPI *)obj;
-}
-
-- (CPUInfo)info
-{
-    return [self cpu]->getInfo();
-}
-
-- (CPUInfo)cachedInfo
-{
-    return [self cpu]->getCachedInfo();
-}
-
-- (NSInteger)loggedInstructions
-{
-    return [self cpu]->debugger.loggedInstructions();
-}
-
-- (void)clearLog
-{
-    return [self cpu]->debugger.clearLog();
-}
-
-- (NSString *)disassemble:(NSInteger)addr format:(NSString *)fmt length:(NSInteger *)len
-{
-    isize length = 0;
-
-    auto str = [self cpu]->debugger.disassemble((u32)addr, [fmt UTF8String], &length);
-    if (len) *len = (NSInteger)length;
-
-    return @(str.c_str());
-}
-
-- (NSString *)disassembleRecorded:(NSInteger)nr format:(NSString *)fmt length:(NSInteger *)len
-{
-    isize length = 0;
-
-    auto str = [self cpu]->debugger.disassembleRecorded(nr, [fmt UTF8String], &length);
-    if (len) *len = (NSInteger)length;
-
-    return @(str.c_str());
-}
-
-- (NSString *)vectorName:(NSInteger)nr
-{
-    auto name = [self cpu]->debugger.vectorName(u8(nr));
-    return @(name.c_str());
-}
-
-@end
-
-
-//
-// CIA proxy
-//
-
-@implementation CIAProxy
-
-- (CIAAPI *)cia
-{
-    return (CIAAPI *)obj;
-}
-
-- (CIAInfo)info
-{
-    return [self cia]->getInfo();
-}
-
-- (CIAInfo)cachedInfo
-{
-    return [self cia]->getCachedInfo();
-}
-
-- (CIAMetrics)stats
-{
-    return [self cia]->getMetrics();
-}
-
-@end
-
-
-//
-// Memory proxy
-//
-
-@implementation MemProxy
-
-- (MemoryAPI *)mem
-{
-    return (MemoryAPI *)obj;
-}
-
-- (MemConfig)config
-{
-    return [self mem]->getConfig();
-}
-
-- (MemInfo)info
-{
-    return [self mem]->getInfo();
-}
-
-- (MemInfo)cachedInfo
-{
-    return [self mem]->getCachedInfo();
-}
-
-- (MemMetrics)stats
-{
-    return [self mem]->getMetrics();
-}
-
-- (RomTraits)romTraits
-{
-    return [self mem]->getRomTraits();
-}
-
-- (RomTraits)womTraits
-{
-    return [self mem]->getWomTraits();
-}
-
-- (RomTraits)extTraits
-{
-    return [self mem]->getExtTraits();
-}
-
-- (void)deleteRom
-{
-    [self mem]->deleteRom();
-}
-
-- (BOOL)isRom:(NSURL *)url
-{
-    return RomFile::isCompatible([url fileSystemRepresentation]);
-}
-
-- (void)loadRomFromBuffer:(NSData *)data exception:(ExceptionWrapper *)ex
-{
-    assert(data);
-    const u8 *bytes = (const u8 *)[data bytes];
-    
-    try { return [self mem]->loadRom(bytes, [data length]); }
-    catch(Error &error) { [ex save:error]; }
-}
-
-- (void)loadRomFromFile:(NSURL *)url exception:(ExceptionWrapper *)ex
-{
-    try { return [self mem]->loadRom([url fileSystemRepresentation]); }
-    catch(Error &error) { [ex save:error]; }
-}
-
-- (void)deleteExt
-{
-    [self mem]->deleteExt();
-}
-
-- (void)loadExtFromBuffer:(NSData *)data exception:(ExceptionWrapper *)ex
-{
-    assert(data);
-    const u8 *bytes = (const u8 *)[data bytes];
-    
-    try { return [self mem]->loadExt(bytes, [data length]); }
-    catch(Error &error) { [ex save:error]; }
-}
-
-- (void)loadExtFromFile:(NSURL *)url exception:(ExceptionWrapper *)ex
-{
-    try { return [self mem]->loadExt([url fileSystemRepresentation]); }
-    catch(Error &error) { [ex save:error]; }
-}
-
-- (void)saveRom:(NSURL *)url exception:(ExceptionWrapper *)ex
-{
-    try { return [self mem]->saveRom([url fileSystemRepresentation]); }
-    catch(Error &error) { [ex save:error]; }
-}
-
-- (void)saveWom:(NSURL *)url exception:(ExceptionWrapper *)ex
-{
-    try { return [self mem]->saveWom([url fileSystemRepresentation]); }
-    catch(Error &error) { [ex save:error]; }
-}
-
-- (void)saveExt:(NSURL *)url exception:(ExceptionWrapper *)ex
-{
-    try { return [self mem]->saveExt([url fileSystemRepresentation]); }
-    catch(Error &error) { [ex save:error]; }
-}
-
-- (MemSrc)memSrc:(Accessor)accessor addr:(NSInteger)addr
-{
-    assert(accessor == Accessor::CPU || accessor == Accessor::AGNUS);
-    
-    if (accessor == Accessor::CPU) {
-        return [self mem]->debugger.getMemSrc(Accessor::CPU, (u32)addr);
-    } else {
-        return [self mem]->debugger.getMemSrc(Accessor::AGNUS, (u32)addr);
-    }
-}
-
-- (NSInteger)spypeek16:(Accessor)accessor addr:(NSInteger)addr
-{
-    assert(accessor == Accessor::CPU || accessor == Accessor::AGNUS);
-    
-    if (accessor == Accessor::CPU) {
-        return [self mem]->debugger.spypeek16(Accessor::CPU, (u32)addr);
-    } else {
-        return [self mem]->debugger.spypeek16(Accessor::AGNUS, (u32)addr);
-    }
-}
-
-- (NSString *)regName:(NSInteger)addr
-{
-    auto cstr = MemoryDebugger::regName((u32)addr);
-    return @(cstr);
-}
-
-- (NSString *)ascDump:(Accessor)accessor addr:(NSInteger)addr bytes:(NSInteger)bytes
-{
-    assert(accessor == Accessor::CPU || accessor == Accessor::AGNUS);
-    
-    auto str = [self mem]->debugger.ascDump(accessor, (u32)addr, bytes);
-    return @(str.c_str());
-}
-
-- (NSString *)hexDump:(Accessor)accessor addr: (NSInteger)addr bytes:(NSInteger)bytes
-{
-    assert(accessor == Accessor::CPU || accessor == Accessor::AGNUS);
-    
-    auto str = [self mem]->debugger.hexDump(accessor, (u32)addr, bytes);
-    return @(str.c_str());
-}
-
-@end
-
-
-//
-// AudioPort
-//
-
-@implementation AudioPortProxy
-
-- (AudioPortAPI *)port
-{
-    return (AudioPortAPI *)obj;
-}
-
-- (AudioPortMetrics)stats
-{
-    return [self port]->getMetrics();
-}
-
-- (NSInteger)copyMono:(float *)target size:(NSInteger)n
-{
-    return [self port]->copyMono(target, n);
-}
-
-- (NSInteger)copyStereo:(float *)target1 buffer2:(float *)target2 size:(NSInteger)n
-{
-    return [self port]->copyStereo(target1, target2, n);
-}
-
-- (NSInteger)copyInterleaved:(float *)target size:(NSInteger)n
-{
-    return [self port]->copyInterleaved(target, n);
-}
-
-- (void)drawWaveformL:(u32 *)buffer w:(NSInteger)w h:(NSInteger)h color:(u32)c
-{
-    // The core returns the highest amplitude, which is used to scale the next frame
-    if (maxAmpL <= 0) maxAmpL = 0.01f;
-    maxAmpL = [self port]->drawL(buffer, w, h, maxAmpL, c);
-}
-
-- (void)drawWaveformL:(u32 *)buffer size:(NSSize)size color:(u32)c
-{
-    [self drawWaveformL:buffer
-                      w:(NSInteger)size.width
-                      h:(NSInteger)size.height
-                  color:c];
-}
-
-- (void)drawWaveformR:(u32 *)buffer w:(NSInteger)w h:(NSInteger)h color:(u32)c
-{
-    if (maxAmpR <= 0) maxAmpR = 0.01f;
-    maxAmpR = [self port]->drawR(buffer, w, h, maxAmpR, c);
-}
-
-- (void)drawWaveformR:(u32 *)buffer size:(NSSize)size color:(u32)c
-{
-    [self drawWaveformR:buffer
-                      w:(NSInteger)size.width
-                      h:(NSInteger)size.height
-                  color:c];
-}
-
-@end
-
-
-//
-// Agnus proxy
-//
-
-@implementation AgnusProxy
-
-- (AgnusAPI *)agnus
-{
-    return (AgnusAPI *)obj;
-}
-
-- (AgnusInfo)info
-{
-    return [self agnus]->getInfo();
-}
-
-- (AgnusInfo)cachedInfo
-{
-    return [self agnus]->getCachedInfo();
-}
-
-- (AgnusMetrics)stats
-{
-    return [self agnus]->getMetrics();
-}
-
-- (AgnusTraits)traits
-{
-    return [self agnus]->getTraits();
-}
-
-- (EventSlotInfo)cachedSlotInfo:(NSInteger)slot
-{
-    return [self agnus]->getCachedInfo().slotInfo[slot];
-}
-
-@end
-
-
-//
-// Copper proxy
-//
-
-@implementation CopperProxy
-
-- (CopperAPI *)copper
-{
-    return (CopperAPI *)obj;
-}
-
-- (CopperInfo)info
-{
-    return [self copper]->getInfo();
-}
-
-- (CopperInfo)cachedInfo
-{
-    return [self copper]->getCachedInfo();
-}
-
-- (BOOL)isIllegalInstr:(NSInteger)addr
-{
-    return [self copper]->isIllegalInstr((u32)addr);
-}
-
-- (NSString *)disassemble:(NSInteger)addr symbolic:(BOOL)sym
-{
-    string str = [self copper]->disassemble((u32)addr, sym);
-    return @(str.c_str());
-}
-
-- (NSString *)disassemble:(NSInteger)list instr:(NSInteger)offset symbolic:(BOOL)sym
-{
-    string str = [self copper]->disassemble(list, offset, sym);
-    return @(str.c_str());
-}
-
-@end
-
-
-//
-// Blitter
-//
-
-@implementation BlitterProxy
-
-- (BlitterAPI *)blitter
-{
-    return (BlitterAPI *)obj;
-}
-
-- (BlitterInfo)info
-{
-    return [self blitter]->getInfo();
-}
-
-- (BlitterInfo)cachedInfo
-{
-    return [self blitter]->getCachedInfo();
-}
-
-@end
-
-
-//
-// DMA Debugger
-//
-
-@implementation XRayProxy
-
-- (XRayAPI *)debugger
-{
-    return (XRayAPI *)obj;
-}
-
-- (XRayInfo)info
-{
-    return [self debugger]->getInfo();
-}
-
-@end
-
-
-//
-// Logic Analyzer
-//
-
-@implementation LogicAnalyzerProxy
-
-- (LogicAnalyzerAPI *)la
-{
-    return (LogicAnalyzerAPI *)obj;
-}
-
-- (LogicAnalyzerInfo)info
-{
-    return [self la]->getInfo();
-}
-
-- (NSInteger)traceCount
-{
-    return [self la]->getTraceCount();
-}
-
-- (LogicAnalyzerSample)traceSample:(NSInteger)nr
-{
-    return [self la]->getTraceSample(nr);
-}
-
-@end
-
-
-//
-// Denise proxy
-//
-
-@implementation DeniseProxy
-
-- (DeniseAPI *)denise
-{
-    return (DeniseAPI *)obj;
-}
-
-- (DeniseInfo)info
-{
-    return [self denise]->getInfo();
-}
-
-- (DeniseInfo)cachedInfo
-{
-    return [self denise]->getCachedInfo();
-}
-
-- (SpriteInfo)getSpriteInfo:(NSInteger)nr
-{
-    return [self info].sprite[nr];
-}
-
-- (SpriteInfo)getCachedSpriteInfo:(NSInteger)nr
-{
-    return [self cachedInfo].sprite[nr];
-}
-
-@end
-
-
-//
-// Paula proxy
-//
-
-@implementation PaulaProxy
-
-- (PaulaAPI *)paula
-{
-    return (PaulaAPI *)obj;
-}
-
-- (PaulaInfo)info
-{
-    return [self paula]->getInfo();
-}
-
-- (PaulaInfo)cachedInfo
-{
-    return [self paula]->getCachedInfo();
-}
-
-- (StateMachineInfo)audioInfo0
-{
-    return [self paula]->audioChannel0.getInfo();
-}
-
-- (StateMachineInfo)audioInfo1
-{
-    return [self paula]->audioChannel1.getInfo();
-}
-
-- (StateMachineInfo)audioInfo2
-{
-    return [self paula]->audioChannel2.getInfo();
-}
-
-- (StateMachineInfo)audioInfo3
-{
-    return [self paula]->audioChannel3.getInfo();
-}
-
-- (StateMachineInfo)cachedAudioInfo0
-{
-    return [self paula]->audioChannel0.getCachedInfo();
-}
-
-- (StateMachineInfo)cachedAudioInfo1
-{
-    return [self paula]->audioChannel1.getCachedInfo();
-}
-
-- (StateMachineInfo)cachedAudioInfo2
-{
-    return [self paula]->audioChannel2.getCachedInfo();
-}
-
-- (StateMachineInfo)cachedAudioInfo3
-{
-    return [self paula]->audioChannel3.getCachedInfo();
-}
-
-- (UARTInfo)uartInfo
-{
-    return [self paula]->uart.getInfo();
-}
-
-- (UARTInfo)cachedUartInfo
-{
-    return [self paula]->uart.getCachedInfo();
-}
-
-@end
-
-
-//
-// Rtc proxy
-//
-
-@implementation RtcProxy
-
-- (RTCAPI *)rtc
-{
-    return (RTCAPI *)obj;
-}
-
-- (void)update
-{
-    [self rtc]->update();
-}
-
-@end
-
-
-//
-// Mouse proxy
-//
-
-@implementation MouseProxy
-
-- (MouseAPI *)mouse
-{
-    return (MouseAPI *)obj;
-}
-
-- (void)setXY:(NSPoint)pos
-{
-    [self mouse]->setXY(pos.x, pos.y);
-}
-
-- (void)setDxDy:(NSPoint)pos
-{
-    [self mouse]->setDxDy((double)pos.x, (double)pos.y);
-}
-
-- (void)trigger:(GamePadAction)event
-{
-    [self mouse]->trigger(event);
-}
-
-- (BOOL)detectShakeAbs:(NSPoint)pos
-{
-    return [self mouse]->detectShakeXY(pos.x, pos.y);
-}
-
-- (BOOL)detectShakeRel:(NSPoint)pos
-{
-    return [self mouse]->detectShakeDxDy(pos.x, pos.y);
-}
-
-@end
-
-
-//
-// Joystick
-//
-
-@implementation JoystickProxy
-
-- (JoystickAPI *)joystick
-{
-    return (JoystickAPI *)obj;
-}
-
-- (JoystickInfo)info
-{
-    return [self joystick]->getInfo();
-}
-
-- (JoystickInfo)cachedInfo
-{
-    return [self joystick]->getCachedInfo();
-}
-
-- (void)trigger:(GamePadAction)event
-{
-    [self joystick]->trigger(event);
-}
-
-@end
-
-
-//
-// ControlPort proxy
-//
-
-@implementation ControlPortProxy
-
-@synthesize mouse;
-@synthesize joystick;
-
-- (instancetype)initWith:(void *)ref
-{
-    if (self = [super init]) {
-        
-        ControlPortAPI *port = (ControlPortAPI *)ref;
-        obj = ref;
-        joystick = [[JoystickProxy alloc] initWith:&port->joystick];
-        mouse = [[MouseProxy alloc] initWith:&port->mouse];
-    }
-    return self;
-}
-
-- (ControlPortAPI *)cp
-{
-    return (ControlPortAPI *)obj;
-}
-
-- (ControlPortInfo)info
-{
-    return [self cp]->getInfo();
-}
-
-- (ControlPortInfo)cachedInfo
-{
-    return [self cp]->getCachedInfo();
-}
-
-@end
-
-
-//
-// VideoPort proxy
-//
-
-@implementation VideoPortProxy
-
-- (VideoPortAPI *)port
-{
-    return (VideoPortAPI *)obj;
-}
-
-- (void)lockTexture
-{
-    [self port]->lockTexture();
-}
-
-- (void)unlockTexture
-{
-    [self port]->unlockTexture();
-}
-
-- (void)texture:(const u32 **)ptr nr:(NSInteger *)nr lof:(bool *)lof prevlof:(bool *)prevlof
-{
-    isize inr;
-
-    *ptr = [self port]->getTexture(&inr, lof, prevlof);
-    *nr = inr;
-}
-
-- (const u32 *)xrayTexture
-{
-    return [self port]->getXrayTexture();
-}
-
-- (void)innerArea:(NSInteger *)x1 x2:(NSInteger *)x2 y1:(NSInteger *)y1 y2:(NSInteger *)y2
-{
-    isize xx1, xx2, yy1, yy2;
-    [self port]->findInnerArea(xx1, xx2, yy1, yy2);
-        
-    *x1 = (NSInteger)xx1;
-    *x2 = (NSInteger)xx2;
-    *y1 = (NSInteger)yy1;
-    *y2 = (NSInteger)yy2;
-}
-
-- (void)innerAreaNormalized:(double *)x1 x2:(double *)x2 y1:(double *)y1 y2:(double *)y2
-{
-    double xx1, xx2, yy1, yy2;
-    [self port]->findInnerAreaNormalized(xx1, xx2, yy1, yy2);
-
-    *x1 = (double)xx1;
-    *x2 = (double)xx2;
-    *y1 = (double)yy1;
-    *y2 = (double)yy2;
-}
-
-@end
-
-
-//
-// SerialPort proxy
-//
-
-@implementation SerialPortProxy
-
-- (SerialPortAPI *)serial
-{
-    return (SerialPortAPI *)obj;
-}
-
-- (SerialPortConfig)config
-{
-    return [self serial]->getConfig();
-}
-
-- (SerialPortInfo)info
-{
-    return [self serial]->getInfo();
-}
-
-- (SerialPortInfo)cachedInfo
-{
-    return [self serial]->getCachedInfo();
-}
-
-- (NSInteger)readIncomingPrintableByte
-{
-    return [self serial]->readIncomingPrintableByte();
-}
-
-- (NSInteger)readOutgoingPrintableByte
-{
-    return [self serial]->readOutgoingPrintableByte();
-}
-
-@end
-
-//
-// MidiManager proxy
-//
-
-@implementation MidiManagerProxy
-
-- (MidiManager *)midi
-{
-    return (MidiManager *)obj;
-}
-
-+ (NSInteger)outputCount
-{
-    return (NSInteger)MidiManager::getOutputCount();
-}
-
-+ (NSInteger)inputCount
-{
-    return (NSInteger)MidiManager::getInputCount();
-}
-
-+ (NSString *)outputDeviceName:(NSInteger)index
-{
-    auto name = MidiManager::getOutputName((ItemCount)index);
-    return [NSString stringWithUTF8String:name.c_str()];
-}
-
-+ (NSString *)inputDeviceName:(NSInteger)index
-{
-    auto name = MidiManager::getInputName((ItemCount)index);
-    return [NSString stringWithUTF8String:name.c_str()];
-}
-
-- (NSInteger)selectedOutputDevice
-{
-    return [self midi]->getOption(Opt::MIDI_DEVICE_OUT);
-}
-
-- (NSInteger)selectedInputDevice
-{
-    return [self midi]->getOption(Opt::MIDI_DEVICE_IN);
-}
-
-- (void)setOutputDevice:(NSInteger)index
-{
-    [self midi]->setOption(Opt::MIDI_DEVICE_OUT, index);
-}
-
-- (void)setInputDevice:(NSInteger)index
-{
-    [self midi]->setOption(Opt::MIDI_DEVICE_IN, index);
-}
-
-@end
-
-//
-// Keyboard
-//
-
-@implementation KeyboardProxy
-
-- (KeyboardAPI *)kb
-{
-    return (KeyboardAPI *)obj;
-}
-
-- (BOOL)isPressed:(NSInteger)keycode
-{
-    return [self kb]->isPressed((KeyCode)keycode);
-}
-
-- (void)press:(NSInteger)keycode
-{
-    [self press:keycode delay: 0.0];
-}
-
-- (void)press:(NSInteger)keycode delay:(double)delay
-{
-    [self kb]->press((KeyCode)keycode, delay);
-}
-
-- (void)press:(NSInteger)keycode delay:(double)delay duration:(double)duration
-{
-    [self kb]->press((KeyCode)keycode, delay, duration);
-}
-
-- (void)release:(NSInteger)keycode
-{
-    [self release:keycode delay: 0.0];
-}
-
-- (void)release:(NSInteger)keycode delay:(double)delay
-{
-    [self kb]->release((KeyCode)keycode, delay);
-}
-
-- (void)toggle:(NSInteger)keycode
-{
-    [self isPressed: keycode] ? [self release: keycode] : [self press: keycode];
-}
-
-- (void)releaseAll
-{
-    [self kb]->releaseAll();
-}
-
-- (BOOL)isLocked:(NSInteger)keycode
-{
-    return [self kb]->isLocked((KeyCode)keycode);
-}
-
-- (void)lock:(NSInteger)keycode
-{
-    [self lock:keycode delay: 0.0];
-}
-
-- (void)lock:(NSInteger)keycode delay:(double)delay
-{
-    [self kb]->lock((KeyCode)keycode, delay);
-}
-
-- (void)unlock:(NSInteger)keycode
-{
-    [self unlock:keycode delay: 0.0];
-}
-
-- (void)unlock:(NSInteger)keycode delay:(double)delay
-{
-    [self kb]->unlock((KeyCode)keycode, delay);
-}
-
-@end
-
-
-//
-// Disk Controller
-//
-
-@implementation DiskControllerProxy
-
-- (DiskControllerAPI *)dc
-{
-    return (DiskControllerAPI *)obj;
-}
-
-- (DiskControllerConfig)config
-{
-    return [self dc]->getConfig();
-}
-
-- (DiskControllerInfo)info
-{
-    return [self dc]->getInfo();
-}
-
-- (DiskControllerInfo)cachedInfo
-{
-    return [self dc]->getCachedInfo();
-}
-
-@end
-
-
-//
-// FloppyDrive proxy
-//
-
-@implementation FloppyDriveProxy
-
-- (FloppyDriveAPI *)drive
-{
-    return (FloppyDriveAPI *)obj;
-}
-
-- (FloppyDriveConfig)config
-{
-    return [self drive]->getConfig();
-}
-
-- (BOOL)getFlag:(DiskFlags)mask
-{
-    return [self drive]->getFlag(mask);
-}
-
-- (void)setFlag:(DiskFlags)mask value:(BOOL)value
-{
-    [self drive]->setFlag(mask, value);
-}
-
-- (FloppyDriveInfo)info
-{
-    return [self drive]->getInfo();
-}
-
-- (FloppyDriveInfo)cachedInfo
-{
-    return [self drive]->getCachedInfo();
-}
-
-- (BOOL)isInsertable:(Diameter)type density:(Density)density
-{
-    return [self drive]->isInsertable(type, density);
-}
-
-- (void)insertBlankDisk:(FSFormat)fs bootBlock:(BootBlockId)bb name:(NSString *)name url:(NSURL *)url exception:(ExceptionWrapper *)ex
-{
-    try {
-        if (url) {
-            return [self drive]->insertBlankDisk(fs, bb, [name UTF8String], [url fileSystemRepresentation]);
-        } else {
-            return [self drive]->insertBlankDisk(fs, bb, [name UTF8String]);
-        }
-    }
-    catch(Error &error) { [ex save:error]; }
-}
-
-- (void)insertFile:(NSURL *)url protected:(BOOL)wp exception:(ExceptionWrapper *)ex
-{
-    try { [self drive]->insert([url fileSystemRepresentation], wp); }
-    catch(std::exception &error) { [ex save:error]; }
-}
-
-- (void)eject
-{
-    [self drive]->ejectDisk();
-}
-
-- (void)writeToFile:(NSURL *)url exception:(ExceptionWrapper *)ex
-{
-    try { [self drive]->writeToFile([url fileSystemRepresentation]); }
-    catch(Error &error) { [ex save:error]; }
-}
-
-- (NSURL *)url
-{
-    auto path = [self drive]->path();
-    return path.empty() ? nil : [NSURL fileURLWithPath:@(path.string().c_str())];
-}
-
-- (BOOL)needsPersisting
-{
-    return [self drive]->needsPersisting();
-}
-
-- (void)persist
-{
-    [self drive]->persist();
-}
-
-- (NSString *)readTrackBits:(NSInteger)track
-{
-    return @([self drive]->readTrackBits(track).c_str());
-}
-
-@end
-
-
-//
-// HdController proxy
-//
-
-@implementation HdControllerProxy
-
-- (HdControllerAPI *)controller
-{
-    return (HdControllerAPI *)obj;
-}
-
-- (HdcInfo)info
-{
-    return [self controller]->getInfo();
-}
-
-- (HdcMetrics)stats
-{
-    return [self controller]->getMetrics();
-}
-
-@end
-
-//
-// FSDevice proxy
-//
-
-@implementation FileSystemProxy
-
-- (FileSystem *)fs
-{
-    return (FileSystem *)obj;
-}
-
-+ (instancetype)make:(FileSystem *)volume
-{
-    if (volume == nullptr) { return nil; }
-    
-    FileSystemProxy *proxy = [[self alloc] initWith: volume];
-    return proxy;
-}
-
-+ (instancetype)makeWithImage:(FloppyDiskImageProxy *)proxy exception:(ExceptionWrapper *)ex
-{
-    try {
-
-        auto *base = (FloppyDiskImage *)proxy->obj;
-
-        if (auto* adf = dynamic_cast<ADFFile *>(base)) {
-
-            auto *vol = new Volume(*adf); // MEMORY LEAK!
-            auto *fs = new FileSystem(*vol);
-            return [self make:fs];
-        }
-
-        throw IOError(IOError::FILE_TYPE_UNSUPPORTED);
-
-    } catch(Error &error) {
-
-        [ex save:error];
-        return nil;
-    }
-}
-
-
-+ (instancetype)makeWithImage:(HardDiskImageProxy *)proxy partition:(NSInteger)nr exception:(ExceptionWrapper *)ex
-{
-    try {
-
-        auto *base = (HardDiskImage *)proxy->obj;
-
-        if (auto* hdf = dynamic_cast<HDFFile *>(base)) {
-
-            auto *vol = new Volume(*hdf, hdf->partition(nr)); // MEMORY LEAK!
-            auto *fs = new FileSystem(*vol);
-            return [self make:fs];
-        }
-
-        throw IOError(IOError::FILE_TYPE_UNSUPPORTED);
-
-    } catch(Error &error) {
-
-        [ex save:error];
-        return nil;
-    }
-}
-
-- (NSString *)name
-{
-    auto str = [self fs]->stat().name;
-    return @(str.c_str());
-}
-
-- (NSString *)creationDate
-{
-    auto time = [self fs]->stat().bDate.time();
-    if (time == 0) return @"-";
-
-    return [NSDateFormatter localizedStringFromDate:
-            [NSDate dateWithTimeIntervalSince1970:NSTimeInterval(time)]
-                                          dateStyle:NSDateFormatterMediumStyle
-                                          timeStyle:NSDateFormatterMediumStyle];
-}
-
-- (NSString *)modificationDate
-{
-    auto time = [self fs]->stat().mDate.time();
-    if (time == 0) return @"-";
-
-    return [NSDateFormatter localizedStringFromDate:
-            [NSDate dateWithTimeIntervalSince1970:NSTimeInterval(time)]
-                                          dateStyle:NSDateFormatterMediumStyle
-                                          timeStyle:NSDateFormatterMediumStyle];
-}
-
-- (NSString *)bootBlockName
-{
-    auto str = [self fs]->bootStat().name;
-    return @(str.c_str());
-}
-
-- (NSString *)capacityString
-{
-    auto str = utl::byteCountAsString([self fs]->bytes());
-    return @(str.c_str());
-}
-
-- (NSString *)fillLevelString
-{
-    auto st = [self fs]->stat();
-    auto str = utl::fillLevelAsString(100.0 * double(st.usedBlocks) / double(st.traits.blocks));
-    return @(str.c_str());
-}
-
-- (FSFormat)dos
-{
-    return [self fs]->getTraits().dos;
-}
-
-- (BOOL)isOFS
-{
-    return [self fs]->getTraits().ofs();
-}
-
-- (BOOL)isFFS
-{
-    return [self fs]->getTraits().ffs();
-}
-
-- (NSInteger)blockSize
-{
-    return [self fs]->bsize();
-}
-
-- (NSInteger)numBlocks
-{
-    return [self fs]->blocks();
-}
-
-- (NSInteger)numBytes
-{
-    return [self fs]->bytes();
-}
-
-- (NSInteger)usedBlocks
-{
-    return [self fs]->stat().usedBlocks;
-}
-
-- (double)fillLevel
-{
-    auto st = [self fs]->stat();
-    return 100.0 * double(st.usedBlocks) / double(st.traits.blocks);
-}
-
-- (BOOL)hasVirus
-{
-    return [self fs]->bootStat().hasVirus;
-}
-
-- (void)killVirus
-{
-    [self fs]->killVirus();
-}
-
-- (FSBlockType)blockType:(NSInteger)blockNr
-{
-    return [self fs]->typeOf((u32)blockNr);
-}
-
-- (FSItemType)itemType:(NSInteger)blockNr pos:(NSInteger)pos
-{
-    return [self fs]->typeOf((u32)blockNr, pos);
-}
-
-- (NSInteger)xrayBlocks:(BOOL)strict
-{
-    return [self fs]->doctor.xray(strict);
-}
-
-- (NSInteger)xrayBitmap:(BOOL)strict
-{
-    return [self fs]->doctor.xrayBitmap(strict);
-}
-
-- (NSArray<NSNumber *> *)xrayBlocks
-{
-    auto &errors = [self fs]->doctor.diagnosis.blockErrors;
-
-    NSMutableArray<NSNumber *> *array = [NSMutableArray arrayWithCapacity:errors.size()];
-    for (BlockNr value : errors) { [array addObject:@(value)]; }
-
-    return [array copy];
-}
-
-- (NSArray<NSNumber *> *)xrayBitmap
-{
-    auto &unusedButAllocated = [self fs]->doctor.diagnosis.unusedButAllocated;
-    auto &usedButUnallocated = [self fs]->doctor.diagnosis.usedButUnallocated;
-    auto size = unusedButAllocated.size() + usedButUnallocated.size();
-
-    NSMutableArray<NSNumber *> *array = [NSMutableArray arrayWithCapacity:size];
-    for (BlockNr value : unusedButAllocated) { [array addObject:@(value)]; }
-    for (BlockNr value : usedButUnallocated) { [array addObject:@(value)]; }
-
-    return [array sortedArrayUsingSelector:@selector(compare:)];
-}
-
-- (FSBlockError)check:(NSInteger)nr
-                  pos:(NSInteger)pos
-             expected:(unsigned char *)exp
-               strict:(BOOL)strict
-{
-    std::optional<u8> expected;
-    auto result = [self fs]->doctor.xray8((u32)nr, pos, strict, expected);
-    if (expected) *exp = *expected;
-
-    return result;
-}
-
-- (NSInteger)readByte:(NSInteger)block offset:(NSInteger)offset
-{
-    if (auto *ptr = [self fs]->tryFetch(BlockNr(block)); ptr && offset < 512) {
-        return ptr->data()[offset];
-    }
-    return 0;
-}
-
-- (NSString *)ascii:(NSInteger)block offset:(NSInteger)offset length:(NSInteger)len
-{
-    return @([self fs]->doctor.ascii(BlockNr(block), offset, len).c_str());
-}
-
-- (void)export:(NSString *)path recursive:(BOOL)rec contents:(BOOL)con exception:(ExceptionWrapper *)ex
-{
-    try { return [self fs]->exporter.exportFiles([path fileSystemRepresentation], rec, con); }
-    catch(std::exception &error) { [ex save:error]; }
-}
-
-- (void)createUsageMap:(u8 *)buf length:(NSInteger)len
-{
-    [self fs]->doctor.createUsageMap((u8 *)buf, len);
-}
-
-- (void)createAllocationMap:(u8 *)buf length:(NSInteger)len
-{
-    [self fs]->doctor.createAllocationMap((u8 *)buf, len);
-}
-
-- (void)createHealthMap:(u8 *)buf length:(NSInteger)len
-{
-    [self fs]->doctor.createHealthMap((u8 *)buf, len);
-}
-
-- (NSInteger)nextBlockOfType:(FSBlockType)type after:(NSInteger)after
-{
-    return [self fs]->doctor.nextBlockOfType(type, BlockNr(after));
-}
-
-- (void)rectifyAllocationMap
-{
-    [self fs]->doctor.rectifyBitmap();
-}
-
-@end
-
-
-//
-// RemoteManager proxy
-//
-
-@implementation RemoteManagerProxy
-
-- (RemoteManagerAPI *)manager
-{
-    return (RemoteManagerAPI *)obj;
-}
-
-+ (instancetype)make:(RemoteManagerAPI *)manager
-{
-    if (manager == nullptr) { return nil; }
-
-    RemoteManagerProxy *proxy = [[self alloc] initWith: manager];
-    return proxy;
-}
-
-- (RemoteManagerInfo)info
-{
-    return [self manager]->getInfo();
-}
-
-@end
-
-
-//
-// RetroShell proxy
-//
-
-@implementation RetroShellProxy
-
-- (RetroShellAPI *)shell
-{
-    return (RetroShellAPI *)obj;
-}
-
-+ (instancetype)make:(RetroShellAPI *)shell
-{
-    if (shell == nullptr) { return nil; }
-    
-    RetroShellProxy *proxy = [[self alloc] initWith: shell];
-    return proxy;
-}
-
--(RetroShellInfo)info
-{
-    return [self shell]->getInfo();
-}
-
--(NSString *)getText
-{
-    return @([self shell]->text().c_str());
-}
-
-- (void)pressKey:(char)c
-{
-    [self shell]->press(c);
-}
-
-- (void)pressSpecialKey:(RSKey)key
-{
-    [self shell]->press(key);
-}
-
-- (void)pressSpecialKey:(RSKey)key shift:(BOOL)shift
-{
-    [self shell]->press(key, shift);
-}
-
-- (void)executeScript:(NSURL *)url exception:(ExceptionWrapper *)ex
-{
-    try { [self shell]->execScriptAsync(fs::path(url.fileSystemRepresentation)); }
-    catch (std::exception &stdex) { [ex save:stdex]; }
-}
-
-- (void)executeString:(NSString *)str
-{
-    [self shell]->execScriptAsync(std::string([str UTF8String]));
-}
-
-@end
-
-
-//
-// HardDrive proxy
-//
-
-@implementation HardDriveProxy
-
-@synthesize controller;
-
-- (instancetype)initWith:(void *)ref
-{
-    if (self = [super init]) {
-
-        HardDriveAPI *hd = (HardDriveAPI *)ref;
-        obj = ref;
-        controller = [[HdControllerProxy alloc] initWith:&hd->controller];
-    }
-    return self;
-}
-
-- (HardDriveAPI *)drive
-{
-    return (HardDriveAPI *)obj;
-}
-
-- (HardDriveConfig)config
-{
-    return [self drive]->getConfig();
-}
-
-- (HardDriveInfo)info
-{
-    return [self drive]->getInfo();
-}
-
-- (HardDriveTraits)traits
-{
-    return [self drive]->getTraits();
-}
-
-- (PartitionTraits) partitionTraits:(NSInteger)nr
-{
-    return [self drive]->getPartitionTraits(nr);
-}
-
-- (BOOL)getFlag:(DiskFlags)mask
-{
-    return [self drive]->getFlag(mask);
-}
-
-- (void)setFlag:(DiskFlags)mask value:(BOOL)value
-{
-    [self drive]->setFlag(mask, value);
-}
-
-- (void)attachFile:(NSURL *)url exception:(ExceptionWrapper *)ex
-{
-    try {
-        [self drive]->attach([url fileSystemRepresentation]);
-    }  catch(Error &error) {
-        [ex save:error];
-    }
-}
-
-- (void)importFiles:(NSURL *)url exception:(ExceptionWrapper *)ex
-{
-    try {
-        [self drive]->importFolder([url fileSystemRepresentation]);
-    } catch(Error &error) {
-        [ex save:error];
-    }
-}
-
-- (void)attach:(NSInteger)c h:(NSInteger)h s:(NSInteger)s b:(NSInteger)b
-     exception:(ExceptionWrapper *)ex
-{
-    try {
-        [self drive]->attach(c, h, s, b);
-    }  catch(Error &error) {
-        [ex save:error];
-    }
-}
-
-- (void)format:(FSFormat)fs name:(NSString *)name exception:(ExceptionWrapper *)ex
-{
-    auto str = string([name UTF8String]);
-
-    try {
-        [self drive]->format(fs, str);
-    }  catch(Error &error) {
-        [ex save:error];
-    }
-}
-
-- (void)changeGeometry:(NSInteger)c h:(NSInteger)h s:(NSInteger)s b:(NSInteger)b exception:(ExceptionWrapper *)ex
-{
-    try {
-        [self drive]->changeGeometry(c, h, s, b);
-    }  catch(Error &error) {
-        [ex save:error];
-    }
-}
-
-- (NSMutableArray *)geometries
-{
-    NSMutableArray *data = [[NSMutableArray alloc] init];
-
-    auto geometries = [self drive]->geometries([self traits].blocks);
-
-    for (auto &g : geometries) {
-
-        auto c = std::get<0>(g);
-        auto h = std::get<1>(g);
-        auto s = std::get<2>(g);
-
-        NSInteger encoded = c << 32 | h << 16 | s;
-        [data addObject: [NSNumber numberWithInteger:encoded]];
-    }
-
-    return data;
-}
-
-- (void)writeToFile:(NSURL *)url exception:(ExceptionWrapper *)ex
-{
-    try { return [self drive]->writeToFile([url fileSystemRepresentation]); }
-    catch(Error &error) { [ex save:error]; }
-}
-
-- (NSURL *)url
-{
-    auto path = [self drive]->path();
-    return path.empty() ? nil : [NSURL fileURLWithPath:@(path.string().c_str())];
-}
-
-- (void)loadIntoMemory:(ExceptionWrapper *)ex
-{
-    try { [self drive]->loadIntoMemory(); }
-    catch(Error &error) { [ex save:error]; }
-}
-
-- (void)saveAs:(NSURL *)url exception:(ExceptionWrapper *)ex
-{
-    try { [self drive]->saveAs([url fileSystemRepresentation]); }
-    catch(Error &error) { [ex save:error]; }
-}
-
-- (void)persist
-{
-    [self drive]->persist();
-}
-
-@end
-
-
-//
-// AnyFile proxy
-//
-
-@implementation AnyFileProxy
-
-- (AnyFile *)file
-{
-    return (AnyFile *)obj;
-}
-
-+ (instancetype)make:(AnyFile *)file
-{
-    return file ? [[self alloc] initWith:file] : nil;
-}
-
-- (NSURL *)path
-{
-    auto nsPath = @([self file]->path.c_str());
-    return [NSURL fileURLWithPath:nsPath];
-}
-
-- (NSInteger)size
-{
-    return [self file]->getSize();
-}
-
-- (u64)fnv
-{
-    return [self file]->fnv64();
-}
-
-- (void)setPath:(NSURL *)path
-{
-    [self file]->path = [path fileSystemRepresentation];
-}
-
-- (NSInteger)writeToFile:(NSURL *)path exception:(ExceptionWrapper *)ex
-{
-    try { return [self file]->writeToFile([path fileSystemRepresentation]); }
-    catch(Error &error) { [ex save:error]; return 0; }
-}
-
-- (void)dealloc
-{
-    delete (AnyFile *)obj;
-}
-
-@end
-
-
-//
-// RVM
-//
-
-@implementation RVMProxy
-
-- (RVMInfo *)info
-{
-    return (RVMInfo *)obj;
-}
-
-+ (instancetype)openWithUrl:(NSURL *)url exception:(ExceptionWrapper *)ex
-{
-    using namespace retro::vault;
-
-    try {
-
-        RVMFile rvm(RVMFile::Open, [url fileSystemRepresentation]);
-        return [[self alloc] initWith:new RVMInfo { rvm.root(), rvm.getManifest() }];
-
-    } catch (const std::exception &error) { [ex save:error]; }
-    return nil;
-}
-
-- (void)dealloc
-{
-    delete [self info];
-}
-
-- (NSURL *)url
-{
-    return [NSURL fileURLWithPath:@([self info]->path.c_str())];
-}
-
-- (NSURL *)workspaceUrl
-{
-    auto path = [self info]->path / retro::vault::RVMFile::workspaceDir;
-    return [NSURL fileURLWithPath:@(path.c_str())];
-}
-
-- (NSURL *)screenshotUrl
-{
-    auto path = [self info]->path / retro::vault::RVMFile::screenshotDir;
-    return [NSURL fileURLWithPath:@(path.c_str())];
-}
-
-- (NSString *)name
-{
-    return @([self info]->manifest.name.c_str());
-}
-
-- (BOOL)isAmiga
-{
-    return [self info]->manifest.isAmiga();
-}
-
-- (BOOL)isReadOnly
-{
-    return [self info]->manifest.isReadOnly();
-}
-
-- (NSInteger)snapshotCount
-{
-    return [self info]->manifest.numSnapshots();
-}
-
-- (const retro::vault::SnapshotInfo *)snapshotInfo:(NSInteger)nr
-{
-    return [self info]->manifest.lookupSnapshot(isize(nr));
-}
-
-- (NSString *)snapshotUuid:(NSInteger)nr
-{
-    auto *info = [self snapshotInfo:nr];
-    return info ? @(info->uuid.toString().c_str()) : nil;
-}
-
-- (NSDate *)snapshotDate:(NSInteger)nr
-{
-    auto *info = [self snapshotInfo:nr];
-    return info ? [NSDate dateWithTimeIntervalSince1970:NSTimeInterval(info->created)] : nil;
-}
-
-- (NSURL *)snapshotUrl:(NSInteger)nr
-{
-    auto *info = [self snapshotInfo:nr];
-    if (!info) return nil;
-    auto path = [self info]->path / retro::vault::RVMFile::snapshotDir / info->binary;
-    return [NSURL fileURLWithPath:@(path.c_str())];
-}
-
-- (NSURL *)snapshotPreviewUrl:(NSInteger)nr
-{
-    auto *info = [self snapshotInfo:nr];
-    if (!info || info->screenshot.empty()) return nil;
-    auto path = [self info]->path / retro::vault::RVMFile::snapshotDir / info->screenshot;
-    return [NSURL fileURLWithPath:@(path.c_str())];
-}
-
-- (NSInteger)screenshotCount
-{
-    return [self info]->manifest.numScreenshots();
-}
-
-- (const retro::vault::ScreenshotInfo *)screenshotInfo:(NSInteger)nr
-{
-    auto &list = [self info]->manifest.screenshots;
-    return nr >= 0 && nr < NSInteger(list.size()) ? &list[nr] : nullptr;
-}
-
-- (NSString *)screenshotUuid:(NSInteger)nr
-{
-    auto *info = [self screenshotInfo:nr];
-    return info ? @(info->uuid.toString().c_str()) : nil;
-}
-
-- (NSDate *)screenshotDate:(NSInteger)nr
-{
-    auto *info = [self screenshotInfo:nr];
-    return info ? [NSDate dateWithTimeIntervalSince1970:NSTimeInterval(info->created)] : nil;
-}
-
-- (NSURL *)screenshotFileUrl:(NSInteger)nr
-{
-    auto *info = [self screenshotInfo:nr];
-    if (!info) return nil;
-    auto path = [self info]->path / retro::vault::RVMFile::screenshotDir / info->file;
-    return [NSURL fileURLWithPath:@(path.c_str())];
-}
-
-@end
-
-
-//
-// DiskFileProxy
-//
-
-@implementation DiskImageProxy
-
-+ (ImageInfo)about:(NSURL *)url
-{
-    if (auto about = DiskImage::about([url fileSystemRepresentation])) {
-        return *about;
-    } else {
-        return { ImageType::UNKNOWN, ImageFormat::UNKNOWN };
-    }
-}
-
-- (DiskImage *)file
-{
-    return (DiskImage *)obj;
-}
-
-- (NSArray<NSString *> *)describe
-{
-    const auto vec = [self file]->describeImage();
-
-    NSMutableArray<NSString *> *result =
-        [NSMutableArray arrayWithCapacity:vec.size()];
-
-    for (const auto &s : vec) {
-        [result addObject:[NSString stringWithUTF8String:s.c_str()]];
-    }
-
-    return result;
-}
-
-- (NSURL *)path
-{
-    auto nsPath = @([self file]->path.c_str());
-    return [NSURL fileURLWithPath:nsPath];
-}
-
-- (NSInteger)size
-{
-    return [self file]->getSize();
-}
-
-- (u64)fnv
-{
-    return [self file]->fnv64();
-}
-
-- (NSInteger)writeToFile:(NSURL *)path exception:(ExceptionWrapper *)ex
-{
-    try { return [self file]->copy([path fileSystemRepresentation]); }
-    catch(Error &error) { [ex save:error]; return 0; }
-}
-
-- (ImageType)type
-{
-    return [self file]->type();
-}
-
-- (ImageFormat)format
-{
-    return [self file]->format();
-}
-
--(ImageInfo)info
-{
-    return [self file]->info();
-}
-
-- (NSInteger)bsize
-{
-    return [self file]->bsize();
-}
-
-- (NSInteger)numCyls
-{
-    return [self file]->numCyls();
-}
-
-- (NSInteger)numHeads
-{
-    return [self file]->numHeads();
-}
-
-- (NSInteger)numTracks
-{
-    return [self file]->numTracks();
-}
-
-- (NSInteger)numSectors
-{
-    return [self file]->numSectors(0);
-}
-
-- (NSInteger)numBlocks
-{
-    return [self file]->numBlocks();
-}
-
-- (NSInteger)numBytes
-{
-    return [self file]->numBytes();
-}
-
-- (NSInteger)readByte:(NSInteger)b offset:(NSInteger)offset
-{
-    return [self file]->readByte(b * [self bsize] + offset);
-}
-
-- (NSString *)asciidump:(NSInteger)b offset:(NSInteger)offset len:(NSInteger)len
-{
-    string result;
-    auto p = [self file]->byteView(b * [self bsize] + offset, len).data();
-
-    for (isize i = 0; i < len; i++) {
-        result += isprint(int(p[i])) ? char(p[i]) : '.';
-    }
-
-    return @(result.c_str());
-}
-
-@end
-
-
-//
-// DiskFileProxy
-//
-
-@implementation FloppyDiskImageProxy
-
-+ (ImageInfo)about:(NSURL *)url
-{
-    if (auto about = FloppyDiskImage::about([url fileSystemRepresentation])) {
-        return *about;
-    } else {
-        return { ImageType::UNKNOWN, ImageFormat::UNKNOWN };
-    }
-}
-
-- (FloppyDiskImage *)image
-{
-    return (FloppyDiskImage *)obj;
-}
-
-+ (instancetype)make:(void *)file
-{
-    return file ? [[self alloc] initWith:file] : nil;
-}
-
-+ (instancetype)makeWithDrive:(FloppyDriveProxy *)proxy
-                       format:(ImageFormat)fmt
-                    exception:(ExceptionWrapper *)ex
-{
-    auto &drive = ((VAmiga *)proxy->emu)->getFloppyDrive([proxy info].nr);
-    try { return [self make: drive.exportDisk(fmt).release()]; }
-    catch(Error &error) { [ex save:error]; return nil; }
-}
-
-- (Diameter)diameter
-{
-    return [self image]->getDiameter();
-}
-
-- (Density)density
-{
-    return [self image]->getDensity();
-}
-
-- (BOOL)isSD
-{
-    return [self image]->isSD();
-}
-
-- (BOOL)isDD
-{
-    return [self image]->isDD();
-}
-
-- (BOOL)isHD
-{
-    return [self image]->isHD();
-}
-
-@end
-
-
-//
-// HardDiskImageProxy
-//
-
-@implementation HardDiskImageProxy
-
-+ (ImageInfo)about:(NSURL *)url
-{
-    if (auto about = HardDiskImage::about([url fileSystemRepresentation])) {
-        return *about;
-    } else {
-        return { ImageType::UNKNOWN, ImageFormat::UNKNOWN };
-    }
-}
-
-- (HardDiskImage *)image
-{
-    return (HardDiskImage *)obj;
-}
-
-+ (instancetype)make:(void *)file
-{
-    return file ? [[self alloc] initWith:file] : nil;
-}
-
-+ (instancetype)makeWithDrive:(HardDriveProxy *)proxy
-                       format:(ImageFormat)fmt
-                    exception:(ExceptionWrapper *)ex
-{
-    auto &drive = ((VAmiga *)proxy->emu)->getHardDrive([proxy info].nr);
-    try { return [self make: drive.exportDisk(fmt).release()]; }
-    catch(Error &error) { [ex save:error]; return nil; }
-}
-
-- (NSInteger)writeToFile:(NSURL *)path partition:(NSInteger)nr exception:(ExceptionWrapper *)ex
-{
-    try { return [self image]->writePartitionToFile([path fileSystemRepresentation], nr); }
-    catch(Error &error) { [ex save:error]; return 0; }
-}
-
-- (NSInteger)numPartitions
-{
-    return [self image]->numPartitions();
-}
-
-- (NSInteger)lowerCyl:(NSInteger)partition
-{
-    return [self image]->partition(partition).lower;
-}
-
-- (NSInteger)upperCyl:(NSInteger)partition
-{
-    return [self image]->partition(partition).upper;
-}
-
-@end
-
-
-//
-// Amiga proxy
-//
-
-@implementation AmigaProxy
-
-- (AmigaAPI *)amiga
-{
-    return (AmigaAPI *)obj;
-}
-
-- (AmigaInfo)info
-{
-    return [self amiga]->getInfo();
-}
-
-- (AmigaInfo)cachedInfo
-{
-    return [self amiga]->getCachedInfo();
-}
-
-- (NSInteger)autoInspectionMask
-{
-    return (NSInteger)[self amiga]->getAutoInspectionMask();
-}
-
-- (void)setAutoInspectionMask:(NSInteger)mask
-{
-    return [self amiga]->setAutoInspectionMask(u64(mask));
-}
-
-- (NSString *)stateString
-{
-    std::stringstream ss;
-    [self amiga]->dump(Category::Trace, ss);
-    return @(ss.str().c_str());
-}
-
-- (void)loadSnapshotFromUrl:(NSURL *)url exception:(ExceptionWrapper *)ex
-{
-    try { [self amiga]->loadSnapshot([url fileSystemRepresentation]); }
-    catch(Error &error) { [ex save:error]; }
-}
-
-- (void)saveSnapshotToUrl:(NSURL *)url compressor:(Compressor)c exception:(ExceptionWrapper *)ex
-{
-    try { [self amiga]->saveSnapshot([url fileSystemRepresentation], c); }
-    catch(Error &error) { [ex save:error]; }
-}
-
-- (void)loadWorkspace:(NSURL *)url exception:(ExceptionWrapper *)ex
-{
-    try { [self amiga]->loadWorkspace([url fileSystemRepresentation]); }
-    catch(Error &error) { [ex save:error]; }
-}
-
-- (RVMProxy *)rvm
-{
-    auto info = [self amiga]->getRVMInfo();
-    return info ? [[RVMProxy alloc] initWith:new RVMInfo(*info)] : nil;
-}
-
-- (BOOL)isWorkspaceOption:(NSInteger)opt
-{
-    return [self amiga]->isWorkspaceOption(Opt(opt));
-}
-
-- (void)loadVm:(NSURL *)url snapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex
-{
-    try {
-        auto snapshot = uuid ? utl::UUID::fromString([uuid UTF8String]) : utl::UUID();
-        [self amiga]->loadVm([url fileSystemRepresentation], snapshot);
-    }
-    catch (const std::exception &error) { [ex save:error]; }
-}
-
-- (void)saveVmAsAsync:(NSURL *)url
-{
-    [self amiga]->saveVmAsAsync([url fileSystemRepresentation]);
-}
-
-- (void)saveSnapshotAsync:(Compressor)c
-{
-    [self amiga]->saveSnapshotAsync(c);
-}
-
-- (void)removeSnapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex
-{
-    try { [self amiga]->removeSnapshot(utl::UUID::fromString([uuid UTF8String])); }
-    catch (const std::exception &error) { [ex save:error]; }
-}
-
-+ (NSInteger)maxSnapshots
-{
-    return AmigaAPI::defaultSnapshotLimit();
-}
-
-- (NSString *)saveScreenshot:(NSData *)data extension:(NSString *)ext exception:(ExceptionWrapper *)ex
-{
-    try {
-
-        auto uuid = [self amiga]->saveScreenshot((const u8 *)data.bytes, isize(data.length),
-                                                 [ext UTF8String]);
-        return @(uuid.toString().c_str());
-
-    } catch (const std::exception &error) { [ex save:error]; }
-    return nil;
-}
-
-- (void)removeScreenshot:(NSString *)uuid exception:(ExceptionWrapper *)ex
-{
-    try { [self amiga]->removeScreenshot(utl::UUID::fromString([uuid UTF8String])); }
-    catch (const std::exception &error) { [ex save:error]; }
-}
-
-- (BOOL)getMessage:(Message *)msg exception:(ExceptionWrapper *)ex
-{
-    std::exception_ptr exception;
-
-    if (![self amiga]->getMsg(*msg, exception)) return NO;
-
-    if (exception) {
-        try { std::rethrow_exception(exception); }
-        catch (const std::exception &e) { [ex save:e]; }
-        catch (...) { ex.fault = 666; ex.what = @"Unknown error"; }
-    }
-    return YES;
-}
 
 @end
 
@@ -3114,6 +801,2337 @@ toArray(const OptionList &options)
 - (void)putAsync:(Cmd)type action:(GamePadCmd)cmd
 {
     [self emu]->putAsync(type, cmd);
+}
+
+@end
+
+
+//
+// Defaults
+//
+
+@implementation DefaultsProxy
+
+- (DefaultsAPI *)props
+{
+    return (DefaultsAPI *)obj;
+}
+
+- (void)load:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    try { return [self props]->load([url fileSystemRepresentation]); }
+    catch(Error &error) { [ex save:error]; }
+}
+
+- (void)save:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    try { return [self props]->save([url fileSystemRepresentation]); }
+    catch(Error &error) { [ex save:error]; }
+}
+
+- (void)register:(NSString *)key value:(NSString *)value
+{
+    [self props]->setFallback(string([key UTF8String]), string([value UTF8String]));
+}
+
+- (NSString *)getString:(NSString *)key
+{
+    auto result = [self props]->getRaw([key UTF8String]);
+    return @(result.c_str());
+}
+
+- (NSInteger)getInt:(NSString *)key
+{
+    return [self props]->get([key UTF8String]);
+}
+
+- (NSInteger)getOpt:(Opt)option
+{
+    return [self props]->get(option);
+}
+
+- (NSInteger)getOpt:(Opt)option nr:(NSInteger)nr
+{
+    return [self props]->get(option, nr);
+}
+
+- (void)setKey:(NSString *)key value:(NSString *)value
+{
+    [self props]->set(string([key UTF8String]), string([value UTF8String]));
+}
+
+- (void)setOpt:(Opt)option value:(NSInteger)value
+{
+    [self props]->set(option, value);
+}
+
+- (void)setOpt:(Opt)option nr:(NSInteger)nr value:(NSInteger)value
+{
+    [self props]->set(option, value, { nr });
+}
+
+- (void)removeAll
+{
+    [self props]->remove();
+}
+
+- (void)removeKey:(NSString *)key
+{
+    [self props]->remove(string([key UTF8String]));
+}
+
+- (void)remove:(Opt)option
+{
+    [self props]->remove(option);
+}
+
+- (void)remove:(Opt) option nr:(NSInteger)nr
+{
+    [self props]->remove(option, { nr });
+}
+
+@end
+
+
+//
+// Guards
+//
+
+@implementation GuardsProxy
+
+- (GuardsAPI *)guards
+{
+    return (GuardsAPI *)obj;
+}
+
+- (NSInteger)count
+{
+    return [self guards]->elements();
+}
+
+- (NSInteger)addr:(NSInteger)nr
+{
+    auto guard = [self guards]->guardNr(nr);
+    return guard ? (*guard).addr : 0;
+}
+
+- (BOOL)isSet:(NSInteger)nr
+{
+    auto guard = [self guards]->guardNr(nr);
+    return guard.has_value();
+}
+
+- (BOOL)isSetAt:(NSInteger)addr
+{
+    auto guard = [self guards]->guardAt(u32(addr));
+    return guard.has_value();
+}
+
+- (void)setAt:(NSInteger)addr
+{
+    [self guards]->setAtAsync((u32)addr);
+}
+
+- (void)remove:(NSInteger)nr
+{
+    [self guards]->removeAsync(nr);
+}
+
+- (void)removeAt:(NSInteger)addr
+{
+    [self guards]->removeAtAsync((u32)addr);
+}
+
+- (void)removeAll
+{
+    return [self guards]->removeAllAsync();
+}
+
+- (void)replace:(NSInteger)nr addr:(NSInteger)addr
+{
+    [self guards]->moveToAsync(nr, (u32)addr);
+}
+
+- (BOOL)isEnabled:(NSInteger)nr
+{
+    auto guard = [self guards]->guardNr(nr);
+    return guard ? (*guard).enabled : false;
+}
+
+- (BOOL)isEnabledAt:(NSInteger)addr
+{
+    auto guard = [self guards]->guardAt(u32(addr));
+    return guard ? (*guard).enabled : false;
+}
+
+- (BOOL)isDisabled:(NSInteger)nr
+{
+    auto guard = [self guards]->guardNr(nr);
+    return guard ? (*guard).enabled == false : false;
+}
+
+- (BOOL)isDisabledAt:(NSInteger)addr
+{
+    auto guard = [self guards]->guardAt(u32(addr));
+    return guard ? (*guard).enabled == false : false;
+}
+
+- (void)enable:(NSInteger)nr
+{
+    [self guards]->enableAsync(nr);
+}
+
+- (void)enableAt:(NSInteger)addr
+{
+    [self guards]->enableAtAsync((u32)addr);
+}
+
+- (void)disable:(NSInteger)nr
+{
+    [self guards]->disableAsync(nr);
+}
+
+- (void)disableAt:(NSInteger)addr
+{
+    [self guards]->disableAtAsync((u32)addr);
+}
+
+@end
+
+
+//
+// Amiga
+//
+
+@implementation AmigaProxy
+
+- (AmigaAPI *)amiga
+{
+    return (AmigaAPI *)obj;
+}
+
+- (AmigaInfo)info
+{
+    return [self amiga]->getInfo();
+}
+
+- (AmigaInfo)cachedInfo
+{
+    return [self amiga]->getCachedInfo();
+}
+
+- (NSInteger)autoInspectionMask
+{
+    return (NSInteger)[self amiga]->getAutoInspectionMask();
+}
+
+- (void)setAutoInspectionMask:(NSInteger)mask
+{
+    return [self amiga]->setAutoInspectionMask(u64(mask));
+}
+
+- (NSString *)stateString
+{
+    std::stringstream ss;
+    [self amiga]->dump(Category::Trace, ss);
+    return @(ss.str().c_str());
+}
+
+- (void)loadSnapshotFromUrl:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    try { [self amiga]->loadSnapshot([url fileSystemRepresentation]); }
+    catch(Error &error) { [ex save:error]; }
+}
+
+- (void)saveSnapshotToUrl:(NSURL *)url compressor:(Compressor)c exception:(ExceptionWrapper *)ex
+{
+    try { [self amiga]->saveSnapshot([url fileSystemRepresentation], c); }
+    catch(Error &error) { [ex save:error]; }
+}
+
+- (void)loadWorkspace:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    try { [self amiga]->loadWorkspace([url fileSystemRepresentation]); }
+    catch(Error &error) { [ex save:error]; }
+}
+
+- (RVMProxy *)rvm
+{
+    auto info = [self amiga]->getRVMInfo();
+    return info ? [[RVMProxy alloc] initWith:new RVMInfo(*info)] : nil;
+}
+
+- (BOOL)isWorkspaceOption:(NSInteger)opt
+{
+    return [self amiga]->isWorkspaceOption(Opt(opt));
+}
+
+- (void)loadVm:(NSURL *)url snapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex
+{
+    try {
+        auto snapshot = uuid ? utl::UUID::fromString([uuid UTF8String]) : utl::UUID();
+        [self amiga]->loadVm([url fileSystemRepresentation], snapshot);
+    }
+    catch (const std::exception &error) { [ex save:error]; }
+}
+
+- (void)saveVmAsAsync:(NSURL *)url
+{
+    [self amiga]->saveVmAsAsync([url fileSystemRepresentation]);
+}
+
+- (void)saveSnapshotAsync:(Compressor)c
+{
+    [self amiga]->saveSnapshotAsync(c);
+}
+
+- (void)removeSnapshot:(NSString *)uuid exception:(ExceptionWrapper *)ex
+{
+    try { [self amiga]->removeSnapshot(utl::UUID::fromString([uuid UTF8String])); }
+    catch (const std::exception &error) { [ex save:error]; }
+}
+
++ (NSInteger)maxSnapshots
+{
+    return AmigaAPI::defaultSnapshotLimit();
+}
+
+- (NSString *)saveScreenshot:(NSData *)data extension:(NSString *)ext exception:(ExceptionWrapper *)ex
+{
+    try {
+
+        auto uuid = [self amiga]->saveScreenshot((const u8 *)data.bytes, isize(data.length),
+                                                 [ext UTF8String]);
+        return @(uuid.toString().c_str());
+
+    } catch (const std::exception &error) { [ex save:error]; }
+    return nil;
+}
+
+- (void)removeScreenshot:(NSString *)uuid exception:(ExceptionWrapper *)ex
+{
+    try { [self amiga]->removeScreenshot(utl::UUID::fromString([uuid UTF8String])); }
+    catch (const std::exception &error) { [ex save:error]; }
+}
+
+- (BOOL)getMessage:(Message *)msg exception:(ExceptionWrapper *)ex
+{
+    std::exception_ptr exception;
+
+    if (![self amiga]->getMsg(*msg, exception)) return NO;
+
+    if (exception) {
+        try { std::rethrow_exception(exception); }
+        catch (const std::exception &e) { [ex save:e]; }
+        catch (...) { ex.fault = 666; ex.what = @"Unknown error"; }
+    }
+    return YES;
+}
+
+@end
+
+
+//
+// CPU
+//
+
+@implementation CPUProxy
+
+- (CPUAPI *)cpu
+{
+    return (CPUAPI *)obj;
+}
+
+- (CPUInfo)info
+{
+    return [self cpu]->getInfo();
+}
+
+- (CPUInfo)cachedInfo
+{
+    return [self cpu]->getCachedInfo();
+}
+
+- (NSInteger)loggedInstructions
+{
+    return [self cpu]->debugger.loggedInstructions();
+}
+
+- (void)clearLog
+{
+    return [self cpu]->debugger.clearLog();
+}
+
+- (NSString *)disassemble:(NSInteger)addr format:(NSString *)fmt length:(NSInteger *)len
+{
+    isize length = 0;
+
+    auto str = [self cpu]->debugger.disassemble((u32)addr, [fmt UTF8String], &length);
+    if (len) *len = (NSInteger)length;
+
+    return @(str.c_str());
+}
+
+- (NSString *)disassembleRecorded:(NSInteger)nr format:(NSString *)fmt length:(NSInteger *)len
+{
+    isize length = 0;
+
+    auto str = [self cpu]->debugger.disassembleRecorded(nr, [fmt UTF8String], &length);
+    if (len) *len = (NSInteger)length;
+
+    return @(str.c_str());
+}
+
+- (NSString *)vectorName:(NSInteger)nr
+{
+    auto name = [self cpu]->debugger.vectorName(u8(nr));
+    return @(name.c_str());
+}
+
+@end
+
+
+//
+// CIA
+//
+
+@implementation CIAProxy
+
+- (CIAAPI *)cia
+{
+    return (CIAAPI *)obj;
+}
+
+- (CIAInfo)info
+{
+    return [self cia]->getInfo();
+}
+
+- (CIAInfo)cachedInfo
+{
+    return [self cia]->getCachedInfo();
+}
+
+- (CIAMetrics)stats
+{
+    return [self cia]->getMetrics();
+}
+
+@end
+
+
+//
+// Memory
+//
+
+@implementation MemProxy
+
+- (MemoryAPI *)mem
+{
+    return (MemoryAPI *)obj;
+}
+
+- (MemConfig)config
+{
+    return [self mem]->getConfig();
+}
+
+- (MemInfo)info
+{
+    return [self mem]->getInfo();
+}
+
+- (MemInfo)cachedInfo
+{
+    return [self mem]->getCachedInfo();
+}
+
+- (MemMetrics)stats
+{
+    return [self mem]->getMetrics();
+}
+
+- (RomTraits)romTraits
+{
+    return [self mem]->getRomTraits();
+}
+
+- (RomTraits)womTraits
+{
+    return [self mem]->getWomTraits();
+}
+
+- (RomTraits)extTraits
+{
+    return [self mem]->getExtTraits();
+}
+
+- (void)deleteRom
+{
+    [self mem]->deleteRom();
+}
+
+- (BOOL)isRom:(NSURL *)url
+{
+    return RomFile::isCompatible([url fileSystemRepresentation]);
+}
+
+- (void)loadRomFromBuffer:(NSData *)data exception:(ExceptionWrapper *)ex
+{
+    assert(data);
+    const u8 *bytes = (const u8 *)[data bytes];
+    
+    try { return [self mem]->loadRom(bytes, [data length]); }
+    catch(Error &error) { [ex save:error]; }
+}
+
+- (void)loadRomFromFile:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    try { return [self mem]->loadRom([url fileSystemRepresentation]); }
+    catch(Error &error) { [ex save:error]; }
+}
+
+- (void)deleteExt
+{
+    [self mem]->deleteExt();
+}
+
+- (void)loadExtFromBuffer:(NSData *)data exception:(ExceptionWrapper *)ex
+{
+    assert(data);
+    const u8 *bytes = (const u8 *)[data bytes];
+    
+    try { return [self mem]->loadExt(bytes, [data length]); }
+    catch(Error &error) { [ex save:error]; }
+}
+
+- (void)loadExtFromFile:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    try { return [self mem]->loadExt([url fileSystemRepresentation]); }
+    catch(Error &error) { [ex save:error]; }
+}
+
+- (void)saveRom:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    try { return [self mem]->saveRom([url fileSystemRepresentation]); }
+    catch(Error &error) { [ex save:error]; }
+}
+
+- (void)saveWom:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    try { return [self mem]->saveWom([url fileSystemRepresentation]); }
+    catch(Error &error) { [ex save:error]; }
+}
+
+- (void)saveExt:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    try { return [self mem]->saveExt([url fileSystemRepresentation]); }
+    catch(Error &error) { [ex save:error]; }
+}
+
+- (MemSrc)memSrc:(Accessor)accessor addr:(NSInteger)addr
+{
+    assert(accessor == Accessor::CPU || accessor == Accessor::AGNUS);
+    
+    if (accessor == Accessor::CPU) {
+        return [self mem]->debugger.getMemSrc(Accessor::CPU, (u32)addr);
+    } else {
+        return [self mem]->debugger.getMemSrc(Accessor::AGNUS, (u32)addr);
+    }
+}
+
+- (NSInteger)spypeek16:(Accessor)accessor addr:(NSInteger)addr
+{
+    assert(accessor == Accessor::CPU || accessor == Accessor::AGNUS);
+    
+    if (accessor == Accessor::CPU) {
+        return [self mem]->debugger.spypeek16(Accessor::CPU, (u32)addr);
+    } else {
+        return [self mem]->debugger.spypeek16(Accessor::AGNUS, (u32)addr);
+    }
+}
+
+- (NSString *)regName:(NSInteger)addr
+{
+    auto cstr = MemoryDebugger::regName((u32)addr);
+    return @(cstr);
+}
+
+- (NSString *)ascDump:(Accessor)accessor addr:(NSInteger)addr bytes:(NSInteger)bytes
+{
+    assert(accessor == Accessor::CPU || accessor == Accessor::AGNUS);
+    
+    auto str = [self mem]->debugger.ascDump(accessor, (u32)addr, bytes);
+    return @(str.c_str());
+}
+
+- (NSString *)hexDump:(Accessor)accessor addr: (NSInteger)addr bytes:(NSInteger)bytes
+{
+    assert(accessor == Accessor::CPU || accessor == Accessor::AGNUS);
+    
+    auto str = [self mem]->debugger.hexDump(accessor, (u32)addr, bytes);
+    return @(str.c_str());
+}
+
+@end
+
+
+//
+// Agnus
+//
+
+@implementation AgnusProxy
+
+- (AgnusAPI *)agnus
+{
+    return (AgnusAPI *)obj;
+}
+
+- (AgnusInfo)info
+{
+    return [self agnus]->getInfo();
+}
+
+- (AgnusInfo)cachedInfo
+{
+    return [self agnus]->getCachedInfo();
+}
+
+- (AgnusMetrics)stats
+{
+    return [self agnus]->getMetrics();
+}
+
+- (AgnusTraits)traits
+{
+    return [self agnus]->getTraits();
+}
+
+- (EventSlotInfo)cachedSlotInfo:(NSInteger)slot
+{
+    return [self agnus]->getCachedInfo().slotInfo[slot];
+}
+
+@end
+
+
+//
+// Copper
+//
+
+@implementation CopperProxy
+
+- (CopperAPI *)copper
+{
+    return (CopperAPI *)obj;
+}
+
+- (CopperInfo)info
+{
+    return [self copper]->getInfo();
+}
+
+- (CopperInfo)cachedInfo
+{
+    return [self copper]->getCachedInfo();
+}
+
+- (BOOL)isIllegalInstr:(NSInteger)addr
+{
+    return [self copper]->isIllegalInstr((u32)addr);
+}
+
+- (NSString *)disassemble:(NSInteger)addr symbolic:(BOOL)sym
+{
+    string str = [self copper]->disassemble((u32)addr, sym);
+    return @(str.c_str());
+}
+
+- (NSString *)disassemble:(NSInteger)list instr:(NSInteger)offset symbolic:(BOOL)sym
+{
+    string str = [self copper]->disassemble(list, offset, sym);
+    return @(str.c_str());
+}
+
+@end
+
+
+//
+// Blitter
+//
+
+@implementation BlitterProxy
+
+- (BlitterAPI *)blitter
+{
+    return (BlitterAPI *)obj;
+}
+
+- (BlitterInfo)info
+{
+    return [self blitter]->getInfo();
+}
+
+- (BlitterInfo)cachedInfo
+{
+    return [self blitter]->getCachedInfo();
+}
+
+@end
+
+
+//
+// Denise
+//
+
+@implementation DeniseProxy
+
+- (DeniseAPI *)denise
+{
+    return (DeniseAPI *)obj;
+}
+
+- (DeniseInfo)info
+{
+    return [self denise]->getInfo();
+}
+
+- (DeniseInfo)cachedInfo
+{
+    return [self denise]->getCachedInfo();
+}
+
+- (SpriteInfo)getSpriteInfo:(NSInteger)nr
+{
+    return [self info].sprite[nr];
+}
+
+- (SpriteInfo)getCachedSpriteInfo:(NSInteger)nr
+{
+    return [self cachedInfo].sprite[nr];
+}
+
+@end
+
+
+//
+// Paula
+//
+
+@implementation PaulaProxy
+
+- (PaulaAPI *)paula
+{
+    return (PaulaAPI *)obj;
+}
+
+- (PaulaInfo)info
+{
+    return [self paula]->getInfo();
+}
+
+- (PaulaInfo)cachedInfo
+{
+    return [self paula]->getCachedInfo();
+}
+
+- (StateMachineInfo)audioInfo0
+{
+    return [self paula]->audioChannel0.getInfo();
+}
+
+- (StateMachineInfo)audioInfo1
+{
+    return [self paula]->audioChannel1.getInfo();
+}
+
+- (StateMachineInfo)audioInfo2
+{
+    return [self paula]->audioChannel2.getInfo();
+}
+
+- (StateMachineInfo)audioInfo3
+{
+    return [self paula]->audioChannel3.getInfo();
+}
+
+- (StateMachineInfo)cachedAudioInfo0
+{
+    return [self paula]->audioChannel0.getCachedInfo();
+}
+
+- (StateMachineInfo)cachedAudioInfo1
+{
+    return [self paula]->audioChannel1.getCachedInfo();
+}
+
+- (StateMachineInfo)cachedAudioInfo2
+{
+    return [self paula]->audioChannel2.getCachedInfo();
+}
+
+- (StateMachineInfo)cachedAudioInfo3
+{
+    return [self paula]->audioChannel3.getCachedInfo();
+}
+
+- (UARTInfo)uartInfo
+{
+    return [self paula]->uart.getInfo();
+}
+
+- (UARTInfo)cachedUartInfo
+{
+    return [self paula]->uart.getCachedInfo();
+}
+
+@end
+
+
+//
+// RTC
+//
+
+@implementation RtcProxy
+
+- (RTCAPI *)rtc
+{
+    return (RTCAPI *)obj;
+}
+
+- (void)update
+{
+    [self rtc]->update();
+}
+
+@end
+
+
+//
+// Audio port
+//
+
+@implementation AudioPortProxy
+
+- (AudioPortAPI *)port
+{
+    return (AudioPortAPI *)obj;
+}
+
+- (AudioPortMetrics)stats
+{
+    return [self port]->getMetrics();
+}
+
+- (NSInteger)copyMono:(float *)target size:(NSInteger)n
+{
+    return [self port]->copyMono(target, n);
+}
+
+- (NSInteger)copyStereo:(float *)target1 buffer2:(float *)target2 size:(NSInteger)n
+{
+    return [self port]->copyStereo(target1, target2, n);
+}
+
+- (NSInteger)copyInterleaved:(float *)target size:(NSInteger)n
+{
+    return [self port]->copyInterleaved(target, n);
+}
+
+- (void)drawWaveformL:(u32 *)buffer w:(NSInteger)w h:(NSInteger)h color:(u32)c
+{
+    // The core returns the highest amplitude, which is used to scale the next frame
+    if (maxAmpL <= 0) maxAmpL = 0.01f;
+    maxAmpL = [self port]->drawL(buffer, w, h, maxAmpL, c);
+}
+
+- (void)drawWaveformL:(u32 *)buffer size:(NSSize)size color:(u32)c
+{
+    [self drawWaveformL:buffer
+                      w:(NSInteger)size.width
+                      h:(NSInteger)size.height
+                  color:c];
+}
+
+- (void)drawWaveformR:(u32 *)buffer w:(NSInteger)w h:(NSInteger)h color:(u32)c
+{
+    if (maxAmpR <= 0) maxAmpR = 0.01f;
+    maxAmpR = [self port]->drawR(buffer, w, h, maxAmpR, c);
+}
+
+- (void)drawWaveformR:(u32 *)buffer size:(NSSize)size color:(u32)c
+{
+    [self drawWaveformR:buffer
+                      w:(NSInteger)size.width
+                      h:(NSInteger)size.height
+                  color:c];
+}
+
+@end
+
+
+//
+// Video port
+//
+
+@implementation VideoPortProxy
+
+- (VideoPortAPI *)port
+{
+    return (VideoPortAPI *)obj;
+}
+
+- (void)lockTexture
+{
+    [self port]->lockTexture();
+}
+
+- (void)unlockTexture
+{
+    [self port]->unlockTexture();
+}
+
+- (void)texture:(const u32 **)ptr nr:(NSInteger *)nr lof:(bool *)lof prevlof:(bool *)prevlof
+{
+    isize inr;
+
+    *ptr = [self port]->getTexture(&inr, lof, prevlof);
+    *nr = inr;
+}
+
+- (const u32 *)xrayTexture
+{
+    return [self port]->getXrayTexture();
+}
+
+- (void)innerArea:(NSInteger *)x1 x2:(NSInteger *)x2 y1:(NSInteger *)y1 y2:(NSInteger *)y2
+{
+    isize xx1, xx2, yy1, yy2;
+    [self port]->findInnerArea(xx1, xx2, yy1, yy2);
+        
+    *x1 = (NSInteger)xx1;
+    *x2 = (NSInteger)xx2;
+    *y1 = (NSInteger)yy1;
+    *y2 = (NSInteger)yy2;
+}
+
+- (void)innerAreaNormalized:(double *)x1 x2:(double *)x2 y1:(double *)y1 y2:(double *)y2
+{
+    double xx1, xx2, yy1, yy2;
+    [self port]->findInnerAreaNormalized(xx1, xx2, yy1, yy2);
+
+    *x1 = (double)xx1;
+    *x2 = (double)xx2;
+    *y1 = (double)yy1;
+    *y2 = (double)yy2;
+}
+
+@end
+
+
+//
+// Control port
+//
+
+@implementation ControlPortProxy
+
+@synthesize mouse;
+@synthesize joystick;
+
+- (instancetype)initWith:(void *)ref
+{
+    if (self = [super init]) {
+        
+        ControlPortAPI *port = (ControlPortAPI *)ref;
+        obj = ref;
+        joystick = [[JoystickProxy alloc] initWith:&port->joystick];
+        mouse = [[MouseProxy alloc] initWith:&port->mouse];
+    }
+    return self;
+}
+
+- (ControlPortAPI *)cp
+{
+    return (ControlPortAPI *)obj;
+}
+
+- (ControlPortInfo)info
+{
+    return [self cp]->getInfo();
+}
+
+- (ControlPortInfo)cachedInfo
+{
+    return [self cp]->getCachedInfo();
+}
+
+@end
+
+
+//
+// Serial port
+//
+
+@implementation SerialPortProxy
+
+- (SerialPortAPI *)serial
+{
+    return (SerialPortAPI *)obj;
+}
+
+- (SerialPortConfig)config
+{
+    return [self serial]->getConfig();
+}
+
+- (SerialPortInfo)info
+{
+    return [self serial]->getInfo();
+}
+
+- (SerialPortInfo)cachedInfo
+{
+    return [self serial]->getCachedInfo();
+}
+
+- (NSInteger)readIncomingPrintableByte
+{
+    return [self serial]->readIncomingPrintableByte();
+}
+
+- (NSInteger)readOutgoingPrintableByte
+{
+    return [self serial]->readOutgoingPrintableByte();
+}
+
+@end
+
+
+//
+// MIDI manager
+//
+
+@implementation MidiManagerProxy
+
+- (MidiManager *)midi
+{
+    return (MidiManager *)obj;
+}
+
++ (NSInteger)outputCount
+{
+    return (NSInteger)MidiManager::getOutputCount();
+}
+
++ (NSInteger)inputCount
+{
+    return (NSInteger)MidiManager::getInputCount();
+}
+
++ (NSString *)outputDeviceName:(NSInteger)index
+{
+    auto name = MidiManager::getOutputName((ItemCount)index);
+    return [NSString stringWithUTF8String:name.c_str()];
+}
+
++ (NSString *)inputDeviceName:(NSInteger)index
+{
+    auto name = MidiManager::getInputName((ItemCount)index);
+    return [NSString stringWithUTF8String:name.c_str()];
+}
+
+- (NSInteger)selectedOutputDevice
+{
+    return [self midi]->getOption(Opt::MIDI_DEVICE_OUT);
+}
+
+- (NSInteger)selectedInputDevice
+{
+    return [self midi]->getOption(Opt::MIDI_DEVICE_IN);
+}
+
+- (void)setOutputDevice:(NSInteger)index
+{
+    [self midi]->setOption(Opt::MIDI_DEVICE_OUT, index);
+}
+
+- (void)setInputDevice:(NSInteger)index
+{
+    [self midi]->setOption(Opt::MIDI_DEVICE_IN, index);
+}
+
+@end
+
+
+//
+// Keyboard
+//
+
+@implementation KeyboardProxy
+
+- (KeyboardAPI *)kb
+{
+    return (KeyboardAPI *)obj;
+}
+
+- (BOOL)isPressed:(NSInteger)keycode
+{
+    return [self kb]->isPressed((KeyCode)keycode);
+}
+
+- (void)press:(NSInteger)keycode
+{
+    [self press:keycode delay: 0.0];
+}
+
+- (void)press:(NSInteger)keycode delay:(double)delay
+{
+    [self kb]->press((KeyCode)keycode, delay);
+}
+
+- (void)press:(NSInteger)keycode delay:(double)delay duration:(double)duration
+{
+    [self kb]->press((KeyCode)keycode, delay, duration);
+}
+
+- (void)release:(NSInteger)keycode
+{
+    [self release:keycode delay: 0.0];
+}
+
+- (void)release:(NSInteger)keycode delay:(double)delay
+{
+    [self kb]->release((KeyCode)keycode, delay);
+}
+
+- (void)toggle:(NSInteger)keycode
+{
+    [self isPressed: keycode] ? [self release: keycode] : [self press: keycode];
+}
+
+- (void)releaseAll
+{
+    [self kb]->releaseAll();
+}
+
+- (BOOL)isLocked:(NSInteger)keycode
+{
+    return [self kb]->isLocked((KeyCode)keycode);
+}
+
+- (void)lock:(NSInteger)keycode
+{
+    [self lock:keycode delay: 0.0];
+}
+
+- (void)lock:(NSInteger)keycode delay:(double)delay
+{
+    [self kb]->lock((KeyCode)keycode, delay);
+}
+
+- (void)unlock:(NSInteger)keycode
+{
+    [self unlock:keycode delay: 0.0];
+}
+
+- (void)unlock:(NSInteger)keycode delay:(double)delay
+{
+    [self kb]->unlock((KeyCode)keycode, delay);
+}
+
+@end
+
+
+//
+// Mouse
+//
+
+@implementation MouseProxy
+
+- (MouseAPI *)mouse
+{
+    return (MouseAPI *)obj;
+}
+
+- (void)setXY:(NSPoint)pos
+{
+    [self mouse]->setXY(pos.x, pos.y);
+}
+
+- (void)setDxDy:(NSPoint)pos
+{
+    [self mouse]->setDxDy((double)pos.x, (double)pos.y);
+}
+
+- (void)trigger:(GamePadAction)event
+{
+    [self mouse]->trigger(event);
+}
+
+- (BOOL)detectShakeAbs:(NSPoint)pos
+{
+    return [self mouse]->detectShakeXY(pos.x, pos.y);
+}
+
+- (BOOL)detectShakeRel:(NSPoint)pos
+{
+    return [self mouse]->detectShakeDxDy(pos.x, pos.y);
+}
+
+@end
+
+
+//
+// Joystick
+//
+
+@implementation JoystickProxy
+
+- (JoystickAPI *)joystick
+{
+    return (JoystickAPI *)obj;
+}
+
+- (JoystickInfo)info
+{
+    return [self joystick]->getInfo();
+}
+
+- (JoystickInfo)cachedInfo
+{
+    return [self joystick]->getCachedInfo();
+}
+
+- (void)trigger:(GamePadAction)event
+{
+    [self joystick]->trigger(event);
+}
+
+@end
+
+
+//
+// Disk controller
+//
+
+@implementation DiskControllerProxy
+
+- (DiskControllerAPI *)dc
+{
+    return (DiskControllerAPI *)obj;
+}
+
+- (DiskControllerConfig)config
+{
+    return [self dc]->getConfig();
+}
+
+- (DiskControllerInfo)info
+{
+    return [self dc]->getInfo();
+}
+
+- (DiskControllerInfo)cachedInfo
+{
+    return [self dc]->getCachedInfo();
+}
+
+@end
+
+
+//
+// Floppy drive
+//
+
+@implementation FloppyDriveProxy
+
+- (FloppyDriveAPI *)drive
+{
+    return (FloppyDriveAPI *)obj;
+}
+
+- (FloppyDriveConfig)config
+{
+    return [self drive]->getConfig();
+}
+
+- (BOOL)getFlag:(DiskFlags)mask
+{
+    return [self drive]->getFlag(mask);
+}
+
+- (void)setFlag:(DiskFlags)mask value:(BOOL)value
+{
+    [self drive]->setFlag(mask, value);
+}
+
+- (FloppyDriveInfo)info
+{
+    return [self drive]->getInfo();
+}
+
+- (FloppyDriveInfo)cachedInfo
+{
+    return [self drive]->getCachedInfo();
+}
+
+- (BOOL)isInsertable:(Diameter)type density:(Density)density
+{
+    return [self drive]->isInsertable(type, density);
+}
+
+- (void)insertBlankDisk:(FSFormat)fs bootBlock:(BootBlockId)bb name:(NSString *)name url:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    try {
+        if (url) {
+            return [self drive]->insertBlankDisk(fs, bb, [name UTF8String], [url fileSystemRepresentation]);
+        } else {
+            return [self drive]->insertBlankDisk(fs, bb, [name UTF8String]);
+        }
+    }
+    catch(Error &error) { [ex save:error]; }
+}
+
+- (void)insertFile:(NSURL *)url protected:(BOOL)wp exception:(ExceptionWrapper *)ex
+{
+    try { [self drive]->insert([url fileSystemRepresentation], wp); }
+    catch(std::exception &error) { [ex save:error]; }
+}
+
+- (void)eject
+{
+    [self drive]->ejectDisk();
+}
+
+- (void)writeToFile:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    try { [self drive]->writeToFile([url fileSystemRepresentation]); }
+    catch(Error &error) { [ex save:error]; }
+}
+
+- (NSURL *)url
+{
+    auto path = [self drive]->path();
+    return path.empty() ? nil : [NSURL fileURLWithPath:@(path.string().c_str())];
+}
+
+- (BOOL)needsPersisting
+{
+    return [self drive]->needsPersisting();
+}
+
+- (void)persist
+{
+    [self drive]->persist();
+}
+
+- (NSString *)readTrackBits:(NSInteger)track
+{
+    return @([self drive]->readTrackBits(track).c_str());
+}
+
+@end
+
+
+//
+// Hard drive controller
+//
+
+@implementation HdControllerProxy
+
+- (HdControllerAPI *)controller
+{
+    return (HdControllerAPI *)obj;
+}
+
+- (HdcInfo)info
+{
+    return [self controller]->getInfo();
+}
+
+- (HdcMetrics)stats
+{
+    return [self controller]->getMetrics();
+}
+
+@end
+
+
+//
+// Hard drive
+//
+
+@implementation HardDriveProxy
+
+@synthesize controller;
+
+- (instancetype)initWith:(void *)ref
+{
+    if (self = [super init]) {
+
+        HardDriveAPI *hd = (HardDriveAPI *)ref;
+        obj = ref;
+        controller = [[HdControllerProxy alloc] initWith:&hd->controller];
+    }
+    return self;
+}
+
+- (HardDriveAPI *)drive
+{
+    return (HardDriveAPI *)obj;
+}
+
+- (HardDriveConfig)config
+{
+    return [self drive]->getConfig();
+}
+
+- (HardDriveInfo)info
+{
+    return [self drive]->getInfo();
+}
+
+- (HardDriveTraits)traits
+{
+    return [self drive]->getTraits();
+}
+
+- (PartitionTraits) partitionTraits:(NSInteger)nr
+{
+    return [self drive]->getPartitionTraits(nr);
+}
+
+- (BOOL)getFlag:(DiskFlags)mask
+{
+    return [self drive]->getFlag(mask);
+}
+
+- (void)setFlag:(DiskFlags)mask value:(BOOL)value
+{
+    [self drive]->setFlag(mask, value);
+}
+
+- (void)attachFile:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    try {
+        [self drive]->attach([url fileSystemRepresentation]);
+    }  catch(Error &error) {
+        [ex save:error];
+    }
+}
+
+- (void)importFiles:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    try {
+        [self drive]->importFolder([url fileSystemRepresentation]);
+    } catch(Error &error) {
+        [ex save:error];
+    }
+}
+
+- (void)attach:(NSInteger)c h:(NSInteger)h s:(NSInteger)s b:(NSInteger)b
+     exception:(ExceptionWrapper *)ex
+{
+    try {
+        [self drive]->attach(c, h, s, b);
+    }  catch(Error &error) {
+        [ex save:error];
+    }
+}
+
+- (void)format:(FSFormat)fs name:(NSString *)name exception:(ExceptionWrapper *)ex
+{
+    auto str = string([name UTF8String]);
+
+    try {
+        [self drive]->format(fs, str);
+    }  catch(Error &error) {
+        [ex save:error];
+    }
+}
+
+- (void)changeGeometry:(NSInteger)c h:(NSInteger)h s:(NSInteger)s b:(NSInteger)b exception:(ExceptionWrapper *)ex
+{
+    try {
+        [self drive]->changeGeometry(c, h, s, b);
+    }  catch(Error &error) {
+        [ex save:error];
+    }
+}
+
+- (NSMutableArray *)geometries
+{
+    NSMutableArray *data = [[NSMutableArray alloc] init];
+
+    auto geometries = [self drive]->geometries([self traits].blocks);
+
+    for (auto &g : geometries) {
+
+        auto c = std::get<0>(g);
+        auto h = std::get<1>(g);
+        auto s = std::get<2>(g);
+
+        NSInteger encoded = c << 32 | h << 16 | s;
+        [data addObject: [NSNumber numberWithInteger:encoded]];
+    }
+
+    return data;
+}
+
+- (void)writeToFile:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    try { return [self drive]->writeToFile([url fileSystemRepresentation]); }
+    catch(Error &error) { [ex save:error]; }
+}
+
+- (NSURL *)url
+{
+    auto path = [self drive]->path();
+    return path.empty() ? nil : [NSURL fileURLWithPath:@(path.string().c_str())];
+}
+
+- (void)loadIntoMemory:(ExceptionWrapper *)ex
+{
+    try { [self drive]->loadIntoMemory(); }
+    catch(Error &error) { [ex save:error]; }
+}
+
+- (void)saveAs:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    try { [self drive]->saveAs([url fileSystemRepresentation]); }
+    catch(Error &error) { [ex save:error]; }
+}
+
+- (void)persist
+{
+    [self drive]->persist();
+}
+
+@end
+
+
+//
+// File system
+//
+
+@implementation FileSystemProxy
+
+- (FileSystem *)fs
+{
+    return (FileSystem *)obj;
+}
+
++ (instancetype)make:(FileSystem *)volume
+{
+    if (volume == nullptr) { return nil; }
+    
+    FileSystemProxy *proxy = [[self alloc] initWith: volume];
+    return proxy;
+}
+
++ (instancetype)makeWithImage:(FloppyDiskImageProxy *)proxy exception:(ExceptionWrapper *)ex
+{
+    try {
+
+        auto *base = (FloppyDiskImage *)proxy->obj;
+
+        if (auto* adf = dynamic_cast<ADFFile *>(base)) {
+
+            auto *vol = new Volume(*adf); // MEMORY LEAK!
+            auto *fs = new FileSystem(*vol);
+            return [self make:fs];
+        }
+
+        throw IOError(IOError::FILE_TYPE_UNSUPPORTED);
+
+    } catch(Error &error) {
+
+        [ex save:error];
+        return nil;
+    }
+}
+
+
++ (instancetype)makeWithImage:(HardDiskImageProxy *)proxy partition:(NSInteger)nr exception:(ExceptionWrapper *)ex
+{
+    try {
+
+        auto *base = (HardDiskImage *)proxy->obj;
+
+        if (auto* hdf = dynamic_cast<HDFFile *>(base)) {
+
+            auto *vol = new Volume(*hdf, hdf->partition(nr)); // MEMORY LEAK!
+            auto *fs = new FileSystem(*vol);
+            return [self make:fs];
+        }
+
+        throw IOError(IOError::FILE_TYPE_UNSUPPORTED);
+
+    } catch(Error &error) {
+
+        [ex save:error];
+        return nil;
+    }
+}
+
+- (NSString *)name
+{
+    auto str = [self fs]->stat().name;
+    return @(str.c_str());
+}
+
+- (NSString *)creationDate
+{
+    auto time = [self fs]->stat().bDate.time();
+    if (time == 0) return @"-";
+
+    return [NSDateFormatter localizedStringFromDate:
+            [NSDate dateWithTimeIntervalSince1970:NSTimeInterval(time)]
+                                          dateStyle:NSDateFormatterMediumStyle
+                                          timeStyle:NSDateFormatterMediumStyle];
+}
+
+- (NSString *)modificationDate
+{
+    auto time = [self fs]->stat().mDate.time();
+    if (time == 0) return @"-";
+
+    return [NSDateFormatter localizedStringFromDate:
+            [NSDate dateWithTimeIntervalSince1970:NSTimeInterval(time)]
+                                          dateStyle:NSDateFormatterMediumStyle
+                                          timeStyle:NSDateFormatterMediumStyle];
+}
+
+- (NSString *)bootBlockName
+{
+    auto str = [self fs]->bootStat().name;
+    return @(str.c_str());
+}
+
+- (NSString *)capacityString
+{
+    auto str = utl::byteCountAsString([self fs]->bytes());
+    return @(str.c_str());
+}
+
+- (NSString *)fillLevelString
+{
+    auto st = [self fs]->stat();
+    auto str = utl::fillLevelAsString(100.0 * double(st.usedBlocks) / double(st.traits.blocks));
+    return @(str.c_str());
+}
+
+- (FSFormat)dos
+{
+    return [self fs]->getTraits().dos;
+}
+
+- (BOOL)isOFS
+{
+    return [self fs]->getTraits().ofs();
+}
+
+- (BOOL)isFFS
+{
+    return [self fs]->getTraits().ffs();
+}
+
+- (NSInteger)blockSize
+{
+    return [self fs]->bsize();
+}
+
+- (NSInteger)numBlocks
+{
+    return [self fs]->blocks();
+}
+
+- (NSInteger)numBytes
+{
+    return [self fs]->bytes();
+}
+
+- (NSInteger)usedBlocks
+{
+    return [self fs]->stat().usedBlocks;
+}
+
+- (double)fillLevel
+{
+    auto st = [self fs]->stat();
+    return 100.0 * double(st.usedBlocks) / double(st.traits.blocks);
+}
+
+- (BOOL)hasVirus
+{
+    return [self fs]->bootStat().hasVirus;
+}
+
+- (void)killVirus
+{
+    [self fs]->killVirus();
+}
+
+- (FSBlockType)blockType:(NSInteger)blockNr
+{
+    return [self fs]->typeOf((u32)blockNr);
+}
+
+- (FSItemType)itemType:(NSInteger)blockNr pos:(NSInteger)pos
+{
+    return [self fs]->typeOf((u32)blockNr, pos);
+}
+
+- (NSInteger)xrayBlocks:(BOOL)strict
+{
+    return [self fs]->doctor.xray(strict);
+}
+
+- (NSInteger)xrayBitmap:(BOOL)strict
+{
+    return [self fs]->doctor.xrayBitmap(strict);
+}
+
+- (NSArray<NSNumber *> *)xrayBlocks
+{
+    auto &errors = [self fs]->doctor.diagnosis.blockErrors;
+
+    NSMutableArray<NSNumber *> *array = [NSMutableArray arrayWithCapacity:errors.size()];
+    for (BlockNr value : errors) { [array addObject:@(value)]; }
+
+    return [array copy];
+}
+
+- (NSArray<NSNumber *> *)xrayBitmap
+{
+    auto &unusedButAllocated = [self fs]->doctor.diagnosis.unusedButAllocated;
+    auto &usedButUnallocated = [self fs]->doctor.diagnosis.usedButUnallocated;
+    auto size = unusedButAllocated.size() + usedButUnallocated.size();
+
+    NSMutableArray<NSNumber *> *array = [NSMutableArray arrayWithCapacity:size];
+    for (BlockNr value : unusedButAllocated) { [array addObject:@(value)]; }
+    for (BlockNr value : usedButUnallocated) { [array addObject:@(value)]; }
+
+    return [array sortedArrayUsingSelector:@selector(compare:)];
+}
+
+- (FSBlockError)check:(NSInteger)nr
+                  pos:(NSInteger)pos
+             expected:(unsigned char *)exp
+               strict:(BOOL)strict
+{
+    std::optional<u8> expected;
+    auto result = [self fs]->doctor.xray8((u32)nr, pos, strict, expected);
+    if (expected) *exp = *expected;
+
+    return result;
+}
+
+- (NSInteger)readByte:(NSInteger)block offset:(NSInteger)offset
+{
+    if (auto *ptr = [self fs]->tryFetch(BlockNr(block)); ptr && offset < 512) {
+        return ptr->data()[offset];
+    }
+    return 0;
+}
+
+- (NSString *)ascii:(NSInteger)block offset:(NSInteger)offset length:(NSInteger)len
+{
+    return @([self fs]->doctor.ascii(BlockNr(block), offset, len).c_str());
+}
+
+- (void)export:(NSString *)path recursive:(BOOL)rec contents:(BOOL)con exception:(ExceptionWrapper *)ex
+{
+    try { return [self fs]->exporter.exportFiles([path fileSystemRepresentation], rec, con); }
+    catch(std::exception &error) { [ex save:error]; }
+}
+
+- (void)createUsageMap:(u8 *)buf length:(NSInteger)len
+{
+    [self fs]->doctor.createUsageMap((u8 *)buf, len);
+}
+
+- (void)createAllocationMap:(u8 *)buf length:(NSInteger)len
+{
+    [self fs]->doctor.createAllocationMap((u8 *)buf, len);
+}
+
+- (void)createHealthMap:(u8 *)buf length:(NSInteger)len
+{
+    [self fs]->doctor.createHealthMap((u8 *)buf, len);
+}
+
+- (NSInteger)nextBlockOfType:(FSBlockType)type after:(NSInteger)after
+{
+    return [self fs]->doctor.nextBlockOfType(type, BlockNr(after));
+}
+
+- (void)rectifyAllocationMap
+{
+    [self fs]->doctor.rectifyBitmap();
+}
+
+@end
+
+
+//
+// XRay
+//
+
+@implementation XRayProxy
+
+- (XRayAPI *)debugger
+{
+    return (XRayAPI *)obj;
+}
+
+- (XRayInfo)info
+{
+    return [self debugger]->getInfo();
+}
+
+@end
+
+
+//
+// Logic analyzer
+//
+
+@implementation LogicAnalyzerProxy
+
+- (LogicAnalyzerAPI *)la
+{
+    return (LogicAnalyzerAPI *)obj;
+}
+
+- (LogicAnalyzerInfo)info
+{
+    return [self la]->getInfo();
+}
+
+- (NSInteger)traceCount
+{
+    return [self la]->getTraceCount();
+}
+
+- (LogicAnalyzerSample)traceSample:(NSInteger)nr
+{
+    return [self la]->getTraceSample(nr);
+}
+
+@end
+
+
+//
+// Remote manager
+//
+
+@implementation RemoteManagerProxy
+
+- (RemoteManagerAPI *)manager
+{
+    return (RemoteManagerAPI *)obj;
+}
+
++ (instancetype)make:(RemoteManagerAPI *)manager
+{
+    if (manager == nullptr) { return nil; }
+
+    RemoteManagerProxy *proxy = [[self alloc] initWith: manager];
+    return proxy;
+}
+
+- (RemoteManagerInfo)info
+{
+    return [self manager]->getInfo();
+}
+
+@end
+
+
+//
+// RetroShell
+//
+
+@implementation RetroShellProxy
+
+- (RetroShellAPI *)shell
+{
+    return (RetroShellAPI *)obj;
+}
+
++ (instancetype)make:(RetroShellAPI *)shell
+{
+    if (shell == nullptr) { return nil; }
+    
+    RetroShellProxy *proxy = [[self alloc] initWith: shell];
+    return proxy;
+}
+
+-(RetroShellInfo)info
+{
+    return [self shell]->getInfo();
+}
+
+-(NSString *)getText
+{
+    return @([self shell]->text().c_str());
+}
+
+- (void)pressKey:(char)c
+{
+    [self shell]->press(c);
+}
+
+- (void)pressSpecialKey:(RSKey)key
+{
+    [self shell]->press(key);
+}
+
+- (void)pressSpecialKey:(RSKey)key shift:(BOOL)shift
+{
+    [self shell]->press(key, shift);
+}
+
+- (void)executeScript:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    try { [self shell]->execScriptAsync(fs::path(url.fileSystemRepresentation)); }
+    catch (std::exception &stdex) { [ex save:stdex]; }
+}
+
+- (void)executeString:(NSString *)str
+{
+    [self shell]->execScriptAsync(std::string([str UTF8String]));
+}
+
+@end
+
+
+//
+// AnyFile
+//
+
+@implementation AnyFileProxy
+
+- (AnyFile *)file
+{
+    return (AnyFile *)obj;
+}
+
++ (instancetype)make:(AnyFile *)file
+{
+    return file ? [[self alloc] initWith:file] : nil;
+}
+
+- (NSURL *)path
+{
+    auto nsPath = @([self file]->path.c_str());
+    return [NSURL fileURLWithPath:nsPath];
+}
+
+- (NSInteger)size
+{
+    return [self file]->getSize();
+}
+
+- (u64)fnv
+{
+    return [self file]->fnv64();
+}
+
+- (void)setPath:(NSURL *)path
+{
+    [self file]->path = [path fileSystemRepresentation];
+}
+
+- (NSInteger)writeToFile:(NSURL *)path exception:(ExceptionWrapper *)ex
+{
+    try { return [self file]->writeToFile([path fileSystemRepresentation]); }
+    catch(Error &error) { [ex save:error]; return 0; }
+}
+
+- (void)dealloc
+{
+    delete (AnyFile *)obj;
+}
+
+@end
+
+
+//
+// RVM
+//
+
+@implementation RVMProxy
+
+- (RVMInfo *)info
+{
+    return (RVMInfo *)obj;
+}
+
++ (instancetype)openWithUrl:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    using namespace retro::vault;
+
+    try {
+
+        RVMFile rvm(RVMFile::Open, [url fileSystemRepresentation]);
+        return [[self alloc] initWith:new RVMInfo { rvm.root(), rvm.getManifest() }];
+
+    } catch (const std::exception &error) { [ex save:error]; }
+    return nil;
+}
+
+- (void)dealloc
+{
+    delete [self info];
+}
+
+- (NSURL *)url
+{
+    return [NSURL fileURLWithPath:@([self info]->path.c_str())];
+}
+
+- (NSURL *)workspaceUrl
+{
+    auto path = [self info]->path / retro::vault::RVMFile::workspaceDir;
+    return [NSURL fileURLWithPath:@(path.c_str())];
+}
+
+- (NSURL *)screenshotUrl
+{
+    auto path = [self info]->path / retro::vault::RVMFile::screenshotDir;
+    return [NSURL fileURLWithPath:@(path.c_str())];
+}
+
+- (NSString *)name
+{
+    return @([self info]->manifest.name.c_str());
+}
+
+- (BOOL)isAmiga
+{
+    return [self info]->manifest.isAmiga();
+}
+
+- (BOOL)isReadOnly
+{
+    return [self info]->manifest.isReadOnly();
+}
+
+- (NSInteger)snapshotCount
+{
+    return [self info]->manifest.numSnapshots();
+}
+
+- (const retro::vault::SnapshotInfo *)snapshotInfo:(NSInteger)nr
+{
+    return [self info]->manifest.lookupSnapshot(isize(nr));
+}
+
+- (NSString *)snapshotUuid:(NSInteger)nr
+{
+    auto *info = [self snapshotInfo:nr];
+    return info ? @(info->uuid.toString().c_str()) : nil;
+}
+
+- (NSDate *)snapshotDate:(NSInteger)nr
+{
+    auto *info = [self snapshotInfo:nr];
+    return info ? [NSDate dateWithTimeIntervalSince1970:NSTimeInterval(info->created)] : nil;
+}
+
+- (NSURL *)snapshotUrl:(NSInteger)nr
+{
+    auto *info = [self snapshotInfo:nr];
+    if (!info) return nil;
+    auto path = [self info]->path / retro::vault::RVMFile::snapshotDir / info->binary;
+    return [NSURL fileURLWithPath:@(path.c_str())];
+}
+
+- (NSURL *)snapshotPreviewUrl:(NSInteger)nr
+{
+    auto *info = [self snapshotInfo:nr];
+    if (!info || info->screenshot.empty()) return nil;
+    auto path = [self info]->path / retro::vault::RVMFile::snapshotDir / info->screenshot;
+    return [NSURL fileURLWithPath:@(path.c_str())];
+}
+
+- (NSInteger)screenshotCount
+{
+    return [self info]->manifest.numScreenshots();
+}
+
+- (const retro::vault::ScreenshotInfo *)screenshotInfo:(NSInteger)nr
+{
+    auto &list = [self info]->manifest.screenshots;
+    return nr >= 0 && nr < NSInteger(list.size()) ? &list[nr] : nullptr;
+}
+
+- (NSString *)screenshotUuid:(NSInteger)nr
+{
+    auto *info = [self screenshotInfo:nr];
+    return info ? @(info->uuid.toString().c_str()) : nil;
+}
+
+- (NSDate *)screenshotDate:(NSInteger)nr
+{
+    auto *info = [self screenshotInfo:nr];
+    return info ? [NSDate dateWithTimeIntervalSince1970:NSTimeInterval(info->created)] : nil;
+}
+
+- (NSURL *)screenshotFileUrl:(NSInteger)nr
+{
+    auto *info = [self screenshotInfo:nr];
+    if (!info) return nil;
+    auto path = [self info]->path / retro::vault::RVMFile::screenshotDir / info->file;
+    return [NSURL fileURLWithPath:@(path.c_str())];
+}
+
+@end
+
+
+//
+// DiskImage
+//
+
+@implementation DiskImageProxy
+
++ (ImageInfo)about:(NSURL *)url
+{
+    if (auto about = DiskImage::about([url fileSystemRepresentation])) {
+        return *about;
+    } else {
+        return { ImageType::UNKNOWN, ImageFormat::UNKNOWN };
+    }
+}
+
+- (DiskImage *)file
+{
+    return (DiskImage *)obj;
+}
+
+- (NSArray<NSString *> *)describe
+{
+    const auto vec = [self file]->describeImage();
+
+    NSMutableArray<NSString *> *result =
+        [NSMutableArray arrayWithCapacity:vec.size()];
+
+    for (const auto &s : vec) {
+        [result addObject:[NSString stringWithUTF8String:s.c_str()]];
+    }
+
+    return result;
+}
+
+- (NSURL *)path
+{
+    auto nsPath = @([self file]->path.c_str());
+    return [NSURL fileURLWithPath:nsPath];
+}
+
+- (NSInteger)size
+{
+    return [self file]->getSize();
+}
+
+- (u64)fnv
+{
+    return [self file]->fnv64();
+}
+
+- (NSInteger)writeToFile:(NSURL *)path exception:(ExceptionWrapper *)ex
+{
+    try { return [self file]->copy([path fileSystemRepresentation]); }
+    catch(Error &error) { [ex save:error]; return 0; }
+}
+
+- (ImageType)type
+{
+    return [self file]->type();
+}
+
+- (ImageFormat)format
+{
+    return [self file]->format();
+}
+
+-(ImageInfo)info
+{
+    return [self file]->info();
+}
+
+- (NSInteger)bsize
+{
+    return [self file]->bsize();
+}
+
+- (NSInteger)numCyls
+{
+    return [self file]->numCyls();
+}
+
+- (NSInteger)numHeads
+{
+    return [self file]->numHeads();
+}
+
+- (NSInteger)numTracks
+{
+    return [self file]->numTracks();
+}
+
+- (NSInteger)numSectors
+{
+    return [self file]->numSectors(0);
+}
+
+- (NSInteger)numBlocks
+{
+    return [self file]->numBlocks();
+}
+
+- (NSInteger)numBytes
+{
+    return [self file]->numBytes();
+}
+
+- (NSInteger)readByte:(NSInteger)b offset:(NSInteger)offset
+{
+    return [self file]->readByte(b * [self bsize] + offset);
+}
+
+- (NSString *)asciidump:(NSInteger)b offset:(NSInteger)offset len:(NSInteger)len
+{
+    string result;
+    auto p = [self file]->byteView(b * [self bsize] + offset, len).data();
+
+    for (isize i = 0; i < len; i++) {
+        result += isprint(int(p[i])) ? char(p[i]) : '.';
+    }
+
+    return @(result.c_str());
+}
+
+@end
+
+
+//
+// FloppyDiskImage
+//
+
+@implementation FloppyDiskImageProxy
+
++ (ImageInfo)about:(NSURL *)url
+{
+    if (auto about = FloppyDiskImage::about([url fileSystemRepresentation])) {
+        return *about;
+    } else {
+        return { ImageType::UNKNOWN, ImageFormat::UNKNOWN };
+    }
+}
+
+- (FloppyDiskImage *)image
+{
+    return (FloppyDiskImage *)obj;
+}
+
++ (instancetype)make:(void *)file
+{
+    return file ? [[self alloc] initWith:file] : nil;
+}
+
++ (instancetype)makeWithDrive:(FloppyDriveProxy *)proxy
+                       format:(ImageFormat)fmt
+                    exception:(ExceptionWrapper *)ex
+{
+    auto &drive = ((VAmiga *)proxy->emu)->getFloppyDrive([proxy info].nr);
+    try { return [self make: drive.exportDisk(fmt).release()]; }
+    catch(Error &error) { [ex save:error]; return nil; }
+}
+
+- (Diameter)diameter
+{
+    return [self image]->getDiameter();
+}
+
+- (Density)density
+{
+    return [self image]->getDensity();
+}
+
+- (BOOL)isSD
+{
+    return [self image]->isSD();
+}
+
+- (BOOL)isDD
+{
+    return [self image]->isDD();
+}
+
+- (BOOL)isHD
+{
+    return [self image]->isHD();
+}
+
+@end
+
+
+//
+// HardDiskImage
+//
+
+@implementation HardDiskImageProxy
+
++ (ImageInfo)about:(NSURL *)url
+{
+    if (auto about = HardDiskImage::about([url fileSystemRepresentation])) {
+        return *about;
+    } else {
+        return { ImageType::UNKNOWN, ImageFormat::UNKNOWN };
+    }
+}
+
+- (HardDiskImage *)image
+{
+    return (HardDiskImage *)obj;
+}
+
++ (instancetype)make:(void *)file
+{
+    return file ? [[self alloc] initWith:file] : nil;
+}
+
++ (instancetype)makeWithDrive:(HardDriveProxy *)proxy
+                       format:(ImageFormat)fmt
+                    exception:(ExceptionWrapper *)ex
+{
+    auto &drive = ((VAmiga *)proxy->emu)->getHardDrive([proxy info].nr);
+    try { return [self make: drive.exportDisk(fmt).release()]; }
+    catch(Error &error) { [ex save:error]; return nil; }
+}
+
+- (NSInteger)writeToFile:(NSURL *)path partition:(NSInteger)nr exception:(ExceptionWrapper *)ex
+{
+    try { return [self image]->writePartitionToFile([path fileSystemRepresentation], nr); }
+    catch(Error &error) { [ex save:error]; return 0; }
+}
+
+- (NSInteger)numPartitions
+{
+    return [self image]->numPartitions();
+}
+
+- (NSInteger)lowerCyl:(NSInteger)partition
+{
+    return [self image]->partition(partition).lower;
+}
+
+- (NSInteger)upperCyl:(NSInteger)partition
+{
+    return [self image]->partition(partition).upper;
 }
 
 @end
