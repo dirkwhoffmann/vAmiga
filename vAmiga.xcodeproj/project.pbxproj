@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D9CBD9ECB0173E81851F5485 /* MachineRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEA7974F815CCF1B3074326B /* MachineRenderer.swift */; };
+		C6B7EEFA9F5BDE83689F4627 /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = CCAA0943CF737525C8EF31BA /* Shaders.metal */; };
 		75DF4783729538058A7A195D /* DefaultsTable.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6CBF4284E89A243AE55C5FC0 /* DefaultsTable.cpp */; };
 		B78A4222FC022ECBD2238649 /* DefaultsTable.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6CBF4284E89A243AE55C5FC0 /* DefaultsTable.cpp */; };
 		05D646CB4B3ACDF197B9DDBC /* MMU030.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA313FA66C37509A516296EE /* MMU030.cpp */; };
@@ -239,7 +241,7 @@
 		508FDFD521EA20510043D0E9 /* Animation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 508FDFCD21EA20510043D0E9 /* Animation.swift */; };
 		508FDFD621EA20510043D0E9 /* DragAndDrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 508FDFCE21EA20510043D0E9 /* DragAndDrop.swift */; };
 		508FDFD721EA20510043D0E9 /* MetalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 508FDFCF21EA20510043D0E9 /* MetalView.swift */; };
-		508FDFD821EA20510043D0E9 /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 508FDFD021EA20510043D0E9 /* Shaders.metal */; };
+		508FDFD821EA20510043D0E9 /* MachineShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 508FDFD021EA20510043D0E9 /* MachineShaders.metal */; };
 		508FDFD921EA20510043D0E9 /* MetalViewEvents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 508FDFD121EA20510043D0E9 /* MetalViewEvents.swift */; };
 		508FDFDA21EA20510043D0E9 /* ImageToolbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 508FDFD221EA20510043D0E9 /* ImageToolbox.swift */; };
 		508FDFDB21EA20510043D0E9 /* Shaders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 508FDFD321EA20510043D0E9 /* Shaders.swift */; };
@@ -751,6 +753,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		CEA7974F815CCF1B3074326B /* MachineRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MachineRenderer.swift; sourceTree = "<group>"; };
+		CCAA0943CF737525C8EF31BA /* Shaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Shaders.metal; sourceTree = "<group>"; };
 		6CBF4284E89A243AE55C5FC0 /* DefaultsTable.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DefaultsTable.cpp; sourceTree = "<group>"; };
 		B66F901FBABC2D4128EDC932 /* CoreConfig.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CoreConfig.h; sourceTree = "<group>"; };
 		05E1B2A069BFD4B0F9D9541C /* MoiraRegisters_cpp.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MoiraRegisters_cpp.h; sourceTree = "<group>"; };
@@ -1097,7 +1101,7 @@
 		508FDFCD21EA20510043D0E9 /* Animation.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Animation.swift; sourceTree = "<group>"; };
 		508FDFCE21EA20510043D0E9 /* DragAndDrop.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DragAndDrop.swift; sourceTree = "<group>"; };
 		508FDFCF21EA20510043D0E9 /* MetalView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MetalView.swift; sourceTree = "<group>"; };
-		508FDFD021EA20510043D0E9 /* Shaders.metal */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.metal; path = Shaders.metal; sourceTree = "<group>"; };
+		508FDFD021EA20510043D0E9 /* MachineShaders.metal */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.metal; path = MachineShaders.metal; sourceTree = "<group>"; };
 		508FDFD121EA20510043D0E9 /* MetalViewEvents.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MetalViewEvents.swift; sourceTree = "<group>"; };
 		508FDFD221EA20510043D0E9 /* ImageToolbox.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ImageToolbox.swift; sourceTree = "<group>"; };
 		508FDFD321EA20510043D0E9 /* Shaders.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Shaders.swift; sourceTree = "<group>"; };
@@ -2383,22 +2387,33 @@
 			path = "XIB files";
 			sourceTree = "<group>";
 		};
+		D7483BC4C1EE2B7B73FB2B38 /* mtlib */ = {
+			isa = PBXGroup;
+			children = (
+				508FDFCD21EA20510043D0E9 /* Animation.swift */,
+				50C8C4492607396200F4E012 /* Layer.swift */,
+				508FDFCF21EA20510043D0E9 /* MetalView.swift */,
+				5057E4C4243DF10A004005EB /* Primitives.swift */,
+				50357BB5239123B2007E7563 /* Renderer.swift */,
+				50357BB723912929007E7563 /* RendererSetup.swift */,
+				507C9C4526076EF7006779B5 /* RessourceManager.swift */,
+				CCAA0943CF737525C8EF31BA /* Shaders.metal */,
+				508FDFD321EA20510043D0E9 /* Shaders.swift */,
+				50C8C44E260740AC00F4E012 /* SplashScreen.swift */,
+			);
+			path = mtlib;
+			sourceTree = "<group>";
+		};
 		508FDFCB21EA20510043D0E9 /* Metal */ = {
 			isa = PBXGroup;
 			children = (
-				508FDFCF21EA20510043D0E9 /* MetalView.swift */,
-				5057E4C4243DF10A004005EB /* Primitives.swift */,
 				508FDFCE21EA20510043D0E9 /* DragAndDrop.swift */,
-				50357BB5239123B2007E7563 /* Renderer.swift */,
-				50357BB723912929007E7563 /* RendererSetup.swift */,
-				504F4D63252624BD00CF8815 /* TextureRect.swift */,
-				508FDFCD21EA20510043D0E9 /* Animation.swift */,
-				508FDFD121EA20510043D0E9 /* MetalViewEvents.swift */,
 				508FDFD221EA20510043D0E9 /* ImageToolbox.swift */,
+				CEA7974F815CCF1B3074326B /* MachineRenderer.swift */,
+				508FDFD021EA20510043D0E9 /* MachineShaders.metal */,
+				508FDFD121EA20510043D0E9 /* MetalViewEvents.swift */,
+				504F4D63252624BD00CF8815 /* TextureRect.swift */,
 				501429D82445F12B00FBDC90 /* TextureToolbox.swift */,
-				507C9C4526076EF7006779B5 /* RessourceManager.swift */,
-				508FDFD321EA20510043D0E9 /* Shaders.swift */,
-				508FDFD021EA20510043D0E9 /* Shaders.metal */,
 			);
 			path = Metal;
 			sourceTree = "<group>";
@@ -2423,6 +2438,7 @@
 				5058A916281C774600C223C9 /* Extensions */,
 				505B801E23FE6582002407FE /* System */,
 				508FDFCB21EA20510043D0E9 /* Metal */,
+				D7483BC4C1EE2B7B73FB2B38 /* mtlib */,
 				50C8C44C2607409B00F4E012 /* Layers */,
 				50144E372E7BE5F2009E15B4 /* Settings */,
 				509F7F1521ED141F00A530E4 /* Inspector */,
@@ -3074,8 +3090,6 @@
 		50C8C44C2607409B00F4E012 /* Layers */ = {
 			isa = PBXGroup;
 			children = (
-				50C8C4492607396200F4E012 /* Layer.swift */,
-				50C8C44E260740AC00F4E012 /* SplashScreen.swift */,
 				50C8C451260747EA00F4E012 /* Canvas.swift */,
 				5026EDBE2608DC8E00D90CE1 /* Console.swift */,
 				505CEF5D26BD12430078FF52 /* DropZone.swift */,
@@ -3579,7 +3593,8 @@
 				A214861482740AB2834CFFD7 /* MMU030.cpp in Sources */,
 				6590847963D8A945488E3E57 /* MMU040.cpp in Sources */,
 				3AE13359E763A27FCF35D298 /* rvdebug.cpp in Sources */,
-				508FDFD821EA20510043D0E9 /* Shaders.metal in Sources */,
+				508FDFD821EA20510043D0E9 /* MachineShaders.metal in Sources */,
+				C6B7EEFA9F5BDE83689F4627 /* Shaders.metal in Sources */,
 				50D7CDC42286E968002689F0 /* Joystick.cpp in Sources */,
 				506C71E22D2A0C3F007CBD93 /* DashboardPanel.swift in Sources */,
 				50CC209727ECCD6D00AEA010 /* OSDescriptors.cpp in Sources */,
@@ -3810,6 +3825,7 @@
 				50F0BD2622AF883C001F4616 /* UART.cpp in Sources */,
 				501C36322C1C17B1000FA274 /* CmdQueue.cpp in Sources */,
 				50357BB6239123B2007E7563 /* Renderer.swift in Sources */,
+				D9CBD9ECB0173E81851F5485 /* MachineRenderer.swift in Sources */,
 				505A13212C2FE27B00FF8D2C /* VideoPort.cpp in Sources */,
 				50BF4B2F2EFBF7D000F1B9F2 /* HardDiskImage.cpp in Sources */,
 				507C01AC2D24269000E29933 /* InspectorToolbar.swift in Sources */,

@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of vAmiga
+// This file is part of mtlib (Metal Renderer Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -36,7 +36,7 @@ class SplashScreen: Layer {
         
         bgRect = Node(device: device,
                       x: -1.0, y: -1.0, z: 0.99, w: 2.0, h: 2.0,
-                      t: NSRect(x: 0.025, y: 0.025, width: 0.95, height: 0.95))
+                      t: Renderer.splashCutout)
     }
     
     func setupFragmentShader(encoder: MTLRenderCommandEncoder) {

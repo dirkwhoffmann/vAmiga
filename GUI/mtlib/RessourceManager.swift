@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of vAmiga
+// This file is part of mtlib (Metal Renderer Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -35,18 +35,15 @@ class RessourceManager {
     // Shaders
     //
     
+    // Kernels that are specific to the emulated machine
+    var machineKernels: MachineKernels! = nil
+
     // Shader galleries
-    var mergeFilter: MergeFilter! = nil
-    var scaleFilter: ScaleFilter! = nil
-    var mergeFilterXray: MergeFilterXray! = nil
-    var scaleFilterXray: ScaleFilterXray! = nil
-    var enhancerGallery = [ComputeKernel?](repeating: nil, count: 3)
     var upscalerGallery = [ComputeKernel?](repeating: nil, count: 3)
     var bloomFilterGallery = [ComputeKernel?](repeating: nil, count: 2)
     var scanlineFilterGallery = [ComputeKernel?](repeating: nil, count: 3)
 
     // The currently selected shaders
-    var enhancer: ComputeKernel!
     var upscaler: ComputeKernel!
     var bloomFilter: ComputeKernel!
     var scanlineFilter: ComputeKernel!
@@ -187,26 +184,16 @@ class RessourceManager {
 
     internal func buildKernels() {
     
-        let mc = (TextureSize.merged.width, TextureSize.merged.height)
         let uc = (TextureSize.upscaled.width, TextureSize.upscaled.height)
 
         // Create shader library
         library = device.makeDefaultLibrary()
         renderer.metalAssert(library != nil, "The Shader Library could not be built.")
         
-        // Build merge and scale filters
-        mergeFilter = MergeFilter(device: device, library: library, cutout: mc)
-        scaleFilter = ScaleFilter(device: device, library: library, cutout: mc)
-        mergeFilterXray = MergeFilterXray(device: device, library: library, cutout: mc)
-        scaleFilterXray = ScaleFilterXray(device: device, library: library, cutout: mc)
-        
-        // Build enhancers (first-pass, in-texture upscaling)
-        enhancerGallery[0] = BypassFilter(device: device, library: library, cutout: mc)
-        enhancerGallery[1] = InPlaceEpxScaler(device: device, library: library, cutout: mc)
-        enhancerGallery[2] = InPlaceXbrScaler(device: device, library: library, cutout: mc)
-        enhancer = enhancerGallery[0]
+        // Build the machine-specific kernels
+        machineKernels = MachineKernels(device: device, library: library)
 
-        // Build upscalers (second-pass upscaling)
+        // Build upscalers
         upscalerGallery[0] = BypassUpscaler(device: device, library: library, cutout: uc)
         upscalerGallery[1] = EPXUpscaler(device: device, library: library, cutout: uc)
         upscalerGallery[2] = XBRUpscaler(device: device, library: library, cutout: uc)
@@ -242,17 +229,6 @@ class RessourceManager {
     // Selecting kernels
     //
     
-    @discardableResult
-    func selectEnhancer(_ nr: Int) -> Bool {
-        
-        if nr >= 0 && nr < enhancerGallery.count && enhancerGallery[nr] != nil {
-            enhancer = enhancerGallery[nr]!
-            return true
-        }
-        print("\(#function): Failed to select enhancer \(nr)")
-        return false
-    }
-
     @discardableResult
     func selectUpscaler(_ nr: Int) -> Bool {
         

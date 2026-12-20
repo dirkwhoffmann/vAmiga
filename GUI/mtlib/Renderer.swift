@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of vAmiga
+// This file is part of mtlib (Metal Renderer Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -8,21 +8,6 @@
 // -----------------------------------------------------------------------------
 
 import Metal
-
-enum ScreenshotSource: Int {
-        
-    case emulator = 0
-    case upscaler = 1
-    case framebuffer = 2
-}
-
-enum ScreenshotCutout: Int {
-        
-    case visible = 0
-    case entire = 1
-    case automatic = 2
-    case custom = 3
-}
 
 @MainActor
 class Renderer: NSObject, MTKViewDelegate {
@@ -148,7 +133,6 @@ class Renderer: NSObject, MTKViewDelegate {
         ressourceManager.buildDepthBuffer()
     }
 
- 
     //
     //  Drawing
     //
@@ -183,21 +167,8 @@ class Renderer: NSObject, MTKViewDelegate {
                          
         if animates != 0 { animate() }
 
-        if !BuildSettings.msgCallback {
-            
-            // Process all pending messages
-            var msg = Message()
-            let exception = ExceptionWrapper()
-            while emu?.amiga.getMessage(&msg, exception: exception) == true {
-                
-                // A message that reports a failure comes with a description
-                let failed = exception.fault != 0 || exception.what != ""
-                parent.process(message: msg,
-                               attachment: msg.str.map { String(cString: $0) } ?? "",
-                               exception: failed ? exception : nil)
-                if failed { exception.fault = 0; exception.what = "" }
-            }
-        }
+        // Process all pending messages (if not delivered by a callback)
+        if !BuildSettings.msgCallback { processMessages() }
         
         splashScreen.update(frames: frames)
         dropZone.update(frames: frames)
@@ -235,21 +206,18 @@ class Renderer: NSObject, MTKViewDelegate {
     
     func process(message msg: Message) {
 
-        let option = Option(rawValue: Int(msg.value))!
-
         switch msg.type {
-            
-        case .MON_SETTING:
-            
-            switch option {
-                
-            case .MON_CENTER, .MON_HCENTER, .MON_VCENTER, .MON_ZOOM, .MON_HZOOM, .MON_VZOOM:
-                canvas.updateTextureRect()
 
-            default:
+        case .MON_SETTING:
+
+            let option = Opt(rawValue: Int(msg.value))!
+
+            if affectsTextureRect(option) {
+                canvas.updateTextureRect()
+            } else {
                 updateShaderOption(option, value: msg.value2)
             }
-            
+
         default:
             break
         }
@@ -298,8 +266,7 @@ class Renderer: NSObject, MTKViewDelegate {
         buffer.present(drawable)
         buffer.commit()
         
-        if parent.statusBarIsDirty && frames % 4 == 0 {
-            parent.refreshStatusBar()
-        }
+        // Let the machine-specific code do some extra work
+        didDraw()
     }
 }

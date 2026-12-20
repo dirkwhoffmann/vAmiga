@@ -72,7 +72,7 @@ class VideoSettingsViewController: SettingsViewController {
         guard let controller = controller else { fatalError() }
 
         // Check for available enhancers
-        let enhancers = controller.renderer.ressourceManager.enhancerGallery
+        let enhancers = controller.renderer.ressourceManager.machineKernels.enhancerGallery
         for i in 0 ..< enhancers.count {
             if let item = enhancerPopUp.menu?.item(withTag: i) {
                 item.isEnabled = (enhancers[i] != nil)

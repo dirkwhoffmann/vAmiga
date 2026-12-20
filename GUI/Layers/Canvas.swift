@@ -12,14 +12,14 @@ import MetalPerformanceShaders
 @MainActor
 class Canvas: Layer {
     
-    var mergeFilter: ComputeKernel! { return ressourceManager.mergeFilter }
-    var scaleFilter: ComputeKernel! { return ressourceManager.scaleFilter }
-    var enhancer: ComputeKernel! { return ressourceManager.enhancer }
+    var mergeFilter: ComputeKernel! { return ressourceManager.machineKernels.mergeFilter }
+    var scaleFilter: ComputeKernel! { return ressourceManager.machineKernels.scaleFilter }
+    var enhancer: ComputeKernel! { return ressourceManager.machineKernels.enhancer }
     var bloomFilter: ComputeKernel! { return ressourceManager.bloomFilter }
     var upscaler: ComputeKernel! { return ressourceManager.upscaler }
     var scanlineFilter: ComputeKernel! { return ressourceManager.scanlineFilter }
-    var mergeFilterXray: ComputeKernel! { return ressourceManager.mergeFilterXray }
-    var scaleFilterXray: ComputeKernel! { return ressourceManager.scaleFilterXray }
+    var mergeFilterXray: ComputeKernel! { return ressourceManager.machineKernels.mergeFilterXray }
+    var scaleFilterXray: ComputeKernel! { return ressourceManager.machineKernels.scaleFilterXray }
     
     // Indicates whether the recently drawn frames were long or short frames
     var currLOF = true

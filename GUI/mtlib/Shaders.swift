@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of vAmiga
+// This file is part of mtlib (Metal Renderer Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -73,17 +73,13 @@ extension ShaderOptions {
 }
 
 //
-// Uniforms passed to the merge shader
+// Uniforms passed to the X-ray overlay kernel
 //
 
-struct MergeUniforms {
+struct XrayUniforms {
 
-    var longFrameScale: Float
-    var shortFrameScale: Float
-
-    // X-ray overlay (only used by the kernels that merge the X-ray texture)
-    var xrayFgWeight: Float = 0
-    var xrayBgWeight: Float = 0
+    var fgWeight: Float
+    var bgWeight: Float
 }
 
 //
@@ -180,8 +176,8 @@ class ComputeKernel: NSObject {
         let groupH = kernel.maxTotalThreadsPerThreadgroup / groupW
         let threadsPerGroup = MTLSizeMake(groupW, groupH, 1)
         
-        let countW = (cutout.0) / groupW + 1
-        let countH = (cutout.1) / groupH + 1
+        let countW = (cutout.0 + groupW - 1) / groupW
+        let countH = (cutout.1 + groupH - 1) / groupH
         let threadgroupCount = MTLSizeMake(countW, countH, 1)
 
         // Finally, we're ready to dispatch
@@ -204,40 +200,6 @@ class BypassFilter: ComputeKernel {
 }
 
 //
-// Mergers
-//
-
-class MergeFilter: ComputeKernel {
-    
-    convenience init?(device: MTLDevice, library: MTLLibrary, cutout: (Int, Int)) {
-        self.init(name: "merge1X4Y",
-                  device: device, library: library, cutout: cutout)
-    }
-}
-
-class MergeFilterXray: ComputeKernel {
-    
-    convenience init?(device: MTLDevice, library: MTLLibrary, cutout: (Int, Int)) {
-        self.init(name: "merge1X4YXray",
-                  device: device, library: library, cutout: cutout)
-    }
-}
-class ScaleFilterXray: ComputeKernel {
-    
-    convenience init?(device: MTLDevice, library: MTLLibrary, cutout: (Int, Int)) {
-        self.init(name: "scale1X4YXray",
-                  device: device, library: library, cutout: cutout)
-    }
-}
-class ScaleFilter: ComputeKernel {
-    
-    convenience init?(device: MTLDevice, library: MTLLibrary, cutout: (Int, Int)) {
-        self.init(name: "scale1X4Y",
-                  device: device, library: library, cutout: cutout)
-    }
-}
-
-//
 // Upscalers
 //
 
@@ -249,21 +211,6 @@ class BypassUpscaler: ComputeKernel {
     }
 }
 
-class InPlaceEpxScaler: ComputeKernel {
-    
-    convenience init?(device: MTLDevice, library: MTLLibrary, cutout: (Int, Int)) {
-        self.init(name: "inPlaceEpx",
-                  device: device, library: library, cutout: cutout)
-    }
-}
-
-class InPlaceXbrScaler: ComputeKernel {
-    
-    convenience init?(device: MTLDevice, library: MTLLibrary, cutout: (Int, Int)) {
-        self.init(name: "inPlaceXbr",
-                  device: device, library: library, cutout: cutout)
-    }
-}
 class EPXUpscaler: ComputeKernel {
     
     convenience init?(device: MTLDevice, library: MTLLibrary, cutout: (Int, Int)) {
@@ -300,6 +247,18 @@ class SimpleScanlines: ComputeKernel {
     
     convenience init?(device: MTLDevice, library: MTLLibrary, cutout: (Int, Int)) {
         self.init(name: "scanlines",
+                  device: device, library: library, cutout: cutout)
+    }
+}
+
+//
+// X-ray overlay
+//
+
+class XrayOverlay: ComputeKernel {
+
+    convenience init?(device: MTLDevice, library: MTLLibrary, cutout: (Int, Int)) {
+        self.init(name: "overlayxray",
                   device: device, library: library, cutout: cutout)
     }
 }

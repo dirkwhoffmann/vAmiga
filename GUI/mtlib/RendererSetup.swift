@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of vAmiga
+// This file is part of mtlib (Metal Renderer Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -8,14 +8,6 @@
 // -----------------------------------------------------------------------------
 
 import simd
-
-struct TextureSize {
-
-    static let background = MTLSizeMake(512, 512, 0)
-    static let original = MTLSizeMake(2 * VAMIGA.HPIXELS, VAMIGA.VPIXELS, 0)
-    static let merged = MTLSizeMake(2 * VAMIGA.HPIXELS, 4 * VAMIGA.VPIXELS, 0)
-    static let upscaled = MTLSizeMake(2 * VAMIGA.HPIXELS, 4 * VAMIGA.VPIXELS, 0)
-}
 
 @MainActor
 extension Renderer {
@@ -52,15 +44,9 @@ extension Renderer {
 
     func buildDescriptors() {
 
-        // Get the default background color
-        // let bgColor = NSColor.windowBackgroundColor.usingColorSpace(.deviceRGB) ?? .black
-        let r = 0.0 // Double(bgColor.redComponent)
-        let g = 0.0 // Double(bgColor.greenComponent)
-        let b = 0.0 // Double(bgColor.blueComponent)
-
         // Create the render pass descriptor
         descriptor = MTLRenderPassDescriptor()
-        descriptor.colorAttachments[0].clearColor = MTLClearColorMake(r, g, b, 1.0)
+        descriptor.colorAttachments[0].clearColor = MTLClearColorMake(0, 0, 0, 1)
         descriptor.colorAttachments[0].loadAction = MTLLoadAction.clear
         descriptor.colorAttachments[0].storeAction = MTLStoreAction.store
         descriptor.depthAttachment.clearDepth = 1
@@ -117,7 +103,7 @@ extension Renderer {
 
         // Render pipeline
         let pipelineDescriptor = MTLRenderPipelineDescriptor()
-        pipelineDescriptor.label = "vAmiga Metal pipeline"
+        pipelineDescriptor.label = Renderer.pipelineLabel
         pipelineDescriptor.depthAttachmentPixelFormat = MTLPixelFormat.depth32Float
         pipelineDescriptor.vertexFunction = vertexFunc
         pipelineDescriptor.fragmentFunction = fragmentFunc
@@ -170,9 +156,6 @@ extension Renderer {
         updateShaderOption(.MON_BLOOM_RADIUS, value: Int64(config.bloomRadius))
         updateShaderOption(.MON_BLOOM_BRIGHTNESS, value: Int64(config.bloomBrightness))
         updateShaderOption(.MON_BLOOM_WEIGHT, value: Int64(config.bloomWeight))
-        updateShaderOption(.MON_FLICKER_FIXER, value: Int64(config.flickerFixer))
-        updateShaderOption(.MON_FLICKER_JITTER, value: Int64(config.flickerJitter))
-        updateShaderOption(.MON_DOTMASK, value: Int64(config.dotMask))
         updateShaderOption(.MON_DOTMASK, value: Int64(config.dotMask))
         updateShaderOption(.MON_DOTMASK_BRIGHTNESS, value: Int64(config.dotMaskBrightness))
         updateShaderOption(.MON_SCANLINES, value: Int64(config.scanlines))
@@ -181,10 +164,11 @@ extension Renderer {
         updateShaderOption(.MON_DISALIGNMENT, value: Int64(config.disalignment))
         updateShaderOption(.MON_DISALIGNMENT_H, value: Int64(config.disalignmentH))
         updateShaderOption(.MON_DISALIGNMENT_V, value: Int64(config.disalignmentV))
+        updateMachineShaderOptions()
     }
-    
-    func updateShaderOption(_ option: Option, value: Int64)
-    {
+
+    func updateShaderOption(_ option: Opt, value: Int64) {
+
         func map(_ value: Int64, from source: ClosedRange<Int64> = 0...1000, to target: ClosedRange<Float>) -> Float {
             
             let clamped = min(max(value, source.lowerBound), source.upperBound)
@@ -194,8 +178,6 @@ extension Renderer {
 
         switch option {
             
-        case .MON_ENHANCER:
-            ressourceManager.selectEnhancer(Int(value))
         case .MON_UPSCALER:
             ressourceManager.selectUpscaler(Int(value))
         case .MON_BLUR:
@@ -232,12 +214,8 @@ extension Renderer {
             shaderOptions.disalignmentH = map(value, to: -0.004...0.004)
         case .MON_DISALIGNMENT_V:
             shaderOptions.disalignmentV = map(value, to: -0.004...0.004)
-        case .MON_FLICKER_FIXER:
-            shaderOptions.flickerFixer = Int32(value)
-        case .MON_FLICKER_JITTER:
-            shaderOptions.flickerJitter = map(value, to: 0...1)
         default:
-            break
+            updateMachineShaderOption(option, value: value)
         }
     }
     
