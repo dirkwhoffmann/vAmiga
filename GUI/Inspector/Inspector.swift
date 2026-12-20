@@ -131,6 +131,14 @@ class Inspector: DialogController {
         emu.trackOnAsync()
         amiga.autoInspectionMask = Int.max
         
+        // Create the toolbar (a visible title would push all items to the right)
+        if window?.toolbar == nil {
+
+            window?.toolbar = InspectorToolbar(inspector: self)
+            window?.toolbarStyle = .unifiedCompact
+            window?.titleVisibility = .hidden
+        }
+
         // Adjust window height to match what we see in interface builder
         if let window = self.window {
             
@@ -178,11 +186,9 @@ class Inspector: DialogController {
         
         if window?.isVisible == false { return }
 
-        let info = emu.amiga.info
-
         cacheAgnus()
         refreshPanel(count: count, full: full)
-        toolbar?.updateToolbar(info: info, full: full)
+        toolbar?.updateToolbar(full: full)
     }
 
     // Refreshes the panel contents (overridden by each subclass)

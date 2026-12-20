@@ -35,6 +35,7 @@ enum Symbol {
 
     // Pictograms
     case alarm
+    case bulletlist
     case biohazard
     case bus
     case chip
@@ -97,6 +98,7 @@ enum Symbol {
 
             // Pictograms
         case .alarm:            return [ "alarm" ]
+        case .bulletlist:       return [ "list.bullet" ]
         case .biohazard:        return [ "biohazardTemplate" ]
         case .bus:              return [ "waveform.path.ecg.magnifyingglass", "waveform.path.ecg" ]
         case .chip:             return [ "memorychip" ]

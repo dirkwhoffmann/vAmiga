@@ -7,78 +7,192 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-@MainActor
-class InspectorToolbar: NSToolbar {
-    
-    @IBOutlet weak var inspector: Inspector!
-    @IBOutlet weak var timeStamp: NSButton!
-    @IBOutlet weak var execSegCtrl: NSSegmentedControl!
-    @IBOutlet weak var formatPopup: NSPopUpButton!
-    @IBOutlet weak var formatToolbarItem: NSToolbarItem!
+extension NSToolbarItem.Identifier {
 
+    static let progress = NSToolbarItem.Identifier("Inspector.Progress")
+    static let execution = NSToolbarItem.Identifier("Inspector.Execution")
+    static let format = NSToolbarItem.Identifier("Inspector.Format")
+}
+
+/* Toolbar of an inspector window. The execution controls are on the left, the
+ * beam position and the number format on the right. The window title is
+ * hidden, because a compact toolbar places all items right of a visible title.
+ */
+@MainActor
+class InspectorToolbar: NSToolbar, NSToolbarDelegate {
+
+    var inspector: Inspector!
     var emu: EmulatorProxy! { return inspector.parent.emu }
+
+    var progress: MyToolbarItem!
+    var execution: MyToolbarItemGroup!
+    var format: MyToolbarMenuItem!
+
+    override init(identifier: NSToolbar.Identifier) {
+
+        super.init(identifier: identifier)
+        self.delegate = self
+        self.allowsUserCustomization = false
+        self.displayMode = .iconOnly
+    }
+
+    convenience init(inspector: Inspector) {
+
+        self.init(identifier: "InspectorToolbar")
+        self.inspector = inspector
+    }
+
+    func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+
+        return toolbarDefaultItemIdentifiers(toolbar)
+    }
+
+    func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+
+        // The space keeps macOS from merging the counter and the format button
+        return [ .execution,
+                 .flexibleSpace,
+                 .progress,
+                 .space,
+                 .format ]
+    }
+
+    func toolbar(_ toolbar: NSToolbar,
+                 itemForItemIdentifier itemIdentifier: NSToolbarItem.Identifier,
+                 willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
+
+        switch itemIdentifier {
+
+        case .progress:
+
+            progress = MyToolbarItem(identifier: .progress,
+                                     image: nil,
+                                     action: nil,
+                                     target: self,
+                                     size: CGSize(width: 128, height: 26),
+                                     label: "Progress")
+            progress.button.toolTip = "Frame : Line : Cycle"
+            return progress
+
+        case .execution:
+
+            let images: [Symbol] = [
+
+                .pause,
+                .stepInto,
+                .stepOver,
+                .stepLine,
+                .stepFrame
+            ]
+
+            let actions: [Selector] = [
+
+                #selector(pauseAction),
+                #selector(stepIntoAction),
+                #selector(stepOverAction),
+                #selector(finishLineAction),
+                #selector(finishFrameAction)
+            ]
+
+            execution = MyToolbarItemGroup(identifier: .execution,
+                                           images: images,
+                                           actions: actions,
+                                           target: self,
+                                           label: "Execution")
+            execution.setToolTip("Step into", forSegment: 1)
+            execution.setToolTip("Step over", forSegment: 2)
+            execution.setToolTip("Finish line", forSegment: 3)
+            execution.setToolTip("Finish frame", forSegment: 4)
+            return execution
+
+        case .format:
+
+            let menuItems = [ (Symbol.bulletlist, "Hexadecimal", 0),
+                              (Symbol.bulletlist, "Hexadecimal, zero padded", 1),
+                              (Symbol.bulletlist, "Decimal", 2),
+                              (Symbol.bulletlist, "Decimal, zero padded", 3) ]
+
+            format = MyToolbarMenuItem(identifier: .format,
+                                       menuItems: menuItems,
+                                       image: .bulletlist,
+                                       action: #selector(formatAction(_:)),
+                                       target: self,
+                                       label: "Format")
+            format.button.toolTip = "Number format"
+            return format
+
+        default:
+            return nil
+        }
+    }
 
     override func validateVisibleItems() {
 
-        guard let inspector = inspector, let emu = inspector.parent.emu else { return }
-
-        // Update icons
-        let running = emu.running
-        let label = running ? "Pause" : "Run"
-        let image = Symbol.get(running ? .pause : .play)
-        execSegCtrl.setToolTip(label, forSegment: 0)
-        execSegCtrl.setImage(image, forSegment: 0)
-        for i in 1...4 { execSegCtrl.setEnabled(!running, forSegment: i) }
-        
-        // Disable shrinked popup buttons to prevent macOS from crashing
-        formatPopup.isEnabled = formatToolbarItem.isVisible
+        // Remove the text-only representations (shown in overflow menus)
+        for item in items { item.menuFormRepresentation = nil }
     }
-    
-    func updateToolbar(info: AmigaInfo, full: Bool) {
-        
+
+    func updateToolbar(full: Bool) {
+
+        guard let inspector = inspector, let emu = inspector.parent.emu, progress != nil else { return }
+
+        if full {
+
+            progress.button.font = NSFont.monospacedSystemFont(ofSize: 14, weight: .regular)
+            format.selectItem(withTag: inspector.format)
+            format.button.image = Symbol.get(.bulletlist)
+
+            let running = emu.running
+
+            execution.setToolTip(running ? "Pause" : "Run", forSegment: 0)
+            execution.setImage(Symbol.get(running ? .pause : .play), forSegment: 0)
+            for segment in 1...4 { execution.setEnabled(!running, forSegment: segment) }
+        }
+
         let frame = inspector.agnusInfo.frame
         let vpos = inspector.agnusInfo.vpos
         let hpos = inspector.agnusInfo.hpos
-        
-        if full {
-                    
-            timeStamp.font = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
-        }
-        
+
         var format = ""
         if inspector.hex {
             format = inspector.padding ? "%X:%03X:%03X" : "%X:%X:%X"
         } else {
             format = inspector.padding ? "%d:%03d:%03d" : "%d:%d:%d"
         }
-        timeStamp.title = String(format: format, frame, vpos, hpos)
+        progress.button.title = String(format: format, frame, vpos, hpos)
     }
-    
+
     //
     // Action methods
     //
-    
-    @IBAction
-    func formatAction(_ sender: Any) {
 
-        if let popup = sender as? NSPopUpButton {
-            inspector.format = popup.selectedTag()
-        }
+    @objc private func pauseAction() {
+
+        emu.running ? emu.pauseAsync() : try? emu.runAsync()
     }
 
-    @IBAction
-    func execAction(_ sender: NSSegmentedControl) {
-        
-        switch sender.selectedSegment {
-            
-        case 0: emu.running ? emu.pauseAsync() : try? emu.runAsync()
-        case 1: emu.stepOver()
-        case 2: emu.stepInto()
-        case 3: emu.finishLine()
-        case 4: emu.finishFrame()
-            
-        default:
-            fatalError()
-        }
+    @objc private func stepIntoAction() {
+
+        emu.stepInto()
+    }
+
+    @objc private func stepOverAction() {
+
+        emu.stepOver()
+    }
+
+    @objc private func finishLineAction() {
+
+        emu.finishLine()
+    }
+
+    @objc private func finishFrameAction() {
+
+        emu.finishFrame()
+    }
+
+    @objc private func formatAction(_ sender: NSMenuItem) {
+
+        inspector.format = sender.tag
     }
 }
