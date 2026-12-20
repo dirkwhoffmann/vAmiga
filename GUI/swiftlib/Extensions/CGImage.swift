@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of vAmiga
+// This file is part of swiftlib (Swift Helper Library)
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // Licensed under the GNU General Public License v3
@@ -7,7 +7,7 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-extension CGImage {
+public extension CGImage {
 
     static func defaultBitmapInfo() -> CGBitmapInfo {
 
@@ -21,7 +21,7 @@ extension CGImage {
 
         let dealloc: CGDataProviderReleaseDataCallback = {
 
-            (info: UnsafeMutableRawPointer?, data: UnsafeRawPointer, size: Int) -> Void in
+            (info: UnsafeMutableRawPointer?, data: UnsafeRawPointer, size: Int) in
 
             // Core Foundation objects are memory managed, aren't they?
             return
@@ -35,7 +35,6 @@ extension CGImage {
 
     // Creates a CGImage from a raw data stream
     static func make(data: UnsafeMutableRawPointer, size: CGSize, bitmapInfo: CGBitmapInfo? = nil) -> CGImage? {
-
 
         let w = Int(size.width)
         let h = Int(size.height)

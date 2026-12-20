@@ -11,6 +11,9 @@
 // Build settings
 //
 
+// The core's release flag (renamed because BuildSettings shadows the name)
+private let coreReleaseBuild = releaseBuild
+
 struct BuildSettings {
     
     // Determines how the GUI interacts with the emulator's message system.
@@ -19,6 +22,9 @@ struct BuildSettings {
     // from the queue during each update cycle.
     
     static let msgCallback = true
+
+    // Indicates whether the core was compiled in release mode (silences loginfo)
+    static let releaseBuild = coreReleaseBuild
 }
 
 //
