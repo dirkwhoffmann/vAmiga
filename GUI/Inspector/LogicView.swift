@@ -39,6 +39,14 @@ class LogicView: NSView {
     // Horizontal position of the sample shown in each segment
     var positions: [Int?] = Array(repeating: nil, count: 256)
 
+    // Frame and vertical position of each recorded sample
+    var frames: [Int?] = Array(repeating: nil, count: 256)
+    var lines: [Int?] = Array(repeating: nil, count: 256)
+
+    // The segment and channel below the mouse pointer (nil if outside)
+    var hoveredSample: (segment: Int, channel: Int?)?
+    private var trackingArea: NSTrackingArea?
+
     // Labels and colors for each segment
     var labels: [String?] = Array(repeating: nil, count: 256)
     var colors: [NSColor?] = Array(repeating: nil, count: 256)
@@ -83,7 +91,9 @@ class LogicView: NSView {
         let copperColor = color(info.copperColor), blitterColor = color(info.blitterColor)
 
         // Start from scratch
-        for i in 0..<segments { positions[i] = nil; labels[i] = nil; colors[i] = nil }
+        for i in 0..<segments {
+            positions[i] = nil; frames[i] = nil; lines[i] = nil; labels[i] = nil; colors[i] = nil
+        }
         for c in 0..<signals { for i in 0..<segments { data[c][i] = nil } }
 
         /* Display the most recent samples of the trace. Sample 0 is the newest
@@ -97,6 +107,8 @@ class LogicView: NSView {
             let i = segments - 1 - nr
 
             positions[i] = sample.hpos
+            frames[i] = Int(sample.frame)
+            lines[i] = sample.vpos
 
             // The last four channels display the probed signals
             let probes = [ sample.values.0, sample.values.1, sample.values.2, sample.values.3 ]
@@ -140,6 +152,78 @@ class LogicView: NSView {
     func getData(cycle: Int, channel: Int) -> Int? {
 
         return cycle < segments ? data[channel][cycle] : nil
+    }
+
+    //
+    // Tracking the mouse
+    //
+
+    override func updateTrackingAreas() {
+
+        super.updateTrackingAreas()
+
+        if let area = trackingArea { removeTrackingArea(area) }
+        trackingArea = NSTrackingArea(rect: .zero,
+                                      options: [.mouseMoved, .mouseEnteredAndExited,
+                                                .activeAlways, .inVisibleRect],
+                                      owner: self, userInfo: nil)
+        addTrackingArea(trackingArea!)
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+
+        hoveredSample = sample(at: convert(event.locationInWindow, from: nil))
+        inspector.updateInfo()
+    }
+
+    override func mouseExited(with event: NSEvent) {
+
+        hoveredSample = nil
+        inspector.updateInfo()
+    }
+
+    // Returns the segment and the channel at a point in the view
+    func sample(at point: NSPoint) -> (segment: Int, channel: Int?)? {
+
+        if !visible || !bounds.contains(point) { return nil }
+
+        let segment = min(Int(point.x / dx), segments - 1)
+
+        // The channels are stacked below the header
+        let row = Int((bounds.maxY - headerHeight - point.y) / dy)
+        return (segment, point.y < bounds.maxY - headerHeight && row < signals ? row : nil)
+    }
+
+    // Describes the sample below the mouse pointer (empty if there is none)
+    func hoverText() -> String {
+
+        lock.lock()
+        defer { lock.unlock() }
+
+        guard let (i, channel) = hoveredSample,
+              let frame = frames[i], let vpos = lines[i], let hpos = positions[i] else { return "" }
+
+        var fmt = ""
+        if inspector.hex {
+            fmt = inspector.padding ? "%X:%03X:%03X" : "%X:%X:%X"
+        } else {
+            fmt = inspector.padding ? "%d:%03d:%03d" : "%d:%d:%d"
+        }
+        var result = String(format: fmt, frame, vpos, hpos)
+
+        if let c = channel, let value = data[c][i] {
+
+            formatter.hex = inspector.hex
+            formatter.padding = inspector.padding
+            formatter.symbolic = inspector.busSymbolic.state == .on
+
+            var text = formatter.string(from: value, bitWidth: bitWidth[c])
+            if c == 0 && formatter.symbolic, let symbolic = emu?.mem.symbolize(addr: value) {
+                text = symbolic
+            }
+            result += "   Value: " + text
+        }
+        return result
     }
 
     //

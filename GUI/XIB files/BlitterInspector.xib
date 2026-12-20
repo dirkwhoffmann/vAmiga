@@ -914,6 +914,7 @@
                             </buttonCell>
                             <constraints>
                                 <constraint firstAttribute="width" constant="128" id="Pww-Bh-XkW"/>
+                                <constraint firstAttribute="height" constant="24" id="RcX-hg-hxi"/>
                             </constraints>
                         </button>
                     </toolbarItem>
@@ -945,10 +946,10 @@
                     </toolbarItem>
                 </allowedToolbarItems>
                 <defaultToolbarItems>
-                    <toolbarItem reference="RcX-9d-hxi"/>
-                    <toolbarItem reference="qhc-rc-gW0"/>
                     <toolbarItem reference="oDK-Im-k9b"/>
                     <toolbarItem reference="qhc-rc-gW0"/>
+                    <toolbarItem reference="RcX-9d-hxi"/>
+                    <toolbarItem reference="yFt-ek-5bO"/>
                     <toolbarItem reference="B0D-DL-Uz5"/>
                 </defaultToolbarItems>
                 <connections>

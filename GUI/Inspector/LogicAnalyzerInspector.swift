@@ -20,6 +20,7 @@ class LogicAnalyzerInspector: Inspector {
     @IBOutlet weak var busProbe3: NSComboButton!
 
     @IBOutlet weak var laEnable: NSButton!
+    @IBOutlet weak var laInfo: NSTextField!
     @IBOutlet weak var busSymbolic: NSButton!
 
     override var displayedPanel: Panel { return .logicAnalyzer }
@@ -152,6 +153,8 @@ class LogicAnalyzerInspector: Inspector {
         
         if full {
 
+            laInfo.font = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
+
             if busProbe0.menu.items.isEmpty {
 
                 initProbeSelector(0, busProbe0)
@@ -168,6 +171,14 @@ class LogicAnalyzerInspector: Inspector {
         
         laEnable.state = emu.get(.LA_CONNECT) != 0 ? .on : .off
         if count % 2 == 0 { busLogicView.update() }
+        updateInfo()
+    }
+
+    // Shows the sample below the mouse pointer in the bottom row
+    func updateInfo() {
+
+        let text = busLogicView.hoverText()
+        if laInfo.stringValue != text { laInfo.stringValue = text }
     }
     
     func scrollToLatest() {
