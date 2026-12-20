@@ -87,6 +87,7 @@ using utl::isize;
     E(LOG_WARP,           LOG_OFF,  "Warp mode")                              \
     E(LOG_CMD,            LOG_OFF,  "Command queue")                          \
     E(LOG_MSG,            LOG_OFF,  "Message queue")                          \
+    E(LOG_SNP,            LOG_OFF,  "Serialization (snapshots)")              \
                                                                               \
     /* Run ahead */                                                           \
     E(LOG_RUA,            LOG_OFF,  "Run-ahead activity")                     \
@@ -205,6 +206,7 @@ using utl::isize;
                                                                                    \
     /* Emulator */                                                                 \
     E(bool,  SNP_DEBUG,           false, "Serialization (snapshots)")              \
+    E(bool,  SNP_VERIFY,          false, "Verify snapshot integrity")              \
                                                                                    \
     /* Run ahead */                                                                \
     E(bool,  RUA_CHECKSUM,        false, "Run-ahead instance integrity")           \

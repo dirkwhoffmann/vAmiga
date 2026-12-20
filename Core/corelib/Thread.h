@@ -1,23 +1,28 @@
 // -----------------------------------------------------------------------------
-// This file is part of vAmiga
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
-// Licensed under the Mozilla Public License v2
+// This FILE is dual-licensed. You are free to choose between:
 //
-// See https://mozilla.org/MPL/2.0 for license information
+//     - The GNU General Public License v3 (or any later version)
+//     - The Mozilla Public License v2
+//
+// SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
 #pragma once
 
+#include "CoreConfig.h"
 #include "ThreadTypes.h"
 #include "CoreComponent.h"
-#include "utl/chrono.h"
-#include "utl/concurrency.h"
+// #include "utl/chrono.h"
+// #include "utl/concurrency.h"
+#include "utl/abilities/Wakeable.h"
 #include <thread>
 #include <atomic>
 #include <latch>
 
-namespace vamiga {
+namespace CORE_NAMESPACE {
 
 /** Requests a state change from within the emulator.
  *  This exception is thrown inside the emulator core when the CPU stops
@@ -31,7 +36,7 @@ typedef GenericException<i64> StateChangeException;
  *  the basic functionality to manage the execution state. It provides functions
  *  to launch the emulator thread, to query it's current state, and to switch
  *  to another state. */
-class Thread : public CoreObject, public Wakeable {
+class Thread : public CoreObject, public utl::Wakeable {
 
 protected:
 
@@ -45,9 +50,9 @@ protected:
     std::latch initLatch {1};
 
     // Synchronization mutex
-    mutable ReentrantMutex lock;
-    mutable ReentrantMutex suspensionLock;
-
+    mutable utl::ReentrantMutex lock;
+    mutable utl::ReentrantMutex suspensionLock;
+    
     // Warp and track state
     u8 warp = 0;
     u8 track = 0;
@@ -185,7 +190,7 @@ public:
 
     void powerOn();
     void powerOff();
-    void run(); // Throws
+    void run();
     void pause();
     void halt();
 

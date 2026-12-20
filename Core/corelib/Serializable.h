@@ -1,41 +1,31 @@
 // -----------------------------------------------------------------------------
-// This file is part of vAmiga
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
-// Licensed under the Mozilla Public License v2
+// This FILE is dual-licensed. You are free to choose between:
 //
-// See https://mozilla.org/MPL/2.0 for license information
+//     - The GNU General Public License v3 (or any later version)
+//     - The Mozilla Public License v2
+//
+// SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
 #pragma once
 
-#include "Macros.h"
+#include "CoreConfig.h"
+#include "BasicTypes.h"
+#include "utl/support/Bits.h"
 #include "utl/storage.h"
 #include "utl/abilities/Hashable.h"
 #include "utl/abilities/Streamable.h"
-#include "utl/support/Bits.h"
-
 #include <concepts>
 
-namespace vamiga {
+namespace CORE_NAMESPACE {
 
-using utl::Hashable;
-
-/*
-class Serializable {
-
-public:
-
-    virtual ~Serializable() = default;
-
-    // Serializers (to be implemented by the subclass)
-    virtual void operator << (class SerCounter &worker) = 0;
-    virtual void operator << (class SerChecker &worker) = 0;
-    virtual void operator << (class SerResetter &worker) = 0;
-    virtual void operator << (class SerReader &worker) = 0;
-    virtual void operator << (class SerWriter &worker) = 0;
-};
-*/
+/* Objects of classes derived from utl::Streamable can be passed to the
+ * serializers below. They implement operator<< for all serializer types.
+ */
+using utl::Streamable;
 
 
 //
@@ -259,7 +249,7 @@ public:
 #define CHECK(type) \
 auto& operator<<(type& v) \
 { \
-hash = Hashable::fnvIt64(hash, (u64)v); \
+hash = utl::Hashable::fnvIt64(hash, (u64)v); \
 return *this; \
 }
 
@@ -269,7 +259,7 @@ public:
 
     u64 hash;
 
-    SerChecker() { hash = Hashable::fnvInit64(); }
+    SerChecker() { hash = utl::Hashable::fnvInit64(); }
 
     CHECK(const bool)
     CHECK(const char)
@@ -289,7 +279,7 @@ public:
     template <class T>
     auto& operator<<(utl::Buffer<T> &a)
     {
-        hash = Hashable::fnvIt64(hash, a.fnv64());
+        hash = utl::Hashable::fnvIt64(hash, a.fnv64());
         return *this;
     }
 
@@ -331,7 +321,7 @@ public:
     {
         auto len = v.length();
         for (usize i = 0; i < len; i++) {
-            hash = Hashable::fnvIt64(hash, v[i]);
+            hash = utl::Hashable::fnvIt64(hash, v[i]);
         }
         return *this;
     }
@@ -365,7 +355,7 @@ public:
     template <class E, class = std::enable_if_t<std::is_enum<E>{}>>
     SerChecker& operator<<(E &v)
     {
-        hash = Hashable::fnvIt64(hash, u64(v));
+        hash = utl::Hashable::fnvIt64(hash, u64(v));
         return *this;
     }
 
@@ -516,7 +506,7 @@ public:
         v << *this;
         return *this;
     }
-
+    
     void copy(void *dst, isize n)
     {
         std::memcpy(dst, (void *)ptr, n);
@@ -655,7 +645,7 @@ public:
         v << *this;
         return *this;
     }
-
+    
     void copy(const void *src, isize n)
     {
         std::memcpy((void *)ptr, src, n);
@@ -777,7 +767,6 @@ public:
         v = (E)0;
         return *this;
     }
-
     template <std::derived_from<Streamable> T>
     SerResetter & operator<<(T &v)
     {
@@ -798,11 +787,11 @@ template <> inline bool isHardResetter(SerResetter &worker) { return worker.isHa
 }
 
 #define SERIALIZERS(fn) \
-void operator << (SerChecker  &worker) override { fn(worker); } \
-void operator << (SerCounter  &worker) override { fn(worker); } \
+void operator << (SerChecker &worker) override { fn(worker); } \
+void operator << (SerCounter &worker) override { fn(worker); } \
 void operator << (SerResetter &worker) override { fn(worker); } \
-void operator << (SerReader   &worker) override { fn(worker); } \
-void operator << (SerWriter   &worker) override { fn(worker); }
+void operator << (SerReader &worker) override { fn(worker); } \
+void operator << (SerWriter &worker) override { fn(worker); }
 
 #define CLONE(x) x = other.x;
 #define CLONE_ARRAY(x) std::copy(std::begin(other.x), std::end(other.x), std::begin(x));

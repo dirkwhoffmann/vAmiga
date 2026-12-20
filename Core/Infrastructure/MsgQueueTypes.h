@@ -371,6 +371,15 @@ typedef struct
 }
 Message;
 
+/// Stores a structured payload in a message (see MsgQueue::put)
+inline void setPayload(Message &msg, const CpuMsg &payload) { msg.cpu = payload; }
+inline void setPayload(Message &msg, const ConfigMsg &payload) { msg.config = payload; }
+inline void setPayload(Message &msg, const BeamMsg &payload) { msg.beam = payload; }
+inline void setPayload(Message &msg, const DriveMsg &payload) { msg.drive = payload; }
+inline void setPayload(Message &msg, const HdcMsg &payload) { msg.hdc = payload; }
+inline void setPayload(Message &msg, const ScriptMsg &payload) { msg.script = payload; }
+inline void setPayload(Message &msg, const ViewportMsg &payload) { msg.viewport = payload; }
+
 
 //
 // Signatures

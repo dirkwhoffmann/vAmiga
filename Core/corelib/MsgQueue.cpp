@@ -1,18 +1,20 @@
 // -----------------------------------------------------------------------------
-// This file is part of vAmiga
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
-// Licensed under the Mozilla Public License v2
+// This FILE is dual-licensed. You are free to choose between:
 //
-// See https://mozilla.org/MPL/2.0 for license information
+//     - The GNU General Public License v3 (or any later version)
+//     - The Mozilla Public License v2
+//
+// SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "vaconfig.h"
+#include "CoreConfig.h"
+#include CORE_CONFIG
 #include "MsgQueue.h"
 
-namespace vamiga {
-
-using namespace utl;
+namespace CORE_NAMESPACE {
 
 void
 MsgQueue::setListener(const void *listener, Callback *callback)
@@ -110,48 +112,6 @@ void
 MsgQueue::put(Msg type, std::exception_ptr exception)
 {
     put( Message { .type = type }, "", exception );
-}
-
-void
-MsgQueue::put(Msg type, CpuMsg payload, const string &str)
-{
-    put( Message { .type = type, .cpu = payload }, str);
-}
-
-void
-MsgQueue::put(Msg type, ConfigMsg payload, const string &str, std::exception_ptr exception)
-{
-    put( Message { .type = type, .config = payload }, str, exception);
-}
-
-void
-MsgQueue::put(Msg type, BeamMsg payload, const string &str)
-{
-    put( Message { .type = type, .beam = payload }, str);
-}
-
-void
-MsgQueue::put(Msg type, DriveMsg payload, const string &str)
-{
-    put( Message { .type = type, .drive = payload }, str);
-}
-
-void
-MsgQueue::put(Msg type, HdcMsg payload, const string &str)
-{
-    put( Message { .type = type, .hdc = payload }, str);
-}
-
-void
-MsgQueue::put(Msg type, ScriptMsg payload, const string &str)
-{
-    put( Message { .type = type, .script = payload }, str);
-}
-
-void
-MsgQueue::put(Msg type, ViewportMsg payload, const string &str)
-{
-    put( Message { .type = type, .viewport = payload }, str);
 }
 
 }

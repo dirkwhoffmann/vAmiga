@@ -1,13 +1,17 @@
 // -----------------------------------------------------------------------------
-// This file is part of vAmiga
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
-// Licensed under the Mozilla Public License v2
+// This FILE is dual-licensed. You are free to choose between:
 //
-// See https://mozilla.org/MPL/2.0 for license information
+//     - The GNU General Public License v3 (or any later version)
+//     - The Mozilla Public License v2
+//
+// SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "vaconfig.h"
+#include "CoreConfig.h"
+#include CORE_CONFIG
 #include "CoreComponent.h"
 #include "Emulator.h"
 #include "Defaults.h"
@@ -15,7 +19,7 @@
 #include "MediaError.h"
 #include <algorithm>
 
-namespace vamiga {
+namespace CORE_NAMESPACE {
 
 bool
 CoreComponent::operator== (CoreComponent &other)
@@ -42,6 +46,13 @@ CoreComponent::shellName() const
 {
     assert(isize(getDescriptions().size()) > objid);
     return getDescriptions().at(objid).shell;
+}
+
+const std::vector<string> &
+CoreComponent::shellHelp() const
+{
+    assert(isize(getDescriptions().size()) > objid);
+    return getDescriptions().at(objid).help;
 }
 
 bool
@@ -277,14 +288,14 @@ CoreComponent::loadState(const u8 *buf)
         // Check integrity
         if (size != count || hash != c->checksum(false) || SNAP_CORRUPTED) {
 
-            logmsg(LOG_ERROR, "Loaded %llu bytes (expected %llu)\n", count, size);
-            logmsg(LOG_ERROR, "Hash: %llx (expected %llx)\n", hash, c->checksum(false));
-            if CONSTEXPR (SNP_DEBUG) { fatalError; }
-
+            logmsg(LOG_SNP, "Loaded %llu bytes (expected %llu)\n", count, size);
+            logmsg(LOG_SNP, "Hash: %llx (expected %llx)\n", hash, c->checksum(false));
+            if CONSTEXPR (SNP_VERIFY) { fatalError; }
+            
             throw MediaError(MediaError::SNAP_CORRUPTED);
         }
 
-        logmsg(LOG_OFF, "Loaded %llu bytes (expected %llu)\n", count, size);
+        // logmsg(LOG_SNP, "Loaded %llu bytes (expected %llu)\n", count, size);
         result += isize(count);
     });
 
@@ -315,13 +326,13 @@ CoreComponent::saveState(u8 *buffer)
         // Check integrity
         if (count != c->size(false) || SNAP_CORRUPTED) {
 
-            logmsg(LOG_ERROR, "Saved %td bytes (expected %td)\n", count, c->size(false));
-            if CONSTEXPR (SNP_DEBUG) { fatalError; }
-
+            logmsg(LOG_SNP, "Saved %td bytes (expected %td)\n", count, c->size(false));
+            if CONSTEXPR (SNP_VERIFY) { fatalError; }
+            
             throw MediaError(MediaError::SNAP_CORRUPTED);
         }
 
-        logmsg(LOG_OFF, "Saved %td bytes (expected %td)\n", count, c->size(false));
+        // logmsg(LOG_SNP, "Saved %td bytes (expected %td)\n", count, c->size(false));
         result += count;
     });
 
@@ -372,7 +383,7 @@ CoreComponent::diff(CoreComponent &other)
 
     // Compare this component
     if (auto check1 = checksum(false), check2 = other.checksum(false); check1 != check2) {
-        logmsg(LOG_ERROR, "Checksum mismatch: %llx != %llx\n", check1, check2);
+        logmsg(LOG_INFO, "Checksum mismatch: %llx != %llx\n", check1, check2);
     }
 }
 
@@ -381,9 +392,8 @@ CoreComponent::exportConfig(const fs::path &path, bool diff, std::vector<Class> 
 {
     auto fs = std::ofstream(path, std::ofstream::binary);
 
-    if (!fs.is_open()) {
+    if (!fs.is_open())
         throw IOError(IOError::FILE_CANT_WRITE);
-    }
 
     exportConfig(fs, diff, exclude);
 }

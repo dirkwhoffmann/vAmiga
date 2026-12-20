@@ -1,21 +1,25 @@
 // -----------------------------------------------------------------------------
-// This file is part of vAmiga
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
-// Licensed under the Mozilla Public License v2
+// This FILE is dual-licensed. You are free to choose between:
 //
-// See https://mozilla.org/MPL/2.0 for license information
+//     - The GNU General Public License v3 (or any later version)
+//     - The Mozilla Public License v2
+//
+// SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
 #pragma once
 
-#include "SubComponent.h"
+#include "CoreConfig.h"
 #include "HostTypes.h"
+#include "SubComponent.h"
 
-namespace vamiga {
+namespace CORE_NAMESPACE {
 
-/* This class stores some information about the host system. The values need to
- * be set by the GUI on start and updated on-the-fly when a value changes.
+/* This class stores some information about the host system. The values have
+ * are set by the GUI on start and updated on-the-fly when a value changes.
  */
 class Host final : public SubComponent {
 
@@ -59,7 +63,7 @@ public:
 
 
     //
-    // Methods from Serializable
+    // Methods from Streamable
     //
 
 public:
@@ -101,10 +105,10 @@ public:
 public:
 
     // Makes a file name compatible with the host file system
-    // static fs::path sanitize(const string &filename);
+    static fs::path sanitize(const string &filename);
 
     // Makes a file name compatible with the Amiga file system
-    // static string unsanitize(const fs::path &filename);
+    static string unsanitize(const fs::path &filename);
 
     // Sets the search path used in makeAbsolute
     void setSearchPath(const fs::path &path);

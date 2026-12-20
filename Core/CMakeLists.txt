@@ -65,6 +65,10 @@ endif()
 # Add include paths
 target_include_directories(VACore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
+# Core framework
+include(corelib/corelib.cmake)
+add_corelib(VACore)
+
 # Add subdirectories
 add_subdirectory(utlib)
 add_subdirectory(Infrastructure)

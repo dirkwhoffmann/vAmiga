@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		75DF4783729538058A7A195D /* DefaultsTable.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6CBF4284E89A243AE55C5FC0 /* DefaultsTable.cpp */; };
+		B78A4222FC022ECBD2238649 /* DefaultsTable.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6CBF4284E89A243AE55C5FC0 /* DefaultsTable.cpp */; };
 		05D646CB4B3ACDF197B9DDBC /* MMU030.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA313FA66C37509A516296EE /* MMU030.cpp */; };
 		068CC6F76B3556983DD9E30A /* FpuEnv.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D2E04C9DF75A1CAFA868DDE1 /* FpuEnv.cpp */; };
 		0D5B78BB774FE8BB9CB19C40 /* MFloat80.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 09CCECEFF75C113C04106BA8 /* MFloat80.cpp */; };
@@ -423,8 +425,6 @@
 		50C9A6362C6A747F00007A12 /* SampleRateDetector.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50C9A6332C6A747F00007A12 /* SampleRateDetector.cpp */; };
 		50CC209727ECCD6D00AEA010 /* OSDescriptors.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50CC209527ECCD6D00AEA010 /* OSDescriptors.cpp */; };
 		50CC209827ECCD6D00AEA010 /* OSDescriptors.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50CC209527ECCD6D00AEA010 /* OSDescriptors.cpp */; };
-		50CFF56A2C259FB900A47ECC /* Serializable.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50CFF5692C259FB900A47ECC /* Serializable.cpp */; };
-		50CFF56B2C259FB900A47ECC /* Serializable.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50CFF5692C259FB900A47ECC /* Serializable.cpp */; };
 		50D263CC21F6377700FA167F /* A500ANSI.xib in Resources */ = {isa = PBXBuildFile; fileRef = 50D263CB21F6377600FA167F /* A500ANSI.xib */; };
 		50D263CE21F6378100FA167F /* A1000ISO.xib in Resources */ = {isa = PBXBuildFile; fileRef = 50D263CD21F6378000FA167F /* A1000ISO.xib */; };
 		50D2B85226D292B7008040E5 /* DeniseDebugger.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50D2B85026D292B7008040E5 /* DeniseDebugger.cpp */; };
@@ -751,6 +751,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		6CBF4284E89A243AE55C5FC0 /* DefaultsTable.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DefaultsTable.cpp; sourceTree = "<group>"; };
+		B66F901FBABC2D4128EDC932 /* CoreConfig.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CoreConfig.h; sourceTree = "<group>"; };
 		05E1B2A069BFD4B0F9D9541C /* MoiraRegisters_cpp.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MoiraRegisters_cpp.h; sourceTree = "<group>"; };
 		09CCECEFF75C113C04106BA8 /* MFloat80.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = MFloat80.cpp; sourceTree = "<group>"; };
 		12ACCE9B3C63502C1B6C0CFE /* MMU040.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = MMU040.cpp; sourceTree = "<group>"; };
@@ -1375,7 +1377,6 @@
 		50CF465C262043C500BB3B95 /* CMakeLists.txt */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
 		50CF465F262043CF00BB3B95 /* CMakeLists.txt */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
 		50CFF5642C255B9800A47ECC /* HostTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HostTypes.h; sourceTree = "<group>"; };
-		50CFF5692C259FB900A47ECC /* Serializable.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Serializable.cpp; sourceTree = "<group>"; };
 		50D263CB21F6377600FA167F /* A500ANSI.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = A500ANSI.xib; sourceTree = "<group>"; };
 		50D263CD21F6378000FA167F /* A1000ISO.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = A1000ISO.xib; sourceTree = "<group>"; };
 		50D2B85026D292B7008040E5 /* DeniseDebugger.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DeniseDebugger.cpp; sourceTree = "<group>"; };
@@ -1721,52 +1722,59 @@
 			path = ViewControllers;
 			sourceTree = "<group>";
 		};
+		E432B8CB638FBDFB0955F973 /* corelib */ = {
+			isa = PBXGroup;
+			children = (
+				50C8C42C2605D51A00F4E012 /* BasicTypes.h */,
+				501C36302C1C17B1000FA274 /* CmdQueue.cpp */,
+				501C36312C1C17B1000FA274 /* CmdQueue.h */,
+				50EFB0B82C1811C90013B73C /* Configurable.cpp */,
+				50EFB0B92C1811C90013B73C /* Configurable.h */,
+				50B14C0B21EB3708002E32A6 /* CoreComponent.cpp */,
+				50B14C0C21EB3708002E32A6 /* CoreComponent.h */,
+				50B14C0521EB218E002E32A6 /* CoreObject.cpp */,
+				50B14C0621EB218E002E32A6 /* CoreObject.h */,
+				50E5B9BD2807E65800502787 /* Defaults.cpp */,
+				50E5B9BE2807E65800502787 /* Defaults.h */,
+				5020B38D295336E5009732AC /* Host.h */,
+				50CFF5642C255B9800A47ECC /* HostTypes.h */,
+				508FDEF521EA1FBC0043D0E9 /* MsgQueue.cpp */,
+				508FDEF821EA1FBC0043D0E9 /* MsgQueue.h */,
+				50EFB0BD2C1812E20013B73C /* Option.h */,
+				50EFC7DF22E840870036A3DF /* Serializable.h */,
+				5042F2DB26BE57E600126C05 /* Thread.cpp */,
+				5042F2DC26BE57E600126C05 /* Thread.h */,
+				5042F2DE26BE57F700126C05 /* ThreadTypes.h */,
+			);
+			path = corelib;
+			sourceTree = "<group>";
+		};
 		50104E8825ECDAA30047A9AA /* Infrastructure */ = {
 			isa = PBXGroup;
 			children = (
-				50CF461F2620423300BB3B95 /* CMakeLists.txt */,
-				50C8C42C2605D51A00F4E012 /* BasicTypes.h */,
-				50104E8525ECD0EF0047A9AA /* Macros.h */,
-				501C362F2C1C176C000FA274 /* EmulatorTypes.h */,
-				50DA83E02C160DCA001209AA /* Emulator.h */,
-				50DA83DF2C160DCA001209AA /* Emulator.cpp */,
-				5082D83A21EF891200CF7692 /* Constants.h */,
-				5039924625B219FC0084B808 /* CoreError.h */,
-				50AE6F8425D71FBE0004AFBC /* CoreError.cpp */,
 				507215B025EAF62B00787591 /* Aliases.h */,
-				50EFB0C02C1812F50013B73C /* OptionTypes.h */,
-				50EFB0BD2C1812E20013B73C /* Option.h */,
-				50EFB0BC2C1812E20013B73C /* Option.cpp */,
-				50EFC7DF22E840870036A3DF /* Serializable.h */,
-				50CFF5692C259FB900A47ECC /* Serializable.cpp */,
-				50EFB0B92C1811C90013B73C /* Configurable.h */,
-				50EFB0B82C1811C90013B73C /* Configurable.cpp */,
-				5062F1942D550730004546A2 /* CoreObjectTypes.h */,
-				50B14C0621EB218E002E32A6 /* CoreObject.h */,
-				50B14C0521EB218E002E32A6 /* CoreObject.cpp */,
-				505A133C2C3A837A00FF8D2C /* CoreComponentTypes.h */,
-				50B14C0C21EB3708002E32A6 /* CoreComponent.h */,
-				50B14C0B21EB3708002E32A6 /* CoreComponent.cpp */,
-				50E79BE8232D123000D296FB /* SubComponent.h */,
-				50E79BE7232D123000D296FB /* SubComponent.cpp */,
-				5042F2DE26BE57F700126C05 /* ThreadTypes.h */,
-				5042F2DC26BE57E600126C05 /* Thread.h */,
-				5042F2DB26BE57E600126C05 /* Thread.cpp */,
-				501C36342C1C17CB000FA274 /* CmdQueueTypes.h */,
-				501C36312C1C17B1000FA274 /* CmdQueue.h */,
-				501C36302C1C17B1000FA274 /* CmdQueue.cpp */,
-				50D5244322787D3C00F8959D /* MsgQueueTypes.h */,
-				508FDEF821EA1FBC0043D0E9 /* MsgQueue.h */,
-				508FDEF521EA1FBC0043D0E9 /* MsgQueue.cpp */,
-				50E5B9BE2807E65800502787 /* Defaults.h */,
-				50E5B9BD2807E65800502787 /* Defaults.cpp */,
-				50CFF5642C255B9800A47ECC /* HostTypes.h */,
-				5020B38D295336E5009732AC /* Host.h */,
-				5020B38C295336E5009732AC /* Host.cpp */,
 				508C6BCF23F7E77500D8938F /* ChangeRecorder.h */,
-				501B001B2C63C7E100749664 /* GuardListTypes.h */,
-				501B00182C63589500749664 /* GuardList.h */,
+				50CF461F2620423300BB3B95 /* CMakeLists.txt */,
+				501C36342C1C17CB000FA274 /* CmdQueueTypes.h */,
+				5082D83A21EF891200CF7692 /* Constants.h */,
+				505A133C2C3A837A00FF8D2C /* CoreComponentTypes.h */,
+				50AE6F8425D71FBE0004AFBC /* CoreError.cpp */,
+				5039924625B219FC0084B808 /* CoreError.h */,
+				5062F1942D550730004546A2 /* CoreObjectTypes.h */,
+				6CBF4284E89A243AE55C5FC0 /* DefaultsTable.cpp */,
+				50DA83DF2C160DCA001209AA /* Emulator.cpp */,
+				50DA83E02C160DCA001209AA /* Emulator.h */,
+				501C362F2C1C176C000FA274 /* EmulatorTypes.h */,
 				501B00172C63589500749664 /* GuardList.cpp */,
+				501B00182C63589500749664 /* GuardList.h */,
+				501B001B2C63C7E100749664 /* GuardListTypes.h */,
+				5020B38C295336E5009732AC /* Host.cpp */,
+				50104E8525ECD0EF0047A9AA /* Macros.h */,
+				50D5244322787D3C00F8959D /* MsgQueueTypes.h */,
+				50EFB0BC2C1812E20013B73C /* Option.cpp */,
+				50EFB0C02C1812F50013B73C /* OptionTypes.h */,
+				50E79BE7232D123000D296FB /* SubComponent.cpp */,
+				50E79BE8232D123000D296FB /* SubComponent.h */,
 			);
 			path = Infrastructure;
 			sourceTree = "<group>";
@@ -2464,6 +2472,7 @@
 			isa = PBXGroup;
 			children = (
 				50CF461C2620420500BB3B95 /* CMakeLists.txt */,
+				B66F901FBABC2D4128EDC932 /* CoreConfig.h */,
 				50B14C0921EB228E002E32A6 /* vaconfig.h */,
 				50BF4B762F095FC300F1B9F2 /* vadebug.h */,
 				505B331E2B46D0CA00D3736F /* vadebug.cpp */,
@@ -2473,6 +2482,7 @@
 				50FC050027DA205D00C3E566 /* Headless.h */,
 				50FC047427DA108500C3E566 /* Headless.cpp */,
 				503FC4B12EE00FF900637C95 /* utlib */,
+				E432B8CB638FBDFB0955F973 /* corelib */,
 				50104E8825ECDAA30047A9AA /* Infrastructure */,
 				506436E329C1D90B00768528 /* Components */,
 				505B801D23FE628F002407FE /* Ports */,
@@ -3834,6 +3844,7 @@
 				50950ED822881B7A0073F755 /* ZorroManager.cpp in Sources */,
 				50B70CAD252CE0BF006B5191 /* AudioPort.cpp in Sources */,
 				501D686028085131000BB5E9 /* Defaults.cpp in Sources */,
+				75DF4783729538058A7A195D /* DefaultsTable.cpp in Sources */,
 				5042F2DD26BE57E600126C05 /* Thread.cpp in Sources */,
 				502023EA27B6BDEA00820DB6 /* ZorroBoard.cpp in Sources */,
 				5A3C0F1227DA19A900ABCDEF /* ZorroHdBoard.cpp in Sources */,
@@ -3845,7 +3856,6 @@
 				50F54B3324B5DDAF0078FDC9 /* DMSFile.cpp in Sources */,
 				509D04932EDA46E400355638 /* FSService.cpp in Sources */,
 				50BF4BC42F0ADF3200F1B9F2 /* FSContract.cpp in Sources */,
-				50CFF56A2C259FB900A47ECC /* Serializable.cpp in Sources */,
 				50F54B2524B5D31D0078FDC9 /* u_heavy.c in Sources */,
 				502EFD0A2248EC0200F0E118 /* EventInspector.swift in Sources */,
 				5064851121EC7A1700FC4AC3 /* Memory.cpp in Sources */,
@@ -4150,6 +4160,7 @@
 				F92071195AED7B58B2229738 /* MoiraCore68010.cpp in Sources */,
 				17EF7AB400CF86F6FB6D4CF9 /* MoiraCore68020.cpp in Sources */,
 				50EF2236281595AA00440C4D /* Defaults.cpp in Sources */,
+				B78A4222FC022ECBD2238649 /* DefaultsTable.cpp in Sources */,
 				50FC048427DA190400C3E566 /* Thread.cpp in Sources */,
 				50FC04E127DA1A1400C3E566 /* u_rle.c in Sources */,
 				509D07742EDB920100355638 /* FileSystemLayer3.cpp in Sources */,
@@ -4210,7 +4221,6 @@
 				50FC04E827DA1A3500C3E566 /* OSDebugger.cpp in Sources */,
 				50FC04F427DA1A8F00C3E566 /* AudioStream.cpp in Sources */,
 				509D048F2EDA46D700355638 /* FSAllocator.cpp in Sources */,
-				50CFF56B2C259FB900A47ECC /* Serializable.cpp in Sources */,
 				50FC04B427DA19A900C3E566 /* ZorroManager.cpp in Sources */,
 				50FC04B027DA199600C3E566 /* Memory.cpp in Sources */,
 				50FC04D527DA1A0000C3E566 /* CommanderConsole.cpp in Sources */,

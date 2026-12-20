@@ -1,18 +1,22 @@
 // -----------------------------------------------------------------------------
-// This file is part of vAmiga
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
-// Licensed under the Mozilla Public License v2
+// This FILE is dual-licensed. You are free to choose between:
 //
-// See https://mozilla.org/MPL/2.0 for license information
+//     - The GNU General Public License v3 (or any later version)
+//     - The Mozilla Public License v2
+//
+// SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "vaconfig.h"
+#include "CoreConfig.h"
+#include CORE_CONFIG
 #include "Thread.h"
 #include "utl/chrono.h"
 #include <iostream>
 
-namespace vamiga {
+namespace CORE_NAMESPACE {
 
 void
 Thread::launch()
@@ -53,20 +57,20 @@ Thread::execute()
         loadClock.go();
 
         try {
-            
+
             // Execute all missing frames
             for (isize i = 0; i < missing; i++, frameCounter++) {
-                
+
                 // Execute a single frame
                 computeFrame();
             }
-            
+
         } catch (StateChangeException &exc) {
-            
+
             // Serve a state change request
             switchState((ExecState)exc.payload);
         }
-        
+
         loadClock.stop();
         lock.unlock();
 
@@ -92,7 +96,15 @@ Thread::sleep()
 
     // Don't sleep if the emulator is running in warp mode
     if (warp && isRunning()) return;
-    
+    /*
+    // Don't sleep if the emulator is running in warp mode and no suspension is pending
+    if (warp && isRunning() && suspensionLock.tryLock()) {
+
+        suspensionLock.unlock();
+        return;
+    }
+    */
+
     // Set a timeout to prevent the thread from stalling
     auto timeout = utl::Time::milliseconds(50);
 
@@ -153,10 +165,10 @@ Thread::switchState(ExecState newState)
     assert(isEmulatorThread() || !isRunning());
 
     auto invalid = [&]() {
-        
-        assert(false);
+
         logmsg(LOG_FATAL, "Invalid state transition: %s -> %s\n",
-              ExecStateEnum::key(state), ExecStateEnum::key(newState));
+                     ExecStateEnum::key(state), ExecStateEnum::key(newState));
+        assert(false);
     };
 
     logmsg(LOG_RUN,
@@ -283,7 +295,7 @@ Thread::halt()
 {
     logmsg(LOG_RUN, "halt()\n");
 
-    if (state != ExecState::HALTED) {
+    if (isLaunched() && state != ExecState::HALTED) {
 
         switchState(ExecState::HALTED);
     }

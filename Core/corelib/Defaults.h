@@ -1,28 +1,42 @@
 // -----------------------------------------------------------------------------
-// This file is part of vAmiga
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
-// Licensed under the Mozilla Public License v2
+// This FILE is dual-licensed. You are free to choose between:
 //
-// See https://mozilla.org/MPL/2.0 for license information
+//     - The GNU General Public License v3 (or any later version)
+//     - The Mozilla Public License v2
+//
+// SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
 #pragma once
 
+#include "CoreConfig.h"
 #include "CoreObject.h"
 #include "OptionTypes.h"
 #include "utl/abilities/Synchronizable.h"
+#include "utl/concurrency.h"
+#include <map>
 
-namespace vamiga {
+namespace CORE_NAMESPACE {
 
-class Defaults final : public CoreObject, public Synchronizable {
+class Defaults final : public CoreObject, public utl::Synchronizable {
 
     // The key-value storage
     std::map <string, string> values;
 
-    // The default value storage
-    // std::map <string, string> fallbacks;
+    /* The default values. They are kept in the key-value storage of a separate
+     * instance, which is created on first use. This makes them independent of
+     * the order in which static objects are initialized.
+     */
     static Defaults &fallbacks();
+
+    // Registers the default values of the emulator (see DefaultsTable.cpp)
+    void registerFallbacks();
+    void registerFallback(const string &key, const string &value);
+    void registerFallback(Opt option, i64 value);
+    void registerFallback(Opt option, i64 value, std::vector<isize> objids);
 
 
     //
@@ -79,11 +93,10 @@ public:
     i64 getFallback(const string &key) const;
     i64 getFallback(Opt option, isize nr = 0) const;
 
+
     //
     // Writing key-value pairs
     //
-
-public:
 
     // Writes a key-value pair into the user storage
     void set(const string &key, const string &value);

@@ -1,18 +1,21 @@
 // -----------------------------------------------------------------------------
-// This file is part of vAmiga
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
-// Licensed under the Mozilla Public License v2
+// This FILE is dual-licensed. You are free to choose between:
 //
-// See https://mozilla.org/MPL/2.0 for license information
+//     - The GNU General Public License v3 (or any later version)
+//     - The Mozilla Public License v2
+//
+// SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
-/// @file
 
 #pragma once
 
+#include "CoreConfig.h"
 #include "BasicTypes.h"
 
-namespace vamiga {
+namespace CORE_NAMESPACE {
 
 //
 // Enumerations
@@ -23,7 +26,7 @@ namespace vamiga {
  * static_cast moves a value from this Reflectable-paired, UI/option-facing
  * enum to the one GpuColor<F> is templated on, and back.
  */
-/// Pixel format of a texture.
+/// Byte layout of a 32-bit host pixel
 enum class TexFormat : long
 {
     ABGR,                       ///< AABBGGRR
@@ -63,7 +66,7 @@ struct TexFormatEnum : utl::Reflectable<TexFormatEnum, TexFormat> {
 // Structures
 //
 
-/// Properties of the host computer (display refresh rate, audio sample rate, ...).
+/// Properties of the host machine
 typedef struct
 {
     /// Refresh rate of the host display
@@ -75,8 +78,8 @@ typedef struct
     /// Texture format
     TexFormat texFormat;
 
-    /// Framebuffer dimensions
-    isize frameBufferWidth;
+    // Framebuffer dimensions
+    isize frameBufferWidth;              ///< Width of the host frame buffer (in pixels)
     isize frameBufferHeight;                ///< Height of the host frame buffer (in pixels)
 }
 HostConfig;

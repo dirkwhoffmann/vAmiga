@@ -1,21 +1,24 @@
 // -----------------------------------------------------------------------------
-// This file is part of vAmiga
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
-// Licensed under the Mozilla Public License v2
+// This FILE is dual-licensed. You are free to choose between:
 //
-// See https://mozilla.org/MPL/2.0 for license information
+//     - The GNU General Public License v3 (or any later version)
+//     - The Mozilla Public License v2
+//
+// SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
 #pragma once
 
+#include "CoreConfig.h"
 #include "MsgQueueTypes.h"
 #include "CoreObject.h"
 #include "utl/abilities/Synchronizable.h"
-#include "utl/storage.h"
 #include <deque>
 
-namespace vamiga {
+namespace CORE_NAMESPACE {
 
 class MsgQueue final : CoreObject, utl::Synchronizable {
 
@@ -48,11 +51,10 @@ class MsgQueue final : CoreObject, utl::Synchronizable {
     // If disabled, no messages will be stored
     bool enabled = true;
 
-
     //
     // Constructing
     //
-    
+
     //
     // Methods from CoreObject
     //
@@ -61,11 +63,11 @@ public:
 
     const char *objectName() const override { return "MsgQueue"; }
 
-    
+
     //
     // Managing the queue
     //
-    
+
 public:
 
     void lock() { mutex.lock(); }
@@ -88,14 +90,18 @@ public:
 
     // Sends a message that reports a failure
     void put(Msg type, std::exception_ptr exception);
-    void put(Msg type, CpuMsg payload, const string &str = "");
-    void put(Msg type, ConfigMsg payload, const string &str = "", std::exception_ptr exception = nullptr);
-    void put(Msg type, BeamMsg payload, const string &str = "");
-    void put(Msg type, DriveMsg payload, const string &str = "");
-    void put(Msg type, HdcMsg payload, const string &str = "");
-    void put(Msg type, ScriptMsg payload, const string &str = "");
-    void put(Msg type, ViewportMsg payload, const string &str = "");
 
+    /* Sends a message with a structured payload. The emulator core declares
+     * the payload types by providing a setPayload() function for each of them
+     * (see MsgQueueTypes.h).
+     */
+    template <typename T> requires requires (Message &msg, const T &payload) { setPayload(msg, payload); }
+    void put(Msg type, const T &payload, const string &str = "", std::exception_ptr exception = nullptr)
+    {
+        Message msg { .type = type };
+        setPayload(msg, payload);
+        put(msg, str, exception);
+    }
 };
 
 }

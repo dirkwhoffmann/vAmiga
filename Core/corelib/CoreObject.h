@@ -1,23 +1,33 @@
 // -----------------------------------------------------------------------------
-// This file is part of vAmiga
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
-// Licensed under the Mozilla Public License v2
+// This FILE is dual-licensed. You are free to choose between:
 //
-// See https://mozilla.org/MPL/2.0 for license information
+//     - The GNU General Public License v3 (or any later version)
+//     - The Mozilla Public License v2
+//
+// SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
 #pragma once
 
+#include "CoreConfig.h"
 #include "CoreObjectTypes.h"
 #include "CoreError.h"
 #include "utl/abilities/Loggable.h"
 #include "utl/abilities/Reportable.h"
 
-namespace vamiga {
+namespace CORE_NAMESPACE {
 
-class CoreObject : public Loggable, Reportable {
-
+class CoreObject : public utl::Loggable, utl::Reportable {
+    
+protected:
+    
+    // Verbosity level
+    static isize verbosity;
+    
+    
     //
     // Initializing
     //
@@ -26,7 +36,7 @@ public:
     
     CoreObject() = default;
     virtual ~CoreObject() = default;
-    
+
     // Returns the name for this component
     virtual const char *objectName() const = 0;
     
@@ -43,9 +53,9 @@ public:
 
 protected:
 
-    const Report makeReport(isize category) const override { return {{ "Name", objectName() }}; }
-
-
+    const utl::Report makeReport(isize category) const override { return {{ "Name", objectName() }}; }
+    
+    
     //
     // Dumping state (deprecated, will be replaced by 'Reportable' API)
     //

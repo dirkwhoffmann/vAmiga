@@ -1,37 +1,43 @@
 // -----------------------------------------------------------------------------
-// This file is part of vAmiga
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
-// Licensed under the Mozilla Public License v2
+// This FILE is dual-licensed. You are free to choose between:
 //
-// See https://mozilla.org/MPL/2.0 for license information
+//     - The GNU General Public License v3 (or any later version)
+//     - The Mozilla Public License v2
+//
+// SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
 #pragma once
 
+#include "CoreConfig.h"
 #include "CoreComponentTypes.h"
 #include "EmulatorTypes.h"
 #include "CoreObject.h"
 #include "Configurable.h"
+#include "utl/wrappers.h"
 #include "Serializable.h"
-#include "utl/concurrency.h"
 #include "utl/abilities/Synchronizable.h"
+#include "utl/concurrency.h"
 #include <functional>
 
-namespace vamiga {
+namespace CORE_NAMESPACE {
 
 struct Description {
-
+    
     const Class type;               // Class identifier
     const char *name;               // Short name
     const char *description;        // Textual descripiton
     const char *shell;              // RetroShell access
+    std::vector<string> help;       // RetroShell custom help strings
 };
 
 typedef std::vector<Description> Descriptions;
 
 class CoreComponent :
-public CoreObject, public utl::Synchronizable, public Configurable {
+public CoreObject, public Streamable, public utl::Synchronizable, public Configurable {
 
 public:
 
@@ -63,14 +69,13 @@ public:
     bool operator== (CoreComponent &other);
     bool operator!= (CoreComponent &other) { return !(other == *this); }
 
-
     // Serializers (to be implemented by the subclass)
     virtual void operator << (class SerCounter &worker) = 0;
     virtual void operator << (class SerChecker &worker) = 0;
     virtual void operator << (class SerResetter &worker) = 0;
     virtual void operator << (class SerReader &worker) = 0;
     virtual void operator << (class SerWriter &worker) = 0;
-    
+
 
     //
     // Querying properties
@@ -85,6 +90,7 @@ public:
     const char *objectName() const override;
     const char *description() const override;
     const char *shellName() const;
+    const std::vector<string> &shellHelp() const;
     
     // State properties (see Thread class for details)
     virtual bool isInitialized() const;
@@ -159,7 +165,7 @@ public:
 private:
 
     virtual void _initialize() { }
-    virtual void _checkReady() const { } // Throws
+    virtual void _checkReady() const { }
     virtual void _powerOn() { }
     virtual void _powerOff() { }
     virtual void _run() { }

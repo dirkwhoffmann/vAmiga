@@ -191,6 +191,9 @@ extension MyController {
 
         // Apply all instance-specific user defaults
         config.applyUserDefaults()
+
+        // Start receiving game pad events
+        gamePadManager.registerWithBackend()
         
         do {
             
