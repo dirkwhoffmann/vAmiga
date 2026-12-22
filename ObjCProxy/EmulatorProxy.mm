@@ -282,6 +282,7 @@ ImageInfo scan(const fs::path &url)
 }
 
 @synthesize audioPort;
+@synthesize beamtraps;
 @synthesize agnus;
 @synthesize amiga;
 @synthesize blitter;
@@ -329,6 +330,7 @@ ImageInfo scan(const fs::path &url)
     audioPort = [[AudioPortProxy alloc] initWith:&vamiga->audioPort];
     agnus = [[AgnusProxy alloc] initWith:&vamiga->agnus];
     amiga = [[AmigaProxy alloc] initWith:&vamiga->amiga];
+    beamtraps = [[GuardsProxy alloc] initWith:&vamiga->agnus.beamtraps];
     blitter = [[BlitterProxy alloc] initWith:&vamiga->agnus.blitter];
     breakpoints = [[GuardsProxy alloc] initWith:&vamiga->cpu.breakpoints];
     ciaA = [[CIAProxy alloc] initWith:&vamiga->ciaA];

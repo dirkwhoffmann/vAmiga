@@ -21,6 +21,9 @@ class LogicAnalyzerInspector: Inspector {
 
     @IBOutlet weak var laEnable: NSButton!
     @IBOutlet weak var laInfo: NSTextField!
+    @IBOutlet weak var laBeamTrap: NSButton!
+    @IBOutlet weak var laLine: NSTextField!
+    @IBOutlet weak var laCycle: NSTextField!
     @IBOutlet weak var busSymbolic: NSButton!
 
     override var displayedPanel: Panel { return .logicAnalyzer }
@@ -174,7 +177,39 @@ class LogicAnalyzerInspector: Inspector {
         
         laEnable.state = emu.get(.LA_CONNECT) != 0 ? .on : .off
         if count % 2 == 0 { busLogicView.update() }
+        if full { refreshBeamtrap() }
         updateInfo()
+    }
+
+    // Shows the first beam trap in the "Break at" fields
+    func refreshBeamtrap() {
+
+        let traps = emu.beamtraps!
+        let enabled = traps.isEnabled(0)
+
+        laBeamTrap.state = enabled ? .on : .off
+        laLine.isEnabled = enabled
+        laCycle.isEnabled = enabled
+
+        // Keep the default values until a trap exists, and don't disturb typing
+        if traps.isSet(0) {
+
+            let addr = traps.addr(0)
+            if laLine.currentEditor() == nil { laLine.integerValue = addr >> 16 }
+            if laCycle.currentEditor() == nil { laCycle.integerValue = addr & 0xFFFF }
+        }
+    }
+
+    // The position entered in the "Break at" fields, if the beam can reach it
+    private var beamtrapAddr: Int? {
+
+        let line = laLine.integerValue
+        let cycle = laCycle.integerValue
+
+        guard line >= 0, line < VAMIGA.VPOS.CNT,
+              cycle >= 0, cycle < VAMIGA.HPOS.CNT else { return nil }
+
+        return line << 16 | cycle
     }
 
     // Shows the sample below the mouse pointer in the bottom row
@@ -202,6 +237,38 @@ class LogicAnalyzerInspector: Inspector {
 
         emu?.setAsync(.LA_CONNECT, enable: sender.state == .on);
         fullRefresh()
+    }
+
+    // The emulator reports changes back with a GUARD_UPDATED message
+    @IBAction func beamtrapAction(_ sender: NSButton!) {
+
+        let traps = emu.beamtraps!
+
+        if sender.state == .off {
+            traps.disable(0)
+        } else if traps.isSet(0) {
+            traps.enable(0)
+        } else if let addr = beamtrapAddr {
+            traps.setAt(addr)
+        } else {
+            NSSound.beep()
+            refreshBeamtrap()
+        }
+    }
+
+    @IBAction func beamtrapPosAction(_ sender: NSTextField!) {
+
+        if let addr = beamtrapAddr {
+
+            if addr != emu.beamtraps.addr(0) { emu.beamtraps.replace(0, addr: addr) }
+
+        } else {
+
+            // Reject the position and show the old one again
+            NSSound.beep()
+            sender.abortEditing()
+            refreshBeamtrap()
+        }
     }
 
     @IBAction func symAction(_ sender: NSButton!) {

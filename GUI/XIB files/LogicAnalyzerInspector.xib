@@ -17,8 +17,11 @@
                 <outlet property="busScrollView" destination="qI0-Om-v5R" id="jLd-uV-zas"/>
                 <outlet property="busSymbolic" destination="GYQ-el-jL8" id="rmj-Tp-wWK"/>
                 <outlet property="busZoomSlider" destination="XFb-Le-t3W" id="iYV-H8-A8b"/>
+                <outlet property="laBeamTrap" destination="BrK-at-chk" id="BrK-at-chk-out"/>
+                <outlet property="laCycle" destination="BrK-at-cyc" id="BrK-at-cyc-out"/>
                 <outlet property="laEnable" destination="InV-sN-ELd" id="a4p-L2-jLp"/>
                 <outlet property="laInfo" destination="Lai-nf-o01" id="Lai-nf-o03"/>
+                <outlet property="laLine" destination="BrK-at-lin" id="BrK-at-lin-out"/>
                 <outlet property="window" destination="QvC-M9-y7g" id="efX-uh-2mu"/>
             </connections>
         </customObject>
@@ -213,6 +216,50 @@
                                         <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
                                         <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                     </textFieldCell>
+                                </textField>
+                                <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BrK-at-chk">
+                                    <rect key="frame" x="12" y="14" width="70" height="16"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Break at" bezelStyle="regularSquare" imagePosition="left" controlSize="small" inset="2" id="BrK-at-chk-3">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="smallSystem"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="beamtrapAction:" target="-2" id="BrK-at-chk-7"/>
+                                    </connections>
+                                </button>
+                                <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BrK-at-lin">
+                                    <rect key="frame" x="81" y="13" width="29" height="19"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                    <textFieldCell key="cell" controlSize="small" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="100" drawsBackground="YES" id="BrK-at-lin-3">
+                                        <font key="font" metaFont="smallSystem"/>
+                                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                    </textFieldCell>
+                                    <connections>
+                                        <action selector="beamtrapPosAction:" target="-2" id="BrK-at-lin-8"/>
+                                    </connections>
+                                </textField>
+                                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BrK-at-col">
+                                    <rect key="frame" x="110" y="15" width="7" height="14"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                    <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" title=":" id="BrK-at-col-3">
+                                        <font key="font" metaFont="smallSystem"/>
+                                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                    </textFieldCell>
+                                </textField>
+                                <textField focusRingType="none" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BrK-at-cyc">
+                                    <rect key="frame" x="117" y="13" width="29" height="19"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                    <textFieldCell key="cell" controlSize="small" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="0" drawsBackground="YES" id="BrK-at-cyc-3">
+                                        <font key="font" metaFont="smallSystem"/>
+                                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                    </textFieldCell>
+                                    <connections>
+                                        <action selector="beamtrapPosAction:" target="-2" id="BrK-at-cyc-8"/>
+                                    </connections>
                                 </textField>
                             </subviews>
                         </view>
