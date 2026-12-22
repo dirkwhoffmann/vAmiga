@@ -18,6 +18,7 @@ Motherboard::Motherboard(Amiga& ref) : SubComponent(ref)
 {
     subComponents = std::vector<CoreComponent *> {
 
+        &akiko,
         &fatGary,
         &gayle,
         &ramsey,
@@ -102,6 +103,8 @@ Motherboard::_dump(Category category, std::ostream &os) const
         os << (hasIde() ? "Yes" : "-") << std::endl;
         os << tab("Gayle");
         os << (hasGayle() ? "Yes" : "-") << std::endl;
+        os << tab("Akiko");
+        os << (hasAkiko() ? "Yes" : "-") << std::endl;
         os << tab("Zorro III");
         os << (hasZorro3() ? "Yes" : "-") << std::endl;
     }

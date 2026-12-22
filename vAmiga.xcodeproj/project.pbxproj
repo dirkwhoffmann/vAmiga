@@ -674,6 +674,10 @@
 		5A3C0E662F40A00100ABCDEF /* FatGary.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E642F40A00100ABCDEF /* FatGary.cpp */; };
 		5A3C0E700000000000000001 /* Z3RamExpansion.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E700000000000000003 /* Z3RamExpansion.cpp */; };
 		5A3C0E700000000000000002 /* Z3RamExpansion.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E700000000000000003 /* Z3RamExpansion.cpp */; };
+		5A3C1A102F40A00100ABCDEF /* Akiko.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C1A032F40A00100ABCDEF /* Akiko.cpp */; };
+		5A3C1A112F40A00100ABCDEF /* Akiko.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C1A032F40A00100ABCDEF /* Akiko.cpp */; };
+		5A3C1A122F40A00100ABCDEF /* Eeprom.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C1A052F40A00100ABCDEF /* Eeprom.cpp */; };
+		5A3C1A132F40A00100ABCDEF /* Eeprom.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C1A052F40A00100ABCDEF /* Eeprom.cpp */; };
 		5A3C0E742F40A00100ABCDEF /* Gayle.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E732F40A00100ABCDEF /* Gayle.cpp */; };
 		5A3C0E752F40A00100ABCDEF /* Gayle.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0E732F40A00100ABCDEF /* Gayle.cpp */; };
 		5A3C0F052F40A00100ABCDEF /* AtaPort.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C0F042F40A00100ABCDEF /* AtaPort.cpp */; };
@@ -1589,6 +1593,11 @@
 		5A3C0E642F40A00100ABCDEF /* FatGary.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FatGary.cpp; sourceTree = "<group>"; };
 		5A3C0E700000000000000003 /* Z3RamExpansion.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Z3RamExpansion.cpp; sourceTree = "<group>"; };
 		5A3C0E700000000000000004 /* Z3RamExpansion.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Z3RamExpansion.h; sourceTree = "<group>"; };
+		5A3C1A022F40A00100ABCDEF /* Akiko.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Akiko.h; sourceTree = "<group>"; };
+		5A3C1A032F40A00100ABCDEF /* Akiko.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Akiko.cpp; sourceTree = "<group>"; };
+		5A3C1A042F40A00100ABCDEF /* Eeprom.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Eeprom.h; sourceTree = "<group>"; };
+		5A3C1A052F40A00100ABCDEF /* Eeprom.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Eeprom.cpp; sourceTree = "<group>"; };
+		5A3C1A062F40A00100ABCDEF /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
 		5A3C0E722F40A00100ABCDEF /* Gayle.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Gayle.h; sourceTree = "<group>"; };
 		5A3C0E732F40A00100ABCDEF /* Gayle.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Gayle.cpp; sourceTree = "<group>"; };
 		5A3C0E802F40A00100ABCDEF /* MoiraSerialization.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MoiraSerialization.h; sourceTree = "<group>"; };
@@ -3376,6 +3385,7 @@
 				5A3C0E522F40A00100ABCDEF /* MotherboardTypes.h */,
 				5A3C0E532F40A00100ABCDEF /* Motherboard.h */,
 				5A3C0E542F40A00100ABCDEF /* Motherboard.cpp */,
+				5A3C1A012F40A00100ABCDEF /* Akiko */,
 				5A3C0F002F40A00100ABCDEF /* ATA */,
 				5A3C0E602F40A00100ABCDEF /* FatGary */,
 				5A3C0E712F40A00100ABCDEF /* Gayle */,
@@ -3395,6 +3405,18 @@
 				5A3C0E642F40A00100ABCDEF /* FatGary.cpp */,
 			);
 			path = FatGary;
+			sourceTree = "<group>";
+		};
+		5A3C1A012F40A00100ABCDEF /* Akiko */ = {
+			isa = PBXGroup;
+			children = (
+				5A3C1A062F40A00100ABCDEF /* CMakeLists.txt */,
+				5A3C1A022F40A00100ABCDEF /* Akiko.h */,
+				5A3C1A032F40A00100ABCDEF /* Akiko.cpp */,
+				5A3C1A042F40A00100ABCDEF /* Eeprom.h */,
+				5A3C1A052F40A00100ABCDEF /* Eeprom.cpp */,
+			);
+			path = Akiko;
 			sourceTree = "<group>";
 		};
 		5A3C0E712F40A00100ABCDEF /* Gayle */ = {
@@ -3823,6 +3845,8 @@
 				5A3C0F300007000000000000 /* Wd33c93.cpp in Sources */,
 				5A3C0E552F40A00100ABCDEF /* Motherboard.cpp in Sources */,
 				5A3C0E652F40A00100ABCDEF /* FatGary.cpp in Sources */,
+				5A3C1A102F40A00100ABCDEF /* Akiko.cpp in Sources */,
+				5A3C1A122F40A00100ABCDEF /* Eeprom.cpp in Sources */,
 				5A3C0E742F40A00100ABCDEF /* Gayle.cpp in Sources */,
 				5A3C0F052F40A00100ABCDEF /* AtaPort.cpp in Sources */,
 				5A3C0E452F40A00100ABCDEF /* IDEController.cpp in Sources */,
@@ -4284,6 +4308,8 @@
 				5A3C0F300008000000000000 /* Wd33c93.cpp in Sources */,
 				5A3C0E562F40A00100ABCDEF /* Motherboard.cpp in Sources */,
 				5A3C0E662F40A00100ABCDEF /* FatGary.cpp in Sources */,
+				5A3C1A112F40A00100ABCDEF /* Akiko.cpp in Sources */,
+				5A3C1A132F40A00100ABCDEF /* Eeprom.cpp in Sources */,
 				5A3C0E752F40A00100ABCDEF /* Gayle.cpp in Sources */,
 				5A3C0F062F40A00100ABCDEF /* AtaPort.cpp in Sources */,
 				5A3C0E462F40A00100ABCDEF /* IDEController.cpp in Sources */,

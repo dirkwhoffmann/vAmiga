@@ -1133,6 +1133,19 @@ public:
     void deleteExt();
 
     /// @}
+    /// @name Handling the NVRAM
+    /// @{
+
+    /** @brief  Assigns a file to the NVRAM of the CD32
+     *
+     *  The CD32 stores high scores and saved games in the NVRAM. If the file
+     *  exists, its contents is read in. All later changes are written back
+     *  immediately. Without a file, the contents is lost when the emulator
+     *  instance is deleted.
+     */
+    void setNvramPath(const std::filesystem::path &path);
+
+    /// @}
 };
 
 //

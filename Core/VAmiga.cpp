@@ -843,6 +843,15 @@ MemoryAPI::deleteExt()
     });
 }
 
+void
+MemoryAPI::setNvramPath(const fs::path &path)
+{
+    VAMIGA_PUBLIC
+    emu->call([&]{
+        mem->akiko.setNvramPath(path);
+    });
+}
+
 
 //
 // Components (Paula)

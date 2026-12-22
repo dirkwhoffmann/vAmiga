@@ -27,6 +27,7 @@ enum class Class : long
     // Internal components
     Agnus,
     AgnusDebugger,
+    Akiko,
     Amiga,
     AtaPort,
     AudioFilter,

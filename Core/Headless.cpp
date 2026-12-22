@@ -242,6 +242,7 @@ Headless::reportSize()
     printf("       PixelEngine : %zu bytes\n", sizeof(PixelEngine));
     printf("     RemoteManager : %zu bytes\n", sizeof(RemoteManager));
     printf("       Motherboard : %zu bytes\n", sizeof(Motherboard));
+    printf("             Akiko : %zu bytes\n", sizeof(Akiko));
     printf("           FatGary : %zu bytes\n", sizeof(FatGary));
     printf("             Gayle : %zu bytes\n", sizeof(Gayle));
     printf("            Ramsey : %zu bytes\n", sizeof(Ramsey));
@@ -766,6 +767,7 @@ Headless::smokeTestScript[] = {
     "",
     "? fatgary",
     "? gayle",
+    "? akiko",
 
     "",
     "? motherboard",

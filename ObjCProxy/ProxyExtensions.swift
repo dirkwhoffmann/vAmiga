@@ -473,6 +473,7 @@ extension MemProxy {
         case .MOBO_REGS:                return "MBREG"
         case .SDMAC:                    return "SDMAC"
         case .GAYLE:                    return "GAYLE"
+        case .AKIKO:                    return "AKIKO"
         default:                        return nil
         }
     }

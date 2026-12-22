@@ -249,7 +249,10 @@ extension MyController {
                 
                 try emu?.launch()
             }
-            
+
+            // Keep the saved games of the CD32 in a file
+            if let url = UserDefaults.nvramUrl { emu?.mem.setNvramPath(url) }
+
         } catch {
             
             // Something terrible happened

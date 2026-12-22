@@ -135,6 +135,7 @@ class MemoryInspector: Inspector {
             case .SDMAC:         color = MemColors.cust
             case .IDE:           color = MemColors.cust
             case .GAYLE:         color = MemColors.cust
+            case .AKIKO:         color = MemColors.cust
             default:             fatalError()
             }
             let ciBgColor = CIColor(color: MemColors.unmapped)!

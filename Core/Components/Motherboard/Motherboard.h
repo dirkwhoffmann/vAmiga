@@ -11,6 +11,7 @@
 
 #include "MotherboardTypes.h"
 #include "SubComponent.h"
+#include "Akiko.h"
 #include "FatGary.h"
 #include "Gayle.h"
 #include "Ramsey.h"
@@ -30,10 +31,12 @@ namespace vamiga {
  *     A1200   -          -           -           -                $D1     -
  *     A3000   yes        Ramsey-04   SDMAC-04    -                -       yes
  *     A4000   yes (1)    Ramsey-07   -           yes              -       yes
+ *     CD32    -          -           -           -                ID $F1  -
  *
  *     (1) Following UAE, the A4000 provides the registers of Fat Gary.
  *
- * All other models carry none of these chips. Furthermore, the model decides
+ * The CD32 is the only model with an Akiko chip. All other models carry none
+ * of these chips. Furthermore, the model decides
  * about model specific details of the memory map and the width of the data
  * bus.
  *
@@ -69,6 +72,7 @@ class Motherboard final : public SubComponent {
 public:
 
     // Model specific chips
+    Akiko akiko = Akiko(amiga);
     FatGary fatGary = FatGary(amiga);
     Gayle gayle = Gayle(amiga);
     Ramsey ramsey = Ramsey(amiga);
@@ -89,6 +93,7 @@ public:
 
     Motherboard& operator= (const Motherboard& other) {
 
+        CLONE(akiko)
         CLONE(fatGary)
         CLONE(gayle)
         CLONE(ramsey)
@@ -158,6 +163,7 @@ public:
     MotherboardModel getModel() const { return config.model; }
 
     // Checks which model specific chips and buses are present
+    bool hasAkiko() const { return isCD32(); }
     bool hasFatGary() const;
     bool hasRamsey() const;
     bool hasSdmac() const;

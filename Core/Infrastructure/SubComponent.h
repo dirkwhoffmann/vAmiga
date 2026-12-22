@@ -61,6 +61,7 @@ public:
     class RetroShell &rpcShell;
     class RTC &rtc;
     class SerialPort &serialPort;
+    class Akiko &akiko;
     class FatGary &fatGary;
     class Gayle &gayle;
     class SuperDMAC &sdmac;

@@ -225,6 +225,12 @@ extension UserDefaults {
         return folder?.appendingPathComponent(name)
     }
     
+    // The file storing the high scores and saved games of the CD32
+    static var nvramUrl: URL? {
+
+        return mediaUrl(name: "cd32.nvr")
+    }
+
     static func hdUrl(_ n: Int) -> URL? {
         
         return mediaUrl(name: "hd\(n).hdf")

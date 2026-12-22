@@ -1298,6 +1298,11 @@ toArray(const OptionList &options)
     [self mem]->deleteExt();
 }
 
+- (void)setNvramPath:(NSURL *)url
+{
+    [self mem]->setNvramPath([url fileSystemRepresentation]);
+}
+
 - (void)loadExtFromBuffer:(NSData *)data exception:(ExceptionWrapper *)ex
 {
     assert(data);

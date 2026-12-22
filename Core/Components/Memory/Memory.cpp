@@ -1063,7 +1063,8 @@ Memory::updateCpuMemSrcTable()
         for (isize i = 0xA8; i <= 0xAF; i++) cpuMemSrc[i] = mem_rom_mirror;
         for (isize i = 0xB0; i <= 0xB7; i++) cpuMemSrc[i] = ext ? MemSrc::EXT : mem_rom_mirror;
 
-        // TODO: Map in Akiko at $B8
+        // Akiko
+        cpuMemSrc[0xB8] = MemSrc::AKIKO;
 
         // Custom chip set mirror
         cpuMemSrc[0xB9] = MemSrc::CUSTOM_MIRROR;
@@ -1749,6 +1750,34 @@ Memory::spypeek16 <Accessor::CPU, MemSrc::GAYLE> (u32 addr) const
 }
 
 template<> u8
+Memory::peek8 <Accessor::CPU, MemSrc::AKIKO> (u32 addr)
+{
+    dataBus = u16(akiko.peek8(addr));
+    return u8(dataBus);
+}
+
+template<> u16
+Memory::peek16 <Accessor::CPU, MemSrc::AKIKO> (u32 addr)
+{
+    dataBus = akiko.peek16(addr);
+    return dataBus;
+}
+
+template<> u32
+Memory::peek32 <Accessor::CPU, MemSrc::AKIKO> (u32 addr)
+{
+    auto result = akiko.peek32(addr);
+    dataBus = LO_WORD(result);
+    return result;
+}
+
+template<> u16
+Memory::spypeek16 <Accessor::CPU, MemSrc::AKIKO> (u32 addr) const
+{
+    return akiko.spypeek16(addr);
+}
+
+template<> u8
 Memory::peek8 <Accessor::CPU, MemSrc::ROM> (u32 addr)
 {
     ASSERT_ROM_ADDR(addr);
@@ -1865,6 +1894,7 @@ Memory::peek8 <Accessor::CPU> (u32 addr)
         case MemSrc::SDMAC:         return peek8 <Accessor::CPU, MemSrc::SDMAC>    (addr);
         case MemSrc::IDE:           return peek8 <Accessor::CPU, MemSrc::IDE>      (addr);
         case MemSrc::GAYLE:         return peek8 <Accessor::CPU, MemSrc::GAYLE>    (addr);
+        case MemSrc::AKIKO:         return peek8 <Accessor::CPU, MemSrc::AKIKO>    (addr);
 
         default:
             fatalError;
@@ -1898,6 +1928,7 @@ Memory::peek16 <Accessor::CPU> (u32 addr)
         case MemSrc::SDMAC:         return peek16 <Accessor::CPU, MemSrc::SDMAC>    (addr);
         case MemSrc::IDE:           return peek16 <Accessor::CPU, MemSrc::IDE>      (addr);
         case MemSrc::GAYLE:         return peek16 <Accessor::CPU, MemSrc::GAYLE>    (addr);
+        case MemSrc::AKIKO:         return peek16 <Accessor::CPU, MemSrc::AKIKO>    (addr);
 
         default:
             fatalError;
@@ -1931,6 +1962,7 @@ Memory::spypeek16 <Accessor::CPU> (u32 addr) const
         case MemSrc::SDMAC:         return spypeek16 <Accessor::CPU, MemSrc::SDMAC>    (addr);
         case MemSrc::IDE:           return spypeek16 <Accessor::CPU, MemSrc::IDE>      (addr);
         case MemSrc::GAYLE:         return spypeek16 <Accessor::CPU, MemSrc::GAYLE>    (addr);
+        case MemSrc::AKIKO:         return spypeek16 <Accessor::CPU, MemSrc::AKIKO>    (addr);
 
         default:
             fatalError;
@@ -2084,7 +2116,7 @@ Memory::dsack(u32 addr) const
         }
     }
 
-    // The CD32 accesses Ram with 32 bits and Rom with 16 bits
+    // The CD32 accesses Ram and Akiko with 32 bits and Rom with 16 bits
     if (board == MotherboardModel::CD32) {
 
         switch (cpuMemSrc[addr >> 16]) {
@@ -2092,6 +2124,7 @@ Memory::dsack(u32 addr) const
             case MemSrc::CHIP:
             case MemSrc::CHIP_MIRROR:
             case MemSrc::FAST:
+            case MemSrc::AKIKO:
 
                 return moira::DSACK_32;
 
@@ -2160,6 +2193,7 @@ Memory::peek32 <Accessor::CPU> (u32 addr)
             case MemSrc::ROM_MIRROR:    return peek32 <Accessor::CPU, MemSrc::ROM>  (addr);
             case MemSrc::EXT:           return peek32 <Accessor::CPU, MemSrc::EXT>  (addr);
             case MemSrc::SDMAC:         return peek32 <Accessor::CPU, MemSrc::SDMAC> (addr);
+            case MemSrc::AKIKO:         return peek32 <Accessor::CPU, MemSrc::AKIKO> (addr);
 
             default:
                 break;
@@ -2616,6 +2650,27 @@ Memory::poke16 <Accessor::CPU, MemSrc::GAYLE> (u32 addr, u16 value)
 }
 
 template <> void
+Memory::poke8 <Accessor::CPU, MemSrc::AKIKO> (u32 addr, u8 value)
+{
+    dataBus = value;
+    akiko.poke8(addr, value);
+}
+
+template <> void
+Memory::poke16 <Accessor::CPU, MemSrc::AKIKO> (u32 addr, u16 value)
+{
+    dataBus = value;
+    akiko.poke16(addr, value);
+}
+
+template <> void
+Memory::poke32 <Accessor::CPU, MemSrc::AKIKO> (u32 addr, u32 value)
+{
+    dataBus = LO_WORD(value);
+    akiko.poke32(addr, value);
+}
+
+template <> void
 Memory::poke8 <Accessor::CPU, MemSrc::ROM> (u32 addr, u8 value)
 {
     ASSERT_ROM_ADDR(addr);
@@ -2708,6 +2763,7 @@ Memory::poke8 <Accessor::CPU> (u32 addr, u8 value)
         case MemSrc::SDMAC:         poke8 <Accessor::CPU, MemSrc::SDMAC>    (addr, value); return;
         case MemSrc::IDE:           poke8 <Accessor::CPU, MemSrc::IDE>      (addr, value); return;
         case MemSrc::GAYLE:         poke8 <Accessor::CPU, MemSrc::GAYLE>    (addr, value); return;
+        case MemSrc::AKIKO:         poke8 <Accessor::CPU, MemSrc::AKIKO>    (addr, value); return;
 
         default:
             fatalError;
@@ -2741,6 +2797,7 @@ Memory::poke16 <Accessor::CPU> (u32 addr, u16 value)
         case MemSrc::SDMAC:         poke16 <Accessor::CPU, MemSrc::SDMAC>    (addr, value); return;
         case MemSrc::IDE:           poke16 <Accessor::CPU, MemSrc::IDE>      (addr, value); return;
         case MemSrc::GAYLE:         poke16 <Accessor::CPU, MemSrc::GAYLE>    (addr, value); return;
+        case MemSrc::AKIKO:         poke16 <Accessor::CPU, MemSrc::AKIKO>    (addr, value); return;
 
         default:
             fatalError;
@@ -2764,6 +2821,7 @@ Memory::poke32 <Accessor::CPU> (u32 addr, u32 value)
             case MemSrc::ROM_MIRROR:    poke32 <Accessor::CPU, MemSrc::ROM>  (addr, value); return;
             case MemSrc::EXT:           poke32 <Accessor::CPU, MemSrc::EXT>  (addr, value); return;
             case MemSrc::SDMAC:         poke32 <Accessor::CPU, MemSrc::SDMAC> (addr, value); return;
+            case MemSrc::AKIKO:         poke32 <Accessor::CPU, MemSrc::AKIKO> (addr, value); return;
 
             default:
                 break;

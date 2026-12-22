@@ -176,6 +176,7 @@ using utl::isize;
     E(LOG_RMY,            LOG_OFF,  "Ramsey")                                 \
     E(LOG_GRY,            LOG_OFF,  "Fat Gary")                               \
     E(LOG_GAY,            LOG_OFF,  "Gayle")                                  \
+    E(LOG_AKI,            LOG_OFF,  "Akiko")                                  \
                                                                               \
     /* SCSI controller */                                                     \
     E(LOG_SDM,            LOG_OFF,  "SuperDMAC")                              \

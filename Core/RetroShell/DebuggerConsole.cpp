@@ -912,6 +912,17 @@ Console::initDebuggerCommands(RSCommand &root)
 
     root.add({
 
+        .tokens = { "r", "akiko" },
+        .chelp  = { "CD32 gate array" },
+
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            dump(os, akiko, Category::Registers);
+        }
+    });
+
+    root.add({
+
         .tokens = { "r", "ide" },
         .chelp  = { "IDE controller" },
 
@@ -1209,6 +1220,17 @@ Console::initDebuggerCommands(RSCommand &root)
         .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
             dump(os, gayle, Category::State);
+        }
+    });
+
+    root.add({
+
+        .tokens = { "?", "akiko" },
+        .ghelp  = { "CD32 gate array" },
+        .chelp  = { "Inspect the internal state" },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            dump(os, akiko, Category::State);
         }
     });
 
