@@ -41,7 +41,7 @@ namespace vamiga {
  *
  * Command 4 positions the pickup. If the start position is located in front of
  * the first track, the drive reads the table of contents. Otherwise, it either
- * reads data or plays audio. Audio tracks are silent at the moment.
+ * reads data or plays audio.
  *
  * Some messages are sent without being asked for. They have the same format as
  * replies:
@@ -107,6 +107,7 @@ private:
     // Playing audio
     bool playing = false;
     bool paused = false;
+    i32 playStart = 0;
     i32 playEnd = 0;
     Notification notification = Notification::NONE;
 
@@ -143,6 +144,7 @@ public:
         << tocDue
         << playing
         << paused
+        << playStart
         << playEnd
         << notification
         << ready
@@ -220,6 +222,24 @@ public:
      * if the pickup has reached the end of a sector.
      */
     bool spin(isize linesPerSecond);
+
+    // Returns the number of sectors passing by in a second
+    isize sectorsPerSecond() const { return CdImage::SECTORS_PER_SEC * speed; }
+
+    // Returns the number of scanlines that have passed since the last sector
+    double scanlinesSinceSector() const { return double(sectorClock) / double(sectorsPerSecond()); }
+
+    /* Returns the audio sector the pickup is located at or -1 if no audio is
+     * played. While playback is paused, the drive stays at the same position.
+     */
+    isize currentAudioSector() const;
+    bool isPaused() const { return paused; }
+
+    // Reads an audio sector. Data tracks are silent.
+    bool readAudio(isize lba, u8 (&dst)[CdImage::SECTOR_SIZE]);
+
+    // Returns the most recent pickup position
+    isize getHead() const { return head; }
 
     /* Reads a data sector. The number is relative to the start position. Returns
      * false if the drive is not reading data or the sector is not readable.

@@ -46,6 +46,14 @@ AudioPort::channelGain(i64 volume)
     return result;
 }
 
+float
+AudioPort::cdGain()
+{
+    // A CD at full scale is as loud as two Paula channels at full volume, which
+    // is the maximum Paula can output on one side (32768 = 4 * 128 * 64)
+    return channelGain(100) / 2;
+}
+
 //
 // Common parts
 //
@@ -151,13 +159,14 @@ bool
 AudioPort::isMuted() const
 {
     if (volL.isFading() || volR.isFading()) return false;
-    return volL + volR == 0.0f || vol[0] + vol[1] + vol[2] + vol[3] == 0.0f;
+    return volL + volR == 0.0f || (!akiko.isPresent() && vol[0] + vol[1] + vol[2] + vol[3] == 0.0f);
 }
 
 void
 AudioPort::_didLoad()
 {
     for (isize i = 0; i < 4; i++) sampler[i].reset();
+    cdSampler.reset();
 }
 
 void
@@ -168,6 +177,7 @@ AudioPort::_didReset(bool hard)
         stats = { };
     }
     for (isize i = 0; i < 4; i++) sampler[i].reset();
+    cdSampler.reset();
     clear();
 }
 

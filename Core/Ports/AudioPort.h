@@ -16,6 +16,7 @@
 #include "AudioStream.h"
 #include "AudioFilter.h"
 #include "Sampler.h"
+#include "CdSampler.h"
 #include "SampleRateDetector.h"
 #include "utl/chrono.h"
 #include "utl/wrappers.h"
@@ -39,6 +40,8 @@
  *  State   |   ---------          |                              |
  * machine -|->| Sampler |-> vol ->|                              |
  *    3     |   ---------                                         |
+ *          |                                                     |
+ *  Akiko --|-> CD Sampler ---> added behind the audio filters    |
  *           -----------------------------------------------------
  */
 
@@ -110,6 +113,10 @@ class AudioPort final : public SubComponent {
     // Fraction of a sample that hadn't been generated in synthesize
     double fraction = 0.0;
 
+    // Exact position of the first sample relative to the start cycle. It is only
+    // applied to CD audio, which is sensitive to jitter.
+    double cdOffset = 0.0;
+
 
     //
     // Subcomponents
@@ -125,6 +132,9 @@ public:
         Sampler(),
         Sampler()
     };
+
+    // Additional input for CD audio (CD32)
+    CdSampler cdSampler;
 
     // Output buffer
     AudioStream stream = AudioStream(4096);
@@ -226,6 +236,9 @@ private:
 
     // Translates a channel volume (0 ... 100) into a mixing factor
     static float channelGain(i64 volume);
+
+    // Returns the mixing factor for CD audio
+    static float cdGain();
 
     // Translates a pan value into the share of the right output
     static float panFactor(i64 pan);

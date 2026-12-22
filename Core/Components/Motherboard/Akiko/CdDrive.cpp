@@ -218,7 +218,7 @@ CdDrive::composeTocEntry()
 bool
 CdDrive::spin(isize linesPerSecond)
 {
-    sectorClock += u32(CdImage::SECTORS_PER_SEC * speed);
+    sectorClock += u32(sectorsPerSecond());
     if (sectorClock < u32(linesPerSecond)) return false;
     sectorClock -= u32(linesPerSecond);
 
@@ -235,6 +235,20 @@ CdDrive::spin(isize linesPerSecond)
     }
 
     return true;
+}
+
+isize
+CdDrive::currentAudioSector() const
+{
+    if (!hasDisc() || !playing || seekDelay || notification != Notification::NONE) return -1;
+
+    return std::max(head, playStart);
+}
+
+bool
+CdDrive::readAudio(isize lba, u8 (&dst)[CdImage::SECTOR_SIZE])
+{
+    return hasDisc() && !disc->isData(lba) && disc->readSector(lba, dst);
 }
 
 bool
@@ -359,9 +373,12 @@ CdDrive::processMulti()
     if (disc->trackAt(start) && !disc->isData(start)) {
 
         seek(start);
-        head = i32(start);
+        playStart = i32(start);
         playEnd = i32(std::min(end, disc->getLeadOut()));
         playing = true;
+
+        // The first sector becomes current when it reaches the pickup
+        head = playStart - 1;
         notification = Notification::STARTED;
 
     } else {
@@ -385,14 +402,11 @@ CdDrive::seek(isize lba)
 void
 CdDrive::composePosition()
 {
-    auto *track = disc ? disc->trackAt(head) : nullptr;
-    if (!track) return;
+    if (!disc) return;
 
-    reply[3] = track->audio ? 0x01 : 0x41;
-    reply[4] = CdImage::bcd(track->number);
-    reply[5] = CdImage::bcd(1);
-    CdImage::toMsf(head - track->start, reply + 6);
-    CdImage::toMsf(head + CdImage::LEAD_IN, reply + 10);
+    u8 q[12];
+    disc->composeQ(std::max(head, playStart), q);
+    std::copy(q, q + 10, reply + 3);
 }
 
 }

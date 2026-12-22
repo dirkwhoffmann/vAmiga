@@ -213,7 +213,7 @@ CdImage::openCue()
         auto gap = entry.pregap + entry.index1 - begin;
         if (i == 0) lba = -gap;
 
-        tracks.push_back({ entry.number, entry.mode == 0, lba + gap });
+        tracks.push_back({ entry.number, entry.mode == 0, lba + gap, gap });
 
         if (entry.pregap) {
             extents.push_back({ lba, entry.pregap, -1, 0, entry.sectorSize, entry.mode });
@@ -270,7 +270,7 @@ CdImage::trackAt(isize lba) const
     if (lba < 0 || lba >= leadOut) return nullptr;
 
     const Track *result = nullptr;
-    for (auto &track : tracks) if (track.start <= lba) result = &track;
+    for (auto &track : tracks) if (track.start - track.pregap <= lba) result = &track;
     return result;
 }
 
@@ -308,6 +308,47 @@ CdImage::readSector(isize lba, u8 (&dst)[SECTOR_SIZE])
     }
 
     return false;
+}
+
+void
+CdImage::composeQ(isize lba, u8 (&dst)[12]) const
+{
+    std::memset(dst, 0, sizeof(dst));
+
+    if (auto *track = trackAt(lba)) {
+
+        auto pos = lba - track->start;
+
+        dst[0] = track->audio ? 0x01 : 0x41;
+        dst[1] = bcd(track->number);
+        dst[2] = bcd(pos >= 0 ? 1 : 0);
+        toMsf(pos >= 0 ? pos : -1 - pos, dst + 3);
+        toMsf(lba + LEAD_IN, dst + 7);
+    }
+
+    // Checksum (CRC-16 with generator polynomial 0x1021, inverted)
+    u16 crc = 0;
+    for (isize i = 0; i < 10; i++) {
+
+        crc ^= u16(dst[i] << 8);
+        for (isize j = 0; j < 8; j++) crc = u16(crc << 1 ^ (crc & 0x8000 ? 0x1021 : 0));
+    }
+    dst[10] = u8(~crc >> 8);
+    dst[11] = u8(~crc);
+}
+
+void
+CdImage::readSubcode(isize lba, u8 (&dst)[SUBCODE_SIZE]) const
+{
+    u8 q[12];
+    composeQ(lba, q);
+
+    // Index 0 indicates a pregap
+    u8 p = q[1] && !q[2] ? 0x80 : 0;
+
+    for (isize i = 0; i < SUBCODE_SIZE; i++) {
+        dst[i] = u8(p | (q[i / 8] << (i % 8) & 0x80) >> 1);
+    }
 }
 
 void

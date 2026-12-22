@@ -38,8 +38,7 @@ namespace vamiga {
  * snapshot would delete all games saved in the meantime.
  *
  * CD-ROM controller: Akiko exchanges commands and replies with the drive (see
- * CdDrive), transfers sectors into memory, and collects the subcode data. The
- * latter is not emulated yet.
+ * CdDrive), transfers sectors into memory, and collects the subcode data.
  *
  *     $04.L : INTREQ    Interrupt requests (read only)
  *     $08.L : INTENA    Interrupt enable bits
@@ -69,6 +68,14 @@ namespace vamiga {
  *     $000 : Three zero bytes, followed by the lower 5 bits of a sector counter
  *     $004 : Raw sector data, starting with byte 4
  *     $C00 : Error flags (146 bytes, always zero)
+ *
+ * If the SUBCODE bit is set in CONFIG, the subcode of each sector is written into
+ * one of the two subcode buffers in turn. The 96 subcode bytes are followed by
+ * the longword $FFFF0000. SUBCOFS points behind the most recent data. The
+ * operating system ignores the contents and uses the interrupt as a clock.
+ *
+ * CD audio bypasses the audio filters of the Amiga. It is muted if port pin PA0
+ * of CIA A is low. The hardware doesn't provide any other volume control.
  *
  * Akiko also provides the clock for the TOD counter of CIA A. It is derived
  * from HSYNC and emulates a VSYNC signal with a rate of 50 Hz or 60 Hz.
@@ -315,8 +322,17 @@ private:
     void transmitByte();
     void receiveByte();
 
-    // Transfers a sector into the next available slot
-    void transferSector();
+    // Called when the pickup has reached the next sector
+    void processSector();
+
+    // Transfers a data sector into the next available slot
+    bool transferSector();
+
+    // Transfers the subcode of a sector into the next subcode buffer
+    void transferSubcode(isize lba);
+
+    // Passes a sector to the audio port
+    void playSector(isize lba);
 
     // Fetches a byte from the drive
     u8 readDrive();

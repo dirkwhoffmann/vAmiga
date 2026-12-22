@@ -26,6 +26,7 @@ static constexpr u32 INT_PBX        = 1U << 26;  // Sector transferred
 static constexpr u32 INT_OVERFLOW   = 1U << 25;  // Sector lost
 
 // Bits in the CONFIG register
+static constexpr u32 CFG_SUBCODE    = 1U << 31;  // Enables subcode DMA
 static constexpr u32 CFG_TXD        = 1U << 30;  // Enables command DMA
 static constexpr u32 CFG_RXD        = 1U << 29;  // Enables reply DMA
 static constexpr u32 CFG_PBX        = 1U << 27;  // Enables sector DMA
@@ -91,6 +92,14 @@ Akiko::_dump(Category category, std::ostream &os) const
         os << bol(drive.hasReply()) << std::endl;
         os << tab("CD LED");
         os << bol(drive.getLED(), "on", "off") << std::endl;
+        os << tab("CD audio position");
+        if (auto lba = drive.currentAudioSector(); lba >= 0) {
+            os << "LBA " << dec(lba) << (drive.isPaused() ? " (paused)" : "") << std::endl;
+        } else {
+            os << "-" << std::endl;
+        }
+        os << tab("CD audio muted");
+        os << bol(!(ciaa.getPA() & 1)) << std::endl;
         os << tab("CD image");
         os << (getDisc() ? getDisc()->getPath().string() : "-") << std::endl;
 
@@ -415,7 +424,7 @@ Akiko::hsyncHandler()
     if (rxDelay) rxDelay--; else receiveByte();
 
     // Run the drive
-    if (drive.spin(agnus.isPAL() ? 15625 : 15734)) transferSector();
+    if (drive.spin(agnus.isPAL() ? 15625 : 15734)) processSector();
     if (drive.execute()) intreq |= INT_DRIVEXMIT;
 
     updateIrq();
@@ -495,13 +504,67 @@ Akiko::receiveByte()
 }
 
 void
+Akiko::processSector()
+{
+    if (transferSector()) {
+
+        transferSubcode(drive.getHead());
+
+    } else if (auto lba = drive.currentAudioSector(); lba >= 0) {
+
+        transferSubcode(lba);
+        if (!drive.isPaused()) playSector(lba);
+    }
+}
+
+void
+Akiko::transferSubcode(isize lba)
+{
+    if (!(config & CFG_SUBCODE)) return;
+
+    u8 subcode[CdImage::SUBCODE_SIZE];
+    getDisc()->readSubcode(lba, subcode);
+
+    // Switch to the other buffer
+    subcodeOffset = subcodeOffset & 0x80 ? 0 : 0x80;
+
+    auto write = [&](u8 value) { writeMem(addrMisc + 0x100 + subcodeOffset++, value); };
+
+    for (auto value : subcode) write(value);
+    for (auto value : { 0xFF, 0xFF, 0x00, 0x00 }) write(u8(value));
+
+    intreq |= INT_SUBCODE;
+}
+
+void
+Akiko::playSector(isize lba)
+{
+    // The run-ahead instance produces no sound
+    if (isRunAheadInstance()) return;
+
+    // Audio is muted by pulling down PA0
+    if (!(ciaa.getPA() & 1)) return;
+
+    u8 sector[CdImage::SECTOR_SIZE];
+    if (!drive.readAudio(lba, sector)) return;
+
+    // Determine when the sector has reached the pickup and how long it takes
+    auto pal = agnus.isPAL();
+    auto cyclesPerLine = (pal ? 227.0 : 227.5) * double(DMA_CYCLES(1));
+    auto start = double(agnus.clock) - drive.scanlinesSinceSector() * cyclesPerLine;
+    auto duration = double(pal ? 15625 : 15734) / double(drive.sectorsPerSecond()) * cyclesPerLine;
+
+    audioPort.cdSampler.append(start, duration, sector);
+}
+
+bool
 Akiko::transferSector()
 {
     // PBX is always zero if sector DMA is disabled
-    if (!(config & CFG_ENABLE) || !pbx) return;
+    if (!(config & CFG_ENABLE) || !pbx) return false;
 
     u8 sector[CdImage::SECTOR_SIZE];
-    if (!drive.readSector(sectorCounter, sector)) return;
+    if (!drive.readSector(sectorCounter, sector)) return false;
 
     // The first bytes are replaced by the sector counter
     sector[0] = sector[1] = sector[2] = 0;
@@ -518,6 +581,7 @@ Akiko::transferSector()
     sectorCounter++;
     pbx &= ~(1 << slot);
     intreq |= INT_PBX;
+    return true;
 }
 
 u8

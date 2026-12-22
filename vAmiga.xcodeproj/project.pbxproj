@@ -1604,6 +1604,7 @@
 		5A3C1A072F40A00100ABCDEF /* CdDrive.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CdDrive.h; sourceTree = "<group>"; };
 		5A3C1A082F40A00100ABCDEF /* CdDrive.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CdDrive.cpp; sourceTree = "<group>"; };
 		5A3C1A092F40A00100ABCDEF /* CdImage.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CdImage.h; sourceTree = "<group>"; };
+		5A3C1A0B2F40A00100ABCDEF /* CdSampler.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CdSampler.h; sourceTree = "<group>"; };
 		5A3C1A0A2F40A00100ABCDEF /* CdImage.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CdImage.cpp; sourceTree = "<group>"; };
 		5A3C1A062F40A00100ABCDEF /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
 		5A3C0E722F40A00100ABCDEF /* Gayle.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Gayle.h; sourceTree = "<group>"; };
@@ -2773,6 +2774,7 @@
 				50AEBED224D3D6D10037082D /* StateMachineEvents.cpp */,
 				50A61424260CD85000A01428 /* SamplerTypes.h */,
 				5078A5D42529E7FA00FCE384 /* Sampler.h */,
+				5A3C1A0B2F40A00100ABCDEF /* CdSampler.h */,
 				5078A5D32529E7FA00FCE384 /* Sampler.cpp */,
 				50A6141F260CD67600A01428 /* AudioFilterTypes.h */,
 				505A214F22869FF10016EA21 /* AudioFilter.h */,

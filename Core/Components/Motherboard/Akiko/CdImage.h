@@ -51,6 +51,7 @@ public:
         isize number;
         bool audio;
         isize start;            // LBA of the first sector (index 1)
+        isize pregap = 0;       // Number of preceding sectors with index 0
     };
 
 private:
@@ -119,7 +120,8 @@ public:
     // Returns the LBA of the lead-out area, which follows the last sector
     isize getLeadOut() const { return leadOut; }
 
-    // Returns the track a sector belongs to or nullptr if there is none
+    // Returns the track a sector belongs to or nullptr if there is none. The
+    // pregap is part of the track it precedes.
     const Track *trackAt(isize lba) const;
 
     // Checks whether a sector is part of a data track
@@ -134,6 +136,26 @@ public:
 
     // Reads a raw sector. Returns false if the sector can't be read.
     bool readSector(isize lba, u8 (&dst)[SECTOR_SIZE]);
+
+    /* Composes the subcode data of a sector. Each byte carries one bit of the
+     * eight channels P to W (P = bit 7). Channel P marks the pregaps. Channel Q
+     * provides the current position (see composeQ). The other channels are not
+     * part of the supported image formats and always zero.
+     */
+    static constexpr isize SUBCODE_SIZE = 96;
+    void readSubcode(isize lba, u8 (&dst)[SUBCODE_SIZE]) const;
+
+    /* Composes the contents of the Q channel:
+     *
+     *     0     : Control bits and mode ($01 = audio, $41 = data)
+     *     1     : Track number (BCD)
+     *     2     : Index (BCD)
+     *     3 - 5 : Position inside the track (MSF). Counts down in a pregap.
+     *     6     : Zero
+     *     7 - 9 : Position on the disc (MSF)
+     *     10,11 : Checksum
+     */
+    void composeQ(isize lba, u8 (&dst)[12]) const;
 
     /* Completes a data sector. Mode 1: Expects the user data at offset 16 and
      * computes the sync pattern, the header, the checksum, and the error

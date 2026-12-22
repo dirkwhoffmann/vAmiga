@@ -36,6 +36,7 @@ AudioPort::synthesize(Cycle clock, Cycle target, long count)
 
     // Determine the number of elapsed cycles per audio sample
     double cps = (double)(target - clock) / (double)count;
+    cdOffset = 0.0;
 
     // Synthesize samples
     synthesize(clock, count, cps);
@@ -55,6 +56,9 @@ AudioPort::synthesize(Cycle clock, Cycle target)
     // Determine the number of elapsed cycles per audio sample
     double cps = double(amiga.masterClockFrequency()) / (sampleRate + sampleRateCorrection);
     
+    // Complete the sample that was started in the previous call
+    cdOffset = (1.0 - fraction) * cps;
+
     // Determine how many samples we need to produce
     double exact = (double)(target - clock) / cps + fraction;
 
@@ -89,7 +93,8 @@ AudioPort::synthesize(Cycle clock, long count, double cyclesPerSample)
             return;
         }
         if (!sampler[0].isActive() && !sampler[1].isActive() &&
-            !sampler[2].isActive() && !sampler[3].isActive()) {
+            !sampler[2].isActive() && !sampler[3].isActive() &&
+            !cdSampler.isActive((double)clock)) {
 
             // Copy zeroes if nothing can be heared any more
             auto latest = stream.isEmpty() ? SamplePair{} : stream.latest();
@@ -129,6 +134,8 @@ AudioPort::synthesize(Cycle clock, long count, double cyclesPerSample)
     bool loEnabled = filter.loFilterEnabled();
     bool ledEnabled = filter.ledFilterEnabled();
     bool hiEnabled = filter.hiFilterEnabled();
+    bool cdEnabled = cdSampler.isActive(cycle);
+    float cdVol = cdGain();
 
     for (isize i = 0; i < count; i++) {
 
@@ -146,12 +153,28 @@ AudioPort::synthesize(Cycle clock, long count, double cyclesPerSample)
         if (ledEnabled) filter.ledFilter.applyLP(l, r);
         if (hiEnabled) filter.hiFilter.applyHP(l, r);
 
+        // Add CD audio
+        if (cdEnabled) {
+
+            float cdl, cdr;
+            cdSampler.interpolate(cycle + cdOffset, cdl, cdr);
+            l += cdl * cdVol;
+            r += cdr * cdVol;
+        }
+
         // Modulate the master volume
         if (fading) { volL.shift(); volR.shift(); }
 
         // Apply master volume
         l *= volL;
         r *= volR;
+
+        // Paula and the CD together can exceed the maximum level
+        if (cdEnabled) {
+
+            l = std::clamp(l, -0.999, 0.999);
+            r = std::clamp(r, -0.999, 0.999);
+        }
 
         // Prevent hearing loss
         assert(std::abs(l) < 1.0);
