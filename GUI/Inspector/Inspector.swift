@@ -131,27 +131,13 @@ class Inspector: DialogController {
         emu.trackOnAsync()
         amiga.autoInspectionMask = Int.max
         
-        // Create the toolbar (a visible title would push all items to the right)
+        // Create the toolbar
         if window?.toolbar == nil {
 
-            window?.toolbar = InspectorToolbar(inspector: self)
-            window?.toolbarStyle = .unifiedCompact
-            window?.titleVisibility = .hidden
-        }
-
-        // Adjust window height to match what we see in interface builder
-        if let window = self.window {
-            
-            let contentHeight: CGFloat = 440
-            let toolbarHeight = window.frame.height - window.contentView!.frame.height
-            let totalHeight = contentHeight + toolbarHeight
-            
-            var frame = window.frame
-            frame.size.height = totalHeight
-            window.setFrame(frame, display: true)
+            window?.addInspectorToolbar(InspectorToolbar(inspector: self))
         }
     }
-    
+
     override func dialogDidShow() {
         
         super.dialogDidShow()

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="25408" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" customObjectInstantitationMethod="direct">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="25509" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" customObjectInstantitationMethod="direct">
     <dependencies>
         <deployment identifier="macosx"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="25408"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="25509"/>
         <capability name="Combo buttons" minToolsVersion="14.0" minSystemVersion="13.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
@@ -50,7 +50,7 @@
                                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                         <subviews>
                                             <scrollView fixedFrame="YES" horizontalLineScroll="10" horizontalPageScroll="10" verticalLineScroll="10" verticalPageScroll="10" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="qI0-Om-v5R">
-                                                <rect key="frame" x="0.0" y="0.0" width="664" height="343"/>
+                                                <rect key="frame" x="0.0" y="-6" width="664" height="343"/>
                                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                 <clipView key="contentView" drawsBackground="NO" id="Gms-yd-d5C">
                                                     <rect key="frame" x="1" y="1" width="662" height="341"/>
@@ -154,7 +154,7 @@
                                     </connections>
                                 </button>
                                 <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Qhz-Gc-AHn">
-                                    <rect key="frame" x="240" y="15" width="39" height="14"/>
+                                    <rect key="frame" x="227" y="15" width="39" height="14"/>
                                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                     <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" title="Zoom:" id="zZd-Kk-zOi">
                                         <font key="font" metaFont="smallSystem"/>
@@ -162,13 +162,19 @@
                                         <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                     </textFieldCell>
                                 </textField>
-                                <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="7hK-mj-7aV">
-                                    <rect key="frame" x="375" y="13" width="11.5" height="20"/>
+                                <button toolTip="Zoom out" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="7hK-mj-7aV">
+                                    <rect key="frame" x="270" y="12.5" width="12" height="20"/>
                                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <imageCell key="cell" controlSize="small" refusesFirstResponder="YES" alignment="left" animates="YES" imageScaling="proportionallyDown" image="minus" catalog="system" id="uCe-gf-5OL"/>
-                                </imageView>
+                                    <buttonCell key="cell" type="bevel" bezelStyle="regularSquare" image="minus" catalog="system" imagePosition="only" alignment="center" controlSize="small" imageScaling="proportionallyDown" inset="2" id="uCe-gf-5OL">
+                                        <behavior key="behavior" lightByContents="YES"/>
+                                        <font key="font" metaFont="smallSystem"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="zoomOutAction:" target="-2" id="Zmo-ut-ac1"/>
+                                    </connections>
+                                </button>
                                 <slider verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="XFb-Le-t3W">
-                                    <rect key="frame" x="299" y="10" width="168" height="24"/>
+                                    <rect key="frame" x="286" y="10" width="168" height="24"/>
                                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                     <sliderCell key="cell" controlSize="mini" continuous="YES" state="on" alignment="left" minValue="1" maxValue="50" doubleValue="30" tickMarkPosition="above" sliderType="linear" id="bgd-y0-bRq">
                                         <font key="font" size="12" name="Helvetica"/>
@@ -177,20 +183,17 @@
                                         <action selector="zoomSliderAction:" target="-2" id="R0K-dh-oes"/>
                                     </connections>
                                 </slider>
-                                <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="VSH-cU-6su">
-                                    <rect key="frame" x="561" y="12.5" width="11.5" height="20"/>
+                                <button toolTip="Zoom in" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="VSH-cU-6su">
+                                    <rect key="frame" x="459" y="12.5" width="12" height="20"/>
                                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <imageCell key="cell" controlSize="small" refusesFirstResponder="YES" alignment="left" animates="YES" imageScaling="proportionallyDown" image="plus" catalog="system" id="Dqe-Yw-cvY"/>
-                                </imageView>
-                                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Lai-nf-o01">
-                                    <rect key="frame" x="478" y="15" width="262" height="16"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <textFieldCell key="cell" lineBreakMode="truncatingTail" title="Info" id="Lai-nf-o02">
-                                        <font key="font" metaFont="system"/>
-                                        <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
-                                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                    </textFieldCell>
-                                </textField>
+                                    <buttonCell key="cell" type="bevel" bezelStyle="regularSquare" image="plus" catalog="system" imagePosition="only" alignment="center" controlSize="small" imageScaling="proportionallyDown" inset="2" id="Dqe-Yw-cvY">
+                                        <behavior key="behavior" lightByContents="YES"/>
+                                        <font key="font" metaFont="smallSystem"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="zoomInAction:" target="-2" id="Zmi-nn-ac1"/>
+                                    </connections>
+                                </button>
                                 <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="GYQ-el-jL8">
                                     <rect key="frame" x="748" y="14" width="69" height="16"/>
                                     <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES"/>
@@ -202,6 +205,15 @@
                                         <action selector="symAction:" target="-2" id="43w-he-UZT"/>
                                     </connections>
                                 </button>
+                                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Lai-nf-o01">
+                                    <rect key="frame" x="477" y="14" width="262" height="16"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <textFieldCell key="cell" lineBreakMode="truncatingTail" title="Info" id="Lai-nf-o02">
+                                        <font key="font" metaFont="system"/>
+                                        <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
+                                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                    </textFieldCell>
+                                </textField>
                             </subviews>
                         </view>
                     </box>
@@ -214,13 +226,7 @@
         </window>
     </objects>
     <resources>
-        <image name="NSListViewTemplate" width="21" height="15"/>
         <image name="minus" catalog="system" width="14" height="4"/>
-        <image name="play.circle" catalog="system" width="15" height="15"/>
         <image name="plus" catalog="system" width="14" height="13"/>
-        <image name="stepFrameTemplate" width="242" height="241"/>
-        <image name="stepIntoTemplate" width="177" height="177"/>
-        <image name="stepLineTemplate" width="242" height="241"/>
-        <image name="stepOverTemplate" width="177" height="176"/>
     </resources>
 </document>

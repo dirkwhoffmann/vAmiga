@@ -39,7 +39,10 @@ class LogicAnalyzerInspector: Inspector {
     var zoom: Double {
         get { busZoomSlider.doubleValue }
         set {
-            let w = busScrollView.frame.size.width * CGFloat(newValue)
+            busZoomSlider.doubleValue = newValue
+
+            // The slider clamps the value to its range
+            let w = busScrollView.frame.size.width * CGFloat(busZoomSlider.doubleValue)
             let h = busScrollView.frame.size.height
             busLogicView.setFrameSize(NSSize(width: w, height: h))
         }
@@ -215,12 +218,12 @@ class LogicAnalyzerInspector: Inspector {
  
     @IBAction func zoomInAction(_ sender: NSButton!) {
 
-        if zoom < 21 { zoom += 1 }
+        zoom += 1
     }
 
     @IBAction func zoomOutAction(_ sender: NSButton!) {
 
-        if zoom > 1 { zoom -= 1 }
+        zoom -= 1
     }
 
     @IBAction func zoomSliderAction(_ sender: NSSlider!) {
