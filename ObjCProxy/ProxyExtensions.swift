@@ -568,28 +568,31 @@ extension HardDriveProxy {
 @MainActor
 extension RemoteManagerProxy {
 
-    var icon: NSImage? {
-
-        var numActive = 0
-        var numConnected = 0
-
-        func count(_ info: RemoteServerInfo) {
-
-            if info.state != .OFF { numActive += 1 }
-            if info.state == .CONNECTED { numConnected += 1 }
-        }
+    // A Wi-Fi symbol which reflects the server in the most notable state:
+    // failed before pending, pending before connected, connected before off
+    var icon: NSImage {
 
         let info = info
-        count(info.rshInfo)
-        count(info.gdbInfo)
-        count(info.promInfo)
-        count(info.serInfo)
-        count(info.mcpInfo)
+        let states = [ info.rshInfo, info.rpcInfo, info.promInfo,
+                       info.serInfo, info.mcpInfo ].map { $0.state }
 
-        if numConnected > 0 { return Symbol.get(.serverConnected) }
-        if numActive > 0 { return Symbol.get(.serverListening) }
+        if states.contains(where: { $0 == .STOPPING || $0 == .INVALID }) {
+            return Symbol.get(.serverFailed)
+        }
+        if states.contains(where: { $0 == .STARTING || $0 == .LISTENING }) {
 
-        return nil
+            // Show a partially filled symbol where the system supports it
+            if #available(macOS 13.0, *),
+               let image = NSImage(systemSymbolName: "wifi", variableValue: 0.5,
+                                   accessibilityDescription: "Server listening") {
+                return image
+            }
+            return Symbol.get(.serverListening)
+        }
+        if states.contains(.CONNECTED) {
+            return Symbol.get(.serverConnected)
+        }
+        return Symbol.get(.serverOff)
     }
 }
 
