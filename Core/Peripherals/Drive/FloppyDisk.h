@@ -131,7 +131,8 @@ public:
         CLONE(flags)
 
         for (isize i = 0; i < 168; ++i) {
-            track[i] = MutableBitView(track[i].data(), other.track[i].size());
+            // The views must refer to this disk's own data
+            track[i] = MutableBitView(data.track[i], other.track[i].size());
         }
 
         return *this;
