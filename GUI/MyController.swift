@@ -668,7 +668,6 @@ extension MyController {
             mydocument.workspaceDidLoad()
             
         case .SHAKING:
-            metal.lastShake = DispatchTime(uptimeNanoseconds: 0)
             if pref.releaseMouseByShaking {
                 metal.releaseMouse()
             }

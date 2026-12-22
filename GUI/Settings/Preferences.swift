@@ -124,7 +124,26 @@ class Preferences {
     var amigaKeysComb: Int!
 
     // Mouse
+    var mouseHotkey = 0 { didSet { applyMouseHotkey() } }
+    var retainMouseByPressing: Bool!
     var retainMouseByClick: Bool!
-    var retainMouseByEntering: Bool!
+    var retainMouseByDoubleClick: Bool!
+    var releaseMouseByPressing: Bool!
     var releaseMouseByShaking: Bool!
+
+    // The key which, together with Command, captures or releases the mouse
+    var mouseHotkeyCharacter: String { return mouseHotkey == 1 ? "m" : "g" }
+    var mouseHotkeyName: String { return "\u{2318}" + mouseHotkeyCharacter.uppercased() }
+
+    // Assigns the hotkey to the menu item
+    func applyMouseHotkey() {
+
+        let action = #selector(MyController.grabMouseAction(_:))
+
+        for menu in NSApp.mainMenu?.items.compactMap({ $0.submenu }) ?? [] {
+            for item in menu.items where item.action == action {
+                item.keyEquivalent = mouseHotkeyCharacter
+            }
+        }
+    }
 }

@@ -14,10 +14,11 @@ class GeneralSettingsViewController: SettingsViewController {
     @IBOutlet weak var exitOnEscButton: NSButton!
 
     // Mouse
-    @IBOutlet weak var retainMouseKeyComb: NSPopUpButton!
+    @IBOutlet weak var mouseHotkey: NSPopUpButton!
+    @IBOutlet weak var retainMouseByPressing: NSButton!
     @IBOutlet weak var retainMouseByClick: NSButton!
-    @IBOutlet weak var retainMouseByEntering: NSButton!
-    @IBOutlet weak var releaseMouseKeyComb: NSPopUpButton!
+    @IBOutlet weak var retainMouseByDoubleClick: NSButton!
+    @IBOutlet weak var releaseMouseByPressing: NSButton!
     @IBOutlet weak var releaseMouseByShaking: NSButton!
 
     // Misc
@@ -48,8 +49,14 @@ class GeneralSettingsViewController: SettingsViewController {
         pauseInBackground.state = pref.pauseInBackground ? .on : .off
 
         // Mouse
+        let byPressing = "by pressing " + pref.mouseHotkeyName
+        mouseHotkey.selectItem(withTag: pref.mouseHotkey)
+        retainMouseByPressing.title = byPressing
+        retainMouseByPressing.state = pref.retainMouseByPressing ? .on : .off
         retainMouseByClick.state = pref.retainMouseByClick ? .on : .off
-        retainMouseByEntering.state = pref.retainMouseByEntering ? .on : .off
+        retainMouseByDoubleClick.state = pref.retainMouseByDoubleClick ? .on : .off
+        releaseMouseByPressing.title = byPressing
+        releaseMouseByPressing.state = pref.releaseMouseByPressing ? .on : .off
         releaseMouseByShaking.state = pref.releaseMouseByShaking ? .on : .off
     }
 
@@ -73,12 +80,19 @@ class GeneralSettingsViewController: SettingsViewController {
     // Action methods (Mouse)
     //
 
+    @IBAction func mouseHotkeyAction(_ sender: NSPopUpButton!) {
+
+        pref.mouseHotkey = sender.selectedTag()
+        refresh()
+    }
+
     @IBAction func retainMouseAction(_ sender: NSButton!) {
 
         switch sender.tag {
 
-        case 1: pref.retainMouseByClick    = (sender.state == .on)
-        case 2: pref.retainMouseByEntering = (sender.state == .on)
+        case 0: pref.retainMouseByPressing    = (sender.state == .on)
+        case 1: pref.retainMouseByClick       = (sender.state == .on)
+        case 2: pref.retainMouseByDoubleClick = (sender.state == .on)
         default: fatalError()
         }
 
@@ -89,7 +103,8 @@ class GeneralSettingsViewController: SettingsViewController {
 
         switch sender.tag {
 
-        case 1: pref.releaseMouseByShaking = (sender.state == .on)
+        case 0: pref.releaseMouseByPressing = (sender.state == .on)
+        case 1: pref.releaseMouseByShaking  = (sender.state == .on)
         default: fatalError()
         }
 

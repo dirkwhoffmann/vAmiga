@@ -323,7 +323,7 @@
                                 </connections>
                             </menuItem>
                             <menuItem isSeparatorItem="YES" id="qq8-Qm-VmD"/>
-                            <menuItem title="Grab Mouse" keyEquivalent="g" id="14u-Hc-wqA">
+                            <menuItem title="Capture Mouse" keyEquivalent="g" id="14u-Hc-wqA">
                                 <connections>
                                     <action selector="grabMouseAction:" target="-1" id="4aM-uX-Dgd"/>
                                 </connections>

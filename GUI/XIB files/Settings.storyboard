@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.Storyboard.XIB" version="3.0" toolsVersion="25408" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.Storyboard.XIB" version="3.0" toolsVersion="25509" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
         <deployment identifier="macosx"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="25408"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="25509"/>
         <capability name="Combo buttons" minToolsVersion="14.0" minSystemVersion="13.0"/>
         <capability name="Image references" minToolsVersion="12.0"/>
         <capability name="NSView safe area layout guides" minToolsVersion="12.0"/>
@@ -315,7 +315,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="AW9-dC-ar1">
-                                <rect key="frame" x="28" y="141" width="42" height="17"/>
+                                <rect key="frame" x="29" y="187" width="42" height="17"/>
                                 <autoresizingMask key="autoresizingMask"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" title="Retain" id="WgM-ZR-amB">
                                     <font key="font" metaFont="system"/>
@@ -323,8 +323,39 @@
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                 </textFieldCell>
                             </textField>
+                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="MoH-lb-000">
+                                <rect key="frame" x="19" y="215" width="52" height="17"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <textFieldCell key="cell" lineBreakMode="clipping" title="Hotkey" id="MoH-lb-001">
+                                    <font key="font" metaFont="system"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="MoR-bp-000">
+                                <rect key="frame" x="73" y="185" width="160" height="18"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <buttonCell key="cell" type="check" title="by pressing ⌘G" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="MoR-bp-001">
+                                    <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell>
+                                <connections>
+                                    <action selector="retainMouseAction:" target="ejc-Ml-G1m" id="MoR-bp-002"/>
+                                </connections>
+                            </button>
+                            <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="MoL-bp-000">
+                                <rect key="frame" x="73" y="111" width="160" height="18"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <buttonCell key="cell" type="check" title="by pressing ⌘G" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="MoL-bp-001">
+                                    <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell>
+                                <connections>
+                                    <action selector="releaseMouseAction:" target="ejc-Ml-G1m" id="MoL-bp-002"/>
+                                </connections>
+                            </button>
                             <button tag="1" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="4zq-Mu-KH3">
-                                <rect key="frame" x="72" y="115" width="206" height="18"/>
+                                <rect key="frame" x="73" y="161" width="206" height="18"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <buttonCell key="cell" type="check" title="by clicking inside the emulator" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="EsE-gI-2lA">
                                     <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
@@ -335,7 +366,7 @@
                                 </connections>
                             </button>
                             <button tag="1" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Xfi-fe-Zfd">
-                                <rect key="frame" x="73" y="186" width="88" height="18"/>
+                                <rect key="frame" x="74" y="87" width="88" height="18"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <buttonCell key="cell" type="check" title="by shaking" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="QMJ-ui-kNP">
                                     <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
@@ -346,9 +377,9 @@
                                 </connections>
                             </button>
                             <button tag="2" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ftI-2N-rZ1">
-                                <rect key="frame" x="72" y="91" width="221" height="18"/>
+                                <rect key="frame" x="73" y="137" width="250" height="18"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <buttonCell key="cell" type="check" title="by entering the emulator window" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="0g5-iz-3ku">
+                                <buttonCell key="cell" type="check" title="by double-clicking inside the emulator" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="0g5-iz-3ku">
                                     <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                                     <font key="font" metaFont="system"/>
                                 </buttonCell>
@@ -356,23 +387,8 @@
                                     <action selector="retainMouseAction:" target="ejc-Ml-G1m" id="mmN-hm-W93"/>
                                 </connections>
                             </button>
-                            <popUpButton verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="nUG-qz-3Po">
-                                <rect key="frame" x="152" y="139" width="72" height="19"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <popUpButtonCell key="cell" type="roundRect" title="⌘G" bezelStyle="roundedRect" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" selectedItem="wQP-TH-gNR" id="vAa-WH-gaV">
-                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                                    <font key="font" metaFont="label" size="11"/>
-                                    <menu key="menu" id="pTR-Mg-G1o">
-                                        <items>
-                                            <menuItem title="⌘G" state="on" id="wQP-TH-gNR">
-                                                <modifierMask key="keyEquivalentModifierMask"/>
-                                            </menuItem>
-                                        </items>
-                                    </menu>
-                                </popUpButtonCell>
-                            </popUpButton>
                             <popUpButton verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="boU-G9-by9">
-                                <rect key="frame" x="152" y="210" width="72" height="19"/>
+                                <rect key="frame" x="74" y="213" width="72" height="19"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <popUpButtonCell key="cell" type="roundRect" title="⌘G" bezelStyle="roundedRect" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" inset="2" selectedItem="h9S-S4-7cE" id="NgS-jq-d3N">
                                     <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -382,9 +398,15 @@
                                             <menuItem title="⌘G" state="on" id="h9S-S4-7cE">
                                                 <modifierMask key="keyEquivalentModifierMask"/>
                                             </menuItem>
+                                            <menuItem title="⌘M" tag="1" id="MoH-mi-002">
+                                                <modifierMask key="keyEquivalentModifierMask"/>
+                                            </menuItem>
                                         </items>
                                     </menu>
                                 </popUpButtonCell>
+                                <connections>
+                                    <action selector="mouseHotkeyAction:" target="ejc-Ml-G1m" id="MoH-ac-001"/>
+                                </connections>
                             </popUpButton>
                             <button fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="eMj-ay-62P">
                                 <rect key="frame" x="332" y="205" width="249" height="25"/>
@@ -397,28 +419,10 @@
                                     <action selector="pauseInBackgroundAction:" target="ejc-Ml-G1m" id="8rO-Hb-O6F"/>
                                 </connections>
                             </button>
-                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="HLc-y5-flB">
-                                <rect key="frame" x="73" y="142" width="74" height="16"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <textFieldCell key="cell" lineBreakMode="clipping" title="by pressing" id="Wfc-6z-LeM">
-                                    <font key="font" metaFont="system"/>
-                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
-                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                </textFieldCell>
-                            </textField>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="GPX-5p-xjO">
-                                <rect key="frame" x="18" y="212" width="52" height="17"/>
+                                <rect key="frame" x="19" y="111" width="52" height="17"/>
                                 <autoresizingMask key="autoresizingMask"/>
                                 <textFieldCell key="cell" lineBreakMode="clipping" title="Release" id="IaL-oK-NTi">
-                                    <font key="font" metaFont="system"/>
-                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
-                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                </textFieldCell>
-                            </textField>
-                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="hOd-OU-Dq5">
-                                <rect key="frame" x="73" y="213" width="74" height="16"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <textFieldCell key="cell" lineBreakMode="clipping" title="by pressing" id="5RE-uF-dIt">
                                     <font key="font" metaFont="system"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
@@ -436,12 +440,13 @@
                         <outlet property="lockImage" destination="Ojw-M6-Jyd" id="8ri-cF-Dpw"/>
                         <outlet property="lockInfo1" destination="4dY-xf-XJf" id="ndb-zB-YJU"/>
                         <outlet property="lockInfo2" destination="6i1-l2-YLF" id="i7M-ss-Btg"/>
+                        <outlet property="mouseHotkey" destination="boU-G9-by9" id="MoH-ou-000"/>
                         <outlet property="pauseInBackground" destination="eMj-ay-62P" id="bNi-vt-ZBt"/>
+                        <outlet property="releaseMouseByPressing" destination="MoL-bp-000" id="MoH-ou-002"/>
                         <outlet property="releaseMouseByShaking" destination="Xfi-fe-Zfd" id="j69-Bf-aBE"/>
-                        <outlet property="releaseMouseKeyComb" destination="boU-G9-by9" id="vDc-cW-ZYa"/>
                         <outlet property="retainMouseByClick" destination="4zq-Mu-KH3" id="vyG-xO-QMY"/>
-                        <outlet property="retainMouseByEntering" destination="ftI-2N-rZ1" id="YkL-Ld-tgv"/>
-                        <outlet property="retainMouseKeyComb" destination="nUG-qz-3Po" id="yey-dI-aIg"/>
+                        <outlet property="retainMouseByDoubleClick" destination="ftI-2N-rZ1" id="YkL-Ld-tgv"/>
+                        <outlet property="retainMouseByPressing" destination="MoR-bp-000" id="MoH-ou-001"/>
                     </connections>
                 </viewController>
                 <customObject id="HWW-o5-5Il" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
@@ -1414,23 +1419,23 @@
                     <connections>
                         <outlet property="action" destination="k18-Lb-Fy1" id="1Eb-dR-19g"/>
                         <outlet property="action2" destination="w1I-R6-zIQ" id="d8a-yq-ife"/>
+                        <outlet property="connection" destination="7MS-bY-9r5" id="0jZ-m9-euF"/>
+                        <outlet property="deviceName" destination="Aum-fZ-3e5" id="Boi-rS-YKR"/>
+                        <outlet property="deviceType" destination="hW5-fm-wnP" id="FHm-fn-xUw"/>
+                        <outlet property="guidText" destination="iyK-1t-a9U" id="pOa-O0-plU"/>
                         <outlet property="hidEvent" destination="DtC-h8-ZcF" id="nF2-Ta-Gee"/>
                         <outlet property="hidMapping" destination="Id4-fh-SHh" id="Sik-5I-Xgs"/>
                         <outlet property="hidMappingScrollView" destination="Ymz-Ql-KGN" id="m1L-j2-PQw"/>
                         <outlet property="image" destination="xGa-NK-teS" id="gqY-O5-b9H"/>
                         <outlet property="infoBox" destination="QzM-IS-kUv" id="L1V-pN-AhN"/>
                         <outlet property="infoBoxTitle" destination="bZN-XK-pxL" id="eoS-dj-6ZV"/>
-                        <outlet property="guidText" destination="iyK-1t-a9U" id="pOa-O0-plU"/>
+                        <outlet property="instanceID" destination="T86-FT-knO" id="ADX-xx-tkT"/>
                         <outlet property="lockImage" destination="6KJ-Gg-uiE" id="otd-cy-uqt"/>
                         <outlet property="lockInfo1" destination="UWQ-Tc-usa" id="OO7-HA-FxQ"/>
                         <outlet property="lockInfo2" destination="2ph-l4-3Yl" id="iaH-K3-49c"/>
-                        <outlet property="deviceName" destination="Aum-fZ-3e5" id="Boi-rS-YKR"/>
-                        <outlet property="deviceType" destination="hW5-fm-wnP" id="FHm-fn-xUw"/>
+                        <outlet property="mappingSource" destination="Pgd-lX-C8X" id="utW-up-eBV"/>
                         <outlet property="productID" destination="VCi-NG-fhb" id="LFo-xQ-jvA"/>
                         <outlet property="selector" destination="hD1-rB-sbV" id="rpE-ye-3ZN"/>
-                        <outlet property="connection" destination="7MS-bY-9r5" id="0jZ-m9-euF"/>
-                        <outlet property="mappingSource" destination="Pgd-lX-C8X" id="utW-up-eBV"/>
-                        <outlet property="instanceID" destination="T86-FT-knO" id="ADX-xx-tkT"/>
                         <outlet property="vendorID" destination="o2Y-bC-8jL" id="0KY-Km-Pkp"/>
                         <outlet property="version" destination="3e5-cs-ffS" id="aZz-NB-eCh"/>
                     </connections>
@@ -7326,7 +7331,7 @@
         <image name="relocated" width="276" height="276"/>
         <image name="rom_medium" width="129" height="157"/>
         <image name="rom_missing" width="129" height="157"/>
-        <image name="square.and.arrow.down" catalog="system" width="15" height="17"/>
+        <image name="square.and.arrow.down" catalog="system" width="19" height="22"/>
         <image name="steeringwheel" catalog="system" width="20" height="20"/>
         <image name="trash" catalog="system" width="19" height="22"/>
         <image name="wifi.circle.fill" catalog="system" width="15" height="15"/>

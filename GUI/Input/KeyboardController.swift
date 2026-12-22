@@ -99,7 +99,6 @@ class KeyboardController: NSObject {
         if renderer.console.isVisible { return }
 
         // Check for a mouse controlling key combination
-        // if parent.metal.checkForMouseKeys(with: event) { return }
 
         // Determine the pressed or released key
         switch Int(event.keyCode) {
