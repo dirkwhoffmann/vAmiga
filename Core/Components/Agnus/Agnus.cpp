@@ -147,6 +147,20 @@ Agnus::operator << (SerResetter &worker)
     if (insEvent) { data[SLOT_INS] = insMask; scheduleRel <SLOT_INS> (0, insEvent); }
 }
 
+void
+Agnus::_didReset(bool hard)
+{
+    // The reset has cleared all event slots
+    debugger.beamtraps.scheduleNextEvent();
+}
+
+void
+Agnus::_didLoad()
+{
+    // The snapshot contains the event of the traps that were set back then
+    debugger.beamtraps.scheduleNextEvent();
+}
+
 i64
 Agnus::getOption(Opt option) const
 {

@@ -29,7 +29,11 @@ public:
     void setNeedsCheck(bool value) override;
 
     void serviceEvent();
-    void scheduleNextEvent();
+
+    /* Schedules the event for the next trap. A trap at the current beam
+     * position fires right away, unless the position has to be passed first.
+     */
+    void scheduleNextEvent(bool passed = false);
 };
 
 }
