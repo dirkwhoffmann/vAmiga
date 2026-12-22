@@ -25,14 +25,6 @@ class ServerSettingsViewController: SettingsViewController {
     @IBOutlet weak var rpcPort: RangeField!
     @IBOutlet weak var rpcInfo: NSTextField!
 
-    // DAP server (not implemented yet)
-    @IBOutlet weak var dapEnable: NSButton!
-    @IBOutlet weak var dapStatusIcon: NSImageView!
-    @IBOutlet weak var dapStatusText: NSTextField!
-    @IBOutlet weak var dapPortText: NSTextField!
-    @IBOutlet weak var dapPort: RangeField!
-    @IBOutlet weak var dapInfo: NSTextField!
-
     // Prometheus server
     @IBOutlet weak var promEnable: NSButton!
     @IBOutlet weak var promStatusIcon: NSImageView!
@@ -60,15 +52,7 @@ class ServerSettingsViewController: SettingsViewController {
     override func viewDidLoad() {
 
         log(.lifetime)
-        [rshPort, rpcPort, promPort, serPort, mcpPort, dapPort].forEach { $0.setRange(0...65535) }
-
-        // Hide the DAP adapter until it is supported
-        dapEnable.isHidden = true
-        dapStatusIcon.isHidden = true
-        dapStatusText.isHidden = true
-        dapPortText.isHidden = true
-        dapPort.isHidden = true
-        dapInfo.isHidden = true
+        [rshPort, rpcPort, promPort, serPort, mcpPort].forEach { $0.setRange(0...65535) }
     }
 
     override func refresh() {
@@ -118,15 +102,6 @@ class ServerSettingsViewController: SettingsViewController {
         rpcPortText.textColor = enable ? .textColor : .secondaryLabelColor
         rpcInfo.textColor = enable ? .textColor : .secondaryLabelColor
 
-        // GDB server
-        enable = config.gdbServerEnable
-        dapEnable.state = enable ? .on : .off
-        dapPort.integerValue = Int(config.gdbServerPort)
-        update(dapStatusIcon, dapStatusText, state: serverInfo.gdbInfo.state)
-        dapPort.isEnabled = enable
-        dapPortText.textColor = enable ? .textColor : .secondaryLabelColor
-        dapInfo.textColor = enable ? .textColor : .secondaryLabelColor
-
         // Prometheus server
         enable = config.promServerEnable
         promEnable.state = enable ? .on : .off
@@ -162,7 +137,6 @@ class ServerSettingsViewController: SettingsViewController {
         switch sender.tag {
         case 0: config?.rshServerEnable = sender.state == .on
         case 1: config?.rpcServerEnable = sender.state == .on
-        case 2: config?.gdbServerEnable = sender.state == .on
         case 3: config?.promServerEnable = sender.state == .on
         case 4: config?.serServerEnable = sender.state == .on
         case 5: config?.mcpServerEnable = sender.state == .on
@@ -177,7 +151,6 @@ class ServerSettingsViewController: SettingsViewController {
         switch sender.tag {
         case 0: config?.rshServerPort = sender.integerValue
         case 1: config?.rpcServerPort = sender.integerValue
-        case 2: config?.gdbServerPort = sender.integerValue
         case 3: config?.promServerPort = sender.integerValue
         case 4: config?.serServerPort = sender.integerValue
         case 5: config?.mcpServerPort = sender.integerValue

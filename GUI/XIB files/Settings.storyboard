@@ -6935,17 +6935,6 @@
                                     <action selector="enableAction:" target="B8X-qZ-eJc" id="YVi-dO-1Ag"/>
                                 </connections>
                             </button>
-                            <button tag="2" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="rHD-2y-xXc">
-                                <rect key="frame" x="20" y="80" width="170" height="18"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
-                                <buttonCell key="cell" type="check" title="DAP Adapter" bezelStyle="regularSquare" imagePosition="left" alignment="left" state="on" inset="2" id="VBZ-T7-6i9">
-                                    <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                                    <font key="font" metaFont="systemBold"/>
-                                </buttonCell>
-                                <connections>
-                                    <action selector="enableAction:" target="B8X-qZ-eJc" id="3Df-rz-1wI"/>
-                                </connections>
-                            </button>
                             <button tag="1" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="xYM-0y-kTt">
                                 <rect key="frame" x="20" y="310" width="170" height="18"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
@@ -6990,15 +6979,6 @@
                                 <rect key="frame" x="215" y="310" width="134" height="17"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="left" title="Disconnected" id="XFW-WK-8uJ">
-                                    <font key="font" metaFont="system"/>
-                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
-                                    <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
-                                </textFieldCell>
-                            </textField>
-                            <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Yvv-9m-5tX">
-                                <rect key="frame" x="215" y="80" width="134" height="17"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="left" title="Disconnected" id="mDV-bj-6sb">
                                     <font key="font" metaFont="system"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                                     <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
@@ -7061,28 +7041,6 @@
                                     <action selector="portAction:" target="B8X-qZ-eJc" id="dnH-jn-Srf"/>
                                 </connections>
                             </textField>
-                            <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="vYy-4A-KCm">
-                                <rect key="frame" x="42" y="52" width="34" height="17"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" alignment="left" title="Port:" id="hkf-PY-c8t">
-                                    <font key="font" metaFont="system"/>
-                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
-                                    <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
-                                </textFieldCell>
-                            </textField>
-                            <textField verticalHuggingPriority="750" fixedFrame="YES" tag="2" translatesAutoresizingMaskIntoConstraints="NO" id="ltp-ya-eo5" customClass="RangeField" customModule="vAmiga" customModuleProvider="target">
-                                <rect key="frame" x="81" y="49" width="56" height="24"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" state="on" borderStyle="bezel" drawsBackground="YES" id="Ohm-6V-GKG">
-                                    <numberFormatter key="formatter" formatterBehavior="default10_4" numberStyle="decimal" minimumIntegerDigits="1" maximumIntegerDigits="2000000000" maximumFractionDigits="3" id="vT1-gV-O0S"/>
-                                    <font key="font" metaFont="system"/>
-                                    <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
-                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                </textFieldCell>
-                                <connections>
-                                    <action selector="portAction:" target="B8X-qZ-eJc" id="fWm-o6-SfR"/>
-                                </connections>
-                            </textField>
                             <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="w98-6d-WLK">
                                 <rect key="frame" x="215" y="335" width="405" height="49"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
@@ -7101,16 +7059,6 @@
                                     <font key="font" metaFont="system"/>
                                     <string key="title">Provides TCP access to the Amiga's serial port. 
 </string>
-                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
-                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                </textFieldCell>
-                            </textField>
-                            <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Lev-Yh-l7P">
-                                <rect key="frame" x="215" y="16" width="405" height="59"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <textFieldCell key="cell" selectable="YES" id="OkZ-CE-xSG">
-                                    <font key="font" metaFont="system"/>
-                                    <string key="title">Offers a Debug Adapter Protocol interface for connecting external debug clients, enabling source-level debugging and runtime inspection of the emulated system.</string>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                 </textFieldCell>
@@ -7206,11 +7154,6 @@
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyUpOrDown" image="wifi.circle.fill" catalog="system" id="a4a-fO-WIH"/>
                             </imageView>
-                            <imageView horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="MhQ-pS-Ru5">
-                                <rect key="frame" x="188" y="78" width="20" height="20"/>
-                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyUpOrDown" image="wifi.circle.fill" catalog="system" id="DrR-6A-9qG"/>
-                            </imageView>
                             <button tag="5" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="m4o-rq-m66">
                                 <rect key="frame" x="20" y="80" width="172" height="18"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMinY="YES"/>
@@ -7272,12 +7215,6 @@
                         <viewLayoutGuide key="layoutMargins" id="S4Z-Xw-0Jv"/>
                     </view>
                     <connections>
-                        <outlet property="dapEnable" destination="rHD-2y-xXc" id="UJg-tb-8YJ"/>
-                        <outlet property="dapInfo" destination="Lev-Yh-l7P" id="Uhw-h1-SOd"/>
-                        <outlet property="dapPort" destination="ltp-ya-eo5" id="Cvq-IY-tFp"/>
-                        <outlet property="dapPortText" destination="vYy-4A-KCm" id="CHX-sF-tAw"/>
-                        <outlet property="dapStatusIcon" destination="MhQ-pS-Ru5" id="BxN-oZ-5bM"/>
-                        <outlet property="dapStatusText" destination="Yvv-9m-5tX" id="QAJ-rz-3Ki"/>
                         <outlet property="lockImage" destination="KkV-LP-9f2" id="sWo-Nb-4x0"/>
                         <outlet property="lockInfo1" destination="6TY-pB-flu" id="SVc-pE-dOJ"/>
                         <outlet property="lockInfo2" destination="hPA-qd-UV7" id="A9o-uM-9Vw"/>

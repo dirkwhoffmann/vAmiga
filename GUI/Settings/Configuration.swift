@@ -710,14 +710,6 @@ class Configuration {
         get { return emu?.get(.SRV_PORT, id: 1) ?? 0 }
         set { emu?.setAsync(.SRV_PORT, id: 1, value: newValue ) }
     }
-    var gdbServerEnable: Bool {
-        get { return emu?.get(.SRV_ENABLE, id: 2) != 0 }
-        set { emu?.setAsync(.SRV_ENABLE, id: 2, enable: newValue ) }
-    }
-    var gdbServerPort: Int {
-        get { return emu?.get(.SRV_PORT, id: 2) ?? 0 }
-        set { emu?.setAsync(.SRV_PORT, id: 2, value: newValue ) }
-    }
     var promServerEnable: Bool {
         get { return emu?.get(.SRV_ENABLE, id: 3) != 0 }
         set { emu?.setAsync(.SRV_ENABLE, id: 3, enable: newValue ) }

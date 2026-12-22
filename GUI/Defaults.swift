@@ -1709,8 +1709,6 @@ extension Configuration {
             defaults.set(.SRV_PORT, 0, rshServerPort)
             defaults.set(.SRV_ENABLE, 1, rpcServerEnable)
             defaults.set(.SRV_PORT, 1, rpcServerPort)
-            defaults.set(.SRV_ENABLE, 2, gdbServerEnable)
-            defaults.set(.SRV_PORT, 2, gdbServerPort)
             defaults.set(.SRV_ENABLE, 3, promServerEnable)
             defaults.set(.SRV_PORT, 3, promServerPort)
             defaults.set(.SRV_ENABLE, 4, serServerEnable)
@@ -1738,8 +1736,6 @@ extension Configuration {
             rshServerPort = defaults.get(.SRV_PORT, 0)
             rpcServerEnable = defaults.get(.SRV_ENABLE, 1) != 0
             rpcServerPort = defaults.get(.SRV_PORT, 1)
-            gdbServerEnable = defaults.get(.SRV_ENABLE, 2) != 0
-            gdbServerPort = defaults.get(.SRV_PORT, 2)
             promServerEnable = defaults.get(.SRV_ENABLE, 3) != 0
             promServerPort = defaults.get(.SRV_PORT, 3)
             serServerEnable = defaults.get(.SRV_ENABLE, 4) != 0
