@@ -67,7 +67,7 @@
                         </buttonCell>
                     </button>
                     <levelIndicator verticalHuggingPriority="750" id="212">
-                        <rect key="frame" x="708" y="3" width="64" height="18"/>
+                        <rect key="frame" x="705" y="3" width="64" height="18"/>
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES"/>
                         <levelIndicatorCell key="cell" alignment="left" maxValue="140" criticalValue="140" id="1702">
                             <font key="font" metaFont="system"/>
@@ -204,7 +204,7 @@
                         </buttonCell>
                     </button>
                     <button toolTip="Warp mode" id="1052">
-                        <rect key="frame" x="668" y="4" width="18" height="18"/>
+                        <rect key="frame" x="663" y="4" width="18" height="18"/>
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES"/>
                         <buttonCell key="cell" type="bevel" bezelStyle="regularSquare" image="hourglass1Template" imagePosition="only" alignment="right" imageScaling="proportionallyUpOrDown" id="1707">
                             <behavior key="behavior" lightByContents="YES"/>
@@ -215,7 +215,7 @@
                         </connections>
                     </button>
                     <popUpButton fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="0go-7K-IPf">
-                        <rect key="frame" x="641" y="2" width="26" height="22"/>
+                        <rect key="frame" x="636" y="2" width="26" height="22"/>
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES"/>
                         <popUpButtonCell key="cell" type="bevel" title="Amiga Frequency" bezelStyle="regularSquare" imagePosition="left" lineBreakMode="truncatingTail" state="on" transparent="YES" inset="2" preferredEdge="minX" selectedItem="ebX-Qd-V1U" id="fbh-jz-zm9">
                             <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
@@ -237,7 +237,7 @@
                         </connections>
                     </popUpButton>
                     <textField focusRingType="none" verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="oNV-mZ-JGc">
-                        <rect key="frame" x="580" y="8" width="64" height="11"/>
+                        <rect key="frame" x="575" y="8" width="64" height="11"/>
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES"/>
                         <textFieldCell key="cell" controlSize="mini" sendsActionOnEndEditing="YES" alignment="right" title="00% CPU" id="GSz-Xi-cus">
                             <font key="font" metaFont="label" size="9"/>
@@ -254,7 +254,7 @@
                         </buttonCell>
                     </button>
                     <stepper horizontalHuggingPriority="750" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="6l7-xP-CGV">
-                        <rect key="frame" x="691" y="1" width="15" height="22"/>
+                        <rect key="frame" x="686" y="1" width="15" height="22"/>
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES"/>
                         <stepperCell key="cell" controlSize="small" continuous="YES" alignment="left" increment="5" minValue="50" maxValue="200" doubleValue="100" id="eq6-ld-ajJ"/>
                         <connections>
@@ -262,7 +262,7 @@
                         </connections>
                     </stepper>
                     <button tag="2" id="cdG-NT-T3J" userLabel="Servers">
-                        <rect key="frame" x="775" y="1" width="20.5" height="25"/>
+                        <rect key="frame" x="773" y="1" width="20.5" height="25"/>
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES"/>
                         <buttonCell key="cell" type="bevel" bezelStyle="regularSquare" image="wifi.slash" catalog="system" imagePosition="only" alignment="right" imageScaling="proportionallyUpOrDown" id="ePm-pT-sH6">
                             <behavior key="behavior" lightByContents="YES"/>
