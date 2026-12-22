@@ -214,6 +214,7 @@ enum class Opt : long
     MOUSE_VELOCITY,         ///< Mouse velocity
     
     // Joystick
+    JOY_TYPE,               ///< Joystick type
     JOY_AUTOFIRE,           ///< Autofire status [on/off]
     JOY_AUTOFIRE_BURSTS,    ///< Burst mode [on/off]
     JOY_AUTOFIRE_BULLETS,   ///< Number of bullets per burst
@@ -421,6 +422,7 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt>
             case Opt::MOUSE_SHAKE_DETECTION:    return "MOUSE.SHAKE_DETECTION";
             case Opt::MOUSE_VELOCITY:           return "MOUSE.VELOCITY";
                 
+            case Opt::JOY_TYPE:                 return "JOY.TYPE";
             case Opt::JOY_AUTOFIRE:             return "JOY.AUTOFIRE";
             case Opt::JOY_AUTOFIRE_BURSTS:      return "JOY.AUTOFIRE_BURSTS";
             case Opt::JOY_AUTOFIRE_BULLETS:     return "JOY.AUTOFIRE_BULLETS";
@@ -621,6 +623,7 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt>
             case Opt::MOUSE_SHAKE_DETECTION:    return "Detect a shaked mouse";
             case Opt::MOUSE_VELOCITY:           return "Mouse velocity";
                 
+            case Opt::JOY_TYPE:                 return "Joystick type";
             case Opt::JOY_AUTOFIRE:             return "Autofire";
             case Opt::JOY_AUTOFIRE_BURSTS:      return "Burst mode";
             case Opt::JOY_AUTOFIRE_BULLETS:     return "Number of bullets per burst";

@@ -159,6 +159,15 @@ public:
     // Changes the connected device type
     void setDevice(ControlPortDevice value) { device = value; }
 
+    /* Checks if a joystick is connected. A CD32 pad is present from the
+     * beginning, because software may look for it before a button is pressed.
+     */
+    bool hasJoystick() const {
+
+        return device == ControlPortDevice::JOYSTICK ||
+        (device == ControlPortDevice::NONE && joystick.isCD32Pad());
+    }
+
     // Getter for the delta charges
     i16 getChargeDX() const { return (i16)chargeDX; }
     i16 getChargeDY() const { return (i16)chargeDY; }
@@ -171,6 +180,9 @@ public:
 
     // Emulates a write access to JOYTEST
     void pokeJOYTEST(u16 value);
+
+    // To be called when the Amiga changes the level of an output pin
+    void updatePins();
 
     // Modifies the POTGOR bits according to the connected device
     void changePotgo(u16 &potgo) const;

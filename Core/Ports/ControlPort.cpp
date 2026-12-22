@@ -9,6 +9,7 @@
 
 #include "vaconfig.h"
 #include "ControlPort.h"
+#include "CIA.h"
 #include "CmdQueue.h"
 #include "Paula.h"
 #include "utl/io.h"
@@ -115,7 +116,7 @@ ControlPort::joydat() const
     if (device == ControlPortDevice::MOUSE) {
         ______xx______xx = HI_LO(mouseCounterY & 0x03, mouseCounterX & 0x03);
     }
-    if (device == ControlPortDevice::JOYSTICK) {
+    if (hasJoystick()) {
         ______xx______xx = joystick.joydat();
     }
     return xxxxxx__xxxxxx__ | ______xx______xx;
@@ -135,29 +136,32 @@ ControlPort::pokeJOYTEST(u16 value)
 }
 
 void
+ControlPort::updatePins()
+{
+    // Pin 5 is controlled by POTGO, pin 6 is connected to CIA A
+    u16 dat5 = isPort1() ? 0x0100 : 0x1000;
+    u16 out5 = isPort1() ? 0x0200 : 0x2000;
+    u8 mask6 = isPort1() ? 0x40 : 0x80;
+
+    // Pins that are not driven by the Amiga are pulled up
+    bool pin5 = !(paula.potgo & out5) || (paula.potgo & dat5);
+    bool pin6 = !(ciaa.getDDRA() & mask6) || (ciaa.getPRA() & mask6);
+
+    joystick.updatePins(pin5, pin6);
+}
+
+void
 ControlPort::changePotgo(u16 &potgo) const
 {
-    switch (device) {
-
-        case ControlPortDevice::MOUSE:     mouse.changePotgo(potgo); break;
-        case ControlPortDevice::JOYSTICK:  joystick.changePotgo(potgo); break;
-
-        default:
-            break;
-    }
+    if (device == ControlPortDevice::MOUSE) mouse.changePotgo(potgo);
+    if (hasJoystick()) joystick.changePotgo(potgo);
 }
 
 void
 ControlPort::changePra(u8 &pra) const
 {
-    switch (device) {
-
-        case ControlPortDevice::MOUSE:     mouse.changePra(pra); break;
-        case ControlPortDevice::JOYSTICK:  joystick.changePra(pra); break;
-
-        default:
-            break;
-    }
+    if (device == ControlPortDevice::MOUSE) mouse.changePra(pra);
+    if (hasJoystick()) joystick.changePra(pra);
 }
 
 void

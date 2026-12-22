@@ -1162,6 +1162,11 @@ Amiga::presetOptions(ModelPreset model)
     }
     result.push_back({ Opt::SER_DEVICE, (i64)SerialPortDevice::NONE });
 
+    // The CD32 is shipped with a game pad
+    result.push_back({ Opt::JOY_TYPE, (i64)(model == ModelPreset::CD32 ?
+                                            JoystickType::CD32_PAD :
+                                            JoystickType::STANDARD) });
+
     return result;
 }
 

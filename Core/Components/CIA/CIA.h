@@ -526,11 +526,15 @@ public:
     u8 getPA() const { return pa; }
     u8 getPB() const { return pb; }
 
-private:
+    // Returns the output registers
+    u8 getPRA() const { return pra; }
+    u8 getPRB() const { return prb; }
 
     // Returns the data direction register
     u8 getDDRA() const { return ddra; }
     u8 getDDRB() const { return ddrb; }
+
+private:
 
     // Updates variable pa with the value we currently see at port A
     virtual void updatePA() = 0;

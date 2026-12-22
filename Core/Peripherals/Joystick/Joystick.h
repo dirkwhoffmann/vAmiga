@@ -35,6 +35,7 @@ class Joystick final : public SubComponent {
 
     Options options = {
 
+        Opt::JOY_TYPE,
         Opt::JOY_AUTOFIRE,
         Opt::JOY_AUTOFIRE_BURSTS,
         Opt::JOY_AUTOFIRE_BULLETS,
@@ -58,6 +59,29 @@ private:
     bool button = false;
     bool button2 = false;
     bool button3 = false;
+
+    // Additional buttons of the CD32 pad
+    bool green = false;
+    bool yellow = false;
+    bool rewind = false;
+    bool forward = false;
+    bool play = false;
+
+    /* Serial interface of the CD32 pad
+     *
+     * As long as pin 5 is high, the pad behaves like a joystick with two
+     * buttons (red = fire button, blue = second button). If the Amiga pulls pin
+     * 5 low, the state of all buttons is latched in a shift register whose
+     * output is connected to pin 9 (0 = pressed). Pin 6, the fire button line,
+     * becomes the clock input. Each rising edge shifts out the next bit:
+     *
+     *     Blue, Red, Yellow, Green, Forward, Rewind, Play, 1, 0, 0, ...
+     *
+     * Software detects the pad by checking the bits following the buttons.
+     */
+    u8 shiftReg = 0;
+    bool pin5Low = false;
+    bool pin6Low = false;
 
     // Horizontal joystick position (-1 = left, 1 = right, 0 = released)
     isize axisX = 0;
@@ -88,6 +112,14 @@ public:
         CLONE(button)
         CLONE(button2)
         CLONE(button3)
+        CLONE(green)
+        CLONE(yellow)
+        CLONE(rewind)
+        CLONE(forward)
+        CLONE(play)
+        CLONE(shiftReg)
+        CLONE(pin5Low)
+        CLONE(pin6Low)
         CLONE(axisX)
         CLONE(axisY)
         CLONE(bulletCounter)
@@ -107,6 +139,12 @@ private:
     template <class T>
     void serialize(T& worker)
     {
+        worker
+
+        << shiftReg
+        << pin5Low
+        << pin6Low;
+
         if (isResetter(worker)) {
 
             worker
@@ -114,6 +152,11 @@ private:
             << button
             << button2
             << button3
+            << green
+            << yellow
+            << rewind
+            << forward
+            << play
             << axisX
             << axisY
             << bulletCounter
@@ -124,6 +167,7 @@ private:
 
             worker
 
+            << config.type
             << config.autofire
             << config.autofireBursts
             << config.autofireBullets
@@ -176,6 +220,12 @@ public:
     
 public:
 
+    // Checks if this device is a CD32 pad
+    bool isCD32Pad() const { return config.type == JoystickType::CD32_PAD; }
+
+    // Informs the device about the levels the Amiga drives on pin 5 and pin 6
+    void updatePins(bool pin5, bool pin6);
+
     // Modifies the POTGOR bits according to the current button state
     void changePotgo(u16 &potgo) const;
 
@@ -202,6 +252,9 @@ public:
     void eofHandler();
     
 private:
+
+    // Returns the state of all CD32 pad buttons in shift register format
+    u8 padButtons() const;
 
     // Sets the button state
     void setButton(bool value);

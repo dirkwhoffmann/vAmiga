@@ -185,6 +185,7 @@ Defaults::registerFallbacks()
     registerFallback(Opt::MOUSE_SHAKE_DETECTION,     true,                   { 0, 1} );
     registerFallback(Opt::MOUSE_VELOCITY,            100,                    { 0, 1} );
 
+    registerFallback(Opt::JOY_TYPE,                  (i64)JoystickType::STANDARD, { 0, 1} );
     registerFallback(Opt::JOY_AUTOFIRE,              false,                  { 0, 1} );
     registerFallback(Opt::JOY_AUTOFIRE_BURSTS,       false,                  { 0, 1} );
     registerFallback(Opt::JOY_AUTOFIRE_BULLETS,      3,                      { 0, 1} );

@@ -190,6 +190,9 @@ Paula::pokePOTGO(u16 value)
 
     potgo = value;
 
+    controlPort1.updatePins();
+    controlPort2.updatePins();
+
     // Take care of bits that are configured as outputs
     if (GET_BIT(value, 9))  chargeX0 = GET_BIT(value, 8)  ? 1.0 : 0.0;
     if (GET_BIT(value, 11)) chargeY0 = GET_BIT(value, 10) ? 1.0 : 0.0;

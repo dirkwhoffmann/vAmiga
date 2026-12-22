@@ -791,7 +791,7 @@ Console::initCommanderCommands(RSCommand &root)
         root.add({
             
             .tokens = { cmd, "press" },
-            .chelp  = { "Presses a joystick button" },
+            .chelp  = { "Presses a joystick button (CD32: red, blue, -, green, yellow, rewind, forward, play)" },
             .args   = { { .name = { "button", "Button number" } } },
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
                 
@@ -803,9 +803,14 @@ Console::initCommanderCommands(RSCommand &root)
                     case 1: port.joystick.trigger(GamePadAction::PRESS_FIRE); break;
                     case 2: port.joystick.trigger(GamePadAction::PRESS_FIRE2); break;
                     case 3: port.joystick.trigger(GamePadAction::PRESS_FIRE3); break;
+                    case 4: port.joystick.trigger(GamePadAction::PRESS_GREEN); break;
+                    case 5: port.joystick.trigger(GamePadAction::PRESS_YELLOW); break;
+                    case 6: port.joystick.trigger(GamePadAction::PRESS_REWIND); break;
+                    case 7: port.joystick.trigger(GamePadAction::PRESS_FORWARD); break;
+                    case 8: port.joystick.trigger(GamePadAction::PRESS_PLAY); break;
                         
                     default:
-                        throw CoreError(CoreError::OPT_INV_ARG, "1...3");
+                        throw CoreError(CoreError::OPT_INV_ARG, "1...8");
                 }
             }, .payload = {i}
         });
@@ -825,9 +830,14 @@ Console::initCommanderCommands(RSCommand &root)
                     case 1: port.joystick.trigger(GamePadAction::RELEASE_FIRE); break;
                     case 2: port.joystick.trigger(GamePadAction::RELEASE_FIRE2); break;
                     case 3: port.joystick.trigger(GamePadAction::RELEASE_FIRE3); break;
+                    case 4: port.joystick.trigger(GamePadAction::RELEASE_GREEN); break;
+                    case 5: port.joystick.trigger(GamePadAction::RELEASE_YELLOW); break;
+                    case 6: port.joystick.trigger(GamePadAction::RELEASE_REWIND); break;
+                    case 7: port.joystick.trigger(GamePadAction::RELEASE_FORWARD); break;
+                    case 8: port.joystick.trigger(GamePadAction::RELEASE_PLAY); break;
                         
                     default:
-                        throw CoreError(CoreError::OPT_INV_ARG, "1...3");
+                        throw CoreError(CoreError::OPT_INV_ARG, "1...8");
                 }
             }, .payload = {i}
         });

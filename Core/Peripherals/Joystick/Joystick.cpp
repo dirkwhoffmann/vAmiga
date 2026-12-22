@@ -38,6 +38,7 @@ Joystick::getOption(Opt option) const
 {
     switch (option) {
 
+        case Opt::JOY_TYPE:                return (i64)config.type;
         case Opt::JOY_AUTOFIRE:            return (i64)config.autofire;
         case Opt::JOY_AUTOFIRE_BURSTS:     return (i64)config.autofireBursts;
         case Opt::JOY_AUTOFIRE_BULLETS:    return (i64)config.autofireBullets;
@@ -52,6 +53,13 @@ void
 Joystick::checkOption(Opt opt, i64 value)
 {
     switch (opt) {
+
+        case Opt::JOY_TYPE:
+
+            if (!JoystickTypeEnum::isValid(value)) {
+                throw CoreError(CoreError::OPT_INV_ARG, JoystickTypeEnum::keyList());
+            }
+            return;
 
         case Opt::JOY_AUTOFIRE:
         case Opt::JOY_AUTOFIRE_BURSTS:
@@ -69,6 +77,11 @@ void
 Joystick::setOption(Opt option, i64 value)
 {
     switch (option) {
+
+        case Opt::JOY_TYPE:
+
+            config.type = JoystickType(value);
+            return;
 
         case Opt::JOY_AUTOFIRE:
 
@@ -110,6 +123,17 @@ Joystick::_dump(Category category, std::ostream &os) const
         os << tab("Button 1 pressed") << bol(button) << std::endl;
         os << tab("Button 2 pressed") << bol(button2) << std::endl;
         os << tab("Button 3 pressed") << bol(button3) << std::endl;
+
+        if (isCD32Pad()) {
+
+            os << tab("Green button pressed") << bol(green) << std::endl;
+            os << tab("Yellow button pressed") << bol(yellow) << std::endl;
+            os << tab("Rewind button pressed") << bol(rewind) << std::endl;
+            os << tab("Forward button pressed") << bol(forward) << std::endl;
+            os << tab("Play button pressed") << bol(play) << std::endl;
+            os << tab("Serial mode") << bol(pin5Low) << std::endl;
+            os << tab("Shift register") << hex(shiftReg) << std::endl;
+        }
         os << tab("X axis") << dec(axisX) << std::endl;
         os << tab("Y axis") << dec(axisY) << std::endl;
     }
@@ -120,6 +144,7 @@ Joystick::_didLoad()
 {
     // Discard any active joystick movements
     button = false;
+    green = yellow = rewind = forward = play = false;
     axisX = 0;
     axisY = 0;
 }
@@ -171,11 +196,62 @@ Joystick::reload(isize bullets)
     bulletCounter = bullets;
 }
 
+u8
+Joystick::padButtons() const
+{
+    u8 pressed = 0;
+
+    if (button2) SET_BIT(pressed, 0);   // Blue
+    if (button)  SET_BIT(pressed, 1);   // Red
+    if (yellow)  SET_BIT(pressed, 2);
+    if (green)   SET_BIT(pressed, 3);
+    if (forward) SET_BIT(pressed, 4);
+    if (rewind)  SET_BIT(pressed, 5);
+    if (play)    SET_BIT(pressed, 6);
+
+    return (u8)~pressed;
+}
+
+void
+Joystick::updatePins(bool pin5, bool pin6)
+{
+    if (!pin5 && !pin5Low) {
+
+        // Latch the buttons when serial mode is entered
+        shiftReg = padButtons();
+
+    } else if (!pin5 && pin6 && pin6Low) {
+
+        // Shift on a rising clock edge
+        shiftReg >>= 1;
+    }
+
+    pin5Low = !pin5;
+    pin6Low = !pin6;
+}
+
 void
 Joystick::changePotgo(u16 &potgo) const
 {
     u16 maskR = port.isPort1() ? 0x0400 : 0x4000;
     u16 maskM = port.isPort1() ? 0x0100 : 0x1000;
+
+    if (isCD32Pad()) {
+
+        // Pin 9 carries the serial data or the state of the blue button
+        bool level = pin5Low ? shiftReg & 1 : !button2;
+
+        // Lines driven by the Amiga keep their level (output enable bits)
+        if (!level) {
+            potgo &= ~maskR;
+        } else if (!(paula.potgo & (maskR << 1))) {
+            potgo |= maskR;
+        }
+        if (!(paula.potgo & (maskM << 1))) {
+            potgo |= maskM;
+        }
+        return;
+    }
 
     if (button2) {
         potgo &= ~maskR;
@@ -194,6 +270,9 @@ void
 Joystick::changePra(u8 &pra) const
 {
     u16 mask = port.isPort1() ? 0x40 : 0x80;
+
+    // In serial mode, the red button is disconnected from the fire button line
+    if (isCD32Pad() && pin5Low) return;
 
     if (button) pra &= ~mask;
 }
@@ -249,6 +328,17 @@ Joystick::trigger(GamePadAction event)
         case GamePadAction::RELEASE_XY:    axisX = axisY = 0; break;
         case GamePadAction::RELEASE_FIRE2: button2 = false; break;
         case GamePadAction::RELEASE_FIRE3: button3 = false; break;
+
+        case GamePadAction::PRESS_GREEN:     green = true; break;
+        case GamePadAction::PRESS_YELLOW:    yellow = true; break;
+        case GamePadAction::PRESS_REWIND:    rewind = true; break;
+        case GamePadAction::PRESS_FORWARD:   forward = true; break;
+        case GamePadAction::PRESS_PLAY:      play = true; break;
+        case GamePadAction::RELEASE_GREEN:   green = false; break;
+        case GamePadAction::RELEASE_YELLOW:  yellow = false; break;
+        case GamePadAction::RELEASE_REWIND:  rewind = false; break;
+        case GamePadAction::RELEASE_FORWARD: forward = false; break;
+        case GamePadAction::RELEASE_PLAY:    play = false; break;
 
         case GamePadAction::PRESS_FIRE:
 

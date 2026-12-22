@@ -837,6 +837,10 @@ CIAA::releaseInterruptLine()
 void
 CIAA::updatePA()
 {
+    // The fire button lines can be used as outputs
+    controlPort1.updatePins();
+    controlPort2.updatePins();
+
     u8 oldpa = pa;
     pa = computePA();
     

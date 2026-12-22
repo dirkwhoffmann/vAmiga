@@ -188,6 +188,7 @@ OptionParser::create(Opt opt, i64 arg)
         case Opt::MOUSE_SHAKE_DETECTION:    return boolParser();
         case Opt::MOUSE_VELOCITY:           return numParser();
 
+        case Opt::JOY_TYPE:                 return enumParser.template operator()<JoystickTypeEnum,JoystickType>();
         case Opt::JOY_AUTOFIRE:             return boolParser();
         case Opt::JOY_AUTOFIRE_BURSTS:      return boolParser();
         case Opt::JOY_AUTOFIRE_BULLETS:     return numParser();
