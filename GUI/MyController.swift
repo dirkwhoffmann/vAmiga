@@ -478,7 +478,7 @@ extension MyController {
             powerLED.image = NSImage(named: "ledGrey")
             
         case .XRAY:
-            msg.value != 0 ? renderer.zoomTextureOut() : renderer.zoomTextureIn()
+            break
             
         case .VIDEO_FORMAT:
             renderer.canvas.updateTextureRect()

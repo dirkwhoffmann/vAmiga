@@ -11,6 +11,9 @@ import MetalPerformanceShaders
 
 @MainActor
 class Canvas: Layer {
+
+    // Shows the entire texture, including the blank areas (X-Ray inspector)
+    var zoomedOut = false
     
     var mergeFilter: ComputeKernel! { return ressourceManager.machineKernels.mergeFilter }
     var scaleFilter: ComputeKernel! { return ressourceManager.machineKernels.scaleFilter }

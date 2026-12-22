@@ -124,11 +124,7 @@ extension Canvas {
     
     func updateTextureRect() {
 
-        if emu?.get(.XRAY_OVERLAY) != 0 {
-            textureRect = entireNormalized
-        } else {
-            textureRect = visibleNormalized
-        }
+        textureRect = zoomedOut ? entireNormalized : visibleNormalized
     }
 
     func updateTextureRect(hstrt: Int, vstrt: Int, hstop: Int, vstop: Int) {

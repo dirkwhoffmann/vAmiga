@@ -9,30 +9,13 @@
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="XRayInspector" customModule="vAmiga" customModuleProvider="target">
             <connections>
-                <outlet property="busAudio" destination="ZLm-zd-bx0" id="5aA-Sc-1rX"/>
-                <outlet property="busBitplanes" destination="Rsp-cQ-gGZ" id="8kY-7z-8BL"/>
-                <outlet property="busBlitter" destination="oNW-DR-XDI" id="QFJ-mf-EcM"/>
-                <outlet property="busCPU" destination="Nbd-oG-2CR" id="EHb-gF-sDt"/>
-                <outlet property="busCopper" destination="tQf-hF-f9T" id="wQs-np-ak2"/>
-                <outlet property="busDisk" destination="miC-1p-caz" id="qjX-TR-RX7"/>
-                <outlet property="busDisplayMode" destination="KgO-cc-H8e" id="IqP-hO-Nrn"/>
-                <outlet property="busDmaView" destination="bb8-Rt-M1s" id="hqx-b1-5ZL"/>
-                <outlet property="busEnable" destination="kTo-Re-4xy" id="9AT-lE-XCo"/>
-                <outlet property="busGPU" destination="CGK-JM-xhM" id="gIz-5B-Qf5"/>
-                <outlet property="busOpacity" destination="zb3-gh-A7y" id="RAM-a7-Nqj"/>
-                <outlet property="busOverlay" destination="WYJ-4t-PHe" id="dCn-58-94C"/>
-                <outlet property="busRefresh" destination="zlN-rz-VbR" id="TGY-11-l5G"/>
-                <outlet property="busSprites" destination="AH0-vl-j7m" id="J0S-He-RJc"/>
-                <outlet property="colAudio" destination="NnR-as-Q24" id="YnM-PN-lbR"/>
-                <outlet property="colBitplanes" destination="729-8g-8xI" id="WCE-q4-wDW"/>
-                <outlet property="colBlitter" destination="tbY-Ql-76m" id="YXJ-iy-eLa"/>
-                <outlet property="colCPU" destination="6nU-9B-6v1" id="JKo-2P-b5q"/>
-                <outlet property="colCopper" destination="tfy-FC-W4z" id="WVK-kQ-czl"/>
-                <outlet property="colDisk" destination="bFr-LT-IyZ" id="RvX-NX-VAm"/>
-                <outlet property="colRefresh" destination="z6Q-5L-mg9" id="gEi-ok-ByX"/>
-                <outlet property="colSprites" destination="lkA-gQ-XAg" id="XmN-TX-sJ0"/>
+                <outlet property="xrayDisplayMode" destination="KgO-cc-H8e" id="IqP-hO-Nrn"/>
+                <outlet property="xrayDmaView" destination="bb8-Rt-M1s" id="hqx-b1-5ZL"/>
+                <outlet property="xrayGPU" destination="CGK-JM-xhM" id="gIz-5B-Qf5"/>
+                <outlet property="xrayOpacity" destination="zb3-gh-A7y" id="RAM-a7-Nqj"/>
+                <outlet property="xrayOverlay" destination="WYJ-4t-PHe" id="dCn-58-94C"/>
                 <outlet property="window" destination="QvC-M9-y7g" id="MBh-9A-nky"/>
-            </connections>
+            <outlet property="xrayChannelBox" destination="XrC-hn-box" id="XrB-ch-out"/><outlet property="xrayChannel0" destination="tQf-hF-f9T" id="XrO-ch-000"/><outlet property="xrayColor0" destination="tfy-FC-W4z" id="XrO-co-000"/><outlet property="xrayChannel1" destination="oNW-DR-XDI" id="XrO-ch-001"/><outlet property="xrayColor1" destination="tbY-Ql-76m" id="XrO-co-001"/><outlet property="xrayChannel2" destination="miC-1p-caz" id="XrO-ch-002"/><outlet property="xrayColor2" destination="bFr-LT-IyZ" id="XrO-co-002"/><outlet property="xrayChannel3" destination="ZLm-zd-bx0" id="XrO-ch-003"/><outlet property="xrayColor3" destination="NnR-as-Q24" id="XrO-co-003"/><outlet property="xrayChannel4" destination="AH0-vl-j7m" id="XrO-ch-004"/><outlet property="xrayColor4" destination="lkA-gQ-XAg" id="XrO-co-004"/><outlet property="xrayChannel5" destination="Rsp-cQ-gGZ" id="XrO-ch-005"/><outlet property="xrayColor5" destination="729-8g-8xI" id="XrO-co-005"/><outlet property="xrayChannel6" destination="Nbd-oG-2CR" id="XrO-ch-006"/><outlet property="xrayColor6" destination="6nU-9B-6v1" id="XrO-co-006"/><outlet property="xrayChannel7" destination="zlN-rz-VbR" id="XrO-ch-007"/><outlet property="xrayColor7" destination="z6Q-5L-mg9" id="XrO-co-007"/><outlet property="xrayChannel8" destination="zlN-rz-VbR-8" id="XrO-ch-008"/><outlet property="xrayColor8" destination="z6Q-5L-mg9-8" id="XrO-co-008"/><outlet property="xrayChannel9" destination="zlN-rz-VbR-9" id="XrO-ch-009"/><outlet property="xrayColor9" destination="z6Q-5L-mg9-9" id="XrO-co-009"/><outlet property="xrayMode" destination="XrM-od-pop" id="XrM-od-out"/><outlet property="xrayZoomOut" destination="XrZ-oo-mOu" id="XrZ-oo-out"/></connections>
         </customObject>
         <customObject id="-1" userLabel="First Responder" customClass="FirstResponder"/>
         <customObject id="-3" userLabel="Application" customClass="NSObject"/>
@@ -47,189 +30,26 @@
                 <rect key="frame" x="0.0" y="0.0" width="868" height="440"/>
                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                 <subviews>
-                    <box fixedFrame="YES" title="Bus" translatesAutoresizingMaskIntoConstraints="NO" id="AcK-VM-Lg2">
-                        <rect key="frame" x="37" y="16" width="280" height="404"/>
+                    <box fixedFrame="YES" title="X-Ray Control" translatesAutoresizingMaskIntoConstraints="NO" id="AcK-VM-Lg2">
+                        <rect key="frame" x="37" y="240" width="280" height="180"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <view key="contentView" id="CxO-v4-36n">
-                            <rect key="frame" x="0.0" y="0.0" width="280" height="392"/>
+                            <rect key="frame" x="0" y="0" width="280" height="168"/>
                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                             <subviews>
-                                <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="kTo-Re-4xy">
-                                    <rect key="frame" x="18" y="355" width="240" height="18"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <buttonCell key="cell" type="check" title="Visualize bus accesses" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="6eK-EY-P6c">
-                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                                        <font key="font" metaFont="system"/>
-                                    </buttonCell>
-                                    <connections>
-                                        <action selector="busEnableAction:" target="-2" id="1uE-Tm-csz"/>
-                                    </connections>
-                                </button>
-                                <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="tQf-hF-f9T">
-                                    <rect key="frame" x="41" y="315" width="150" height="14"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <buttonCell key="cell" type="check" title="Copper DMA" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="edW-K1-UdM">
-                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                                        <font key="font" metaFont="message" size="11"/>
-                                    </buttonCell>
-                                    <connections>
-                                        <action selector="busDisplayAction:" target="-2" id="dVb-fN-WrP"/>
-                                    </connections>
-                                </button>
-                                <colorWell fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="tfy-FC-W4z">
-                                    <rect key="frame" x="210" y="312" width="44" height="23"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
-                                    <connections>
-                                        <action selector="colorAction:" target="-2" id="Omf-6b-Knt"/>
-                                    </connections>
-                                </colorWell>
-                                <button tag="1" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="oNW-DR-XDI">
-                                    <rect key="frame" x="41" y="289" width="150" height="14"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <buttonCell key="cell" type="check" title="Blitter DMA" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="3mj-aS-17a">
-                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                                        <font key="font" metaFont="message" size="11"/>
-                                    </buttonCell>
-                                    <connections>
-                                        <action selector="busDisplayAction:" target="-2" id="qBy-qp-0gE"/>
-                                    </connections>
-                                </button>
-                                <colorWell fixedFrame="YES" tag="1" translatesAutoresizingMaskIntoConstraints="NO" id="tbY-Ql-76m">
-                                    <rect key="frame" x="210" y="286" width="44" height="23"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
-                                    <connections>
-                                        <action selector="colorAction:" target="-2" id="5VU-jd-8Qi"/>
-                                    </connections>
-                                </colorWell>
-                                <button tag="2" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="miC-1p-caz">
-                                    <rect key="frame" x="41" y="263" width="150" height="14"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <buttonCell key="cell" type="check" title="Disk DMA" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="1B9-VZ-ywp">
-                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                                        <font key="font" metaFont="message" size="11"/>
-                                    </buttonCell>
-                                    <connections>
-                                        <action selector="busDisplayAction:" target="-2" id="f8i-aq-5aP"/>
-                                    </connections>
-                                </button>
-                                <colorWell fixedFrame="YES" tag="2" translatesAutoresizingMaskIntoConstraints="NO" id="bFr-LT-IyZ">
-                                    <rect key="frame" x="210" y="260" width="44" height="23"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
-                                    <connections>
-                                        <action selector="colorAction:" target="-2" id="oLA-IZ-Rp9"/>
-                                    </connections>
-                                </colorWell>
-                                <button tag="3" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ZLm-zd-bx0">
-                                    <rect key="frame" x="41" y="237" width="150" height="14"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <buttonCell key="cell" type="check" title="Audio DMA" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="FEc-tm-Mat">
-                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                                        <font key="font" metaFont="message" size="11"/>
-                                    </buttonCell>
-                                    <connections>
-                                        <action selector="busDisplayAction:" target="-2" id="JZc-JO-KMC"/>
-                                    </connections>
-                                </button>
-                                <colorWell fixedFrame="YES" tag="3" translatesAutoresizingMaskIntoConstraints="NO" id="NnR-as-Q24">
-                                    <rect key="frame" x="210" y="234" width="44" height="23"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
-                                    <connections>
-                                        <action selector="colorAction:" target="-2" id="gdP-QM-W7i"/>
-                                    </connections>
-                                </colorWell>
-                                <button tag="4" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="AH0-vl-j7m">
-                                    <rect key="frame" x="41" y="211" width="150" height="14"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <buttonCell key="cell" type="check" title="Sprite DMA" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="7V8-Xu-RcY">
-                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                                        <font key="font" metaFont="message" size="11"/>
-                                    </buttonCell>
-                                    <connections>
-                                        <action selector="busDisplayAction:" target="-2" id="zVT-0A-yew"/>
-                                    </connections>
-                                </button>
-                                <colorWell fixedFrame="YES" tag="4" translatesAutoresizingMaskIntoConstraints="NO" id="lkA-gQ-XAg">
-                                    <rect key="frame" x="210" y="208" width="44" height="23"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
-                                    <connections>
-                                        <action selector="colorAction:" target="-2" id="6fo-CH-bC6"/>
-                                    </connections>
-                                </colorWell>
-                                <button tag="5" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Rsp-cQ-gGZ">
-                                    <rect key="frame" x="41" y="185" width="150" height="14"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <buttonCell key="cell" type="check" title="Bitplane DMA" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="T4U-GJ-wkT">
-                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                                        <font key="font" metaFont="message" size="11"/>
-                                    </buttonCell>
-                                    <connections>
-                                        <action selector="busDisplayAction:" target="-2" id="Mtd-i0-pz4"/>
-                                    </connections>
-                                </button>
-                                <colorWell fixedFrame="YES" tag="5" translatesAutoresizingMaskIntoConstraints="NO" id="729-8g-8xI">
-                                    <rect key="frame" x="210" y="182" width="44" height="23"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
-                                    <connections>
-                                        <action selector="colorAction:" target="-2" id="re7-0M-KeW"/>
-                                    </connections>
-                                </colorWell>
-                                <button tag="6" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Nbd-oG-2CR">
-                                    <rect key="frame" x="41" y="159" width="150" height="14"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <buttonCell key="cell" type="check" title="CPU" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="skY-tD-DPr">
-                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                                        <font key="font" metaFont="message" size="11"/>
-                                    </buttonCell>
-                                    <connections>
-                                        <action selector="busDisplayAction:" target="-2" id="q8Y-wu-dgf"/>
-                                    </connections>
-                                </button>
-                                <colorWell fixedFrame="YES" tag="6" translatesAutoresizingMaskIntoConstraints="NO" id="6nU-9B-6v1">
-                                    <rect key="frame" x="210" y="156" width="44" height="23"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
-                                    <connections>
-                                        <action selector="colorAction:" target="-2" id="gWZ-ah-Ke8"/>
-                                    </connections>
-                                </colorWell>
-                                <button tag="7" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="zlN-rz-VbR">
-                                    <rect key="frame" x="41" y="133" width="150" height="14"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <buttonCell key="cell" type="check" title="Refresh Cycles" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="v2Z-OV-hhg">
-                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
-                                        <font key="font" metaFont="message" size="11"/>
-                                    </buttonCell>
-                                    <connections>
-                                        <action selector="busDisplayAction:" target="-2" id="Vmv-sM-NNV"/>
-                                    </connections>
-                                </button>
-                                <colorWell fixedFrame="YES" tag="7" translatesAutoresizingMaskIntoConstraints="NO" id="z6Q-5L-mg9">
-                                    <rect key="frame" x="210" y="130" width="44" height="23"/>
-                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
-                                    <connections>
-                                        <action selector="colorAction:" target="-2" id="WgV-p0-9Mc"/>
-                                    </connections>
-                                </colorWell>
-                                <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="WYJ-4t-PHe">
-                                    <rect key="frame" x="18" y="99" width="193" height="18"/>
+                                <popUpButton verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="XrM-od-pop"><rect key="frame" x="18" y="143" width="244" height="18"/><autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/><popUpButtonCell key="cell" type="roundRect" title="Off" bezelStyle="roundedRect" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" selectedItem="XrM-it-000" id="XrM-od-cel"><behavior key="behavior" lightByBackground="YES" lightByGray="YES"/><font key="font" metaFont="message"/><menu key="menu" id="XrM-od-men"><items><menuItem title="Off" tag="0" id="XrM-it-000" state="on"/><menuItem title="DMA debugger" tag="1" id="XrM-it-001"/><menuItem title="Layer inspector" tag="2" id="XrM-it-002"/><menuItem title="Crosshairs" tag="3" id="XrM-it-003"/></items></menu></popUpButtonCell><connections><action selector="modeAction:" target="-2" id="XrM-od-act"/></connections></popUpButton><button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="WYJ-4t-PHe">
+                                    <rect key="frame" x="18" y="118" width="193" height="18"/>
                                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                     <buttonCell key="cell" type="check" title="2D Overlay" bezelStyle="regularSquare" imagePosition="left" state="on" inset="2" id="PVD-G5-QsC">
                                         <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                                         <font key="font" metaFont="system"/>
                                     </buttonCell>
                                     <connections>
-                                        <action selector="busOverlayAction:" target="-2" id="3mU-T3-FMU"/>
+                                        <action selector="overlayAction:" target="-2" id="3mU-T3-FMU"/>
                                     </connections>
                                 </button>
                                 <popUpButton verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="KgO-cc-H8e">
-                                    <rect key="frame" x="42" y="72" width="209" height="18"/>
+                                    <rect key="frame" x="42" y="94" width="209" height="18"/>
                                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                     <popUpButtonCell key="cell" type="roundRect" title="Modulate foreground" bezelStyle="roundedRect" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="border" imageScaling="proportionallyDown" inset="2" selectedItem="CKv-xi-NCE" id="mzA-y7-bgp">
                                         <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
@@ -243,32 +63,222 @@
                                         </menu>
                                     </popUpButtonCell>
                                     <connections>
-                                        <action selector="busDisplayModeAction:" target="-2" id="5cW-DQ-pHh"/>
+                                        <action selector="displayModeAction:" target="-2" id="5cW-DQ-pHh"/>
                                     </connections>
                                 </popUpButton>
                                 <slider verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="zb3-gh-A7y">
-                                    <rect key="frame" x="40" y="40" width="213" height="28"/>
+                                    <rect key="frame" x="40" y="66" width="213" height="28"/>
                                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                     <sliderCell key="cell" controlSize="mini" continuous="YES" state="on" alignment="left" maxValue="255" doubleValue="128" tickMarkPosition="above" sliderType="linear" id="3c3-IJ-FLa"/>
                                     <connections>
-                                        <action selector="busOpacityAction:" target="-2" id="Nfo-im-01W"/>
+                                        <action selector="opacityAction:" target="-2" id="Nfo-im-01W"/>
                                     </connections>
                                 </slider>
                                 <button tag="7" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="CGK-JM-xhM">
-                                    <rect key="frame" x="41" y="18" width="150" height="14"/>
+                                    <rect key="frame" x="41" y="46" width="193" height="18"/>
                                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                    <buttonCell key="cell" type="check" title="GPU Acceleration" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="A8X-ec-TgI">
+                                    <buttonCell key="cell" type="check" title="GPU compositing" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="A8X-ec-TgI">
                                         <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                                         <font key="font" metaFont="message" size="11"/>
                                     </buttonCell>
                                     <connections>
-                                        <action selector="busGPUAction:" target="-2" id="PYw-sP-Vh1"/>
+                                        <action selector="gpuAction:" target="-2" id="PYw-sP-Vh1"/>
                                     </connections>
                                 </button>
-                            </subviews>
+                            <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="XrZ-oo-mOu"><rect key="frame" x="18" y="20" width="193" height="18"/><autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/><buttonCell key="cell" type="check" title="Zoom out" bezelStyle="regularSquare" imagePosition="left" inset="2" id="XrZ-oo-cel"><behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/><font key="font" metaFont="system"/></buttonCell><connections><action selector="zoomOutAction:" target="-2" id="XrZ-oo-act"/></connections></button></subviews>
                         </view>
                     </box>
-                    <box fixedFrame="YES" title="Box" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="WES-SP-SQS">
+                    <box fixedFrame="YES" title="DMA Channels" translatesAutoresizingMaskIntoConstraints="NO" id="XrC-hn-box"><rect key="frame" x="37" y="16" width="280" height="220"/><autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/><view key="contentView" id="XrC-hn-vie"><rect key="frame" x="0.0" y="0.0" width="280" height="208"/><autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/><subviews><button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="tQf-hF-f9T" tag="0">
+                                    <rect key="frame" x="14" y="189" width="180" height="14"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Copper DMA" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="edW-K1-UdM">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="channelAction:" target="-2" id="dVb-fN-WrP"/>
+                                    </connections>
+                                </button>
+                                <colorWell fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="tfy-FC-W4z" tag="0">
+                                    <rect key="frame" x="214" y="186" width="44" height="19"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="colorAction:" target="-2" id="Omf-6b-Knt"/>
+                                    </connections>
+                                </colorWell>
+                                <button tag="1" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="oNW-DR-XDI">
+                                    <rect key="frame" x="14" y="169" width="180" height="14"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Blitter DMA" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="3mj-aS-17a">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="channelAction:" target="-2" id="qBy-qp-0gE"/>
+                                    </connections>
+                                </button>
+                                <colorWell fixedFrame="YES" tag="1" translatesAutoresizingMaskIntoConstraints="NO" id="tbY-Ql-76m">
+                                    <rect key="frame" x="214" y="166" width="44" height="19"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="colorAction:" target="-2" id="5VU-jd-8Qi"/>
+                                    </connections>
+                                </colorWell>
+                                <button tag="2" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="miC-1p-caz">
+                                    <rect key="frame" x="14" y="149" width="180" height="14"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Disk DMA" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="1B9-VZ-ywp">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="channelAction:" target="-2" id="f8i-aq-5aP"/>
+                                    </connections>
+                                </button>
+                                <colorWell fixedFrame="YES" tag="2" translatesAutoresizingMaskIntoConstraints="NO" id="bFr-LT-IyZ">
+                                    <rect key="frame" x="214" y="146" width="44" height="19"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="colorAction:" target="-2" id="oLA-IZ-Rp9"/>
+                                    </connections>
+                                </colorWell>
+                                <button tag="3" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="ZLm-zd-bx0">
+                                    <rect key="frame" x="14" y="129" width="180" height="14"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Audio DMA" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="FEc-tm-Mat">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="channelAction:" target="-2" id="JZc-JO-KMC"/>
+                                    </connections>
+                                </button>
+                                <colorWell fixedFrame="YES" tag="3" translatesAutoresizingMaskIntoConstraints="NO" id="NnR-as-Q24">
+                                    <rect key="frame" x="214" y="126" width="44" height="19"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="colorAction:" target="-2" id="gdP-QM-W7i"/>
+                                    </connections>
+                                </colorWell>
+                                <button tag="4" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="AH0-vl-j7m">
+                                    <rect key="frame" x="14" y="109" width="180" height="14"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Sprite DMA" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="7V8-Xu-RcY">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="channelAction:" target="-2" id="zVT-0A-yew"/>
+                                    </connections>
+                                </button>
+                                <colorWell fixedFrame="YES" tag="4" translatesAutoresizingMaskIntoConstraints="NO" id="lkA-gQ-XAg">
+                                    <rect key="frame" x="214" y="106" width="44" height="19"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="colorAction:" target="-2" id="6fo-CH-bC6"/>
+                                    </connections>
+                                </colorWell>
+                                <button tag="5" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Rsp-cQ-gGZ">
+                                    <rect key="frame" x="14" y="89" width="180" height="14"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Bitplane DMA" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="T4U-GJ-wkT">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="channelAction:" target="-2" id="Mtd-i0-pz4"/>
+                                    </connections>
+                                </button>
+                                <colorWell fixedFrame="YES" tag="5" translatesAutoresizingMaskIntoConstraints="NO" id="729-8g-8xI">
+                                    <rect key="frame" x="214" y="86" width="44" height="19"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="colorAction:" target="-2" id="re7-0M-KeW"/>
+                                    </connections>
+                                </colorWell>
+                                <button tag="6" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Nbd-oG-2CR">
+                                    <rect key="frame" x="14" y="69" width="180" height="14"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="CPU" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="skY-tD-DPr">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="channelAction:" target="-2" id="q8Y-wu-dgf"/>
+                                    </connections>
+                                </button>
+                                <colorWell fixedFrame="YES" tag="6" translatesAutoresizingMaskIntoConstraints="NO" id="6nU-9B-6v1">
+                                    <rect key="frame" x="214" y="66" width="44" height="19"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="colorAction:" target="-2" id="gWZ-ah-Ke8"/>
+                                    </connections>
+                                </colorWell>
+                                <button tag="7" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="zlN-rz-VbR">
+                                    <rect key="frame" x="14" y="49" width="180" height="14"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Refresh Cycles" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="v2Z-OV-hhg">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="channelAction:" target="-2" id="Vmv-sM-NNV"/>
+                                    </connections>
+                                </button>
+                                <colorWell fixedFrame="YES" tag="7" translatesAutoresizingMaskIntoConstraints="NO" id="z6Q-5L-mg9">
+                                    <rect key="frame" x="214" y="46" width="44" height="19"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="colorAction:" target="-2" id="WgV-p0-9Mc"/>
+                                    </connections>
+                                </colorWell>
+                                <button tag="8" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="zlN-rz-VbR-8">
+                                    <rect key="frame" x="14" y="29" width="180" height="14"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Refresh Cycles" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="v2Z-OV-hhg-8">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="channelAction:" target="-2" id="Vmv-sM-NNV-8"/>
+                                    </connections>
+                                </button>
+                                <colorWell fixedFrame="YES" tag="8" translatesAutoresizingMaskIntoConstraints="NO" id="z6Q-5L-mg9-8">
+                                    <rect key="frame" x="214" y="26" width="44" height="19"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="colorAction:" target="-2" id="WgV-p0-9Mc-8"/>
+                                    </connections>
+                                </colorWell>
+                                <button tag="9" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="zlN-rz-VbR-9">
+                                    <rect key="frame" x="14" y="9" width="180" height="14"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <buttonCell key="cell" type="check" title="Refresh Cycles" bezelStyle="regularSquare" imagePosition="left" controlSize="small" state="on" inset="2" id="v2Z-OV-hhg-9">
+                                        <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                        <font key="font" metaFont="message" size="11"/>
+                                    </buttonCell>
+                                    <connections>
+                                        <action selector="channelAction:" target="-2" id="Vmv-sM-NNV-9"/>
+                                    </connections>
+                                </button>
+                                <colorWell fixedFrame="YES" tag="9" translatesAutoresizingMaskIntoConstraints="NO" id="z6Q-5L-mg9-9">
+                                    <rect key="frame" x="214" y="6" width="44" height="19"/>
+                                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                    <color key="color" red="0.05813049898" green="0.055541899059999997" blue="1" alpha="1" colorSpace="calibratedRGB"/>
+                                    <connections>
+                                        <action selector="colorAction:" target="-2" id="WgV-p0-9Mc-9"/>
+                                    </connections>
+                                </colorWell>
+                                </subviews></view></box><box fixedFrame="YES" title="Box" titlePosition="noTitle" translatesAutoresizingMaskIntoConstraints="NO" id="WES-SP-SQS">
                         <rect key="frame" x="335" y="16" width="516" height="394"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                         <view key="contentView" id="PCt-Fu-yDZ">
