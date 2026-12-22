@@ -30,7 +30,8 @@ class SummarySettingsViewController: SettingsViewController {
         (ModelPreset.A600.rawValue, "Amiga 600"),
         (ModelPreset.A1200.rawValue, "Amiga 1200"),
         (ModelPreset.A3000.rawValue, "Amiga 3000"),
-        (ModelPreset.A4000.rawValue, "Amiga 4000")
+        (ModelPreset.A4000.rawValue, "Amiga 4000"),
+        (ModelPreset.CD32.rawValue, "Amiga CD32")
     ]
 
     let monitorItems: [(tag: Int, title: String)] = [

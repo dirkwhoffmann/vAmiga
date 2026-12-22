@@ -60,6 +60,12 @@ class Motherboard final : public SubComponent {
     // The current configuration
     MotherboardConfig config = {};
 
+    /* Rom overlay latch of the CD32. A reset sets the latch, the first write
+     * to CIA-A clears it. All other models control the overlay with the OVL
+     * line of CIA-A (see romOverlay).
+     */
+    bool ovlLatch = true;
+
 public:
 
     // Model specific chips
@@ -90,6 +96,7 @@ public:
         CLONE(ide)
         CLONE(ata)
         CLONE(config)
+        CLONE(ovlLatch)
 
         return *this;
     }
@@ -108,7 +115,8 @@ private:
 
         worker
 
-        << config.model;
+        << config.model
+        << ovlLatch;
 
     } SERIALIZERS(serialize);
 
@@ -124,6 +132,7 @@ public:
 private:
 
     void _dump(Category category, std::ostream &os) const override;
+    void _didReset(bool hard) override;
 
 
     //
@@ -156,12 +165,31 @@ public:
     bool hasGayle() const;
     bool hasZorro3() const;
 
+    // Checks whether the machine is a CD32
+    bool isCD32() const { return config.model == MotherboardModel::CD32; }
+
+    // Checks whether the Gayle ID can be read at $DE1000 (A600, A1200, CD32)
+    bool hasGayleId() const { return hasGayle() || isCD32(); }
+
     // Checks whether the motherboard has an IDE channel (A600, A1200, A4000)
     bool hasAta() const { return hasIde() || hasGayle(); }
 
     // Returns the revisions of the installed chips
     RamseyRevision ramseyRevision() const;
     SDMACRevision sdmacRevision() const;
+
+
+    //
+    // Managing the Rom overlay
+    //
+
+public:
+
+    // Checks whether the Kickstart Rom is blended in at address 0
+    bool romOverlay() const;
+
+    // Called before the CPU writes into a CIA-A register
+    void willPokeCIAA();
 
 
     //
@@ -183,7 +211,7 @@ public:
 
 public:
 
-    // Accesses the registers in the $DE0000 bank (Fat Gary and Ramsey, or Gayle)
+    // Accesses the registers in the $DE0000 bank (Fat Gary and Ramsey, or the Gayle ID)
     u8 peek8(u32 addr);
     u8 spypeek8(u32 addr) const;
     void poke8(u32 addr, u8 value);

@@ -417,6 +417,9 @@ private:
     // Installs the first available Rom a model shipped with (see set(ModelPreset))
     void installShippedRom(ModelPreset model);
 
+    // Installs an extension Rom if the Rom manager has located it
+    void installExtRom(u32 crc);
+
 
     // Sets a list of options
     void set(const OptionList &options);

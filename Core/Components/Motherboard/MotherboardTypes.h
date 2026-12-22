@@ -29,13 +29,14 @@ enum class MotherboardModel : long
     A2000B,     ///< Amiga 2000 (A500-style address map)
     A1200,      ///< Amiga 1200
     A3000,      ///< Amiga 3000
-    A4000       ///< Amiga 4000
+    A4000,      ///< Amiga 4000
+    CD32        ///< Amiga CD32
 };
 
 struct MotherboardModelEnum : utl::Reflectable<MotherboardModelEnum, MotherboardModel>
 {
     static constexpr long minVal = 0;
-    static constexpr long maxVal = long(MotherboardModel::A4000);
+    static constexpr long maxVal = long(MotherboardModel::CD32);
 
     static const char *_key(MotherboardModel value)
     {
@@ -50,6 +51,7 @@ struct MotherboardModelEnum : utl::Reflectable<MotherboardModelEnum, Motherboard
             case MotherboardModel::A1200:   return "A1200";
             case MotherboardModel::A3000:   return "A3000";
             case MotherboardModel::A4000:   return "A4000";
+            case MotherboardModel::CD32:    return "CD32";
         }
         return "???";
     }
@@ -66,6 +68,7 @@ struct MotherboardModelEnum : utl::Reflectable<MotherboardModelEnum, Motherboard
             case MotherboardModel::A1200:   return "Amiga 1200";
             case MotherboardModel::A3000:   return "Amiga 3000";
             case MotherboardModel::A4000:   return "Amiga 4000";
+            case MotherboardModel::CD32:    return "Amiga CD32";
         }
         return "???";
     }

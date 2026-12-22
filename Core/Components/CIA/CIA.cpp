@@ -824,7 +824,7 @@ CIAA::releaseInterruptLine()
 }
 
 //              -------
-//     OVL <--- | PA0 |  Overlay Rom
+//     OVL <--- | PA0 |  Overlay Rom (CD32: CD audio mute)
 //    /LED <--- | PA1 |  Power LED
 //   /CHNG ---> | PA2 |  Floppy drive disk change signal
 //   /WPRO ---> | PA3 |  Floppy drive write protection enabled
@@ -854,8 +854,8 @@ CIAA::updatePA()
         msgQueue.put((pa & 0b00000010) ? Msg::POWER_LED_DIM : Msg::POWER_LED_ON);
     }
 
-    // Check the OVL bit which controls the Kickstart ROM overlay
-    if ((oldpa ^ pa) & 0b00000001) {
+    // Check the OVL bit which controls the Kickstart ROM overlay (except on the CD32)
+    if ((oldpa ^ pa) & 0b00000001 && !motherboard.isCD32()) {
         mem.updateMemSrcTables();
     }
 }

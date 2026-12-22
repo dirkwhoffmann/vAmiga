@@ -618,6 +618,11 @@ public:
     // Accessing the CIA space
     //
     
+    /* Returns the CIA select lines for an address. The lines are active low.
+     * Bit 0 selects CIA-A and bit 1 selects CIA-B.
+     */
+    u32 ciaSelect(u32 addr) const;
+
     u8 peekCIA8(u32 addr);
     u16 peekCIA16(u32 addr);
     

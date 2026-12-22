@@ -59,7 +59,7 @@ vAmiga is able to emulate the following revisions of this chip:
 
 - **AGA**
 
-  This option emulates the MOS 8374, called *Alice*, the AGA successor of Agnus. It was used in the A1200 and A4000.
+  This option emulates the MOS 8374, called *Alice*, the AGA successor of Agnus. It was used in the A1200, the CD32, and the A4000.
 
 ## Denise
 
@@ -73,7 +73,7 @@ vAmiga is able to emulate the following revisions of this chip:
 
 - **AGA**
 
-  This option selects the MOS 4203, called *Lisa*, which was used in the A1200 and A4000. Its emulation is not complete yet.
+  This option selects the MOS 4203, called *Lisa*, which was used in the A1200, the CD32, and the A4000. Its emulation is not complete yet.
 
 ## CIAs
 

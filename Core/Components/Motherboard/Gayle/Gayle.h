@@ -25,7 +25,8 @@ namespace vamiga {
  *
  * The ID register is read bit by bit. Each read returns the next bit of the
  * ID in bit 7, starting with the MSB. A write to the $DE0000 bank restarts the
- * sequence. The A600 Gayle identifies as $D0, the A1200 Gayle as $D1.
+ * sequence. The A600 Gayle identifies as $D0, the A1200 Gayle as $D1. The CD32
+ * has no Gayle, but its chip set answers the same way and identifies as $F1.
  *
  * The IDE registers belong to the ATA port (see AtaPort). If no drive is
  * connected, the status register reads $7F and the other IDE registers read

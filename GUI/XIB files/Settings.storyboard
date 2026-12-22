@@ -2298,6 +2298,7 @@
                                             <menuItem title="Amiga 1200" tag="6" id="QZt-ZE-Bc8"/>
                                             <menuItem title="Amiga 3000" tag="7" id="2pB-N1-k6H"/>
                                             <menuItem title="Amiga 4000" tag="8" id="Kq4-A4-0aB"/>
+                                            <menuItem title="Amiga CD32" tag="9" id="Cd3-2m-0bD"/>
                                         </items>
                                     </menu>
                                 </popUpButtonCell>

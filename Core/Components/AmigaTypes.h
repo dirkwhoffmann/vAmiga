@@ -126,13 +126,14 @@ enum class ModelPreset : long
     A600,       ///< Amiga 600
     A1200,      ///< Amiga 1200
     A3000,      ///< Amiga 3000
-    A4000       ///< Amiga 4000
+    A4000,      ///< Amiga 4000
+    CD32        ///< Amiga CD32
 };
 
 struct ModelPresetEnum : utl::Reflectable<ModelPresetEnum, ModelPreset>
 {
     static constexpr long minVal = 0;
-    static constexpr long maxVal = long(ModelPreset::A4000);
+    static constexpr long maxVal = long(ModelPreset::CD32);
 
     static const char *_key(ModelPreset value)
     {
@@ -146,6 +147,7 @@ struct ModelPresetEnum : utl::Reflectable<ModelPresetEnum, ModelPreset>
             case ModelPreset::A1200:  return "A1200";
             case ModelPreset::A3000:  return "A3000";
             case ModelPreset::A4000:  return "A4000";
+            case ModelPreset::CD32:   return "CD32";
         }
         return "???";
     }
@@ -161,6 +163,7 @@ struct ModelPresetEnum : utl::Reflectable<ModelPresetEnum, ModelPreset>
             case ModelPreset::A1200:  return "Amiga 1200";
             case ModelPreset::A3000:  return "Amiga 3000";
             case ModelPreset::A4000:  return "Amiga 4000";
+            case ModelPreset::CD32:   return "Amiga CD32";
         }
         return "???";
     }

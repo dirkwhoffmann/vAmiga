@@ -913,9 +913,11 @@ Amiga::presetOptions(ModelPreset model)
      */
     OptionList result = {
 
-        // Options that are identical for all models
+        // Memory (the CD32 pulls the unmapped areas to zero)
         { Opt::MEM_RAM_INIT_PATTERN,    (i64)RamInitPattern::ALL_ZEROES },
-        { Opt::MEM_UNMAPPING_TYPE,      (i64)UnmappedMemory::FLOATING }
+        { Opt::MEM_UNMAPPING_TYPE,      (i64)(model == ModelPreset::CD32 ?
+                                              UnmappedMemory::ALL_ZEROES :
+                                              UnmappedMemory::FLOATING) }
     };
 
     switch (model) {
@@ -1096,12 +1098,36 @@ Amiga::presetOptions(ModelPreset model)
             });
             break;
 
+        case ModelPreset::CD32:
+
+            result.insert(result.end(), {
+
+                { Opt::CPU_REVISION,        (i64)CPURev::M68EC020 },
+                { Opt::CPU_COPROCESSOR,     (i64)Copro::NONE },
+                { Opt::CPU_OVERCLOCKING,    2 },
+                { Opt::AGNUS_REVISION,      (i64)AgnusRevision::AGA },
+                { Opt::DENISE_REVISION,     (i64)DeniseRev::AGA },
+                { Opt::AMIGA_VIDEO_FORMAT,  (i64)TV::PAL },
+                { Opt::CIA_REVISION,        (i64)CIARev::MOS_8520_PLCC },
+                { Opt::RTC_MODEL,           (i64)RTCRevision::NONE },
+                { Opt::MOBO_MODEL,          (i64)MotherboardModel::CD32 },
+                { Opt::MEM_CHIP_RAM,        2048 },
+                { Opt::MEM_SLOW_RAM,        0 },
+                { Opt::MEM_FAST_RAM,        0 },
+                { Opt::MEM_MOBO_RAM,        0 },
+                { Opt::MEM_Z3_RAM,          0 },
+                { Opt::MON_FLICKER_FIXER,   false }
+            });
+            break;
+
         default:
             fatalError;
     }
 
     // Peripherals
-    auto floppies = model == ModelPreset::A500 || model == ModelPreset::A1000 ? 1 : 2;
+    auto floppies =
+    model == ModelPreset::CD32 ? 0 :
+    model == ModelPreset::A500 || model == ModelPreset::A1000 ? 1 : 2;
     auto hardDrives =
     model == ModelPreset::A600 ||
     model == ModelPreset::A3000 ||
@@ -1277,6 +1303,9 @@ Amiga::installShippedRom(ModelPreset model)
             // Loading also removes the extension Rom and sets up the Wom
             RomFile file(*path);
             mem.loadRom(file);
+
+            // The CD32 needs an extension Rom, too
+            if (model == ModelPreset::CD32) installExtRom(CRC32_CD32_EXT_ROM_40_060);
             return;
 
         } catch (...) {
@@ -1289,6 +1318,23 @@ Amiga::installShippedRom(ModelPreset model)
     mem.deleteRom();
     mem.deleteWom();
     mem.deleteExt();
+}
+
+void
+Amiga::installExtRom(u32 crc)
+{
+    auto path = retro::vault::RomManager::shared().getRomCRC32(crc);
+    if (!path) return;
+
+    try {
+
+        RomFile file(*path);
+        mem.loadExt(file);
+
+    } catch (...) {
+
+        // The file is unreadable or has changed since the scan. Go on without it.
+    }
 }
 
 void

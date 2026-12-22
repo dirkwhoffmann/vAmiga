@@ -68,6 +68,9 @@ Motherboard::setOption(Opt option, i64 value)
 
             config.model = MotherboardModel(value);
             mem.updateMemSrcTables();
+
+            // All models except the CD32 have an internal floppy drive
+            if (!isCD32() && !df0.getConfig().connected) df0.setOption(Opt::DRIVE_CONNECT, true);
             return;
 
         default:
@@ -102,6 +105,12 @@ Motherboard::_dump(Category category, std::ostream &os) const
         os << tab("Zorro III");
         os << (hasZorro3() ? "Yes" : "-") << std::endl;
     }
+}
+
+void
+Motherboard::_didReset(bool hard)
+{
+    ovlLatch = true;
 }
 
 bool
@@ -156,7 +165,7 @@ u8
 Motherboard::peek8(u32 addr)
 {
     // Reading the Gayle ID has a side effect
-    if (hasGayle()) return gayle.peekId8(addr);
+    if (hasGayleId()) return gayle.peekId8(addr);
 
     return spypeek8(addr);
 }
@@ -164,7 +173,7 @@ Motherboard::peek8(u32 addr)
 u8
 Motherboard::spypeek8(u32 addr) const
 {
-    if (hasGayle()) return gayle.spypeekId8(addr);
+    if (hasGayleId()) return gayle.spypeekId8(addr);
 
     // Byte 3 of each group of four belongs to Ramsey, the others to Fat Gary
     if ((addr & 3) == 3) {
@@ -178,7 +187,7 @@ void
 Motherboard::poke8(u32 addr, u8 value)
 {
     // Gayle restarts its ID sequence on any write
-    if (hasGayle()) { gayle.pokeId8(addr, value); return; }
+    if (hasGayleId()) { gayle.pokeId8(addr, value); return; }
 
     // The registers are mapped into the lower half of the bank
     if ((addr & 0xFFFF) >= 0x8000) return;
@@ -187,6 +196,23 @@ Motherboard::poke8(u32 addr, u8 value)
         if (hasRamsey()) ramsey.poke8(addr, value);
     } else {
         if (hasFatGary()) fatGary.poke8(addr, value);
+    }
+}
+
+bool
+Motherboard::romOverlay() const
+{
+    // The CD32 uses port pin PA0 of CIA-A to mute the CD audio
+    return isCD32() ? ovlLatch : ciaa.getPA() & 1;
+}
+
+void
+Motherboard::willPokeCIAA()
+{
+    if (isCD32() && ovlLatch) {
+
+        ovlLatch = false;
+        mem.updateMemSrcTables();
     }
 }
 

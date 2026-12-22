@@ -1028,9 +1028,10 @@ Memory::updateCpuMemSrcTable()
     isize chipRamPages = config.chipSize / 0x10000;
     isize slowRamPages = config.slowSize / 0x10000;
     
-    bool ovl = ciaa.getPA() & 1;
+    bool ovl = motherboard.romOverlay();
     auto board = motherboard.getModel();
     bool old = board == MotherboardModel::A1000 || board == MotherboardModel::A2000A;
+    bool cd32 = motherboard.isCD32();
 
     // Start from scratch
     for (isize i = 0x00; i <= 0xFF; i++) {
@@ -1052,10 +1053,26 @@ Memory::updateCpuMemSrcTable()
         cpuMemSrc[i] = MemSrc::CIA_MIRROR;
     }
     cpuMemSrc[0xBF] = MemSrc::CIA;
+
+    // The CD32 only mirrors the CIAs at $BE. The area below holds other things.
+    if (cd32) {
+
+        for (isize i = 0xA0; i <= 0xBD; i++) cpuMemSrc[i] = MemSrc::NONE;
+
+        // Kickstart mirror and Extended Rom mirror
+        for (isize i = 0xA8; i <= 0xAF; i++) cpuMemSrc[i] = mem_rom_mirror;
+        for (isize i = 0xB0; i <= 0xB7; i++) cpuMemSrc[i] = ext ? MemSrc::EXT : mem_rom_mirror;
+
+        // TODO: Map in Akiko at $B8
+
+        // Custom chip set mirror
+        cpuMemSrc[0xB9] = MemSrc::CUSTOM_MIRROR;
+    }
     
     // Slow Ram
     for (isize i = 0xC0; i <= 0xD7; i++) {
         cpuMemSrc[i] = (i - 0xC0) < slowRamPages ? MemSrc::SLOW : MemSrc::CUSTOM_MIRROR;
+        if (cd32 && i >= 0xD0 && cpuMemSrc[i] != MemSrc::SLOW) cpuMemSrc[i] = MemSrc::NONE;
     }
     
     // Real-time clock (older Amigas)
@@ -1074,8 +1091,8 @@ Memory::updateCpuMemSrcTable()
     // Gayle registers (IDE and card slot)
     if (gayle.isPresent()) cpuMemSrc[0xDA] = MemSrc::GAYLE;
 
-    // Custom chip set or motherboard registers (Fat Gary, Ramsey, or Gayle)
-    if (motherboard.hasFatGary() || motherboard.hasRamsey() || motherboard.hasGayle()) {
+    // Custom chip set or motherboard registers (Fat Gary, Ramsey, or the Gayle ID)
+    if (motherboard.hasFatGary() || motherboard.hasRamsey() || motherboard.hasGayleId()) {
         cpuMemSrc[0xDE] = MemSrc::MOBO_REGS;
     } else {
         cpuMemSrc[0xDE] = board == MotherboardModel::A1200 ? MemSrc::NONE : MemSrc::CUSTOM;
@@ -2043,7 +2060,7 @@ Memory::dsack(u32 addr) const
         return src == MemSrc::MOBO || src == MemSrc::ZOR3 ? moira::DSACK_32 : moira::DSACK_16;
     }
 
-    // Only the A1200, the A3000, and the A4000 have a 32 bit data bus
+    // Only the A1200, the A3000, the A4000, and the CD32 have a 32 bit data bus
     auto board = motherboard.getModel();
 
     if (board == MotherboardModel::A1200 ||
@@ -2066,7 +2083,23 @@ Memory::dsack(u32 addr) const
                 return moira::DSACK_16;
         }
     }
-    
+
+    // The CD32 accesses Ram with 32 bits and Rom with 16 bits
+    if (board == MotherboardModel::CD32) {
+
+        switch (cpuMemSrc[addr >> 16]) {
+
+            case MemSrc::CHIP:
+            case MemSrc::CHIP_MIRROR:
+            case MemSrc::FAST:
+
+                return moira::DSACK_32;
+
+            default:
+                return moira::DSACK_16;
+        }
+    }
+
     return moira::DSACK_16;
 }
 
@@ -2893,11 +2926,21 @@ Memory::peek64rev(u32 addr)
 }
 */
 
+u32
+Memory::ciaSelect(u32 addr) const
+{
+    // The CD32 selects exactly one CIA. Address line A13 picks CIA-A.
+    if (motherboard.isCD32()) return addr & 0x2000 ? 0b10 : 0b01;
+
+    // All other models provide a separate select line for each CIA
+    return (addr >> 12) & 0b11;
+}
+
 u8
 Memory::peekCIA8(u32 addr)
 {
     u16 reg = (u16)(addr >> 8 & 0b1111);
-    u32 sel = (addr >> 12) & 0b11;
+    u32 sel = ciaSelect(addr);
     bool a0 = addr & 1;
     
     switch (sel) {
@@ -2923,7 +2966,7 @@ u16
 Memory::peekCIA16(u32 addr)
 {
     u16 reg = (u16)(addr >> 8 & 0b1111);
-    u32 sel = (addr >> 12) & 0b11;
+    u32 sel = ciaSelect(addr);
     
     switch (sel) {
             
@@ -2948,7 +2991,7 @@ u8
 Memory::spypeekCIA8(u32 addr) const
 {
     u16 reg = (u16)(addr >> 8 & 0b1111);
-    u32 sel = (addr >> 12) & 0b11;
+    u32 sel = ciaSelect(addr);
     bool a0 = addr & 1;
     
     switch (sel) {
@@ -2974,7 +3017,7 @@ u16
 Memory::spypeekCIA16(u32 addr) const
 {
     u16 reg = (u16)(addr >> 8 & 0b1111);
-    u32 sel = (addr >> 12) & 0b11;
+    u32 sel = ciaSelect(addr);
     
     switch (sel) {
             
@@ -2999,22 +3042,20 @@ void
 Memory::pokeCIA8(u32 addr, u8 value)
 {
     u16 reg = (u16)(addr >> 8 & 0b1111);
-    u32 selA = (addr & 0x1000) == 0;
-    u32 selB = (addr & 0x2000) == 0;
+    u32 sel = ciaSelect(addr);
 
-    if (selA) ciaa.poke(reg, value);
-    if (selB) ciab.poke(reg, value);
+    if (!(sel & 0b01)) { motherboard.willPokeCIAA(); ciaa.poke(reg, value); }
+    if (!(sel & 0b10)) ciab.poke(reg, value);
 }
 
 void
 Memory::pokeCIA16(u32 addr, u16 value)
 {
     u16 reg = (u16)(addr >> 8 & 0b1111);
-    u32 selA = (addr & 0x1000) == 0;
-    u32 selB = (addr & 0x2000) == 0;
+    u32 sel = ciaSelect(addr);
     
-    if (selA) ciaa.poke(reg, LO_BYTE(value));
-    if (selB) ciab.poke(reg, HI_BYTE(value));
+    if (!(sel & 0b01)) { motherboard.willPokeCIAA(); ciaa.poke(reg, LO_BYTE(value)); }
+    if (!(sel & 0b10)) ciab.poke(reg, HI_BYTE(value));
 }
 
 u8

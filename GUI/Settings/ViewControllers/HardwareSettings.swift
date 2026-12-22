@@ -97,7 +97,7 @@ class HardwareSettingsViewController: SettingsViewController {
 
         case .M68EC020:
             cpuInfo1.stringValue = "MC68EC020"
-            cpuInfo2.stringValue = "A1200"
+            cpuInfo2.stringValue = "A1200, CD32"
 
         case .M68020:
             cpuInfo1.stringValue = "MC68020"
@@ -176,7 +176,7 @@ class HardwareSettingsViewController: SettingsViewController {
 
         case .AGA:
             agnusInfo1.stringValue = "MOS 8374"
-            agnusInfo2.stringValue = "A1200, A4000"
+            agnusInfo2.stringValue = "A1200, CD32, A4000"
 
         default:
             agnusInfo1.stringValue = "Invalid"
@@ -197,7 +197,7 @@ class HardwareSettingsViewController: SettingsViewController {
 
         case .AGA:
             deniseInfo1.stringValue = "MOS 4203"
-            deniseInfo2.stringValue = "A1200, A4000"
+            deniseInfo2.stringValue = "A1200, CD32, A4000"
 
         default:
             deniseInfo1.stringValue = "Invalid"

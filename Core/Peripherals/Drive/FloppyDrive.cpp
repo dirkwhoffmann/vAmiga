@@ -143,8 +143,8 @@ FloppyDrive::setOption(Opt option, i64 value)
 
         case Opt::DRIVE_CONNECT:
 
-            // We don't allow the internal drive to be disconnected
-            if (objid == 0 && value == false) return;
+            // We don't allow the internal drive to be disconnected (the CD32 has none)
+            if (objid == 0 && value == false && !motherboard.isCD32()) return;
 
             // Connect or disconnect the drive
             config.connected = value;

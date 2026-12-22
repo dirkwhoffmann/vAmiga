@@ -65,7 +65,14 @@ Gayle::isPresent() const
 u8
 Gayle::getId() const
 {
-    return motherboard.getModel() == MotherboardModel::A1200 ? 0xD1 : 0xD0;
+    switch (motherboard.getModel()) {
+
+        case MotherboardModel::A1200:   return 0xD1;
+        case MotherboardModel::CD32:    return 0xF1;
+
+        default:
+            return 0xD0;
+    }
 }
 
 bool
