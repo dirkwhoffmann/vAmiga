@@ -171,6 +171,9 @@ public class MyAppDelegate: NSObject, NSApplicationDelegate {
     
     // User activity token obtained in applicationDidFinishLaunching()
     var token: NSObjectProtocol!
+
+    // Activity token held while the Mac is kept from sleeping
+    var sleepToken: NSObjectProtocol?
     
     override init() {
 
@@ -205,7 +208,7 @@ public class MyAppDelegate: NSObject, NSApplicationDelegate {
     
     public func applicationDidFinishLaunching(_ aNotification: Notification) {
         
-        token = ProcessInfo.processInfo.beginActivity(options: [ .idleSystemSleepDisabled, .suddenTerminationDisabled ], reason: "Running an emulator")
+        token = ProcessInfo.processInfo.beginActivity(options: [ .suddenTerminationDisabled ], reason: "Running an emulator")
         loginfo(.lifetime, "Launched with arguments \(CommandLine.arguments.dropFirst())")
 
         // Report invalid command line options
@@ -297,6 +300,25 @@ extension MyAppDelegate {
         }
     }
     
+    // Keeps the Mac awake while an emulator is running, if the user wants that
+    func updateSleepPrevention(closing: MyController? = nil) {
+
+        let awake = pref.preventSleepWhileRunning && controllers.contains {
+            $0 !== closing && $0.emu?.running == true
+        }
+
+        if awake && sleepToken == nil {
+
+            sleepToken = ProcessInfo.processInfo.beginActivity(options: [ .idleSystemSleepDisabled ],
+                                                               reason: "Running an emulator")
+
+        } else if !awake, let token = sleepToken {
+
+            ProcessInfo.processInfo.endActivity(token)
+            sleepToken = nil
+        }
+    }
+
     // Callen when a HID device has been added
     func deviceAdded() {
         settingsController?.refresh()

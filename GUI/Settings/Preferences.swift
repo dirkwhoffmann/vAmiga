@@ -37,6 +37,9 @@ class Preferences {
     var ejectWithoutAsking = false
     var closeWithoutAsking = false
     var pauseInBackground = false
+    var preventSleepWhileRunning = false {
+        didSet { (NSApp.delegate as? MyAppDelegate)?.updateSleepPrevention() }
+    }
 
     //
     // Captures
