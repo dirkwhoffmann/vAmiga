@@ -112,3 +112,5 @@ endif()
 add_test(NAME SelfTest1 COMMAND VAHeadless --verbose --footprint)
 add_test(NAME SelfTest2 COMMAND VAHeadless --verbose --smoke)
 add_test(NAME SelfTest3 COMMAND VAHeadless --verbose --diagnose)
+
+add_subdirectory(Tests/AudioCompare)
