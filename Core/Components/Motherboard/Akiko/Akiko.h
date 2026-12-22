@@ -39,7 +39,7 @@ namespace vamiga {
  *
  * CD-ROM controller: Akiko exchanges commands and replies with the drive (see
  * CdDrive), transfers sectors into memory, and collects the subcode data. The
- * last two are not emulated yet, because the drive doesn't support discs.
+ * latter is not emulated yet.
  *
  *     $04.L : INTREQ    Interrupt requests (read only)
  *     $08.L : INTENA    Interrupt enable bits
@@ -60,6 +60,15 @@ namespace vamiga {
  * If the TXD bit is set in CONFIG, commands are sent by DMA until TXINX reaches
  * TXCMP. If the RXD bit is set, replies are received by DMA until RXINX reaches
  * RXCMP. Both directions transfer one byte per scanline.
+ *
+ * If the ENABLE bit is set in CONFIG, data sectors are written into the slots
+ * marked in PBX, starting with the highest slot number. The bit of a slot is
+ * cleared when the slot has been filled. If no slot is available, the drive
+ * waits. A slot has the following layout:
+ *
+ *     $000 : Three zero bytes, followed by the lower 5 bits of a sector counter
+ *     $004 : Raw sector data, starting with byte 4
+ *     $C00 : Error flags (146 bytes, always zero)
  *
  * Akiko also provides the clock for the TOD counter of CIA A. It is derived
  * from HSYNC and emulates a VSYNC signal with a rate of 50 Hz or 60 Hz.
@@ -111,6 +120,9 @@ class Akiko final : public SubComponent {
     u8 txCmp = 0;
     u8 rxCmp = 0;
 
+    // Number of sectors transferred since the ENABLE bit has been set
+    u32 sectorCounter = 0;
+
     // Number of scanlines until DMA starts after writing to TXCMP or RXCMP
     u8 txDelay = 0;
     u8 rxDelay = 0;
@@ -154,6 +166,7 @@ public:
         CLONE(rxInx)
         CLONE(txCmp)
         CLONE(rxCmp)
+        CLONE(sectorCounter)
         CLONE(txDelay)
         CLONE(rxDelay)
         CLONE(lastRx)
@@ -191,6 +204,7 @@ private:
         << rxInx
         << txCmp
         << rxCmp
+        << sectorCounter
         << txDelay
         << rxDelay
         << lastRx
@@ -266,6 +280,22 @@ private:
 
 
     //
+    // Handling discs
+    //
+
+public:
+
+    // Returns the inserted disc or nullptr
+    const CdImage *getDisc() const { return drive.getDisc(); }
+
+    // Inserts a disc. Throws an exception if the image can't be used.
+    void insertDisc(const fs::path &path);
+
+    // Removes the disc
+    void ejectDisc();
+
+
+    //
     // Running the CD-ROM controller
     //
 
@@ -284,6 +314,9 @@ private:
     // Transfers the next command or reply byte by DMA
     void transmitByte();
     void receiveByte();
+
+    // Transfers a sector into the next available slot
+    void transferSector();
 
     // Fetches a byte from the drive
     u8 readDrive();

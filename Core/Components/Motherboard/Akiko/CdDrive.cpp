@@ -10,9 +10,69 @@
 #include "vaconfig.h"
 #include "CdDrive.h"
 #include <algorithm>
+#include <cstring>
 #include <numeric>
 
 namespace vamiga {
+
+void
+CdDrive::serializeDisc(SerCounter &worker)
+{
+    worker.count += 8 + (disc ? isize(disc->getPath().string().size()) : 0);
+}
+
+void
+CdDrive::serializeDisc(SerWriter &worker)
+{
+    auto path = disc ? disc->getPath().string() : "";
+
+    i64 len = i64(path.size());
+    worker << len;
+    std::memcpy(worker.ptr, path.data(), path.size());
+    worker.ptr += len;
+}
+
+void
+CdDrive::serializeDisc(SerReader &worker)
+{
+    i64 len;
+    worker << len;
+    auto path = fs::path(string((const char *)worker.ptr, size_t(len)));
+    worker.ptr += len;
+
+    // Keep the disc if it is the same
+    if (disc && disc->getPath() == path) return;
+
+    disc = nullptr;
+    if (path.empty()) return;
+
+    // If the image can't be opened, the drive is left without a disc
+    try { disc = std::make_shared<CdImage>(path); } catch (std::exception &) { }
+}
+
+void
+CdDrive::reset()
+{
+    auto old = disc;
+    *this = CdDrive();
+    disc = old;
+}
+
+void
+CdDrive::setDisc(std::shared_ptr<CdImage> disc)
+{
+    this->disc = disc;
+
+    // Stop all activities. The host is informed in the next scanline.
+    readStart = -1;
+    tocCounter = -1;
+    playing = false;
+    paused = false;
+    notification = Notification::NONE;
+
+    // It takes some time until the new disc is recognized
+    spinUp = SPIN_UP_TIME;
+}
 
 isize
 CdDrive::expectedLen() const
@@ -51,22 +111,142 @@ bool
 CdDrive::execute()
 {
     ready = true;
+    if (spinUp) spinUp--;
 
-    if (!commandComplete()) return false;
+    if (commandComplete()) {
 
-    // Compose the reply
-    std::fill(std::begin(reply), std::end(reply), u8(0));
-    auto len = processCommand();
-    commandLen = 0;
+        std::fill(std::begin(reply), std::end(reply), u8(0));
+        auto len = processCommand();
+        commandLen = 0;
+        send(len);
+        return len == 0;
+    }
+
+    if (commandLen == 0 && !hasReply()) sendMessage();
+    return false;
+}
+
+void
+CdDrive::send(isize len)
+{
     replyPos = 0;
     replyLen = 0;
 
-    if (len == 0) return true;
+    if (len) {
 
-    // Add the checksum
-    reply[len] = u8(0xFF - std::accumulate(reply, reply + len, 0));
-    replyLen = u8(len + 1);
-    return false;
+        // Add the checksum
+        reply[len] = u8(0xFF - std::accumulate(reply, reply + len, 0));
+        replyLen = u8(len + 1);
+    }
+}
+
+void
+CdDrive::sendMessage()
+{
+    std::fill(std::begin(reply), std::end(reply), u8(0));
+
+    if (discReported != hasDisc()) {
+
+        discReported = hasDisc();
+        reply[0] = 0x0A;
+        reply[1] = discReported;
+        send(2);
+
+    } else if (notification != Notification::NONE && !seekDelay) {
+
+        reply[0] = 0x04;
+        reply[1] = LID_CLOSED | (notification == Notification::STARTED ? PLAYING | READING :
+                                 notification == Notification::FAILED ? ERR : 0);
+        notification = Notification::NONE;
+        send(2);
+
+    } else if (tocDue) {
+
+        composeTocEntry();
+        tocDue = false;
+        send(15);
+    }
+}
+
+void
+CdDrive::composeTocEntry()
+{
+    auto &tracks = disc->getTracks();
+    auto control = [](const CdImage::Track &track) { return u8(track.audio ? 0x01 : 0x41); };
+
+    reply[0] = 0x06;
+    reply[1] = PLAYING | READING;
+
+    // Running time inside the lead-in area
+    CdImage::toMsf((99 * 60 + 24) * CdImage::SECTORS_PER_SEC + tocCounter, reply + 6);
+
+    switch (auto nr = tocCounter / TOC_REPEAT) {
+
+        case 0: // First track
+
+            reply[3] = control(tracks.front());
+            reply[5] = 0xA0;
+            reply[10] = CdImage::bcd(tracks.front().number);
+            break;
+
+        case 1: // Last track
+
+            reply[3] = control(tracks.back());
+            reply[5] = 0xA1;
+            reply[10] = CdImage::bcd(tracks.back().number);
+            break;
+
+        case 2: // Lead-out area
+
+            reply[3] = control(tracks.back());
+            reply[5] = 0xA2;
+            CdImage::toMsf(disc->getLeadOut() + CdImage::LEAD_IN, reply + 10);
+            break;
+
+        default: // Track
+        {
+            auto &track = tracks[nr - 3];
+            reply[3] = control(track);
+            reply[5] = CdImage::bcd(track.number);
+            CdImage::toMsf(track.start + CdImage::LEAD_IN, reply + 10);
+        }
+    }
+
+    if (++tocCounter == TOC_REPEAT * (isize(tracks.size()) + 3)) tocCounter = -1;
+}
+
+bool
+CdDrive::spin(isize linesPerSecond)
+{
+    sectorClock += u32(CdImage::SECTORS_PER_SEC * speed);
+    if (sectorClock < u32(linesPerSecond)) return false;
+    sectorClock -= u32(linesPerSecond);
+
+    if (!hasDisc()) return false;
+    if (seekDelay) { seekDelay--; return false; }
+
+    if (tocCounter >= 0) tocDue = true;
+
+    // The end of playback is not checked until the start has been reported
+    if (playing && !paused && notification == Notification::NONE && ++head >= playEnd) {
+
+        playing = false;
+        notification = Notification::ENDED;
+    }
+
+    return true;
+}
+
+bool
+CdDrive::readSector(isize nr, u8 (&dst)[CdImage::SECTOR_SIZE])
+{
+    if (!hasDisc() || readStart < 0) return false;
+
+    auto lba = readStart + nr;
+    if (!disc->isData(lba) || !disc->readSector(lba, dst)) return false;
+
+    head = i32(lba);
+    return true;
 }
 
 isize
@@ -91,16 +271,24 @@ CdDrive::processCommand()
             return 1;
 
         case 1: // Stop
+
+            playing = false;
+            paused = false;
+            notification = Notification::NONE;
+            reply[1] = hasDisc() ? 0 : ERR_NO_DISC | LID_CLOSED;
+            return 2;
+
         case 2: // Pause
         case 3: // Unpause
 
-            reply[1] = ERR_NO_DISC | LID_CLOSED;
+            paused = (command[0] & 0xF) == 2;
+            if (paused) { tocCounter = -1; tocDue = false; }
+            reply[1] = (hasDisc() ? (playing ? PLAYING : 0) : ERR_NO_DISC) | LID_CLOSED;
             return 2;
 
         case 4: // Multi
 
-            // Without a disc, there is nothing to seek, play, or read
-            reply[1] = LID_CLOSED;
+            reply[1] = hasDisc() ? processMulti() : LID_CLOSED;
             return 2;
 
         case 5: // LED
@@ -113,7 +301,8 @@ CdDrive::processCommand()
 
         case 6: // SubQ
 
-            // Without a disc, all position information is zero
+            // If no audio is played, all position information is zero
+            if (playing) composePosition();
             return 15;
 
         case 7: // Info
@@ -121,7 +310,8 @@ CdDrive::processCommand()
             static constexpr char firmware[] = "CHINON  O-658-2 24";
             static_assert(sizeof(firmware) == 19);
 
-            reply[1] = LID_CLOSED;
+            // The ROM ignores a disc message if it repeats the state reported here
+            reply[1] = discReported = hasDisc();
             std::copy(firmware, firmware + 18, reply + 2);
             return 20;
         }
@@ -129,6 +319,80 @@ CdDrive::processCommand()
 
             return 0;
     }
+}
+
+u8
+CdDrive::processMulti()
+{
+    auto start = CdImage::fromMsf(command + 1) - CdImage::LEAD_IN;
+    auto end = CdImage::fromMsf(command + 4) - CdImage::LEAD_IN;
+
+    speed = command[8] & 0x40 ? 2 : 1;
+    readStart = -1;
+    tocCounter = -1;
+    tocDue = false;
+    playing = false;
+    paused = false;
+    notification = Notification::NONE;
+
+    // Read data
+    if (command[7] & 0x80) {
+
+        seek(start);
+        readStart = i32(start);
+        return READING;
+    }
+
+    // Read the table of contents
+    if (start < 0) {
+
+        tocCounter = 0;
+        return 0;
+    }
+
+    // Skip data tracks
+    for (auto &track : disc->getTracks()) {
+        if (disc->isData(start) && track.start > start) start = track.start;
+    }
+
+    // Play audio
+    if (disc->trackAt(start) && !disc->isData(start)) {
+
+        seek(start);
+        head = i32(start);
+        playEnd = i32(std::min(end, disc->getLeadOut()));
+        playing = true;
+        notification = Notification::STARTED;
+
+    } else {
+
+        notification = Notification::FAILED;
+    }
+
+    return STARTING | READING;
+}
+
+void
+CdDrive::seek(isize lba)
+{
+    /* Short distances are covered by moving the lens. For all others, the sled
+     * needs to be moved. The numbers are estimates.
+     */
+    auto distance = std::abs(lba - head);
+    seekDelay = distance < 100 ? 1 : u8(std::min(10 + distance / 1000, isize(100)));
+}
+
+void
+CdDrive::composePosition()
+{
+    auto *track = disc ? disc->trackAt(head) : nullptr;
+    if (!track) return;
+
+    reply[3] = track->audio ? 0x01 : 0x41;
+    reply[4] = CdImage::bcd(track->number);
+    reply[5] = CdImage::bcd(1);
+    CdImage::toMsf(head - track->start, reply + 6);
+    CdImage::toMsf(head + CdImage::LEAD_IN, reply + 10);
 }
 
 }

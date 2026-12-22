@@ -34,3 +34,19 @@ vAmiga supports the following file formats for floppy disks:
 
   HDF files are the equivalent of ADF files for hard disks. An HDF file contains a byte dump of all sectors of a hard disk, just as an ADF file contains a byte dump of all sectors of a floppy disk.
   
+
+## Compact discs
+
+Compact discs are supported by the Amiga CD32 only. All images are read-only.
+
+- **ISO Format**
+
+  An ISO file contains the user data of a disc with a single data track (2048 bytes per sector).
+
+- **BIN Format**
+
+  A BIN file contains the raw sectors of a disc (2352 bytes per sector). If it is opened directly, the disc is treated as a single data track. To use all tracks, open the accompanying CUE file.
+
+- **CUE Format**
+
+  A CUE file is a text file that describes the tracks of a disc. The data itself is stored in one or more binary files in the same folder. Tracks stored in other formats, such as MP3 or WAV, are not supported.

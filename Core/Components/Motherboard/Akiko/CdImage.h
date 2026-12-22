@@ -1,0 +1,159 @@
+// -----------------------------------------------------------------------------
+// This file is part of vAmiga
+//
+// Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
+// Licensed under the Mozilla Public License v2
+//
+// See https://mozilla.org/MPL/2.0 for license information
+// -----------------------------------------------------------------------------
+
+#pragma once
+
+#include "BasicTypes.h"
+#include <fstream>
+#include <vector>
+
+namespace vamiga {
+
+/* A CD image. The following formats are supported:
+ *
+ *     ISO : A single data track. The file contains the user data only (2048
+ *           bytes per sector).
+ *     BIN : A single data track. The file contains raw sectors (2352 bytes).
+ *     CUE : A text file describing the tracks. The data is stored in one or more
+ *           binary files, located in the same folder.
+ *
+ * All formats look the same from the outside: The disc is a sequence of raw
+ * sectors. Everything that is missing in the file is computed on the fly.
+ *
+ * Sectors are addressed by their logical block address (LBA). LBA 0 is the
+ * first sector of track 1. On the disc, this sector is located at 00:02:00
+ * (minute, second, frame).
+ *
+ * The image is read-only. It is opened once and shared by all emulator
+ * instances. Sectors are read when they are needed.
+ */
+class CdImage {
+
+public:
+
+    // Size of a raw sector
+    static constexpr isize SECTOR_SIZE = 2352;
+
+    // Sectors per second at single speed
+    static constexpr isize SECTORS_PER_SEC = 75;
+
+    // Distance between LBA 0 and time stamp 00:00:00
+    static constexpr isize LEAD_IN = 2 * SECTORS_PER_SEC;
+
+    struct Track {
+
+        isize number;
+        bool audio;
+        isize start;            // LBA of the first sector (index 1)
+    };
+
+private:
+
+    // A range of consecutive sectors with a common origin
+    struct Extent {
+
+        isize start;            // LBA of the first sector
+        isize count;            // Number of sectors
+        isize file;             // Index into 'files' or -1 for an empty range
+        i64 offset;             // Location of the first sector in the file
+        isize sectorSize;       // Bytes per sector in the file
+        u8 mode;                // Sector mode (0 = audio)
+    };
+
+    struct File {
+
+        fs::path path;
+        std::ifstream stream;
+        i64 size;
+    };
+
+    // Location of the image file
+    fs::path path;
+
+    // Files containing the sector data
+    std::vector<File> files;
+
+    // Disc layout
+    std::vector<Track> tracks;
+    std::vector<Extent> extents;
+    isize leadOut = 0;
+
+
+    //
+    // Initializing
+    //
+
+public:
+
+    // Opens an image. Throws an exception if the image can't be used.
+    explicit CdImage(const fs::path &path);
+
+private:
+
+    void openBinary();
+    void openCue();
+
+    // Opens a file containing sector data and returns the index
+    isize addFile(const fs::path &path);
+
+    // Finds a file that is referenced in a CUE sheet
+    fs::path locate(const string &name) const;
+
+
+    //
+    // Querying properties
+    //
+
+public:
+
+    const fs::path &getPath() const { return path; }
+
+    const std::vector<Track> &getTracks() const { return tracks; }
+
+    // Returns the LBA of the lead-out area, which follows the last sector
+    isize getLeadOut() const { return leadOut; }
+
+    // Returns the track a sector belongs to or nullptr if there is none
+    const Track *trackAt(isize lba) const;
+
+    // Checks whether a sector is part of a data track
+    bool isData(isize lba) const;
+
+
+    //
+    // Reading data
+    //
+
+public:
+
+    // Reads a raw sector. Returns false if the sector can't be read.
+    bool readSector(isize lba, u8 (&dst)[SECTOR_SIZE]);
+
+    /* Completes a data sector. Mode 1: Expects the user data at offset 16 and
+     * computes the sync pattern, the header, the checksum, and the error
+     * correction codes. Mode 2: Computes the sync pattern and the header.
+     */
+    static void encode(isize lba, u8 mode, u8 (&dst)[SECTOR_SIZE]);
+
+
+    //
+    // Converting time stamps
+    //
+
+public:
+
+    static u8 bcd(isize value) { return u8(value / 10 << 4 | value % 10); }
+    static isize fromBcd(u8 value) { return 10 * (value >> 4) + (value & 0xF); }
+
+    // Translates between a sector count and minutes, seconds, and frames (BCD)
+    static void toMsf(isize sectors, u8 *msf);
+    static isize fromMsf(const u8 *msf);
+};
+
+}

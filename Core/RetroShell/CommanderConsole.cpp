@@ -1069,6 +1069,40 @@ Console::initCommanderCommands(RSCommand &root)
     
     
     //
+    // Peripherals (Cd0)
+    //
+
+    root.add({
+
+        .tokens = { "cd0" },
+        .ghelp  = { "CD-ROM drive (CD32)" }
+    });
+
+    root.add({
+
+        .tokens = { "cd0", "insert" },
+        .chelp  = { "Inserts a disc" },
+        .args   = {
+            { .name = { "path", "Image file (ISO, BIN, or CUE)" } }
+        },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            akiko.insertDisc(host.makeAbsolute(args.at("path")));
+        }
+    });
+
+    root.add({
+
+        .tokens = { "cd0", "eject" },
+        .chelp  = { "Ejects the disc" },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            akiko.ejectDisc();
+        }
+    });
+
+
+    //
     // Peripherals (Hd0, Hd1, Hd2, Hd3)
     //
     

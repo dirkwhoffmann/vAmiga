@@ -4,6 +4,7 @@ target_sources(VACore PRIVATE
 
 Akiko.cpp
 CdDrive.cpp
+CdImage.cpp
 Eeprom.cpp
 
 )

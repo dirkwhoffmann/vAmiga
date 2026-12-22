@@ -1477,6 +1477,35 @@ FloppyDriveAPI::readTrackBits(isize track)
 // Peripherals (HardDrive)
 //
 
+void
+CdDriveAPI::insert(const fs::path &path)
+{
+    VAMIGA_PUBLIC
+    emu->call([&]{
+        akiko->insertDisc(path);
+    });
+}
+
+void
+CdDriveAPI::eject()
+{
+    VAMIGA_PUBLIC
+    emu->call([&]{
+        akiko->ejectDisc();
+    });
+}
+
+fs::path
+CdDriveAPI::getPath() const
+{
+    VAMIGA_PUBLIC
+    fs::path result;
+    emu->call([&]{
+        if (auto *disc = akiko->getDisc()) result = disc->getPath();
+    });
+    return result;
+}
+
 class HardDrive &
 HardDriveAPI::getDrive()
 {
@@ -2305,6 +2334,9 @@ VAmiga::VAmiga() {
     hd3.drive = &emu->main.hd3;
     hd3.controller.emu = emu;
     hd3.controller.controller = &emu->main.hd3con;
+
+    cd0.emu = emu;
+    cd0.akiko = &emu->main.motherboard.akiko;
     
     keyboard.emu = emu;
     keyboard.keyboard = &emu->main.keyboard;

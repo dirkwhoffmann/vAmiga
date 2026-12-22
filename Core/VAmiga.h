@@ -1416,6 +1416,34 @@ public:
 // Peripherals (HardDrive)
 //
 
+/// API of the CD-ROM drive (CD32).
+class CdDriveAPI : public API {
+
+    friend class VAmiga;
+
+    class Akiko *akiko = nullptr;
+
+public:
+
+    /** @brief  Inserts a disc
+     *  @param  path    Path to a media file in ISO, BIN, or CUE format.
+     *
+     *  If a disc is inserted already, it is replaced. The disc is kept in all
+     *  models, but only the CD32 is able to read it.
+     *
+     *  @throw Error if the file cannot be read or does not contain valid data.
+     */
+    void insert(const std::filesystem::path &path);
+
+    /** @brief  Removes the disc
+     */
+    void eject();
+
+    /** @brief  Returns the path of the inserted disc (empty if there is none)
+     */
+    std::filesystem::path getPath() const;
+};
+
 /// API of a hard drive controller.
 class HdControllerAPI : public API {
 
@@ -2630,6 +2658,8 @@ public:
     HardDriveAPI hd2;
     /// Hard drive 3 (DH3)
     HardDriveAPI hd3;
+    /// CD-ROM drive
+    CdDriveAPI cd0;
     /// Keyboard
     KeyboardAPI keyboard;
     

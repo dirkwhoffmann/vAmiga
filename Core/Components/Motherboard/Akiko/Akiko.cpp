@@ -11,6 +11,7 @@
 #include "Akiko.h"
 #include "Emulator.h"
 #include "utl/io.h"
+#include <bit>
 #include <fstream>
 
 namespace vamiga {
@@ -90,6 +91,19 @@ Akiko::_dump(Category category, std::ostream &os) const
         os << bol(drive.hasReply()) << std::endl;
         os << tab("CD LED");
         os << bol(drive.getLED(), "on", "off") << std::endl;
+        os << tab("CD image");
+        os << (getDisc() ? getDisc()->getPath().string() : "-") << std::endl;
+
+        if (auto *disc = getDisc()) {
+
+            for (auto &track : disc->getTracks()) {
+
+                os << tab("Track " + std::to_string(track.number));
+                os << (track.audio ? "Audio" : "Data") << ", LBA " << dec(track.start) << std::endl;
+            }
+            os << tab("Lead-out");
+            os << "LBA " << dec(disc->getLeadOut()) << std::endl;
+        }
         os << std::endl;
         os << tab("NVRAM file");
         os << (nvramPath.empty() ? "-" : nvramPath.string()) << std::endl;
@@ -113,6 +127,7 @@ Akiko::_didReset(bool hard)
     rxInx = 0;
     txCmp = 0;
     rxCmp = 0;
+    sectorCounter = 0;
     txDelay = 0;
     rxDelay = 0;
     lastRx = 0;
@@ -370,6 +385,22 @@ Akiko::convert()
 }
 
 void
+Akiko::insertDisc(const fs::path &path)
+{
+    drive.setDisc(std::make_shared<CdImage>(path));
+
+    // Have the run-ahead instance recreated, so that it sees the change
+    emulator.markAsDirty();
+}
+
+void
+Akiko::ejectDisc()
+{
+    drive.setDisc(nullptr);
+    emulator.markAsDirty();
+}
+
+void
 Akiko::hsyncHandler()
 {
     // Clock the TOD counter of CIA A
@@ -384,6 +415,7 @@ Akiko::hsyncHandler()
     if (rxDelay) rxDelay--; else receiveByte();
 
     // Run the drive
+    if (drive.spin(agnus.isPAL() ? 15625 : 15734)) transferSector();
     if (drive.execute()) intreq |= INT_DRIVEXMIT;
 
     updateIrq();
@@ -424,8 +456,11 @@ Akiko::pokeCONFIG(u32 value)
 {
     logmsg(LOG_AKI, "CONFIG: %08x -> %08x\n", config, value);
 
-    // Enabling the data path clears the overflow condition
-    if ((value & CFG_ENABLE) && !(config & CFG_ENABLE)) intreq &= ~INT_OVERFLOW;
+    if ((value & CFG_ENABLE) && !(config & CFG_ENABLE)) {
+
+        sectorCounter = 0;
+        intreq &= ~INT_OVERFLOW;
+    }
 
     if (!(value & CFG_PBX)) pbx = 0;
 
@@ -457,6 +492,32 @@ Akiko::receiveByte()
     writeMem(addrMisc + rxInx++, value);
 
     if (rxInx == rxCmp) intreq |= INT_RXDMADONE;
+}
+
+void
+Akiko::transferSector()
+{
+    // PBX is always zero if sector DMA is disabled
+    if (!(config & CFG_ENABLE) || !pbx) return;
+
+    u8 sector[CdImage::SECTOR_SIZE];
+    if (!drive.readSector(sectorCounter, sector)) return;
+
+    // The first bytes are replaced by the sector counter
+    sector[0] = sector[1] = sector[2] = 0;
+    sector[3] = sectorCounter & 0x1F;
+
+    // Pick the slot with the highest number
+    auto slot = 15 - std::countl_zero(pbx);
+    auto addr = addrData + 0x1000 * slot;
+    logmsg(LOG_AKI, "Sector %u -> %06x\n", sectorCounter, addr);
+
+    for (isize i = 0; i < CdImage::SECTOR_SIZE; i++) writeMem(u32(addr + i), sector[i]);
+    for (isize i = 0; i < 146; i++) writeMem(u32(addr + 0xC00 + i), 0);
+
+    sectorCounter++;
+    pbx &= ~(1 << slot);
+    intreq |= INT_PBX;
 }
 
 u8
