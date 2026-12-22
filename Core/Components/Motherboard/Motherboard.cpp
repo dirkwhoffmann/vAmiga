@@ -225,6 +225,7 @@ Motherboard::int2Line() const
     if (hasIde()) return ata.irqLine();
     if (hasGayle()) return gayle.ideIrqActive();
     if (hasSdmac()) return sdmac.irqLine();
+    if (hasAkiko()) return akiko.irqLine();
 
     return false;
 }

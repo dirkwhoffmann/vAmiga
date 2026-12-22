@@ -667,8 +667,8 @@ Agnus::serviceVBLEvent(EventID id)
             assert(!isPAL() || pos.v == 5);
             assert(!isPAL() || pos.h == 84);
 
-            // Increment the TOD counter of CIA A
-            ciaa.tod.increment();
+            // Increment the TOD counter of CIA A (clocked by Akiko in the CD32)
+            if (!motherboard.hasAkiko()) ciaa.tod.increment();
             
             // Schedule next event
             scheduleStrobe2Event();
@@ -864,6 +864,7 @@ Agnus::serviceDASEvent(EventID id)
         case DAS_TICK:
             
             ciab.tod.increment();
+            if (motherboard.hasAkiko()) akiko.hsyncHandler();
             break;
 
         case DAS_EOL:

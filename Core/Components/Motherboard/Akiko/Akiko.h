@@ -11,13 +11,14 @@
 
 #include "SubComponent.h"
 #include "Eeprom.h"
+#include "CdDrive.h"
 
 namespace vamiga {
 
 /* Akiko is the gate array of the CD32. The CPU sees the following registers:
  *
  *     $B80000 - $B80003 : Chip ID ($C0CACAFE)
- *     $B80004 - $B8002F : CD-ROM controller (not emulated yet, reads as zero)
+ *     $B80004 - $B8002F : CD-ROM controller (see below)
  *     $B80030           : I2C bus, line levels    (bit 7 = SCL, bit 6 = SDA)
  *     $B80032           : I2C bus, data direction (1 = output)
  *     $B80038 - $B8003B : Chunky-to-planar converter
@@ -35,6 +36,33 @@ namespace vamiga {
  * the EEPROM is kept in a file, if a path has been set. Like the contents of a
  * hard drive, it is no part of a snapshot. Otherwise, going back to an old
  * snapshot would delete all games saved in the meantime.
+ *
+ * CD-ROM controller: Akiko exchanges commands and replies with the drive (see
+ * CdDrive), transfers sectors into memory, and collects the subcode data. The
+ * last two are not emulated yet, because the drive doesn't support discs.
+ *
+ *     $04.L : INTREQ    Interrupt requests (read only)
+ *     $08.L : INTENA    Interrupt enable bits
+ *     $10.L : ADRDATA   Sector buffer (16 slots, 4 KB each)
+ *     $14.L : ADRMISC   Base address of the following buffers:
+ *                       $000 : Replies  (ring buffer, 256 bytes)
+ *                       $100 : Subcode  (two buffers, 128 bytes each)
+ *                       $200 : Commands (ring buffer, 256 bytes)
+ *     $18.B : SUBCOFS   R: Subcode position    W: Clears the subcode interrupt
+ *     $19.B : TXINX     R: Position in the command buffer
+ *     $1A.B : RXINX     R: Position in the reply buffer
+ *     $1D.B : TXCMP     W: Stop position in the command buffer
+ *     $1F.B : RXCMP     W: Stop position in the reply buffer
+ *     $20.W : PBX       Marks the slots to be filled with sectors
+ *     $24.L : CONFIG    Configuration bits
+ *     $28.B : PIO       Direct access to the drive if DMA is off
+ *
+ * If the TXD bit is set in CONFIG, commands are sent by DMA until TXINX reaches
+ * TXCMP. If the RXD bit is set, replies are received by DMA until RXINX reaches
+ * RXCMP. Both directions transfer one byte per scanline.
+ *
+ * Akiko also provides the clock for the TOD counter of CIA A. It is derived
+ * from HSYNC and emulates a VSYNC signal with a rate of 50 Hz or 60 Hz.
  */
 class Akiko final : public SubComponent {
 
@@ -63,6 +91,36 @@ class Akiko final : public SubComponent {
     // The EEPROM storing high scores and saved games
     Eeprom eeprom;
 
+    // The CD-ROM drive
+    CdDrive drive;
+
+    /* Interrupt requests. The DRIVERECV bit is not stored here, because it
+     * follows from the state of the drive (see getINTREQ).
+     */
+    u32 intreq = 0;
+
+    // Controller registers
+    u32 intena = 0;
+    u32 addrData = 0;
+    u32 addrMisc = 0;
+    u32 config = 0;
+    u16 pbx = 0;
+    u8 subcodeOffset = 0;
+    u8 txInx = 0;
+    u8 rxInx = 0;
+    u8 txCmp = 0;
+    u8 rxCmp = 0;
+
+    // Number of scanlines until DMA starts after writing to TXCMP or RXCMP
+    u8 txDelay = 0;
+    u8 rxDelay = 0;
+
+    // The last byte that has been received from the drive
+    u8 lastRx = 0;
+
+    // Number of scanlines since the last tick of the emulated VSYNC signal
+    u16 vsyncCounter = 0;
+
     // The file storing the contents of the EEPROM (optional)
     fs::path nvramPath;
 
@@ -84,6 +142,22 @@ public:
         CLONE(i2cData)
         CLONE(i2cDir)
         CLONE(eeprom)
+        CLONE(drive)
+        CLONE(intreq)
+        CLONE(intena)
+        CLONE(addrData)
+        CLONE(addrMisc)
+        CLONE(config)
+        CLONE(pbx)
+        CLONE(subcodeOffset)
+        CLONE(txInx)
+        CLONE(rxInx)
+        CLONE(txCmp)
+        CLONE(rxCmp)
+        CLONE(txDelay)
+        CLONE(rxDelay)
+        CLONE(lastRx)
+        CLONE(vsyncCounter)
 
         return *this;
     }
@@ -105,9 +179,25 @@ private:
         << c2pWrite
         << c2pRead
         << i2cData
-        << i2cDir;
+        << i2cDir
+        << intreq
+        << intena
+        << addrData
+        << addrMisc
+        << config
+        << pbx
+        << subcodeOffset
+        << txInx
+        << rxInx
+        << txCmp
+        << rxCmp
+        << txDelay
+        << rxDelay
+        << lastRx
+        << vsyncCounter;
 
         eeprom.serialize(worker);
+        drive.serialize(worker);
 
     } SERIALIZERS(serialize);
 
@@ -145,6 +235,9 @@ public:
     // Checks whether Akiko is installed (decided by the motherboard)
     bool isPresent() const;
 
+    // Returns the level of the interrupt line (connected to INT2)
+    bool irqLine() const { return getINTREQ() & intena; }
+
 
     //
     // Accessing the $B80000 bank
@@ -170,6 +263,37 @@ private:
 
     void pokeC2P(isize byte, u8 value);
     void convert();
+
+
+    //
+    // Running the CD-ROM controller
+    //
+
+public:
+
+    // Called by Agnus once per scanline
+    void hsyncHandler();
+
+private:
+
+    u32 getINTREQ() const;
+    u8 peekPIO();
+    void pokePIO(u8 value);
+    void pokeCONFIG(u32 value);
+
+    // Transfers the next command or reply byte by DMA
+    void transmitByte();
+    void receiveByte();
+
+    // Fetches a byte from the drive
+    u8 readDrive();
+
+    // Accesses memory via DMA
+    u8 readMem(u32 addr) const;
+    void writeMem(u32 addr, u8 value);
+
+    // Requests an interrupt if the interrupt line is active
+    void updateIrq();
 
 
     //

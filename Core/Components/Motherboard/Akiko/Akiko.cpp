@@ -15,6 +15,38 @@
 
 namespace vamiga {
 
+// Bits in the INTREQ and the INTENA register
+static constexpr u32 INT_SUBCODE    = 1U << 31;  // Subcode buffer filled
+static constexpr u32 INT_DRIVEXMIT  = 1U << 30;  // Drive awaits the next byte
+static constexpr u32 INT_DRIVERECV  = 1U << 29;  // Drive has reply bytes
+static constexpr u32 INT_RXDMADONE  = 1U << 28;  // RXINX has reached RXCMP
+static constexpr u32 INT_TXDMADONE  = 1U << 27;  // TXINX has reached TXCMP
+static constexpr u32 INT_PBX        = 1U << 26;  // Sector transferred
+static constexpr u32 INT_OVERFLOW   = 1U << 25;  // Sector lost
+
+// Bits in the CONFIG register
+static constexpr u32 CFG_TXD        = 1U << 30;  // Enables command DMA
+static constexpr u32 CFG_RXD        = 1U << 29;  // Enables reply DMA
+static constexpr u32 CFG_PBX        = 1U << 27;  // Enables sector DMA
+static constexpr u32 CFG_ENABLE     = 1U << 26;  // Enables the data path
+static constexpr u32 CFG_NTSC       = 1U << 23;  // Emulated VSYNC rate
+
+// Number of scanlines between writing TXCMP or RXCMP and the first DMA cycle
+static constexpr u8 DMA_DELAY       = 3;
+
+// Replaces a single byte in a longword register (0 = most significant byte)
+static void replaceByte(u32 &reg, isize byte, u8 value)
+{
+    auto pos = 24 - 8 * byte;
+    reg = (reg & ~(0xFFU << pos)) | (u32(value) << pos);
+}
+
+// Extracts a single byte from a longword register (0 = most significant byte)
+static u8 extractByte(u32 reg, isize byte)
+{
+    return u8(reg >> (24 - 8 * byte));
+}
+
 void
 Akiko::_dump(Category category, std::ostream &os) const
 {
@@ -30,10 +62,35 @@ Akiko::_dump(Category category, std::ostream &os) const
         os << dec(c2pWrite) << std::endl;
         os << tab("C2P longwords read");
         os << dec(c2pRead) << std::endl;
+        os << std::endl;
+        os << tab("CD INTREQ");
+        os << hex(getINTREQ()) << std::endl;
+        os << tab("CD INTENA");
+        os << hex(intena) << std::endl;
+        os << tab("CD CONFIG");
+        os << hex(config) << std::endl;
+        os << tab("CD PBX");
+        os << hex(pbx) << std::endl;
+        os << tab("CD data address");
+        os << hex(addrData) << std::endl;
+        os << tab("CD misc address");
+        os << hex(addrMisc) << std::endl;
+        os << tab("CD TXINX / TXCMP");
+        os << hex(txInx) << " / " << hex(txCmp) << std::endl;
+        os << tab("CD RXINX / RXCMP");
+        os << hex(rxInx) << " / " << hex(rxCmp) << std::endl;
     }
 
     if (category == Category::State) {
 
+        os << std::endl;
+        os << tab("CD drive accepts data");
+        os << bol(drive.acceptsByte()) << std::endl;
+        os << tab("CD drive has reply");
+        os << bol(drive.hasReply()) << std::endl;
+        os << tab("CD LED");
+        os << bol(drive.getLED(), "on", "off") << std::endl;
+        os << std::endl;
         os << tab("NVRAM file");
         os << (nvramPath.empty() ? "-" : nvramPath.string()) << std::endl;
     }
@@ -43,6 +100,23 @@ void
 Akiko::_didReset(bool hard)
 {
     eeprom.reset();
+    drive.reset();
+
+    intreq = INT_SUBCODE;
+    intena = 0;
+    addrData = 0;
+    addrMisc = 0;
+    config = 0;
+    pbx = 0;
+    subcodeOffset = 0xC2;
+    txInx = 0;
+    rxInx = 0;
+    txCmp = 0;
+    rxCmp = 0;
+    txDelay = 0;
+    rxDelay = 0;
+    lastRx = 0;
+    vsyncCounter = 0;
 }
 
 void
@@ -61,6 +135,8 @@ Akiko::isPresent() const
 u8
 Akiko::peek8(u32 addr)
 {
+    if ((addr & 0x803F) == 0x28) return peekPIO();
+
     auto result = spypeek8(addr);
 
     if ((addr & 0x803C) == 0x38) {
@@ -102,6 +178,45 @@ Akiko::spypeek8(u32 addr) const
         case 0x02:  return 0xCA;
         case 0x03:  return 0xFE;
 
+        case 0x04:
+        case 0x05:
+        case 0x06:
+        case 0x07:  return extractByte(getINTREQ(), addr & 3);
+
+        case 0x08:
+        case 0x09:
+        case 0x0A:
+        case 0x0B:
+        case 0x0C:
+        case 0x0D:
+        case 0x0E:
+        case 0x0F:  return extractByte(intena, addr & 3);
+
+        case 0x10:
+        case 0x14:
+        case 0x18:
+        case 0x1C:  return subcodeOffset;
+
+        case 0x11:
+        case 0x15:
+        case 0x19:
+        case 0x1D:  return txInx;
+
+        case 0x12:
+        case 0x16:
+        case 0x1A:
+        case 0x1E:  return rxInx;
+
+        case 0x20:  return HI_BYTE(pbx);
+        case 0x21:  return LO_BYTE(pbx);
+
+        case 0x24:
+        case 0x25:
+        case 0x26:
+        case 0x27:  return extractByte(config, addr & 3);
+
+        case 0x28:  return lastRx;
+
         case 0x30:  return u8((eeprom.getSCL() ? 0x80 : 0) | (eeprom.getSDA() ? 0x40 : 0));
         case 0x32:  return i2cDir;
 
@@ -127,6 +242,75 @@ Akiko::poke8(u32 addr, u8 value)
     if (addr & 0x8000) return;
 
     switch (addr & 0x3F) {
+
+        case 0x08:
+        case 0x09:
+        case 0x0A:
+        case 0x0B:
+
+            replaceByte(intena, addr & 3, value);
+            intena &= 0xFF000000;
+            updateIrq();
+            return;
+
+        case 0x10:
+        case 0x11:
+        case 0x12:
+        case 0x13:
+
+            replaceByte(addrData, addr & 3, value);
+            addrData &= 0x00FFF000;
+            return;
+
+        case 0x14:
+        case 0x15:
+        case 0x16:
+        case 0x17:
+
+            replaceByte(addrMisc, addr & 3, value);
+            addrMisc &= 0x00FFFC00;
+            return;
+
+        case 0x18:
+
+            intreq &= ~INT_SUBCODE;
+            return;
+
+        case 0x1D:
+
+            intreq &= ~INT_TXDMADONE;
+            txCmp = value;
+            txDelay = DMA_DELAY;
+            return;
+
+        case 0x1F:
+
+            intreq &= ~INT_RXDMADONE;
+            rxCmp = value;
+            rxDelay = DMA_DELAY;
+            return;
+
+        case 0x20:
+        case 0x21:
+
+            // Bits can be set, but not cleared. All bits are zero if PBX is off.
+            pbx |= addr & 1 ? value : u16(value << 8);
+            if (!(config & CFG_PBX)) pbx = 0;
+            intreq &= ~INT_PBX;
+            return;
+
+        case 0x24:
+        case 0x25:
+        case 0x26:
+        case 0x27:
+        {
+            auto newValue = config;
+            replaceByte(newValue, addr & 3, value);
+            pokeCONFIG(newValue & 0xFF800000);
+            return;
+        }
+
+        case 0x28:  pokePIO(value); return;
 
         case 0x30:  i2cData = value; updateI2C(); return;
         case 0x32:  i2cDir = value; updateI2C(); return;
@@ -183,6 +367,131 @@ Akiko::convert()
 
         for (isize p = 0; p < 8; p++) planar[p] |= ((pixel >> p) & 1) << (31 - i);
     }
+}
+
+void
+Akiko::hsyncHandler()
+{
+    // Clock the TOD counter of CIA A
+    if (++vsyncCounter >= (config & CFG_NTSC ? 262 : 313)) {
+
+        vsyncCounter = 0;
+        ciaa.tod.increment();
+    }
+
+    // Exchange data with the drive
+    if (txDelay) txDelay--; else transmitByte();
+    if (rxDelay) rxDelay--; else receiveByte();
+
+    // Run the drive
+    if (drive.execute()) intreq |= INT_DRIVEXMIT;
+
+    updateIrq();
+}
+
+u32
+Akiko::getINTREQ() const
+{
+    return intreq | (drive.hasReply() ? INT_DRIVERECV : 0);
+}
+
+u8
+Akiko::peekPIO()
+{
+    if (!(config & CFG_RXD) && drive.hasReply()) readDrive();
+    return lastRx;
+}
+
+void
+Akiko::pokePIO(u8 value)
+{
+    if (config & CFG_TXD) return;
+
+    intreq &= ~INT_DRIVEXMIT;
+
+    if (drive.acceptsByte()) {
+
+        drive.write(value);
+
+        // Request the next byte if the command is still incomplete
+        if (drive.acceptsByte()) intreq |= INT_DRIVEXMIT;
+        updateIrq();
+    }
+}
+
+void
+Akiko::pokeCONFIG(u32 value)
+{
+    logmsg(LOG_AKI, "CONFIG: %08x -> %08x\n", config, value);
+
+    // Enabling the data path clears the overflow condition
+    if ((value & CFG_ENABLE) && !(config & CFG_ENABLE)) intreq &= ~INT_OVERFLOW;
+
+    if (!(value & CFG_PBX)) pbx = 0;
+
+    config = value;
+}
+
+void
+Akiko::transmitByte()
+{
+    // Commands can't be sent while the data path is enabled
+    if (!(config & CFG_TXD) || (config & CFG_ENABLE)) return;
+    if (txInx == txCmp || !drive.acceptsByte()) return;
+
+    auto value = readMem(addrMisc + 0x200 + txInx++);
+    logmsg(LOG_AKI, "Command byte: %02x\n", value);
+    drive.write(value);
+
+    if (txInx == txCmp) intreq |= INT_TXDMADONE;
+}
+
+void
+Akiko::receiveByte()
+{
+    if (!(config & CFG_RXD)) return;
+    if (rxInx == rxCmp || !drive.hasReply()) return;
+
+    auto value = readDrive();
+    logmsg(LOG_AKI, "Reply byte: %02x\n", value);
+    writeMem(addrMisc + rxInx++, value);
+
+    if (rxInx == rxCmp) intreq |= INT_RXDMADONE;
+}
+
+u8
+Akiko::readDrive()
+{
+    lastRx = drive.read();
+
+    // The drive is ready for the next command after sending the last byte
+    if (!drive.hasReply()) { intreq |= INT_DRIVEXMIT; updateIrq(); }
+
+    return lastRx;
+}
+
+u8
+Akiko::readMem(u32 addr) const
+{
+    auto word = mem.spypeek16 <Accessor::CPU> (addr & ~1);
+    return addr & 1 ? LO_BYTE(word) : HI_BYTE(word);
+}
+
+void
+Akiko::writeMem(u32 addr, u8 value)
+{
+    // DMA reaches RAM only
+    if (mem.inChipRam(addr) || mem.inSlowRam(addr) || mem.inFastRam(addr)) {
+
+        mem.patch(addr, value);
+    }
+}
+
+void
+Akiko::updateIrq()
+{
+    // INT2 is a level signal (see Motherboard::int2Line)
+    if (irqLine()) paula.raiseIrq(IrqSource::PORTS);
 }
 
 void
