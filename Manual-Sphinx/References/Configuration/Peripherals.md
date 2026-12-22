@@ -16,6 +16,10 @@ Thanks to Michael Rasmussen, vAmiga is able to emulate hard drives. Up to four h
 
 The Amiga is equipped with two game ports for connecting input devices such as joysticks or mice. The connected input device can be selected via a popup menu. By default, vAmiga offers you to leave the port empty, to connect the internal mouse or to connect a keyboard-emulated joystick. If an external mouse or a compatible gamepad is present, the device is shown as another option in the popup menu.
 
+## Joystick
+
+For each game port, you can choose between a standard joystick and the game pad of the Amiga CD32. The choice determines what the Amiga sees if a gamepad or a keyset is connected to the port. It has no effect on a mouse. The CD32 pad has seven buttons, all of which are read separately by the software. With a standard joystick, all buttons of a USB gamepad act as fire buttons. The pad is selected automatically when you configure the emulator as an Amiga CD32. See [Using the Amiga CD32](../../Tutorials/CD32.md) for the button assignment.
+
 ## Serial Port
 
 vAmiga offers the following options for the serial port: 

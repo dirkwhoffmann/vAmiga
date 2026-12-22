@@ -44,6 +44,32 @@ class ControlsSettingsViewController: SettingsViewController {
     @IBOutlet weak var mouseRight: NSTextField!
     @IBOutlet weak var mouseRightButton: NSButton!
 
+    @IBOutlet weak var blue1: NSTextField!
+    @IBOutlet weak var blue1button: NSButton!
+    @IBOutlet weak var green1: NSTextField!
+    @IBOutlet weak var green1button: NSButton!
+    @IBOutlet weak var yellow1: NSTextField!
+    @IBOutlet weak var yellow1button: NSButton!
+    @IBOutlet weak var rewind1: NSTextField!
+    @IBOutlet weak var rewind1button: NSButton!
+    @IBOutlet weak var forward1: NSTextField!
+    @IBOutlet weak var forward1button: NSButton!
+    @IBOutlet weak var play1: NSTextField!
+    @IBOutlet weak var play1button: NSButton!
+
+    @IBOutlet weak var blue2: NSTextField!
+    @IBOutlet weak var blue2button: NSButton!
+    @IBOutlet weak var green2: NSTextField!
+    @IBOutlet weak var green2button: NSButton!
+    @IBOutlet weak var yellow2: NSTextField!
+    @IBOutlet weak var yellow2button: NSButton!
+    @IBOutlet weak var rewind2: NSTextField!
+    @IBOutlet weak var rewind2button: NSButton!
+    @IBOutlet weak var forward2: NSTextField!
+    @IBOutlet weak var forward2button: NSButton!
+    @IBOutlet weak var play2: NSTextField!
+    @IBOutlet weak var play2button: NSButton!
+
     @IBOutlet weak var disconnectKeys: NSButton!
     @IBOutlet weak var amigaKeysCombEnable: NSButton!
     @IBOutlet weak var amigaKeysCombButton: NSPopUpButton!
@@ -74,6 +100,22 @@ class ControlsSettingsViewController: SettingsViewController {
         refreshKey(map: 2, dir: .PULL_LEFT, button: left2button, txt: left2)
         refreshKey(map: 2, dir: .PULL_RIGHT, button: right2button, txt: right2)
         refreshKey(map: 2, dir: .PRESS_FIRE, button: fire2button, txt: fire2)
+
+        // Additional CD32 pad buttons (first keyset)
+        refreshKey(map: 1, dir: .PRESS_FIRE2, button: blue1button, txt: blue1)
+        refreshKey(map: 1, dir: .PRESS_GREEN, button: green1button, txt: green1)
+        refreshKey(map: 1, dir: .PRESS_YELLOW, button: yellow1button, txt: yellow1)
+        refreshKey(map: 1, dir: .PRESS_REWIND, button: rewind1button, txt: rewind1)
+        refreshKey(map: 1, dir: .PRESS_FORWARD, button: forward1button, txt: forward1)
+        refreshKey(map: 1, dir: .PRESS_PLAY, button: play1button, txt: play1)
+
+        // Additional CD32 pad buttons (second keyset)
+        refreshKey(map: 2, dir: .PRESS_FIRE2, button: blue2button, txt: blue2)
+        refreshKey(map: 2, dir: .PRESS_GREEN, button: green2button, txt: green2)
+        refreshKey(map: 2, dir: .PRESS_YELLOW, button: yellow2button, txt: yellow2)
+        refreshKey(map: 2, dir: .PRESS_REWIND, button: rewind2button, txt: rewind2)
+        refreshKey(map: 2, dir: .PRESS_FORWARD, button: forward2button, txt: forward2)
+        refreshKey(map: 2, dir: .PRESS_PLAY, button: play2button, txt: play2)
 
         disconnectKeys.state = pref.disconnectJoyKeys ? .on : .off
         amigaKeysCombEnable.state = pref.amigaKeysCombEnable ? .on : .off
@@ -116,6 +158,8 @@ class ControlsSettingsViewController: SettingsViewController {
         case 7...9:   return (0, GamePadAction(rawValue: tag)!)      // Mouse
         case 0...4:   return (1, GamePadAction(rawValue: tag)!)      // Joy 1
         case 10...14: return (2, GamePadAction(rawValue: tag - 10)!) // Joy 2
+        case 100...199: return (1, GamePadAction(rawValue: tag - 100)!) // CD32 pad 1
+        case 200...299: return (2, GamePadAction(rawValue: tag - 200)!) // CD32 pad 2
         default:      fatalError()
         }
     }

@@ -16,4 +16,6 @@ The emulator offers a built-in multi-shot mode. You can adjust the firing freque
 
 ## Emulation keys 
 
-As an alternative to a real joystick, you can use the emulator with a key-emulated joystick. vAmiga allows you to predefine two sets of emulation keys. Mouse buttons can be mapped, too. This is a handy solution for the right and middle mouse button, which are not physically present on most Apple mice.  
+As an alternative to a real joystick, you can use the emulator with a key-emulated joystick. vAmiga allows you to predefine two sets of emulation keys. Mouse buttons can be mapped, too. This is a handy solution for the right and middle mouse button, which are not physically present on most Apple mice.
+
+The remaining buttons of the CD32 pad have their own section. By default, no keys are assigned to them. The red button of the pad is the fire button of the keyset. All keys except the one for the blue button only take effect if the game port is configured as a CD32 pad (see [Peripherals panel](../Configuration/Peripherals.md)). With a standard joystick, the blue button acts as the second joystick button.

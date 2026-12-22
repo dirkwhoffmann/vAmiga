@@ -69,6 +69,13 @@ class GamePad {
     var isMouse: Bool { return type == .MOUSE }
     var isJoystick: Bool { return type == .JOYSTICK }
     
+    // Indicates if the device acts as a CD32 pad (decided by the control port)
+    var isCd32Pad: Bool {
+
+        guard let port = port, let emu = manager.controller.emu else { return false }
+        return JoystickType(rawValue: emu.get(.JOY_TYPE, id: port)) == .CD32_PAD
+    }
+
     // Name of the managed device
     var name = ""
     
@@ -187,6 +194,11 @@ class GamePad {
         case .PRESS_FIRE3:
             return [.PRESS_FIRE3]
             
+        case .PRESS_GREEN, .PRESS_YELLOW, .PRESS_REWIND, .PRESS_FORWARD, .PRESS_PLAY:
+
+            // Other joysticks don't have these buttons. The key remains usable.
+            return isCd32Pad ? [GamePadAction(rawValue: direction)!] : []
+
         case .PRESS_LEFT:
             return [.PRESS_LEFT]
             
@@ -235,6 +247,21 @@ class GamePad {
         case .PRESS_FIRE3:
             return [.RELEASE_FIRE3]
             
+        case .PRESS_GREEN:
+            return isCd32Pad ? [.RELEASE_GREEN] : []
+
+        case .PRESS_YELLOW:
+            return isCd32Pad ? [.RELEASE_YELLOW] : []
+
+        case .PRESS_REWIND:
+            return isCd32Pad ? [.RELEASE_REWIND] : []
+
+        case .PRESS_FORWARD:
+            return isCd32Pad ? [.RELEASE_FORWARD] : []
+
+        case .PRESS_PLAY:
+            return isCd32Pad ? [.RELEASE_PLAY] : []
+
         case .PRESS_LEFT:
             return [.RELEASE_LEFT]
             
@@ -276,6 +303,20 @@ class GamePad {
         var events: [GamePadAction]?
 
         switch SDLButton(rawValue: button) {
+
+        // The CD32 pad has a separate function for each button (south = red button)
+        case .east where isCd32Pad:
+            events = down ? [.PRESS_FIRE2] : [.RELEASE_FIRE2]
+        case .west where isCd32Pad:
+            events = down ? [.PRESS_GREEN] : [.RELEASE_GREEN]
+        case .north where isCd32Pad:
+            events = down ? [.PRESS_YELLOW] : [.RELEASE_YELLOW]
+        case .leftShoulder where isCd32Pad:
+            events = down ? [.PRESS_REWIND] : [.RELEASE_REWIND]
+        case .rightShoulder where isCd32Pad:
+            events = down ? [.PRESS_FORWARD] : [.RELEASE_FORWARD]
+        case .start where isCd32Pad:
+            events = down ? [.PRESS_PLAY] : [.RELEASE_PLAY]
 
         case .south, .east, .west, .north, .leftShoulder, .rightShoulder:
             events = down ? [.PRESS_FIRE] : [.RELEASE_FIRE]

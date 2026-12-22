@@ -46,6 +46,8 @@ class PeripheralsSettingsViewController: SettingsViewController {
     @IBOutlet weak var midiInputLabel: NSTextField!
     
     // Joystick
+    @IBOutlet weak var joystickType1: NSPopUpButton!
+    @IBOutlet weak var joystickType2: NSPopUpButton!
     @IBOutlet weak var autofire: NSButton!
     @IBOutlet weak var autofireText: NSTextField!
     @IBOutlet weak var autofireFrequency: NSSlider!
@@ -184,6 +186,8 @@ class PeripheralsSettingsViewController: SettingsViewController {
         }
         
         // Joysticks
+        joystickType1.selectItem(withTag: config.joystickType1)
+        joystickType2.selectItem(withTag: config.joystickType2)
         autofire.state = config.autofire ? .on : .off
         autofireCease.state = config.autofireBursts ? .on : .off
         autofireBullets.integerValue = config.autofireBullets
@@ -295,6 +299,15 @@ class PeripheralsSettingsViewController: SettingsViewController {
         }
     }
     
+    @IBAction func joystickTypeAction(_ sender: NSPopUpButton!) {
+
+        switch sender.tag {
+        case 1: config?.joystickType1 = sender.selectedTag()
+        case 2: config?.joystickType2 = sender.selectedTag()
+        default: fatalError()
+        }
+    }
+
     @IBAction func autofireAction(_ sender: NSButton!) {
         
         config?.autofire = (sender.state == .on)

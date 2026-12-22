@@ -147,10 +147,22 @@ class DevicesSettingsViewController: SettingsViewController {
         if actions.contains(.PULL_RIGHT) { add(" Pull Right ") }
         if actions.contains(.PULL_LEFT) { add(" Pull Left ") }
         if actions.contains(.PRESS_FIRE) { add(" Press Fire ") }
+        if actions.contains(.PRESS_FIRE2) { add(" Press Blue ") }
+        if actions.contains(.PRESS_GREEN) { add(" Press Green ") }
+        if actions.contains(.PRESS_YELLOW) { add(" Press Yellow ") }
+        if actions.contains(.PRESS_REWIND) { add(" Press Rewind ") }
+        if actions.contains(.PRESS_FORWARD) { add(" Press Forward ") }
+        if actions.contains(.PRESS_PLAY) { add(" Press Play ") }
         if actions.contains(.RELEASE_X) { add(" Release X Axis ") }
         if actions.contains(.RELEASE_Y) { add(" Release Y Axis ") }
         if actions.contains(.RELEASE_XY) { add(" Release Axis ") }
         if actions.contains(.RELEASE_FIRE) { add(" Release Fire ") }
+        if actions.contains(.RELEASE_FIRE2) { add(" Release Blue ") }
+        if actions.contains(.RELEASE_GREEN) { add(" Release Green ") }
+        if actions.contains(.RELEASE_YELLOW) { add(" Release Yellow ") }
+        if actions.contains(.RELEASE_REWIND) { add(" Release Rewind ") }
+        if actions.contains(.RELEASE_FORWARD) { add(" Release Forward ") }
+        if actions.contains(.RELEASE_PLAY) { add(" Release Play ") }
 
         action?.stringValue = activity
         action2?.stringValue = activity2

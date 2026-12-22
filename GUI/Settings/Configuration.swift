@@ -333,6 +333,16 @@ class Configuration {
         }
     }
 
+    var joystickType1: Int {
+        get { return emu?.get(.JOY_TYPE, id: 0) ?? 0 }
+        set { emu?.setAsync(.JOY_TYPE, id: 0, value: newValue) }
+    }
+
+    var joystickType2: Int {
+        get { return emu?.get(.JOY_TYPE, id: 1) ?? 0 }
+        set { emu?.setAsync(.JOY_TYPE, id: 1, value: newValue) }
+    }
+
     var autofire: Bool {
         get { return emu?.get(.JOY_AUTOFIRE, id: 1) != 0 }
         set { emu?.setAsync(.JOY_AUTOFIRE, enable: newValue) }
