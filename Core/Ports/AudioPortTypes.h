@@ -55,12 +55,13 @@ AudioPortConfig;
 /// Statistics collected by the audio port.
 typedef struct
 {
-    isize bufferUnderflows;                 ///< Number of buffer underflows
-    isize bufferOverflows;                  ///< Number of buffer overflows
+    double fillLevel;                       ///< Fill level of the output buffer (0.0 ... 1.0)
+    double sampleRateCorrection;            ///< Current correction of the sample rate in Hz
+    i64 bufferUnderflows;                   ///< Number of buffer underflows since power up
+    i64 bufferOverflows;                    ///< Number of buffer overflows since power up
     i64 producedSamples;                    ///< Number of generated samples
     i64 idleSamples;                        ///< Number of samples produced while no audio was playing
-    i64 consumedSamples;                    ///< Number of samples consumed by the audio backend
-    double fillLevel;                       ///< Current fill level of the audio buffer
+    i64 consumedSamples;                    ///< Number of samples grabbed by the host
 }
 AudioPortMetrics;
 

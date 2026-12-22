@@ -78,30 +78,19 @@ class AudioPort final : public SubComponent {
     // Current configuration
     AudioPortConfig config = { };
 
-public:
+    //
+    // Common state
+    //
 
-    // Result of the latest inspection
-    utl::Backed<AudioPortInfo> info;
-    utl::Backed<AudioPortMetrics> metrics;
-
-private:
-
-    // Internal metrics
-    AudioPortMetrics stats = {};
-    
     // Current sample rate
     std::atomic<double> sampleRate { 44100.0 };
 
-    // Variables needed to implement ASR (Adaptive Sample Rate)
-    double sampleRateError = 0.0;
+    // Correction of the sample rate (ASR, adaptive sample rate)
     std::atomic<double> sampleRateCorrection { 0.0 };
-    
-    // Fraction of a sample that hadn't been generated in synthesize
-    double fraction = 0.0;
 
     // Time stamp of the last write pointer alignment
     utl::Time lastAlignment = utl::Time::now();
-    
+
     // Channel volumes
     float vol[4] = { };
 
@@ -112,14 +101,20 @@ private:
     utl::Animated<float> volL;
     utl::Animated<float> volR;
 
-    // Used to determine if Msg::MUTE should be send
+    // Used to determine if Msg::MUTE should be sent
     bool wasMuted = false;
+
+    // Statistics (protected by the mutex of the output buffer)
+    AudioPortMetrics stats = { };
+
+    // Fraction of a sample that hadn't been generated in synthesize
+    double fraction = 0.0;
 
 
     //
     // Subcomponents
     //
-    
+
 public:
 
     // Inputs (one Sampler for each of the four channels)
@@ -144,9 +139,9 @@ public:
     //
     // Methods
     //
-    
+
 public:
-    
+
     AudioPort(Amiga& ref, isize objid = 0);
 
     AudioPort& operator= (const AudioPort& other) {
@@ -162,10 +157,7 @@ public:
         return *this;
     }
 
-    // Resets the output buffer and the two audio filters
-    void clear();
 
-    
     //
     // Methods from Serializable
     //
@@ -205,7 +197,6 @@ private:
     void _dump(Category category, std::ostream &os) const override;
     void _didLoad() override;
     void _didReset(bool hard) override;
-    void _powerOn() override;
     void _run() override;
     void _pause() override;
     void _warpOn() override;
@@ -219,40 +210,53 @@ private:
     //
 
 public:
-    
+
     const AudioPortConfig &getConfig() const { return config; }
     const Options &getOptions() const override { return options; }
-    i64 getOption(Opt option) const override;
+    i64 getOption(Opt opt) const override;
     void checkOption(Opt opt, i64 value) override;
-    void setOption(Opt option, i64 value) override;
+    void setOption(Opt opt, i64 value) override;
 
     void setSampleRate(double hz);
 
-    
+private:
+
+    // Smallest supported size of the output buffer
+    static isize minBufferSize();
+
+    // Translates a channel volume (0 ... 100) into a mixing factor
+    static float channelGain(i64 volume);
+
+    // Translates a pan value into the share of the right output
+    static float panFactor(i64 pan);
+
+    // Applies a new master volume (0 ... 100)
+    void setMasterVolume(utl::Animated<float> &volume, i64 value);
+
+
     //
     // Analyzing
     //
 
 public:
 
+    // State and metrics
+    utl::Backed<AudioPortInfo> info = utl::Backed<AudioPortInfo>([this] { return cacheInfo(); });
+    utl::Backed<AudioPortMetrics> metrics = utl::Backed<AudioPortMetrics>([this] { return cacheMetrics(); });
+
     AudioPortInfo cacheInfo() const;
     AudioPortMetrics cacheMetrics() const;
 
-
-    //
-    // Analyzing
-    //
-    
 private:
-    
+
     // Returns true if the output volume is zero
     bool isMuted() const;
 
 
     //
-    // Generating audio streams
+    // Generating samples
     //
-    
+
 public:
 
     // Entry point for the screen recorder
@@ -262,26 +266,38 @@ public:
     void synthesize(Cycle clock, Cycle target);
 
 private:
-    
-    // Runs the ASR algorithms (adaptive sample rate)
-    void updateSampleRateCorrection();
 
     void synthesize(Cycle clock, long count, double cyclesPerSample);
     template <SamplingMethod method>
     void synthesize(Cycle clock, long count, double cyclesPerSample);
 
-    // Handles a buffer underflow or overflow condition
-    void handleBufferUnderflow();
-    void handleBufferOverflow();
-    
 public:
-    
+
     // Signals to ignore the next underflow or overflow condition
     void ignoreNextUnderOrOverflow();
 
 
     //
-    // Controlling volume
+    // Managing the output buffer
+    //
+
+private:
+
+    // Runs the ASR algorithm (adaptive sample rate)
+    void updateSampleRateCorrection();
+
+    // Handles a buffer underflow or overflow condition
+    void handleBufferUnderflow();
+    void handleBufferOverflow();
+
+public:
+
+    // Wipes out the output buffer
+    void clear();
+
+
+    //
+    // Controlling the volume
     //
 
 public:
@@ -292,20 +308,19 @@ public:
     // Gradually decrease the master volume to zero
     void mute(isize steps = 0) { volL.fadeOut(steps); volR.fadeOut(steps); }
 
-    // Gradually inrease the master volume to max
+    // Gradually increase the master volume to max
     void unmute(isize steps = 0) { volL.fadeIn(steps); volR.fadeIn(steps); }
 
 
     //
-    // Reading audio samples
+    // Reading samples (called by the audio thread)
     //
-    
+
 public:
-    
-    /* Copies n audio samples into a memory buffer. These functions mark the
-     * final step in the audio pipeline. They are used to copy the generated
-     * sound samples into the buffers of the native sound device. The function
-     * returns the number of copied samples.
+
+    /* Copies n audio samples into a buffer of the host. These functions mark
+     * the final step in the audio pipeline. They return the number of samples
+     * that have been available.
      */
     isize copyMono(float *buffer, isize n);
     isize copyStereo(float *left, float *right, isize n);
