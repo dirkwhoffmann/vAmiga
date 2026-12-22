@@ -706,6 +706,22 @@ Amiga::writeWorkspace(const fs::path &path)
 
     auto exportPreview = [&]() { savePreview(path / "preview.png"); };
 
+    // The disc image is not copied, because it can be very large
+    auto &akiko = motherboard.akiko;
+    std::vector<fs::path> discFiles;
+    if (auto *disc = akiko.getDisc()) {
+        for (auto &file : disc->getFiles()) discFiles.push_back(fs::weakly_canonical(file));
+    }
+
+    // Checks whether a file belongs to the inserted disc or is a folder containing it
+    auto isDiscFile = [&](const fs::path &file) {
+
+        auto entry = fs::weakly_canonical(file);
+        return std::any_of(discFiles.begin(), discFiles.end(), [&](const fs::path &disc) {
+            return std::mismatch(entry.begin(), entry.end(), disc.begin(), disc.end()).first == entry.end();
+        });
+    };
+
     auto isLiveDriveImage = [&](const fs::path &file) {
 
         for (auto *drive : { &hd0, &hd1, &hd2, &hd3 }) {
@@ -725,10 +741,10 @@ Amiga::writeWorkspace(const fs::path &path)
     // Create the directory if necessary
     if (!fs::exists(path)) fs::create_directories(path);
         
-    // Remove old files, except the images the hard drives are sitting on
+    // Remove old files, except the images the hard drives and the disc are sitting on
     std::vector<fs::path> obsolete;
     for (const auto &entry : fs::directory_iterator(path)) {
-        if (!isLiveDriveImage(entry.path())) obsolete.push_back(entry.path());
+        if (!isLiveDriveImage(entry.path()) && !isDiscFile(entry.path())) obsolete.push_back(entry.path());
     }
     for (const auto &entry : obsolete) fs::remove_all(entry);
         
@@ -781,6 +797,29 @@ Amiga::writeWorkspace(const fs::path &path)
         ss << hd.str();
     }
 
+    // Store the location of the disc (relative if it is part of the workspace)
+    if (auto *disc = akiko.getDisc()) {
+
+        auto file = fs::weakly_canonical(disc->getPath());
+        auto relative = file.lexically_relative(fs::weakly_canonical(path));
+        if (!relative.empty() && *relative.begin() != "..") file = relative;
+
+        // A brace group is taken literally. Paths containing braces are quoted instead.
+        auto arg = "{" + file.string() + "}";
+        if (file.string().find_first_of("{}\\") != string::npos) {
+
+            arg = "\"";
+            for (auto c : file.string()) {
+                if (c == '"' || c == '{' || c == '}') arg += '\\';
+                arg += c;
+            }
+            arg += "\"";
+        }
+
+        ss << "\n# CD-ROM drive\n\n";
+        ss << "try { cd0 insert " << arg << " }\n";
+    }
+
     // Add a preview image to the workspace bundle
     try { exportPreview(); } catch (...) { }
 
@@ -813,6 +852,9 @@ Amiga::initWorkspace()
      * defaults, or what the previous machine used, would not (#1047).
      */
     emulator.revertToFactoryConfig(workspaceExclusions);
+
+    // The script only mentions the disc if there is one
+    motherboard.akiko.ejectDisc();
 }
 
 void

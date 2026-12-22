@@ -264,6 +264,16 @@ extension FloppyDriveProxy {
     }
 }
 
+extension CdDriveProxy {
+
+    func insert(url: URL) throws {
+
+        let exception = ExceptionWrapper()
+        insert(url, exception: exception)
+        if exception.fault != 0 { throw AppError(exception) }
+    }
+}
+
 extension HardDriveProxy {
 
     func attach(url: URL) throws {
@@ -511,6 +521,33 @@ extension FloppyDriveProxy {
         } else {
             return NSImage(named: "ledGrey")
         }
+    }
+}
+
+@MainActor
+extension CdDriveProxy {
+
+    func templateIcon(info: CdDriveInfo) -> NSImage? {
+
+        return info.hasDisc ? Symbol.get(.cdrom) : nil
+    }
+
+    func toolTip(info: CdDriveInfo) -> String? {
+
+        switch info.state {
+
+        case .READING: return "Reading data"
+        case .PLAYING: return "Playing track \(info.track)"
+        case .PAUSED: return "Paused at track \(info.track)"
+
+        default: return nil
+        }
+    }
+
+    func ledIcon(info: CdDriveInfo) -> NSImage? {
+
+        if !info.isConnected { return nil }
+        return NSImage(named: info.led ? "ledGreen" : "ledGrey")
     }
 }
 

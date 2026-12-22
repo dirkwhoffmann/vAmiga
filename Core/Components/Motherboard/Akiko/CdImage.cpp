@@ -36,6 +36,25 @@ CdImage::CdImage(const fs::path &path) : path(path)
     if (lowercased(path.extension().string()) == ".cue") openCue(); else openBinary();
 }
 
+bool
+CdImage::isCompatible(const fs::path &path)
+{
+    auto suffix = lowercased(path.extension().string());
+
+    if (suffix == ".cue" || suffix == ".iso") return !fs::is_directory(path);
+    if (suffix != ".bin") return false;
+
+    try { CdImage image(path); return true; } catch (std::exception &) { return false; }
+}
+
+std::vector<fs::path>
+CdImage::getFiles() const
+{
+    std::vector<fs::path> result = { path };
+    for (auto &file : files) result.push_back(file.path);
+    return result;
+}
+
 void
 CdImage::openBinary()
 {

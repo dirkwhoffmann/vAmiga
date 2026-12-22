@@ -1425,6 +1425,16 @@ class CdDriveAPI : public API {
 
 public:
 
+    /** @brief  Returns the current state of the drive
+     */
+    CdDriveInfo getInfo() const;
+
+    /** @brief  Checks whether a file is a disc image
+     *
+     *  Files with extension ISO or CUE are accepted without looking inside.
+     */
+    static bool isDiscImage(const std::filesystem::path &path);
+
     /** @brief  Inserts a disc
      *  @param  path    Path to a media file in ISO, BIN, or CUE format.
      *

@@ -1603,6 +1603,7 @@
 		5A3C1A052F40A00100ABCDEF /* Eeprom.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Eeprom.cpp; sourceTree = "<group>"; };
 		5A3C1A072F40A00100ABCDEF /* CdDrive.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CdDrive.h; sourceTree = "<group>"; };
 		5A3C1A082F40A00100ABCDEF /* CdDrive.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CdDrive.cpp; sourceTree = "<group>"; };
+		5A3C1A0C2F40A00100ABCDEF /* CdDriveTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CdDriveTypes.h; sourceTree = "<group>"; };
 		5A3C1A092F40A00100ABCDEF /* CdImage.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CdImage.h; sourceTree = "<group>"; };
 		5A3C1A0B2F40A00100ABCDEF /* CdSampler.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CdSampler.h; sourceTree = "<group>"; };
 		5A3C1A0A2F40A00100ABCDEF /* CdImage.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CdImage.cpp; sourceTree = "<group>"; };
@@ -3427,6 +3428,7 @@
 				5A3C1A052F40A00100ABCDEF /* Eeprom.cpp */,
 				5A3C1A072F40A00100ABCDEF /* CdDrive.h */,
 				5A3C1A082F40A00100ABCDEF /* CdDrive.cpp */,
+				5A3C1A0C2F40A00100ABCDEF /* CdDriveTypes.h */,
 				5A3C1A092F40A00100ABCDEF /* CdImage.h */,
 				5A3C1A0A2F40A00100ABCDEF /* CdImage.cpp */,
 			);

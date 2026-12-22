@@ -52,6 +52,7 @@ enum Symbol {
     case amigaKey
     case cable
     case cableLoop
+    case cdrom
     case console
     case floppy35
     case floppy35wp
@@ -117,6 +118,7 @@ enum Symbol {
         case .amigaKey:         return [ "amigaKey.template" ]
         case .cable:            return [ "point.bottomleft.forward.to.point.topright.scurvepath" ]
         case .cableLoop:        return [ "point.forward.to.point.capsulepath" ]
+        case .cdrom:            return [ "opticaldisc" ]
         case .console:          return [ "fossil.shell", "text.justify.left", "text.rectangle", "apple.terminal", "text.alignleft" ]
         case .floppy35:         return [ "floppy35Template" ]
         case .floppy35wp:       return [ "floppy35wpTemplate" ]

@@ -137,6 +137,9 @@ public class MyAppDelegate: NSObject, NSApplicationDelegate {
     @IBOutlet weak var df2ExportRecent: NSMenuItem!
     @IBOutlet weak var df3ExportRecent: NSMenuItem!
     
+    @IBOutlet weak var cd0Menu: NSMenuItem!
+    @IBOutlet weak var cd0OpenRecent: NSMenuItem!
+
     @IBOutlet weak var hd0Menu: NSMenuItem!
     @IBOutlet weak var hd1Menu: NSMenuItem!
     @IBOutlet weak var hd2Menu: NSMenuItem!

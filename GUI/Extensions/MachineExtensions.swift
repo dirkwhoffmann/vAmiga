@@ -20,6 +20,7 @@ extension URL {
     var isRVM: Bool { return self.pathExtension.lowercased() == "rvm" }
     var isWorkspace: Bool { return self.lastPathComponent.hasSuffix(".vamiga") }
     var isDiskImage: Bool { DiskImageProxy.about(self).format != .UNKNOWN }
+    var isDiscImage: Bool { CdDriveProxy.isDiscImage(self) }
     var isFloppyDiskImage: Bool { FloppyDiskImageProxy.about(self).format != .UNKNOWN }
     var isHardDiskImage: Bool { HardDiskImageProxy.about(self).format != .UNKNOWN }
 }

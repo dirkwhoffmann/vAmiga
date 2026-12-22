@@ -1477,6 +1477,19 @@ FloppyDriveAPI::readTrackBits(isize track)
 // Peripherals (HardDrive)
 //
 
+CdDriveInfo
+CdDriveAPI::getInfo() const
+{
+    VAMIGA_PUBLIC
+    return akiko->getDriveInfo();
+}
+
+bool
+CdDriveAPI::isDiscImage(const fs::path &path)
+{
+    return CdImage::isCompatible(path);
+}
+
 void
 CdDriveAPI::insert(const fs::path &path)
 {

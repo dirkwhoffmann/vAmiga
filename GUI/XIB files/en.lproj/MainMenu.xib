@@ -14,6 +14,8 @@
         </customObject>
         <customObject id="9vR-C0-Vqf" customClass="MyAppDelegate" customModule="vAmiga" customModuleProvider="target">
             <connections>
+                <outlet property="cd0Menu" destination="cD0-Me-itm" id="cD0-Me-out"/>
+                <outlet property="cd0OpenRecent" destination="cD0-Re-itm" id="cD0-Re-out"/>
                 <outlet property="df0ExportRecent" destination="Hkb-4l-9Ts" id="AqN-qM-eay"/>
                 <outlet property="df0Menu" destination="XQm-ka-Db5" id="ZQg-YN-3io"/>
                 <outlet property="df0OpenRecent" destination="vhE-ve-l0K" id="N3B-6r-JOR"/>
@@ -645,6 +647,31 @@ CQ
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <connections>
                                     <action selector="writeProtectAction:" target="-1" id="m1q-sc-qto"/>
+                                </connections>
+                            </menuItem>
+                        </items>
+                    </menu>
+                </menuItem>
+                <menuItem title="Cd0" hidden="YES" id="cD0-Me-itm">
+                    <menu key="submenu" title="Cd0" id="cD0-Me-mnu">
+                        <items>
+                            <menuItem title="Insert Disc..." id="cD0-In-itm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="insertDiscAction:" target="-1" id="cD0-In-act"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Insert Recent" id="cD0-Re-itm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Insert Recent" id="cD0-Re-mnu"/>
+                                <connections>
+                                    <action selector="insertRecentDiscDummyAction:" target="-1" id="cD0-Re-act"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Eject" id="cD0-Ej-itm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="ejectDiscAction:" target="-1" id="cD0-Ej-act"/>
                                 </connections>
                             </menuItem>
                         </items>

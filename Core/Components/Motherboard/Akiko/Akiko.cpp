@@ -141,6 +141,20 @@ Akiko::_didReset(bool hard)
     rxDelay = 0;
     lastRx = 0;
     vsyncCounter = 0;
+
+    updateDriveInfo();
+}
+
+void
+Akiko::_didLoad()
+{
+    updateDriveInfo();
+}
+
+void
+Akiko::_powerOff()
+{
+    updateDriveInfo();
 }
 
 void
@@ -154,6 +168,43 @@ bool
 Akiko::isPresent() const
 {
     return motherboard.hasAkiko();
+}
+
+CdDriveInfo
+Akiko::getDriveInfo() const
+{
+    auto result = info.backed();
+    result.isConnected = isPresent();
+    return result;
+}
+
+void
+Akiko::updateDriveInfo()
+{
+    if (isRunAheadInstance()) return;
+
+    auto old = info.value;
+    auto &now = info.value;
+
+    now.hasDisc = getDisc();
+    now.led = drive.getLED() && isPoweredOn();
+    now.state = drive.getState();
+    if (now.hasDisc) {
+
+        if (now.state == CdDriveState::IDLE && dataRead) now.state = CdDriveState::READING;
+        if (isPoweredOff()) now.state = CdDriveState::IDLE;
+    }
+    dataRead = false;
+
+    auto active = now.hasDisc && now.state != CdDriveState::IDLE;
+    auto *track = active ? getDisc()->trackAt(drive.getPosition()) : nullptr;
+    now.track = track ? track->number : 0;
+
+    info.record();
+
+    if (now.led != old.led || now.state != old.state || now.track != old.track) {
+        msgQueue.put(Msg::CD_STATE, i64(now.state));
+    }
 }
 
 u8
@@ -400,13 +451,21 @@ Akiko::insertDisc(const fs::path &path)
 
     // Have the run-ahead instance recreated, so that it sees the change
     emulator.markAsDirty();
+
+    updateDriveInfo();
+    msgQueue.put(Msg::CD_INSERT);
 }
 
 void
 Akiko::ejectDisc()
 {
+    if (!getDisc()) return;
+
     drive.setDisc(nullptr);
     emulator.markAsDirty();
+
+    updateDriveInfo();
+    msgQueue.put(Msg::CD_EJECT);
 }
 
 void
@@ -417,6 +476,7 @@ Akiko::hsyncHandler()
 
         vsyncCounter = 0;
         ciaa.tod.increment();
+        updateDriveInfo();
     }
 
     // Exchange data with the drive
@@ -581,6 +641,7 @@ Akiko::transferSector()
     sectorCounter++;
     pbx &= ~(1 << slot);
     intreq |= INT_PBX;
+    dataRead = true;
     return true;
 }
 

@@ -231,6 +231,8 @@ class SummarySettingsViewController: SettingsViewController {
         if value(.MEM_MOBO_RAM) > 0 { features.append("\(memory(value(.MEM_MOBO_RAM))) Motherboard RAM") }
         if value(.MEM_Z3_RAM) > 0 { features.append("\(memory(value(.MEM_Z3_RAM))) Zorro III RAM") }
 
+        if emu.cd0.info.isConnected { features.append("CD-ROM drive") }
+
         var drives: [String: Int] = [:]
         var order: [String] = []
         for n in 0...3 where value(.DRIVE_CONNECT, n) != 0 {

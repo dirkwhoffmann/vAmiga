@@ -58,6 +58,16 @@ extension MyController {
             refreshStatusBar(drive: n, icon: hdn.templateIcon, toolTip: hdn.toolTip)
         }
         
+        // Cd0
+        if drv[8] != nil, let cd0 = emu.cd0 {
+
+            let info = cd0.info
+
+            refreshStatusBar(drive: 8, led: cd0.ledIcon(info: info))
+            refreshStatusBar(drive: 8, track: info.track)
+            refreshStatusBar(drive: 8, icon: cd0.templateIcon(info: info), toolTip: cd0.toolTip(info: info))
+        }
+
         // Track icon
         trackIcon.toolTip = infoText
         trackIcon.contentTintColor = infoText == nil ? nil : NSColor.warning
@@ -126,6 +136,14 @@ extension MyController {
         }
     }
     
+    func refreshStatusBar(drive n: Int, track: Int) {
+
+        if let widget = drvCyl[n] {
+
+            widget.stringValue = track > 0 ? "\(track)" : ""
+        }
+    }
+
     func refreshStatusBar(drive n: Int, icon: NSImage?, toolTip: String?) {
         
         if let widget = drvIcon[n] {
@@ -150,14 +168,17 @@ extension MyController {
         guard let emu = emu else { return }
         
         // Wipe out the slot assignment table
-        drv = Array(repeating: nil, count: 8)
+        drv = Array(repeating: nil, count: 9)
         var nr = 0
         
+        // Update slot assignment for Cd0
+        if emu.cd0.info.isConnected { drv[8] = nr; nr += 1 }
+
         // Update slot assignments for Df0 - Df3
         if emu.df0.info.isConnected { drv[0] = nr; nr += 1 }
         if emu.df1.info.isConnected { drv[1] = nr; nr += 1 }
         if emu.df2.info.isConnected { drv[2] = nr; nr += 1 }
-        if emu.df3.info.isConnected { drv[3] = nr; nr += 1 }
+        if emu.df3.info.isConnected, nr < 4 { drv[3] = nr; nr += 1 }
         
         // Update slot assignments for Hd0 - Hd3
         if emu.hd0.info.isConnected, nr < 4 { drv[4] = nr; nr += 1 }
@@ -166,7 +187,7 @@ extension MyController {
         if emu.hd3.info.isConnected, nr < 4 { drv[7] = nr; nr += 1 }
         
         // Update reference tables
-        for device in 0...7 {
+        for device in 0...8 {
             
             if let nr = drv[device] {
                 

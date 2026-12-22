@@ -95,6 +95,12 @@ public:
     // Opens an image. Throws an exception if the image can't be used.
     explicit CdImage(const fs::path &path);
 
+    /* Checks whether a file is a disc image. Cue sheets and ISO files are
+     * identified by their name. The contents of a BIN file is checked, because
+     * many other programs use this extension, too.
+     */
+    static bool isCompatible(const fs::path &path);
+
 private:
 
     void openBinary();
@@ -114,6 +120,9 @@ private:
 public:
 
     const fs::path &getPath() const { return path; }
+
+    // Returns the paths of all files the image consists of
+    std::vector<fs::path> getFiles() const;
 
     const std::vector<Track> &getTracks() const { return tracks; }
 

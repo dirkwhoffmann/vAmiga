@@ -40,6 +40,7 @@ class DropZone: Layer {
     var isFloppy35Image: Bool = false
     var isFloppy525Image: Bool = false
     var isHardDiskImage: Bool = false
+    var isDiscImage: Bool = false
     var isDirectory: Bool = false
 
     // Image pool
@@ -49,6 +50,8 @@ class DropZone: Layer {
     var df35Present: NSImage { return NSImage(named: "drop35Gray")! }
     var df525Hover: NSImage { return NSImage(named: "drop525")! }
     var df525Present: NSImage { return NSImage(named: "drop525Gray")! }
+    var cdHover: NSImage { return NSImage(named: "dropCd")! }
+    var cdPresent: NSImage { return NSImage(named: "dropCdGray")! }
     var hdDisabled: NSImage { return NSImage(named: "dropDisabled")! }
     var hdEmpty: NSImage { return NSImage(named: "dropEmpty")! }
     var hdHover: NSImage { return NSImage(named: "dropHdr")! }
@@ -71,6 +74,9 @@ class DropZone: Layer {
         guard let emu = emu, enabled[zone] else {
             return isHardDiskImage ? hdDisabled : dfDisabled
         }
+        if isDiscImage {
+            return emu.cd0.info.hasDisc ? cdPresent : dfEmpty
+        }
         if isHardDiskImage {
             return emu.hd(zone)!.info.hasDisk ? hdPresent : hdEmpty
         }
@@ -85,7 +91,10 @@ class DropZone: Layer {
 
     private func labelImage(zone: Int) -> NSImage? {
 
-        var name = "drop" + (isHardDiskImage ? "Hd" : "Df") + "\(zone)"
+        // There is only one CD-ROM drive
+        if isDiscImage && zone > 0 { return nil }
+
+        var name = "drop" + (isDiscImage ? "Cd" : isHardDiskImage ? "Hd" : "Df") + "\(zone)"
         if !enabled[zone] { name += "_disabled" }
         
         return NSImage(named: name)!
@@ -97,6 +106,7 @@ class DropZone: Layer {
 
         let format = DiskImageProxy.about(url).format
         isDirectory = url.hasDirectoryPath
+        isDiscImage = url.isDiscImage
         isFloppy35Image = [.ADF, .EADF, .IMG, .ST, .DMS, .EXE].contains(format)
         isFloppy525Image = [.D64].contains(format)
         isHardDiskImage = [.HDF, .HDZ].contains(format)
@@ -106,7 +116,12 @@ class DropZone: Layer {
         func hasDf35(_ n: Int) -> Bool { hasDf(n) && emu.df(n)!.config.type != .DD_525 }
         func hasDf525(_ n: Int) -> Bool { hasDf(n) && emu.df(n)!.config.type == .DD_525 }
 
-        if (isFloppy35Image) {
+        if (isDiscImage) {
+
+            enabled = [ emu.cd0.info.isConnected, false, false, false ]
+            hideAll = false
+
+        } else if (isFloppy35Image) {
 
             enabled = [ hasDf35(0), hasDf35(1), hasDf35(2), hasDf35(3) ]
             hideAll = false
@@ -156,6 +171,7 @@ class DropZone: Layer {
 
         var hoverImage: NSImage? {
 
+            if isDiscImage { return cdHover }
             if isHardDiskImage { return hdHover }
             if isFloppy35Image { return df35Hover }
             if isFloppy525Image { return df525Hover }
@@ -221,7 +237,9 @@ class DropZone: Layer {
 
             if let nr = metal.dropZone {
 
-                if isHardDiskImage {
+                if isDiscImage {
+                    try mm.mount(disc: url, options: [.remember])
+                } else if isHardDiskImage {
                     try mm.mount(hd: nr, url: url, options: [.remember])
                 } else {
                     try mm.mount(df: nr, url: url, options: [.remember])
@@ -314,6 +332,18 @@ class DropZone: Layer {
         ul[3] = CGPoint(x: midx + zw + 1.5 * margin, y: zy)
         lr[3] = CGPoint(x: ul[3].x + zw, y: ul[3].y + zh)
         
+        // The only zone for a disc is centered. The other ones are not shown.
+        if isDiscImage {
+
+            ul[0].x = midx - zw / 2
+            lr[0].x = ul[0].x + zw
+        }
+        for i in 1...3 {
+
+            zones[i].isHidden = isDiscImage
+            labels[i].isHidden = isDiscImage
+        }
+
         for i in 0...3 {
             
             zones[i].imageScaling = .scaleAxesIndependently

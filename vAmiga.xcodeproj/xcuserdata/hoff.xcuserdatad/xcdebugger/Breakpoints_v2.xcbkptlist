@@ -321,7 +321,7 @@
             endingColumnNumber = "9223372036854775807"
             startingLineNumber = "222"
             endingLineNumber = "222"
-            landmarkName = "layerDidClose()"
+            landmarkName = "alphaDidChange()"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
@@ -337,7 +337,7 @@
             endingColumnNumber = "9223372036854775807"
             startingLineNumber = "310"
             endingLineNumber = "310"
-            landmarkName = "detach(hd:force:)"
+            landmarkName = "mount(hd:url:options:)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
@@ -353,7 +353,7 @@
             endingColumnNumber = "9223372036854775807"
             startingLineNumber = "322"
             endingLineNumber = "322"
-            landmarkName = "detach(hd:force:)"
+            landmarkName = "importFolder(hd:url:force:)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>

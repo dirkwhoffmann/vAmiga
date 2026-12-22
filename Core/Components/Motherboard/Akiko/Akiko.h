@@ -110,6 +110,12 @@ class Akiko final : public SubComponent {
     // The CD-ROM drive
     CdDrive drive;
 
+    // The state of the drive as reported to the GUI
+    utl::Backed<CdDriveInfo> info;
+
+    // Indicates whether data has been read since the state was reported
+    bool dataRead = false;
+
     /* Interrupt requests. The DRIVERECV bit is not stored here, because it
      * follows from the state of the drive (see getINTREQ).
      */
@@ -235,7 +241,9 @@ private:
 
     void _dump(Category category, std::ostream &os) const override;
     void _didReset(bool hard) override;
+    void _didLoad() override;
     void _powerOn() override;
+    void _powerOff() override;
 
 
     //
@@ -255,6 +263,16 @@ public:
 
     // Checks whether Akiko is installed (decided by the motherboard)
     bool isPresent() const;
+
+    // Returns the most recently reported state of the drive
+    CdDriveInfo getDriveInfo() const;
+
+private:
+
+    // Determines the state of the drive and informs the GUI about a change
+    void updateDriveInfo();
+
+public:
 
     // Returns the level of the interrupt line (connected to INT2)
     bool irqLine() const { return getINTREQ() & intena; }

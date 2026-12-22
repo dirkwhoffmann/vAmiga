@@ -27,6 +27,7 @@
 #include "Components/CPU/CPUTypes.h"
 #include "Components/Denise/DeniseTypes.h"
 #include "Components/Memory/MemoryTypes.h"
+#include "Components/Motherboard/Akiko/CdDriveTypes.h"
 #include "Components/Motherboard/MotherboardTypes.h"
 #include "Components/Motherboard/Ramsey/RamseyTypes.h"
 #include "Components/Motherboard/SuperDMAC/SuperDMACTypes.h"

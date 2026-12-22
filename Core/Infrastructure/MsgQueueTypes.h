@@ -107,6 +107,11 @@ enum class Msg : long
     HDR_READ,           ///< A hard drive is reading
     HDR_WRITE,          ///< A hard drive is writing
     HDR_IDLE,           ///< A hard drive became idle (value = drive)
+
+    // CD-ROM drive
+    CD_INSERT,          ///< A disc was inserted
+    CD_EJECT,           ///< The disc was ejected
+    CD_STATE,           ///< The activity, the track, or the LED of the drive has changed (value = CdDriveState)
     
     // Monitor
     MON_SETTING,        ///< A monitor setting has changed (value = option, value2 = new value)
@@ -239,6 +244,10 @@ struct MsgEnum : utl::Reflectable<MsgEnum, Msg>
             case Msg::HDR_READ:              return "HDR_READ";
             case Msg::HDR_WRITE:             return "HDR_WRITE";
             case Msg::HDR_IDLE:              return "HDR_IDLE";
+
+            case Msg::CD_INSERT:             return "CD_INSERT";
+            case Msg::CD_EJECT:              return "CD_EJECT";
+            case Msg::CD_STATE:              return "CD_STATE";
                 
             case Msg::MON_SETTING:           return "MON_SETTING";
 

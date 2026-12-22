@@ -91,6 +91,14 @@ extension MyController: NSMenuItemValidation {
             item.state = dfn.info.hasProtectedDisk ? .on : .off
             return dfn.info.hasDisk
             
+            // Cd0 menu
+        case #selector(MyController.insertRecentDiscAction(_:)):
+            validateURLlist(MediaManager.insertedDiscs, image: smallDisc)
+            return true
+
+        case #selector(MyController.ejectDiscAction(_:)):
+            return emu.cd0.info.hasDisc
+
             // Hdn menus
         case #selector(MyController.attachRecentHdrAction(_:)):
             validateURLlist(MediaManager.attachedHardDrives, image: smallHdr)
@@ -142,6 +150,7 @@ extension MyController: NSMenuItemValidation {
         myAppDelegate.df1Menu.isHidden = !config.df1Connected
         myAppDelegate.df2Menu.isHidden = !config.df2Connected
         myAppDelegate.df3Menu.isHidden = !config.df3Connected
+        myAppDelegate.cd0Menu.isHidden = emu?.cd0.info.isConnected != true
         myAppDelegate.hd0Menu.isHidden = !config.hd0Connected
         myAppDelegate.hd1Menu.isHidden = !config.hd1Connected
         myAppDelegate.hd2Menu.isHidden = !config.hd2Connected
@@ -645,6 +654,39 @@ extension MyController: NSMenuItemValidation {
         exportPanel?.showSheet(diskDrive: sender.tag)
     }
     
+    //
+    // Action methods (CD-ROM drive menu)
+    //
+
+    @IBAction func insertDiscAction(_ sender: NSMenuItem!) {
+
+        myOpenPanel.configure(types: [ .iso, .cue, .bin ], prompt: "Insert")
+        myOpenPanel.open(for: window, { result in
+
+            if result == .OK, let url = self.myOpenPanel.url { self.insertDisc(url: url) }
+        })
+    }
+
+    @IBAction func insertRecentDiscDummyAction(_ sender: NSMenuItem!) {}
+    @IBAction func insertRecentDiscAction(_ sender: NSMenuItem!) {
+
+        if let url = MediaManager.getRecentlyInsertedDiscURL(sender.tag) { insertDisc(url: url) }
+    }
+
+    func insertDisc(url: URL) {
+
+        do {
+            try mm.mount(disc: url)
+        } catch {
+            showAlert(.cantInsertDisc, error: error, async: true)
+        }
+    }
+
+    @IBAction func ejectDiscAction(_ sender: NSMenuItem!) {
+
+        emu?.cd0.eject()
+    }
+
     //
     // Action methods (Hard drive menus)
     //

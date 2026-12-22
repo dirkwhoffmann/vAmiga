@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "CdDriveTypes.h"
 #include "CdImage.h"
 #include "Serializable.h"
 #include <memory>
@@ -201,6 +202,9 @@ public:
 
     bool getLED() const { return led; }
 
+    // Returns the current activity (reading data is reported by Akiko)
+    CdDriveState getState() const;
+
     // Checks whether the drive accepts a command byte
     bool acceptsByte() const { return ready && !commandComplete() && !hasReply(); }
 
@@ -240,6 +244,9 @@ public:
 
     // Returns the most recent pickup position
     isize getHead() const { return head; }
+
+    // Returns the pickup position or the location it is moving to for playback
+    isize getPosition() const { return playing ? std::max(head, playStart) : head; }
 
     /* Reads a data sector. The number is relative to the start position. Returns
      * false if the drive is not reading data or the sector is not readable.

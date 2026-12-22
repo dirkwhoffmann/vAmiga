@@ -72,6 +72,7 @@ class MyController: NSWindowController, MessageListener {
     
     // Pictograms for being used in NSMenuItems (MOVE TO AppDelegate)
     var smallDisk = Symbol.get(.floppy35, size: 16)
+    var smallDisc = Symbol.get(.cdrom, size: 16)
     var smallHdr = Symbol.get(.harddrive, size: 16)
     
     // Serial input and output
@@ -126,10 +127,10 @@ class MyController: NSWindowController, MessageListener {
     var iconSlot: [NSButton]!
     
     // Slot assignments
-    var drv: [Int?] = Array(repeating: nil, count: 8)
-    var drvLED: [NSButton?] = Array(repeating: nil, count: 8)
-    var drvCyl: [NSTextField?] = Array(repeating: nil, count: 8)
-    var drvIcon: [NSButton?] = Array(repeating: nil, count: 8)
+    var drv: [Int?] = Array(repeating: nil, count: 9)
+    var drvLED: [NSButton?] = Array(repeating: nil, count: 9)
+    var drvCyl: [NSTextField?] = Array(repeating: nil, count: 9)
+    var drvIcon: [NSButton?] = Array(repeating: nil, count: 9)
     
     // Refresh status
     var statusBarIsDirty = true
@@ -357,6 +358,14 @@ extension MyController {
             // The settings are refreshed once per frame (see update(frames:))
             statusBarIsDirty = true
             settingsAreDirty = true
+
+            // A different model may come with a CD-ROM drive
+            if msg.config.option < 0 || msg.config.option == Option.MOBO_MODEL.rawValue {
+
+                hideOrShowDriveMenus()
+                assignSlots()
+            }
+
             if let exception = exception {
 
                 // Tell the user why the request has been rejected
@@ -397,6 +406,8 @@ extension MyController {
                         }
                     } else if url.isFloppyDiskImage || url.hasDirectoryPath {
                         try? mm.mount(df: 0, url: url, options: [.remember, .force])
+                    } else if url.isDiscImage {
+                        insertDisc(url: url)
                     } else if url.isHardDiskImage {
                         try? mm.mount(hd: 0, url: url, options: [.remember, .force])
                     }
@@ -624,6 +635,13 @@ extension MyController {
         case .HDR_WRITE:
             statusBarIsDirty = true
             
+        case .CD_INSERT, .CD_EJECT:
+            statusBarIsDirty = true
+            mydocument.noteChange()
+
+        case .CD_STATE:
+            statusBarIsDirty = true
+
         case .MON_SETTING:
             renderer.process(message: msg)
             

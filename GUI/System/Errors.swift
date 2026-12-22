@@ -57,6 +57,7 @@ enum Failure {
     case cantDetach
     case cantExport(url: URL)
     case cantInsert
+    case cantInsertDisc
     case cantLaunch
     case cantLoadIntoMemory
     case cantOpen(url: URL)
@@ -126,6 +127,9 @@ enum Failure {
             
         case .cantInsert:
             return "Failed to insert disk."
+
+        case .cantInsertDisc:
+            return "Failed to insert disc."
 
         case .cantLoadIntoMemory:
             return "Failed to keep this hard drive in memory."

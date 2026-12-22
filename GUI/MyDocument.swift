@@ -19,6 +19,9 @@ extension UTType {
     static let adz = UTType("public.retro.adz")!
     static let dms = UTType("public.retro.dms")!
     static let exe = UTType("public.retro.exe")!
+    static let bin = UTType(filenameExtension: "bin")!
+    static let cue = UTType(filenameExtension: "cue")!
+    static let iso = UTType(filenameExtension: "iso")!
     static let hdf = UTType("public.retro.hdf")!
     static let hdz = UTType("public.retro.hdz")!
     static let img = UTType("public.retro.img")!

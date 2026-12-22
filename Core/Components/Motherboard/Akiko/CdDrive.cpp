@@ -74,6 +74,15 @@ CdDrive::setDisc(std::shared_ptr<CdImage> disc)
     spinUp = SPIN_UP_TIME;
 }
 
+CdDriveState
+CdDrive::getState() const
+{
+    if (!disc) return CdDriveState::NO_DISC;
+    if (playing) return paused ? CdDriveState::PAUSED : CdDriveState::PLAYING;
+    if (tocCounter >= 0) return CdDriveState::READING;
+    return CdDriveState::IDLE;
+}
+
 isize
 CdDrive::expectedLen() const
 {

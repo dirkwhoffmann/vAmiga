@@ -41,6 +41,8 @@ class MediaManager {
     var hd2OpenRecent: NSMenuItem! { return myAppDelegate.hd2OpenRecent }
     var hd3OpenRecent: NSMenuItem! { return myAppDelegate.hd3OpenRecent }
     
+    var cd0OpenRecent: NSMenuItem! { return myAppDelegate.cd0OpenRecent }
+
     // Shared list of recently inserted floppy disk URLs
     static var insertedFloppyDisks: [URL] = []
     
@@ -53,6 +55,9 @@ class MediaManager {
     // Shared list of recently attached hard drive URLs
     static var attachedHardDrives: [URL] = []
     
+    // Shared list of recently inserted disc URLs
+    static var insertedDiscs: [URL] = []
+
     // Pictograms used in menu items
     var diskMenuImage = Symbol.get(.floppy35, size: 16)
     var hdrMenuImage = Symbol.get(.harddrive, size: 16)
@@ -75,6 +80,8 @@ class MediaManager {
                      action: #selector(MyController.exportRecentDiskAction(_:)))
         initUrlMenus([hd0OpenRecent, hd1OpenRecent, hd2OpenRecent, hd3OpenRecent], count: 10,
                      action: #selector(MyController.attachRecentHdrAction(_:)))
+        initUrlMenu(cd0OpenRecent, count: 10, tag: 0,
+                    action: #selector(MyController.insertRecentDiscAction(_:)))
     }
     
     func initUrlMenus(_ menus: [NSMenuItem], count: Int,
@@ -190,6 +197,14 @@ class MediaManager {
         attachedHardDrives = []
     }
     
+    static func noteNewRecentlyInsertedDiscURL(_ url: URL) {
+        MediaManager.noteRecentlyUsedURL(url, to: &insertedDiscs, size: 10)
+    }
+
+    static func getRecentlyInsertedDiscURL(_ pos: Int) -> URL? {
+        return insertedDiscs.at(pos)
+    }
+
     func noteNewRecentlyOpenedURL(_ url: URL, type: ImageFormat) {
 
         switch type {
@@ -251,6 +266,24 @@ class MediaManager {
         }
     }
     
+    func mount(disc url: URL, options: [Option] = [.remember]) throws {
+
+        guard let emu = emu else { return }
+
+        // The other models have no drive to put the disc into
+        if !emu.cd0.info.isConnected {
+            throw AppError("This Amiga has no CD-ROM drive. Select the Amiga CD32 in the settings first.")
+        }
+
+        // Discs can be exchanged while the emulator is running
+        try emu.cd0.insert(url: url)
+
+        if options.contains(.remember) {
+
+            MediaManager.noteNewRecentlyInsertedDiscURL(url)
+        }
+    }
+
     func mount(hd n: Int, url: URL, options: [Option] = [.remember]) throws {
         
         guard let emu = emu else { return }

@@ -301,6 +301,7 @@ ImageInfo scan(const fs::path &url)
 @synthesize df3;
 @synthesize diskController;
 @synthesize xray;
+@synthesize cd0;
 @synthesize hd0;
 @synthesize hd1;
 @synthesize hd2;
@@ -351,6 +352,7 @@ ImageInfo scan(const fs::path &url)
     df2->emu = vamiga;
     df3 = [[FloppyDriveProxy alloc] initWith:&vamiga->df3];
     df3->emu = vamiga;
+    cd0 = [[CdDriveProxy alloc] initWith:&vamiga->cd0];
     hd0 = [[HardDriveProxy alloc] initWith:&vamiga->hd0];
     hd0->emu = vamiga;
     hd1 = [[HardDriveProxy alloc] initWith:&vamiga->hd1];
@@ -2167,6 +2169,39 @@ toArray(const OptionList &options)
 //
 // Hard drive
 //
+
+@implementation CdDriveProxy
+
+- (CdDriveAPI *)drive
+{
+    return (CdDriveAPI *)obj;
+}
+
+- (CdDriveInfo)info
+{
+    return [self drive]->getInfo();
+}
+
++ (BOOL)isDiscImage:(NSURL *)url
+{
+    return CdDriveAPI::isDiscImage([url fileSystemRepresentation]);
+}
+
+- (void)insert:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    try {
+        [self drive]->insert([url fileSystemRepresentation]);
+    } catch(Error &error) {
+        [ex save:error];
+    }
+}
+
+- (void)eject
+{
+    [self drive]->eject();
+}
+
+@end
 
 @implementation HardDriveProxy
 

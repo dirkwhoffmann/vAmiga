@@ -57,6 +57,7 @@ NS_SWIFT_UI_ACTOR
 @class FloppyDiskImageProxy;
 @class FloppyDriveProxy;
 @class GuardsProxy;
+@class CdDriveProxy;
 @class HardDiskImageProxy;
 @class HardDriveProxy;
 @class HdControllerProxy;
@@ -216,6 +217,7 @@ ImageInfo scan(const fs::path &url);
     GuardsProxy *breakpoints;
     GuardsProxy *watchpoints;
     GuardsProxy *beamtraps;
+    CdDriveProxy *cd0;
     HardDriveProxy *hd0;
     HardDriveProxy *hd1;
     HardDriveProxy *hd2;
@@ -254,6 +256,7 @@ ImageInfo scan(const fs::path &url);
 @property (readonly, strong) GuardsProxy *watchpoints;
 @property (readonly, strong) GuardsProxy *beamtraps;
 @property (readonly, strong) GuardsProxy *copperBreakpoints;
+@property (readonly, strong) CdDriveProxy *cd0;
 @property (readonly, strong) HardDriveProxy *hd0;
 @property (readonly, strong) HardDriveProxy *hd1;
 @property (readonly, strong) HardDriveProxy *hd2;
@@ -840,6 +843,18 @@ ImageInfo scan(const fs::path &url);
 //
 // Hard drive
 //
+
+@interface CdDriveProxy : Proxy { }
+
+@property (readonly) CdDriveInfo info;
+
+// Checks whether a file is a disc image
++ (BOOL)isDiscImage:(NSURL *)url;
+
+- (void)insert:(NSURL *)url exception:(ExceptionWrapper *)ex;
+- (void)eject;
+
+@end
 
 @interface HardDriveProxy : CoreComponentProxy { 
 

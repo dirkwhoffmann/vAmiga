@@ -55,6 +55,7 @@ typealias EventSlotInfo = vamiga.EventSlotInfo
 typealias FloppyDriveInfo = vamiga.FloppyDriveInfo
 typealias FloppyDriveType = vamiga.FloppyDriveType
 typealias GamePadAction = vamiga.GamePadAction
+typealias CdDriveInfo = vamiga.CdDriveInfo
 typealias HardDriveInfo = vamiga.HardDriveInfo
 typealias MemInfo = vamiga.MemInfo
 typealias MemorySource = vamiga.MemSrc
