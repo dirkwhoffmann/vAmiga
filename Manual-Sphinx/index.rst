@@ -19,6 +19,7 @@ vAmiga User's Manual
    Tutorials/GettingStarted
    Tutorials/Exploring
    Tutorials/CD32
+   Tutorials/CDTV
 
 .. toctree::
    :maxdepth: 1

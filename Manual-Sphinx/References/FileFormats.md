@@ -37,7 +37,7 @@ vAmiga supports the following file formats for floppy disks:
 
 ## Compact discs
 
-Compact discs are supported by the Amiga CD32 only. All images are read-only.
+Compact discs are supported by the Amiga CD32 and the Commodore CDTV only. All images are read-only.
 
 - **ISO Format**
 
