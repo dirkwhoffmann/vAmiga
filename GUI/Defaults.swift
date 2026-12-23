@@ -231,6 +231,12 @@ extension UserDefaults {
         return mediaUrl(name: "cd32.nvr")
     }
 
+    // The file storing the bookmarks and preferences of the CDTV
+    static var batteryRamUrl: URL? {
+
+        return mediaUrl(name: "cdtv.nvr")
+    }
+
     static func hdUrl(_ n: Int) -> URL? {
         
         return mediaUrl(name: "hd\(n).hdf")

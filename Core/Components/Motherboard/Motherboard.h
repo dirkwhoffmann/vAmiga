@@ -12,6 +12,7 @@
 #include "MotherboardTypes.h"
 #include "SubComponent.h"
 #include "Akiko.h"
+#include "BatteryRam.h"
 #include "FatGary.h"
 #include "Gayle.h"
 #include "Ramsey.h"
@@ -35,10 +36,10 @@ namespace vamiga {
  *
  *     (1) Following UAE, the A4000 provides the registers of Fat Gary.
  *
- * The CD32 is the only model with an Akiko chip. All other models carry none
- * of these chips. Furthermore, the model decides
- * about model specific details of the memory map and the width of the data
- * bus.
+ * The CD32 is the only model with an Akiko chip and the CDTV is the only model
+ * with battery-backed memory. All other models carry none of these chips.
+ * Furthermore, the model decides about model specific details of the memory map
+ * and the width of the data bus.
  *
  * On the A600 and the A1200, the $DE0000 bank belongs to Gayle (ID register).
  * Fat Gary and Ramsey share the $DE0000 bank. The motherboard decodes the bank
@@ -73,6 +74,7 @@ public:
 
     // Model specific chips
     Akiko akiko = Akiko(amiga);
+    BatteryRam batteryRam = BatteryRam(amiga);
     FatGary fatGary = FatGary(amiga);
     Gayle gayle = Gayle(amiga);
     Ramsey ramsey = Ramsey(amiga);
@@ -94,6 +96,7 @@ public:
     Motherboard& operator= (const Motherboard& other) {
 
         CLONE(akiko)
+        CLONE(batteryRam)
         CLONE(fatGary)
         CLONE(gayle)
         CLONE(ramsey)
@@ -173,6 +176,12 @@ public:
 
     // Checks whether the machine is a CD32
     bool isCD32() const { return config.model == MotherboardModel::CD32; }
+
+    // Checks whether the machine is a CDTV
+    bool isCDTV() const { return config.model == MotherboardModel::CDTV; }
+
+    // Checks whether the machine has an internal floppy drive
+    bool hasInternalDrive() const { return !isCD32() && !isCDTV(); }
 
     // Checks whether the Gayle ID can be read at $DE1000 (A600, A1200, CD32)
     bool hasGayleId() const { return hasGayle() || isCD32(); }

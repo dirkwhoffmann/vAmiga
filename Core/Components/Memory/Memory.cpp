@@ -1081,7 +1081,7 @@ Memory::updateCpuMemSrcTable()
         cpuMemSrc[i] = old ? MemSrc::RTC : MemSrc::CUSTOM;
     }
 
-    // Real-time clock (newer Amigas)
+    // Real-time clock (newer Amigas) and battery-backed memory (CDTV)
     cpuMemSrc[0xDC] = old ? MemSrc::CUSTOM : MemSrc::RTC;
     
     // Reserved, SCSI controller, or IDE controller
@@ -1100,8 +1100,9 @@ Memory::updateCpuMemSrcTable()
     }
     cpuMemSrc[0xDF] = MemSrc::CUSTOM;
     
-    // Kickstart mirror, unmapped, or Extended Rom
-    if (board != MotherboardModel::A1000) {
+    // Kickstart mirror, unmapped, or Extended Rom. The CDTV reserves this area
+    // for memory cards.
+    if (board != MotherboardModel::A1000 && !motherboard.isCDTV()) {
         for (isize i = 0xE0; i <= 0xE7; i++) {
             cpuMemSrc[i] = mem_rom_mirror;
         }
@@ -3119,6 +3120,9 @@ Memory::pokeCIA16(u32 addr, u16 value)
 u8
 Memory::peekRTC8(u32 addr) const
 {
+    // The CDTV provides battery-backed memory in the upper half of the bank
+    if (motherboard.isCDTV() && (addr & 0x8000)) return motherboard.batteryRam.peek8(addr);
+
     /* Addr: 0000 0001 0010 0011 0100 0101 0110 0111 1000 1001 1010 1011
      * Reg:   --        --        --        --        --        --
      */
@@ -3143,6 +3147,9 @@ Memory::peekRTC16(u32 addr) const
 void
 Memory::pokeRTC8(u32 addr, u8 value)
 {
+    // The CDTV provides battery-backed memory in the upper half of the bank
+    if (motherboard.isCDTV() && (addr & 0x8000)) { motherboard.batteryRam.poke8(addr, value); return; }
+
     /* Addr: 0000 0001 0010 0011 0100 0101 0110 0111 1000 1001 1010 1011
      * Reg:   --   -0   --   -0   --   -1   --   -1   --   -2   --   -2
      */

@@ -852,6 +852,15 @@ MemoryAPI::setNvramPath(const fs::path &path)
     });
 }
 
+void
+MemoryAPI::setBatteryRamPath(const fs::path &path)
+{
+    VAMIGA_PUBLIC
+    emu->call([&]{
+        mem->motherboard.batteryRam.setPath(path);
+    });
+}
+
 
 //
 // Components (Paula)

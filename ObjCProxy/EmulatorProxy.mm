@@ -1305,6 +1305,11 @@ toArray(const OptionList &options)
     [self mem]->setNvramPath([url fileSystemRepresentation]);
 }
 
+- (void)setBatteryRamPath:(NSURL *)url
+{
+    [self mem]->setBatteryRamPath([url fileSystemRepresentation]);
+}
+
 - (void)loadExtFromBuffer:(NSData *)data exception:(ExceptionWrapper *)ex
 {
     assert(data);

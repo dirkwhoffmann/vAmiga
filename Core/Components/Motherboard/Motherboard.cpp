@@ -19,6 +19,7 @@ Motherboard::Motherboard(Amiga& ref) : SubComponent(ref)
     subComponents = std::vector<CoreComponent *> {
 
         &akiko,
+        &batteryRam,
         &fatGary,
         &gayle,
         &ramsey,
@@ -70,8 +71,8 @@ Motherboard::setOption(Opt option, i64 value)
             config.model = MotherboardModel(value);
             mem.updateMemSrcTables();
 
-            // All models except the CD32 have an internal floppy drive
-            if (!isCD32() && !df0.getConfig().connected) df0.setOption(Opt::DRIVE_CONNECT, true);
+            // Most models have an internal floppy drive
+            if (hasInternalDrive() && !df0.getConfig().connected) df0.setOption(Opt::DRIVE_CONNECT, true);
             return;
 
         default:
@@ -105,6 +106,8 @@ Motherboard::_dump(Category category, std::ostream &os) const
         os << (hasGayle() ? "Yes" : "-") << std::endl;
         os << tab("Akiko");
         os << (hasAkiko() ? "Yes" : "-") << std::endl;
+        os << tab("Battery-backed memory");
+        os << (isCDTV() ? "Yes" : "-") << std::endl;
         os << tab("Zorro III");
         os << (hasZorro3() ? "Yes" : "-") << std::endl;
     }

@@ -1145,6 +1145,15 @@ public:
      */
     void setNvramPath(const std::filesystem::path &path);
 
+    /** @brief  Assigns a file to the battery-backed memory of the CDTV
+     *
+     *  The CDTV stores bookmarks and preferences in this memory. If the file
+     *  exists, its contents is read in. All later changes are written back at
+     *  the end of the current frame. Without a file, the contents is lost when
+     *  the emulator instance is deleted.
+     */
+    void setBatteryRamPath(const std::filesystem::path &path);
+
     /// @}
 };
 

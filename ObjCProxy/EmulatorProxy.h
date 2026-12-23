@@ -518,6 +518,7 @@ ImageInfo scan(const fs::path &url);
 
 - (void)deleteExt;
 - (void)setNvramPath:(NSURL *)url;
+- (void)setBatteryRamPath:(NSURL *)url;
 - (void)loadExtFromBuffer:(NSData *)buffer exception:(ExceptionWrapper *)ex;
 - (void)loadExtFromFile:(NSURL *)url exception:(ExceptionWrapper *)ex;
 

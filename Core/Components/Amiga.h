@@ -417,8 +417,8 @@ private:
     // Installs the first available Rom a model shipped with (see set(ModelPreset))
     void installShippedRom(ModelPreset model);
 
-    // Installs an extension Rom if the Rom manager has located it
-    void installExtRom(u32 crc);
+    // Installs the first extension Rom the Rom manager has located
+    void installExtRom(const std::vector<u32> &crcs);
 
 
     // Sets a list of options

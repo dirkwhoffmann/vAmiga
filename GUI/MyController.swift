@@ -254,6 +254,9 @@ extension MyController {
             // Keep the saved games of the CD32 in a file
             if let url = UserDefaults.nvramUrl { emu?.mem.setNvramPath(url) }
 
+            // Keep the bookmarks and preferences of the CDTV in a file
+            if let url = UserDefaults.batteryRamUrl { emu?.mem.setBatteryRamPath(url) }
+
         } catch {
             
             // Something terrible happened

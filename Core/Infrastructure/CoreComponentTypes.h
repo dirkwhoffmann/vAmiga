@@ -31,6 +31,7 @@ enum class Class : long
     Amiga,
     AtaPort,
     AudioFilter,
+    BatteryRam,
     Blitter,
     Copper,
     CopperDebugger,
