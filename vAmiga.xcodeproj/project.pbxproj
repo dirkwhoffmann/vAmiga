@@ -444,6 +444,8 @@
 		50CC209727ECCD6D00AEA010 /* OSDescriptors.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50CC209527ECCD6D00AEA010 /* OSDescriptors.cpp */; };
 		50CC209827ECCD6D00AEA010 /* OSDescriptors.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50CC209527ECCD6D00AEA010 /* OSDescriptors.cpp */; };
 		50D263CC21F6377700FA167F /* A500ANSI.xib in Resources */ = {isa = PBXBuildFile; fileRef = 50D263CB21F6377600FA167F /* A500ANSI.xib */; };
+		C0D7CE010000000000000001 /* RemoteControl.xib in Resources */ = {isa = PBXBuildFile; fileRef = C0D7CE010000000000000002 /* RemoteControl.xib */; };
+		C0D7CE010000000000000003 /* RemoteController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D7CE010000000000000004 /* RemoteController.swift */; };
 		50D263CE21F6378100FA167F /* A1000ISO.xib in Resources */ = {isa = PBXBuildFile; fileRef = 50D263CD21F6378000FA167F /* A1000ISO.xib */; };
 		50D2B85226D292B7008040E5 /* DeniseDebugger.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50D2B85026D292B7008040E5 /* DeniseDebugger.cpp */; };
 		50D375DF222C7C6B0040987C /* Blitter.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 50D375DD222C7C6B0040987C /* Blitter.cpp */; };
@@ -1426,6 +1428,8 @@
 		50CF465F262043CF00BB3B95 /* CMakeLists.txt */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
 		50CFF5642C255B9800A47ECC /* HostTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HostTypes.h; sourceTree = "<group>"; };
 		50D263CB21F6377600FA167F /* A500ANSI.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = A500ANSI.xib; sourceTree = "<group>"; };
+		C0D7CE010000000000000002 /* RemoteControl.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = RemoteControl.xib; sourceTree = "<group>"; };
+		C0D7CE010000000000000004 /* RemoteController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteController.swift; sourceTree = "<group>"; };
 		50D263CD21F6378000FA167F /* A1000ISO.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = A1000ISO.xib; sourceTree = "<group>"; };
 		50D2B85026D292B7008040E5 /* DeniseDebugger.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = DeniseDebugger.cpp; sourceTree = "<group>"; };
 		50D2B85126D292B7008040E5 /* DeniseDebugger.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DeniseDebugger.h; sourceTree = "<group>"; };
@@ -2430,6 +2434,7 @@
 				508FDFB821EA1FF10043D0E9 /* A500ISO.xib */,
 				50EA98F829D4883500FE99B0 /* A1000ANSI.xib */,
 				50D263CD21F6378000FA167F /* A1000ISO.xib */,
+				C0D7CE010000000000000002 /* RemoteControl.xib */,
 				501C514B27C4248300DF1DD5 /* FloppyCreator.xib */,
 				5050EC3E27BE876F00394F4F /* HardDiskCreator.xib */,
 				501C513A27C0084200DF1DD5 /* HardDiskConfigurator.xib */,
@@ -2682,6 +2687,7 @@
 				D0AC9148CD6E8D049C9D1F70 /* rilib */,
 				508FE00021EA227A0043D0E9 /* KeyboardController.swift */,
 				508FE04621EA22CC0043D0E9 /* VirtualKeyboardController.swift */,
+				C0D7CE010000000000000004 /* RemoteController.swift */,
 				508FDFFF21EA227A0043D0E9 /* MacKey.swift */,
 				50F5F27121F1B6DF000627D1 /* AmigaKey.swift */,
 			);
@@ -3667,6 +3673,7 @@
 				50FF747327D3BBFE00B6EA01 /* hdr_click.aiff in Resources */,
 				506B47182562E06A009FEFC3 /* VolumeInspector.xib in Resources */,
 				50D263CC21F6377700FA167F /* A500ANSI.xib in Resources */,
+				C0D7CE010000000000000001 /* RemoteControl.xib in Resources */,
 				500A4EA024470713002A4DE1 /* disk_insert.aiff in Resources */,
 				509F41E8243B078200AD0FE4 /* ScreenshotDialog.xib in Resources */,
 				501C514627C2AA4A00DF1DD5 /* DiskExporter.xib in Resources */,
@@ -3773,6 +3780,7 @@
 				50AE6EE324D9B08C000AA367 /* PaulaRegs.cpp in Sources */,
 				500B0D362E8017BC008FC5E1 /* PerformanceSettings.swift in Sources */,
 				508FE05921EA22CC0043D0E9 /* VirtualKeyboardController.swift in Sources */,
+				C0D7CE010000000000000003 /* RemoteController.swift in Sources */,
 				50FB49C02F0FF48100369491 /* CBMNavigator.cpp in Sources */,
 				50565072254573E100A79D27 /* FSBlock.cpp in Sources */,
 				502F7DD42221E52200AEEC65 /* PixelEngine.cpp in Sources */,

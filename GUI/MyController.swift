@@ -53,6 +53,9 @@ class MyController: NSWindowController, MessageListener {
     
     // Virtual keyboard
     var virtualKeyboard: VirtualKeyboardController?
+
+    // Remote control (CDTV)
+    var remoteControl: RemoteController?
     
     // Speedometer to measure clock frequence and frames per second
     var speedometer = Speedometer()

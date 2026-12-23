@@ -86,6 +86,9 @@ extension MyController: NSWindowDelegate {
             dashboard.join()
         }
         
+        loginfo(.shutdown, "Close the remote control...")
+        remoteControl?.closeIfOpen()
+
         loginfo(.shutdown, "Stop the renderer...")
         renderer.halt()
         

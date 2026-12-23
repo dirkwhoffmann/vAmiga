@@ -102,6 +102,9 @@ extension MyController: NSMenuItemValidation {
         case #selector(MyController.mediaKeyAction(_:)):
             return emu.running && isCDTV
 
+        case #selector(MyController.remoteControlAction(_:)):
+            return isCDTV
+
             // Hdn menus
         case #selector(MyController.attachRecentHdrAction(_:)):
             validateURLlist(MediaManager.attachedHardDrives, image: smallHdr)
@@ -158,11 +161,14 @@ extension MyController: NSMenuItemValidation {
         myAppDelegate.df3Menu.isHidden = !config.df3Connected
         myAppDelegate.cd0Menu.isHidden = emu?.cd0.info.isConnected != true
         myAppDelegate.cd0Menu.submenu?.items.forEach {
-            // The media keys and the separator above them are specific to the CDTV
-            if $0.isSeparatorItem || $0.action == #selector(MyController.mediaKeyAction(_:)) {
+            // The remote control, the media keys, and the separators are specific to the CDTV
+            if $0.isSeparatorItem ||
+                $0.action == #selector(MyController.mediaKeyAction(_:)) ||
+                $0.action == #selector(MyController.remoteControlAction(_:)) {
                 $0.isHidden = !isCDTV
             }
         }
+        if !isCDTV { remoteControl?.closeIfOpen() }
         myAppDelegate.hd0Menu.isHidden = !config.hd0Connected
         myAppDelegate.hd1Menu.isHidden = !config.hd1Connected
         myAppDelegate.hd2Menu.isHidden = !config.hd2Connected
@@ -703,6 +709,19 @@ extension MyController: NSMenuItemValidation {
     @IBAction func mediaKeyAction(_ sender: NSMenuItem!) {
 
         emu?.keyboard.press(sender.tag, delay: 0, duration: 0.1)
+    }
+
+    @IBAction func remoteControlAction(_ sender: Any!) {
+
+        if remoteControl?.isOpen == true {
+
+            remoteControl?.window?.orderFront(self)
+
+        } else {
+
+            remoteControl = RemoteController(with: self, nibName: "RemoteControl")
+            remoteControl?.showAsWindow()
+        }
     }
 
     //

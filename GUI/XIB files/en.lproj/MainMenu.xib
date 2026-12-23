@@ -699,6 +699,13 @@ CQ
                                     <action selector="mediaKeyAction:" target="-1" id="cD0-Nx-act"/>
                                 </connections>
                             </menuItem>
+                            <menuItem isSeparatorItem="YES" id="cD0-S2-itm"/>
+                            <menuItem title="Remote Control..." id="cD0-Rc-itm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="remoteControlAction:" target="-1" id="cD0-Rc-act"/>
+                                </connections>
+                            </menuItem>
                         </items>
                     </menu>
                 </menuItem>
