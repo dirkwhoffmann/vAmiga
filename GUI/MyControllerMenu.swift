@@ -99,6 +99,9 @@ extension MyController: NSMenuItemValidation {
         case #selector(MyController.ejectDiscAction(_:)):
             return emu.cd0.info.hasDisc
 
+        case #selector(MyController.mediaKeyAction(_:)):
+            return emu.running && isCDTV
+
             // Hdn menus
         case #selector(MyController.attachRecentHdrAction(_:)):
             validateURLlist(MediaManager.attachedHardDrives, image: smallHdr)
@@ -144,6 +147,9 @@ extension MyController: NSMenuItemValidation {
         }
     }
     
+    // Indicates if the emulated machine has media keys
+    var isCDTV: Bool { MotherboardModel(rawValue: config.motherboard) == .CDTV }
+
     func hideOrShowDriveMenus() {
         
         myAppDelegate.df0Menu.isHidden = !config.df0Connected
@@ -151,6 +157,12 @@ extension MyController: NSMenuItemValidation {
         myAppDelegate.df2Menu.isHidden = !config.df2Connected
         myAppDelegate.df3Menu.isHidden = !config.df3Connected
         myAppDelegate.cd0Menu.isHidden = emu?.cd0.info.isConnected != true
+        myAppDelegate.cd0Menu.submenu?.items.forEach {
+            // The media keys and the separator above them are specific to the CDTV
+            if $0.isSeparatorItem || $0.action == #selector(MyController.mediaKeyAction(_:)) {
+                $0.isHidden = !isCDTV
+            }
+        }
         myAppDelegate.hd0Menu.isHidden = !config.hd0Connected
         myAppDelegate.hd1Menu.isHidden = !config.hd1Connected
         myAppDelegate.hd2Menu.isHidden = !config.hd2Connected
@@ -685,6 +697,12 @@ extension MyController: NSMenuItemValidation {
     @IBAction func ejectDiscAction(_ sender: NSMenuItem!) {
 
         emu?.cd0.eject()
+    }
+
+    // Presses a media key of the CDTV. The tag contains the key code (see MediaKey).
+    @IBAction func mediaKeyAction(_ sender: NSMenuItem!) {
+
+        emu?.keyboard.press(sender.tag, delay: 0, duration: 0.1)
     }
 
     //

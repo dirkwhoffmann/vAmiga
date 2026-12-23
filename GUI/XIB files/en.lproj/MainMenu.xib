@@ -674,6 +674,31 @@ CQ
                                     <action selector="ejectDiscAction:" target="-1" id="cD0-Ej-act"/>
                                 </connections>
                             </menuItem>
+                            <menuItem isSeparatorItem="YES" id="cD0-Se-itm"/>
+                            <menuItem title="Play/Pause" tag="115" keyEquivalent="p" id="cD0-Pl-itm">
+                                <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
+                                <connections>
+                                    <action selector="mediaKeyAction:" target="-1" id="cD0-Pl-act"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Stop" tag="114" keyEquivalent="." id="cD0-St-itm">
+                                <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
+                                <connections>
+                                    <action selector="mediaKeyAction:" target="-1" id="cD0-St-act"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Previous Track" tag="116" keyEquivalent="&#xF702;" id="cD0-Pr-itm">
+                                <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
+                                <connections>
+                                    <action selector="mediaKeyAction:" target="-1" id="cD0-Pr-act"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Next Track" tag="117" keyEquivalent="&#xF703;" id="cD0-Nx-itm">
+                                <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
+                                <connections>
+                                    <action selector="mediaKeyAction:" target="-1" id="cD0-Nx-act"/>
+                                </connections>
+                            </menuItem>
                         </items>
                     </menu>
                 </menuItem>
