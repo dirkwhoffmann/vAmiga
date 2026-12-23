@@ -3718,7 +3718,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "mkdir -p \"$HOME/tmp\"\ncp -R \"$BUILT_PRODUCTS_DIR/$FULL_PRODUCT_NAME\" \"$HOME/tmp/\"\n";
+			shellScript = "# Make the latest build available as ~/tmp/vAmiga.app (e.g., for Silicium).\n# This is a link, because Xcode signs the app after this script has run.\n# A copy made here would be unsigned, and macOS refuses to launch it.\n\n# Skip archives and unsigned builds\nif [ \"$ACTION\" = \"install\" ] || [ \"$CODE_SIGNING_ALLOWED\" = \"NO\" ]; then exit 0; fi\n\nlink=\"$HOME/tmp/${FULL_PRODUCT_NAME:?}\"\nmkdir -p \"$HOME/tmp\"\nrm -rf \"$link\"\nln -s \"$BUILT_PRODUCTS_DIR/$FULL_PRODUCT_NAME\" \"$link\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

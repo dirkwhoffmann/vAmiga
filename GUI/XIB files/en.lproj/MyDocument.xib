@@ -262,7 +262,7 @@
                         </connections>
                     </stepper>
                     <button tag="2" id="cdG-NT-T3J" userLabel="Servers">
-                        <rect key="frame" x="773" y="1" width="20.5" height="25"/>
+                        <rect key="frame" x="772" y="5" width="22.5" height="18"/>
                         <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxY="YES"/>
                         <buttonCell key="cell" type="bevel" bezelStyle="regularSquare" image="wifi.slash" catalog="system" imagePosition="only" alignment="right" imageScaling="proportionallyUpOrDown" id="ePm-pT-sH6">
                             <behavior key="behavior" lightByContents="YES"/>
