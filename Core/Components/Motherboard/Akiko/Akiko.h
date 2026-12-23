@@ -110,10 +110,7 @@ class Akiko final : public SubComponent {
     // The CD-ROM drive
     CdDrive drive;
 
-    // The state of the drive as reported to the GUI
-    utl::Backed<CdDriveInfo> info;
-
-    // Indicates whether data has been read since the state was reported
+    // Indicates whether data has been read since the state was polled
     bool dataRead = false;
 
     /* Interrupt requests. The DRIVERECV bit is not stored here, because it
@@ -241,9 +238,7 @@ private:
 
     void _dump(Category category, std::ostream &os) const override;
     void _didReset(bool hard) override;
-    void _didLoad() override;
     void _powerOn() override;
-    void _powerOff() override;
 
 
     //
@@ -264,15 +259,11 @@ public:
     // Checks whether Akiko is installed (decided by the motherboard)
     bool isPresent() const;
 
-    // Returns the most recently reported state of the drive
-    CdDriveInfo getDriveInfo() const;
+    // Returns the CD-ROM drive
+    const CdDrive &getDrive() const { return drive; }
 
-private:
-
-    // Determines the state of the drive and informs the GUI about a change
-    void updateDriveInfo();
-
-public:
+    // Returns the activity of the drive since the last call
+    CdDriveState pollDriveState();
 
     // Returns the level of the interrupt line (connected to INT2)
     bool irqLine() const { return getINTREQ() & intena; }
@@ -313,11 +304,8 @@ public:
     // Returns the inserted disc or nullptr
     const CdImage *getDisc() const { return drive.getDisc(); }
 
-    // Inserts a disc. Throws an exception if the image can't be used.
-    void insertDisc(const fs::path &path);
-
-    // Removes the disc
-    void ejectDisc();
+    // Inserts a disc (nullptr = eject). Called by the motherboard.
+    void setDisc(std::shared_ptr<CdImage> disc) { drive.setDisc(disc); }
 
 
     //

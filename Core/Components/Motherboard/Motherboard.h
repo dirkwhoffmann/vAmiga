@@ -72,6 +72,9 @@ class Motherboard final : public SubComponent {
      */
     bool ovlLatch = true;
 
+    // The state of the CD-ROM drive as reported to the GUI
+    utl::Backed<CdDriveInfo> driveInfo;
+
 public:
 
     // Model specific chips
@@ -145,6 +148,8 @@ private:
 
     void _dump(Category category, std::ostream &os) const override;
     void _didReset(bool hard) override;
+    void _didLoad() override;
+    void _powerOff() override;
 
 
     //
@@ -184,6 +189,9 @@ public:
     // Checks whether the machine is a CDTV
     bool isCDTV() const { return config.model == MotherboardModel::CDTV; }
 
+    // Checks whether the machine has a CD-ROM drive
+    bool hasCdDrive() const { return isCD32() || isCDTV(); }
+
     // Checks whether the machine has an internal floppy drive
     bool hasInternalDrive() const { return !isCD32() && !isCDTV(); }
 
@@ -209,6 +217,31 @@ public:
 
     // Called before the CPU writes into a CIA-A register
     void willPokeCIAA();
+
+
+    //
+    // Managing the CD-ROM drive
+    //
+
+public:
+
+    /* Returns the inserted disc or nullptr. The disc is kept in all models. It is
+     * shared by the drives of the CD32 and the CDTV, but only one of them is
+     * connected.
+     */
+    const CdImage *getDisc() const { return akiko.getDisc(); }
+
+    // Inserts a disc. Throws an exception if the image can't be used.
+    void insertDisc(const fs::path &path);
+
+    // Removes the disc
+    void ejectDisc();
+
+    // Returns the most recently reported state of the drive
+    CdDriveInfo getDriveInfo() const;
+
+    // Determines the state of the drive and informs the GUI about a change
+    void updateDriveInfo();
 
 
     //

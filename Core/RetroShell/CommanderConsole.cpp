@@ -1085,7 +1085,7 @@ Console::initCommanderCommands(RSCommand &root)
     root.add({
 
         .tokens = { "cd0" },
-        .ghelp  = { "CD-ROM drive (CD32)" }
+        .ghelp  = { "CD-ROM drive (CD32, CDTV)" }
     });
 
     root.add({
@@ -1097,7 +1097,7 @@ Console::initCommanderCommands(RSCommand &root)
         },
         .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-            akiko.insertDisc(host.makeAbsolute(args.at("path")));
+            motherboard.insertDisc(host.makeAbsolute(args.at("path")));
         }
     });
 
@@ -1107,7 +1107,7 @@ Console::initCommanderCommands(RSCommand &root)
         .chelp  = { "Ejects the disc" },
         .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-            akiko.ejectDisc();
+            motherboard.ejectDisc();
         }
     });
 

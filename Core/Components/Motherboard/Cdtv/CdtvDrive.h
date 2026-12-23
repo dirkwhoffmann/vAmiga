@@ -9,7 +9,8 @@
 
 #pragma once
 
-#include "BasicTypes.h"
+#include "CdImage.h"
+#include <memory>
 
 namespace vamiga {
 
@@ -51,7 +52,20 @@ namespace vamiga {
  *     STCH : The status has changed
  *     SCOR : Start of a subcode frame (75 times per second)
  *
- * The current implementation behaves like a drive without a disc.
+ * A read command makes the drive deliver a sequence of sectors. Each sector is
+ * put into a buffer, from where it is fetched by the DMA controller. If the
+ * buffer is still in use, the drive waits. The selected sector size determines
+ * which part of a raw sector is delivered:
+ *
+ *     2048 : User data
+ *     2052 : Header and user data
+ *     2336 : Everything behind the header
+ *     2340 : Header and everything behind
+ *
+ * The drive also accepts 512 and 1024 bytes, but it is not known how sectors
+ * are addressed then. Reading data in these modes is not supported.
+ *
+ * Audio playback is not supported yet.
  */
 class CdtvDrive {
 
@@ -61,8 +75,11 @@ public:
     static constexpr isize MAX_COMMAND = 7;
     static constexpr isize MAX_REPLY = 14;
 
-    // Number of subcode frames per second
-    static constexpr isize FRAMES_PER_SEC = 75;
+    // Size of the largest sector
+    static constexpr isize MAX_SECTOR = 2340;
+
+    // Number of scanlines until a newly inserted disc is recognized
+    static constexpr u16 SPIN_UP_TIME = 2 * 15625;
 
     // Status flags
     static constexpr u8 READY           = 0x01;
@@ -76,6 +93,12 @@ public:
     static constexpr u8 AUDIO_NONE      = 0x15;
 
 private:
+
+    // The inserted disc (shared with the run-ahead instance)
+    std::shared_ptr<CdImage> disc;
+
+    // Number of scanlines until the disc is recognized
+    u16 spinUp = 0;
 
     // The current status
     u8 status = READY;
@@ -102,8 +125,26 @@ private:
     bool replyDue = false;
     bool statusChanged = false;
 
-    // Clock generating the frame rate
+    // Clock generating the sector rate, which equals the rate of subcode frames
     u32 frameClock = 0;
+
+    // The most recent pickup position
+    i32 head = 0;
+
+    // Number of frames that pass by until a seek operation is finished
+    u8 seekDelay = 0;
+
+    // Indicates whether a seek command is being processed
+    bool seeking = false;
+
+    // Reading data: The next sector and the number of remaining sectors
+    i32 readNext = 0;
+    u16 readCount = 0;
+
+    // The sector buffer
+    u8 buffer[MAX_SECTOR] = {};
+    u16 bufferLen = 0;
+    u16 bufferPos = 0;
 
 public:
 
@@ -112,6 +153,7 @@ public:
     {
         worker
 
+        << spinUp
         << status
         << sectorSize
         << frontPanel
@@ -123,15 +165,58 @@ public:
         << lastByte
         << replyDue
         << statusChanged
-        << frameClock;
+        << frameClock
+        << head
+        << seekDelay
+        << seeking
+        << readNext
+        << readCount
+        << buffer
+        << bufferLen
+        << bufferPos;
+
+        CdImage::serialize(worker, disc);
     }
 
-    // Resets the drive
-    void reset() { *this = CdtvDrive(); }
+    // Resets the drive. The disc remains inserted.
+    void reset();
+
+
+    //
+    // Handling discs
+    //
+
+    // Returns the inserted disc or nullptr
+    const CdImage *getDisc() const { return disc.get(); }
+
+    // Inserts a disc (nullptr = eject)
+    void setDisc(std::shared_ptr<CdImage> disc);
+
+    // Called after a snapshot has been restored
+    void didLoad();
+
+
+    //
+    // Analyzing
+    //
+
+    // The activity display is lit while data is read
+    bool getLED() const { return isReading(); }
+
+    // Checks whether a read command is being processed
+    bool isReading() const { return readCount || hasData(); }
+
+    // Returns the most recent pickup position
+    isize getHead() const { return head; }
 
     u8 getStatus() const { return status; }
     isize getSectorSize() const { return sectorSize; }
     bool frontPanelEnabled() const { return frontPanel; }
+
+
+    //
+    // Communicating with the driver
+    //
 
     // Transmits a command byte to the drive
     void write(u8 value);
@@ -147,12 +232,33 @@ public:
     bool fetchReplyDue() { return std::exchange(replyDue, false); }
     bool fetchStatusChange() { return std::exchange(statusChanged, false); }
 
+    // Checks whether the sector buffer contains data
+    bool hasData() const { return bufferPos < bufferLen; }
+
+    // Fetches the next byte from the sector buffer
+    u8 readData() { assert(hasData()); return buffer[bufferPos++]; }
+
     /* Turns the disc. This function is called once per scanline. Returns true
      * if a new subcode frame starts.
      */
     bool spin(isize linesPerSecond);
 
 private:
+
+    // Checks whether a disc is ready to be used
+    bool hasDisc() const { return disc && !spinUp; }
+
+    // Reads the next sector into the buffer
+    void loadSector();
+
+    // Aborts the current read command
+    void stopReading();
+
+    // Determines the time to move the pickup
+    void seek(isize lba);
+
+    // Writes a disc position into a reply (as LBA or as minute, second, frame)
+    static void putPosition(isize lba, bool msf, u8 *dst);
 
     // Returns the length of a command (1 = unknown command)
     static isize expectedLen(u8 cmd);
@@ -162,6 +268,11 @@ private:
 
     // Makes a reply available
     void send(std::initializer_list<u8> bytes);
+
+    // Compose the replies to commands 87, 89, and 8A
+    void sendPosition();
+    void sendDiscInfo();
+    void sendTocEntry();
 
     // Called if a command can't be executed
     void fail();

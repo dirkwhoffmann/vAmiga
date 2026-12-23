@@ -47,6 +47,41 @@ CdImage::isCompatible(const fs::path &path)
     try { CdImage image(path); return true; } catch (std::exception &) { return false; }
 }
 
+void
+CdImage::serialize(SerCounter &worker, std::shared_ptr<CdImage> &disc)
+{
+    worker.count += 8 + (disc ? isize(disc->getPath().string().size()) : 0);
+}
+
+void
+CdImage::serialize(SerWriter &worker, std::shared_ptr<CdImage> &disc)
+{
+    auto path = disc ? disc->getPath().string() : "";
+
+    i64 len = i64(path.size());
+    worker << len;
+    std::memcpy(worker.ptr, path.data(), path.size());
+    worker.ptr += len;
+}
+
+void
+CdImage::serialize(SerReader &worker, std::shared_ptr<CdImage> &disc)
+{
+    i64 len;
+    worker << len;
+    auto path = fs::path(string((const char *)worker.ptr, size_t(len)));
+    worker.ptr += len;
+
+    // Keep the disc if it is the same
+    if (disc && disc->getPath() == path) return;
+
+    disc = nullptr;
+    if (path.empty()) return;
+
+    // If the image can't be opened, the drive is left without a disc
+    try { disc = std::make_shared<CdImage>(path); } catch (std::exception &) { }
+}
+
 std::vector<fs::path>
 CdImage::getFiles() const
 {

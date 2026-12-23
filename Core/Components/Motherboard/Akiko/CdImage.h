@@ -10,7 +10,9 @@
 #pragma once
 
 #include "BasicTypes.h"
+#include "Serializable.h"
 #include <fstream>
+#include <memory>
 #include <vector>
 
 namespace vamiga {
@@ -100,6 +102,17 @@ public:
      * many other programs use this extension, too.
      */
     static bool isCompatible(const fs::path &path);
+
+    /* Serializes the disc of a CD drive. A snapshot contains the path of the
+     * image, but not the image itself. If the image can't be opened when the
+     * snapshot is restored, the drive is left without a disc. The path is not
+     * stored as a serialized string, because those are limited to 255 characters.
+     */
+    static void serialize(SerCounter &worker, std::shared_ptr<CdImage> &disc);
+    static void serialize(SerWriter &worker, std::shared_ptr<CdImage> &disc);
+    static void serialize(SerReader &worker, std::shared_ptr<CdImage> &disc);
+    static void serialize(SerChecker &worker, std::shared_ptr<CdImage> &disc) { }
+    static void serialize(SerResetter &worker, std::shared_ptr<CdImage> &disc) { }
 
 private:
 

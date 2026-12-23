@@ -1425,12 +1425,12 @@ public:
 // Peripherals (HardDrive)
 //
 
-/// API of the CD-ROM drive (CD32).
+/// API of the CD-ROM drive (CD32, CDTV).
 class CdDriveAPI : public API {
 
     friend class VAmiga;
 
-    class Akiko *akiko = nullptr;
+    class Motherboard *motherboard = nullptr;
 
 public:
 
@@ -1448,7 +1448,7 @@ public:
      *  @param  path    Path to a media file in ISO, BIN, or CUE format.
      *
      *  If a disc is inserted already, it is replaced. The disc is kept in all
-     *  models, but only the CD32 is able to read it.
+     *  models, but only the CD32 and the CDTV are able to read it.
      *
      *  @throw Error if the file cannot be read or does not contain valid data.
      */

@@ -141,20 +141,6 @@ Akiko::_didReset(bool hard)
     rxDelay = 0;
     lastRx = 0;
     vsyncCounter = 0;
-
-    updateDriveInfo();
-}
-
-void
-Akiko::_didLoad()
-{
-    updateDriveInfo();
-}
-
-void
-Akiko::_powerOff()
-{
-    updateDriveInfo();
 }
 
 void
@@ -170,41 +156,14 @@ Akiko::isPresent() const
     return motherboard.hasAkiko();
 }
 
-CdDriveInfo
-Akiko::getDriveInfo() const
+CdDriveState
+Akiko::pollDriveState()
 {
-    auto result = info.backed();
-    result.isConnected = isPresent();
-    return result;
-}
+    auto result = drive.getState();
+    if (result == CdDriveState::IDLE && dataRead) result = CdDriveState::READING;
 
-void
-Akiko::updateDriveInfo()
-{
-    if (isRunAheadInstance()) return;
-
-    auto old = info.value;
-    auto &now = info.value;
-
-    now.hasDisc = getDisc();
-    now.led = drive.getLED() && isPoweredOn();
-    now.state = drive.getState();
-    if (now.hasDisc) {
-
-        if (now.state == CdDriveState::IDLE && dataRead) now.state = CdDriveState::READING;
-        if (isPoweredOff()) now.state = CdDriveState::IDLE;
-    }
     dataRead = false;
-
-    auto active = now.hasDisc && now.state != CdDriveState::IDLE;
-    auto *track = active ? getDisc()->trackAt(drive.getPosition()) : nullptr;
-    now.track = track ? track->number : 0;
-
-    info.record();
-
-    if (now.led != old.led || now.state != old.state || now.track != old.track) {
-        msgQueue.put(Msg::CD_STATE, i64(now.state));
-    }
+    return result;
 }
 
 u8
@@ -445,30 +404,6 @@ Akiko::convert()
 }
 
 void
-Akiko::insertDisc(const fs::path &path)
-{
-    drive.setDisc(std::make_shared<CdImage>(path));
-
-    // Have the run-ahead instance recreated, so that it sees the change
-    emulator.markAsDirty();
-
-    updateDriveInfo();
-    msgQueue.put(Msg::CD_INSERT);
-}
-
-void
-Akiko::ejectDisc()
-{
-    if (!getDisc()) return;
-
-    drive.setDisc(nullptr);
-    emulator.markAsDirty();
-
-    updateDriveInfo();
-    msgQueue.put(Msg::CD_EJECT);
-}
-
-void
 Akiko::hsyncHandler()
 {
     // Clock the TOD counter of CIA A
@@ -476,7 +411,7 @@ Akiko::hsyncHandler()
 
         vsyncCounter = 0;
         ciaa.tod.increment();
-        updateDriveInfo();
+        motherboard.updateDriveInfo();
     }
 
     // Exchange data with the drive

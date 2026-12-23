@@ -1490,7 +1490,7 @@ CdDriveInfo
 CdDriveAPI::getInfo() const
 {
     VAMIGA_PUBLIC
-    return akiko->getDriveInfo();
+    return motherboard->getDriveInfo();
 }
 
 bool
@@ -1504,7 +1504,7 @@ CdDriveAPI::insert(const fs::path &path)
 {
     VAMIGA_PUBLIC
     emu->call([&]{
-        akiko->insertDisc(path);
+        motherboard->insertDisc(path);
     });
 }
 
@@ -1513,7 +1513,7 @@ CdDriveAPI::eject()
 {
     VAMIGA_PUBLIC
     emu->call([&]{
-        akiko->ejectDisc();
+        motherboard->ejectDisc();
     });
 }
 
@@ -1523,7 +1523,7 @@ CdDriveAPI::getPath() const
     VAMIGA_PUBLIC
     fs::path result;
     emu->call([&]{
-        if (auto *disc = akiko->getDisc()) result = disc->getPath();
+        if (auto *disc = motherboard->getDisc()) result = disc->getPath();
     });
     return result;
 }
@@ -2358,7 +2358,7 @@ VAmiga::VAmiga() {
     hd3.controller.controller = &emu->main.hd3con;
 
     cd0.emu = emu;
-    cd0.akiko = &emu->main.motherboard.akiko;
+    cd0.motherboard = &emu->main.motherboard;
     
     keyboard.emu = emu;
     keyboard.keyboard = &emu->main.keyboard;

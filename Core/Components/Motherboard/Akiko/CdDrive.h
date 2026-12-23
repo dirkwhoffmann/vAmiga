@@ -156,21 +156,8 @@ public:
         << replyLen
         << replyPos;
 
-        serializeDisc(worker);
+        CdImage::serialize(worker, disc);
     }
-
-private:
-
-    /* A snapshot contains the path of the image, but not the image itself. If
-     * the image can't be opened when the snapshot is restored, the drive is
-     * left without a disc. The path is not stored as a serialized string,
-     * because those are limited to 255 characters.
-     */
-    void serializeDisc(SerCounter &worker);
-    void serializeDisc(SerWriter &worker);
-    void serializeDisc(SerReader &worker);
-    void serializeDisc(SerChecker &worker) { }
-    void serializeDisc(SerResetter &worker) { }
 
 public:
 

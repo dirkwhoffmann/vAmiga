@@ -10,6 +10,7 @@
 #pragma once
 
 #include "ZorroBoard.h"
+#include "CdDriveTypes.h"
 #include "CdtvDrive.h"
 #include "TriPort.h"
 
@@ -34,6 +35,12 @@ namespace vamiga {
  *     $E2       : SP_DMA  Stop DMA (strobe)
  *     $E4       : CINT    Clear interrupts (strobe)
  *     $E8       : FLUSH   Flush FIFO (strobe)
+ *
+ * DMA moves data from the sector buffer of the drive into memory. If the TCEN bit
+ * is set in the control register, the transfer ends when the word transfer count
+ * has reached zero. The driver usually splits a read operation into several
+ * transfers, because the requested data doesn't have to start or end at a sector
+ * boundary.
  *
  * The chip is the predecessor of the SuperDMAC. It works in a similar way, but
  * the registers and the bits in the control register are arranged differently.
@@ -84,6 +91,11 @@ class CdtvDmac final : public ZorroBoard {
     static constexpr isize STCH = 2;
     static constexpr isize STEN = 3;
 
+    /* Number of words transferred per scanline. The number is an estimate. It is
+     * large enough to empty the sector buffer before the next sector arrives.
+     */
+    static constexpr isize WORDS_PER_LINE = 16;
+
     // Number of scanlines a status line is pulled low
     static constexpr u8 PULSE_LEN = 2;
 
@@ -107,6 +119,12 @@ class CdtvDmac final : public ZorroBoard {
     // The port chip and the CD drive
     TriPort tpi;
     CdtvDrive drive;
+
+    // Number of subcode frames (used to update the drive info regularly)
+    u8 frameCounter = 0;
+
+    // Indicates whether data has been transferred since the state was polled
+    bool dataRead = false;
 
 
     //
@@ -178,6 +196,7 @@ private:
 
     void _dump(Category category, std::ostream &os) const override;
     void _didReset(bool hard) override;
+    void _didLoad() override;
 
 
     //
@@ -220,6 +239,9 @@ public:
 
     // Returns the CD drive
     const CdtvDrive &getDrive() const { return drive; }
+
+    // Returns the activity of the drive since the last call
+    CdDriveState pollDriveState();
 
     // Returns the volume of the CD audio (0 - 1023)
     isize getVolume() const { return volume; }
@@ -264,7 +286,14 @@ public:
     // Called once per scanline
     void hsyncHandler();
 
+    // Inserts a disc (nullptr = eject). Called by the motherboard.
+    void setDisc(std::shared_ptr<CdImage> disc) { drive.setDisc(disc); }
+
 private:
+
+    // Moves data from the drive into memory
+    void transferData();
+    void writeMem(u32 addr, u8 value);
 
     // Pulls one of the status lines low for a short period of time
     void pullLine(isize nr);

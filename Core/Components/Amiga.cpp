@@ -707,9 +707,8 @@ Amiga::writeWorkspace(const fs::path &path)
     auto exportPreview = [&]() { savePreview(path / "preview.png"); };
 
     // The disc image is not copied, because it can be very large
-    auto &akiko = motherboard.akiko;
     std::vector<fs::path> discFiles;
-    if (auto *disc = akiko.getDisc()) {
+    if (auto *disc = motherboard.getDisc()) {
         for (auto &file : disc->getFiles()) discFiles.push_back(fs::weakly_canonical(file));
     }
 
@@ -798,7 +797,7 @@ Amiga::writeWorkspace(const fs::path &path)
     }
 
     // Store the location of the disc (relative if it is part of the workspace)
-    if (auto *disc = akiko.getDisc()) {
+    if (auto *disc = motherboard.getDisc()) {
 
         auto file = fs::weakly_canonical(disc->getPath());
         auto relative = file.lexically_relative(fs::weakly_canonical(path));
@@ -854,7 +853,7 @@ Amiga::initWorkspace()
     emulator.revertToFactoryConfig(workspaceExclusions);
 
     // The script only mentions the disc if there is one
-    motherboard.akiko.ejectDisc();
+    motherboard.ejectDisc();
 }
 
 void

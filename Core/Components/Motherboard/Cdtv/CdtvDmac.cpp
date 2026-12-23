@@ -55,6 +55,10 @@ CdtvDmac::_dump(Category category, std::ostream &os) const
         os << bol(drive.hasReply()) << std::endl;
         os << tab("CD sector size");
         os << dec(drive.getSectorSize()) << std::endl;
+        os << tab("CD activity display");
+        os << bol(drive.getLED(), "on", "off") << std::endl;
+        os << tab("CD image");
+        os << (drive.getDisc() ? drive.getDisc()->getPath().string() : "-") << std::endl;
         os << tab("CD audio volume");
         os << dec(volume) << std::endl;
         os << tab("Front panel keys");
@@ -74,6 +78,12 @@ CdtvDmac::_didReset(bool hard)
     if (!hard && pluggedIn()) mem.updateMemSrcTables();
 }
 
+void
+CdtvDmac::_didLoad()
+{
+    drive.didLoad();
+}
+
 bool
 CdtvDmac::pluggedIn() const
 {
@@ -88,6 +98,15 @@ CdtvDmac::updateMemSrcTables()
 
     // Map in this device
     mem.cpuMemSrc[firstPage()] = MemSrc::ZOR2;
+}
+
+CdDriveState
+CdtvDmac::pollDriveState()
+{
+    auto reading = std::exchange(dataRead, false);
+
+    if (!drive.getDisc()) return CdDriveState::NO_DISC;
+    return reading ? CdDriveState::READING : CdDriveState::IDLE;
 }
 
 u8
@@ -257,9 +276,49 @@ CdtvDmac::hsyncHandler()
     // 6525 has been set up to record it.
     if (drive.fetchReplyDue()) pullLine(STEN);
     if (tpi.interruptMode() && drive.fetchStatusChange()) pullLine(STCH);
-    if (drive.spin(agnus.isPAL() ? 15625 : 15734)) pullLine(SCOR);
+    if (drive.spin(agnus.isPAL() ? 15625 : 15734)) {
+
+        pullLine(SCOR);
+        if (++frameCounter % 4 == 0) motherboard.updateDriveInfo();
+    }
+
+    if (dmaActive) transferData();
 
     updateIrq();
+}
+
+void
+CdtvDmac::transferData()
+{
+    // There is no SCSI controller and the drive only delivers data
+    if (cntr & (CNTR_PDMD | CNTR_DDIR)) return;
+
+    for (isize i = 0; i < WORDS_PER_LINE && dmaActive && drive.hasData(); i++) {
+
+        writeMem(acr, drive.readData());
+        writeMem(acr + 1, drive.readData());
+        acr += 2;
+        wtc--;
+        dataRead = true;
+
+        if (wtc == 0 && (cntr & CNTR_TCEN)) {
+
+            dmaActive = false;
+            istr |= ISTR_E_INT;
+        }
+    }
+}
+
+void
+CdtvDmac::writeMem(u32 addr, u8 value)
+{
+    // The chip drives 24 address lines
+    addr &= 0xFFFFFF;
+
+    // DMA reaches RAM only
+    if (mem.inChipRam(addr) || mem.inSlowRam(addr) || mem.inFastRam(addr)) {
+        mem.patch(addr, value);
+    }
 }
 
 void
