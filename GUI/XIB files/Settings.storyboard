@@ -2582,7 +2582,7 @@
                                 </textFieldCell>
                             </textField>
                             <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Ae0-54-J80">
-                                <rect key="frame" x="115" y="153" width="149" height="14"/>
+                                <rect key="frame" x="115" y="153" width="180" height="14"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
                                 <textFieldCell key="cell" controlSize="small" lineBreakMode="clipping" title="Lorem Ipsum" id="AUK-2P-UAG">
                                     <font key="font" metaFont="smallSystem"/>
@@ -2644,6 +2644,7 @@
                                             <menuItem title="Amiga 3000" tag="7" id="2pB-N1-k6H"/>
                                             <menuItem title="Amiga 4000" tag="8" id="Kq4-A4-0aB"/>
                                             <menuItem title="Amiga CD32" tag="9" id="Cd3-2m-0bD"/>
+                                            <menuItem title="Commodore CDTV" tag="10" id="Cdt-Vm-0bD"/>
                                         </items>
                                     </menu>
                                 </popUpButtonCell>

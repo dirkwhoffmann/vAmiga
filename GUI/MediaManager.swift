@@ -272,7 +272,7 @@ class MediaManager {
 
         // The other models have no drive to put the disc into
         if !emu.cd0.info.isConnected {
-            throw AppError("This Amiga has no CD-ROM drive. Select the Amiga CD32 in the settings first.")
+            throw AppError("This Amiga has no CD-ROM drive. Select the Amiga CD32 or the Commodore CDTV in the settings first.")
         }
 
         // Discs can be exchanged while the emulator is running

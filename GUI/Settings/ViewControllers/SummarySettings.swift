@@ -31,7 +31,8 @@ class SummarySettingsViewController: SettingsViewController {
         (ModelPreset.A1200.rawValue, "Amiga 1200"),
         (ModelPreset.A3000.rawValue, "Amiga 3000"),
         (ModelPreset.A4000.rawValue, "Amiga 4000"),
-        (ModelPreset.CD32.rawValue, "Amiga CD32")
+        (ModelPreset.CD32.rawValue, "Amiga CD32"),
+        (ModelPreset.CDTV.rawValue, "Commodore CDTV")
     ]
 
     let monitorItems: [(tag: Int, title: String)] = [
@@ -180,6 +181,35 @@ class SummarySettingsViewController: SettingsViewController {
     // Description
     //
 
+    // Checks if a machine with a CD-ROM drive has a matching extended Rom.
+    // Returns a description of the problem or nil if everything is fine.
+    func extRomProblem(_ emu: EmulatorProxy) -> String? {
+
+        let name: String, crcs: [UInt32], start: Int
+
+        switch MotherboardModel(rawValue: emu.get(.MOBO_MODEL)) {
+
+        case .CD32:
+            name = "CD32 Extended Rom"
+            crcs = [retro.vault.CRC32_CD32_EXT_ROM_40_060]
+            start = 0xE0
+
+        case .CDTV:
+            name = "CDTV Extended Rom"
+            crcs = [retro.vault.CRC32_CDTV_EXT_ROM_1_0,
+                    retro.vault.CRC32_CDTV_EXT_ROM_2_3,
+                    retro.vault.CRC32_CDTV_EXT_ROM_2_7]
+            start = 0xF0
+
+        default:
+            return nil
+        }
+
+        if !crcs.contains(emu.mem.extTraits.crc) { return "No \(name) installed" }
+        if emu.get(.MEM_EXT_START) != start { return "\(name) not mapped to $\(String(start, radix: 16).uppercased())0000" }
+        return nil
+    }
+
     // Returns the model features and the indices of the items to highlight as warnings
     func describeModel(_ emu: EmulatorProxy) -> (features: [String], warnings: IndexSet) {
 
@@ -209,6 +239,12 @@ class SummarySettingsViewController: SettingsViewController {
             if !original { warnings.insert(features.count - 1) }
         } else {
             features.append("No Kickstart Rom installed")
+            warnings.insert(features.count - 1)
+        }
+
+        // Highlight a missing extended Rom. Without it, the machine ignores all discs.
+        if let problem = extRomProblem(emu) {
+            features.append(problem)
             warnings.insert(features.count - 1)
         }
 

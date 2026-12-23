@@ -89,7 +89,7 @@ class HardwareSettingsViewController: SettingsViewController {
 
         case .M68000:
             cpuInfo1.stringValue = "MC68000"
-            cpuInfo2.stringValue = "A500, A1000, A2000"
+            cpuInfo2.stringValue = "A500, A1000, A2000, CDTV"
 
         case .M68010:
             cpuInfo1.stringValue = "MC68010"
@@ -168,7 +168,7 @@ class HardwareSettingsViewController: SettingsViewController {
 
         case .ECS_1MB:
             agnusInfo1.stringValue = "MOS 8372A"
-            agnusInfo2.stringValue = "Later A500, A2000"
+            agnusInfo2.stringValue = "Later A500, A2000, CDTV"
 
         case .ECS_2MB:
             agnusInfo1.stringValue = "MOS 8375"
@@ -189,7 +189,7 @@ class HardwareSettingsViewController: SettingsViewController {
 
         case .OCS:
             deniseInfo1.stringValue = "MOS 8362R8"
-            deniseInfo2.stringValue = "A500, A1000, A2000"
+            deniseInfo2.stringValue = "A500, A1000, A2000, CDTV"
 
         case .ECS:
             deniseInfo1.stringValue = "MOS 8373R4"
@@ -210,7 +210,7 @@ class HardwareSettingsViewController: SettingsViewController {
 
         case .MOS_8520_DIP:
             ciaInfo1.stringValue = "MOS 8520"
-            ciaInfo2.stringValue = "A500, A1000, A2000, A500+"
+            ciaInfo2.stringValue = "A500, A1000, A2000, A500+, CDTV"
 
         case .MOS_8520_PLCC:
             ciaInfo1.stringValue = "MOS 8520PL"
@@ -232,7 +232,7 @@ class HardwareSettingsViewController: SettingsViewController {
 
         case .OKI:
             rtcInfo1.stringValue = "MSM6242B"
-            rtcInfo2.stringValue = "A2000, A500+"
+            rtcInfo2.stringValue = "A2000, A500+, CDTV"
             rtcIcon.isHidden = false
 
         case .RICOH:
