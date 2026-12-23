@@ -59,6 +59,67 @@ CdtvDrive::getState() const
 }
 
 void
+CdtvDrive::pressMediaKey(MediaKey key)
+{
+    if (!hasDisc() || seeking || isReading()) return;
+
+    switch (key) {
+
+        case MediaKey::STOP:
+
+            if (!playEnd) break;
+
+            // The driver waits for the end of playback. If playback hasn't been
+            // reported as started, an error makes it stop waiting.
+            if ((status & PLAYING) && !statusChanged) statusChanged = true; else fail();
+            stop();
+            break;
+
+        case MediaKey::PLAY:
+
+            if (playEnd) {
+
+                pause(!paused);
+                break;
+            }
+            for (auto &track : disc->getTracks()) {
+
+                if (!track.audio) continue;
+                play(track.start, disc->getLeadOut());
+                break;
+            }
+            break;
+
+        case MediaKey::PREV:
+
+            skipTrack(-1);
+            break;
+
+        case MediaKey::NEXT:
+
+            skipTrack(1);
+            break;
+
+        default:
+            break;
+    }
+}
+
+void
+CdtvDrive::skipTrack(isize delta)
+{
+    auto *current = playEnd ? disc->trackAt(head) : nullptr;
+    if (!current) return;
+
+    // If there is no other audio track, the current one starts again
+    auto start = current->start;
+    for (auto &track : disc->getTracks()) {
+        if (track.audio && track.number == current->number + delta) start = track.start;
+    }
+    play(start, disc->getLeadOut());
+}
+
+void
 CdtvDrive::write(u8 value)
 {
     command[commandLen++] = value;
@@ -191,6 +252,13 @@ CdtvDrive::playTrack(isize first, isize last)
         }
     }
     play(start, end);
+}
+
+void
+CdtvDrive::pause(bool value)
+{
+    paused = playEnd && value;
+    if (status & PLAYING) audioStatus = paused ? AUDIO_PAUSED : AUDIO_PLAYING;
 }
 
 void
@@ -368,8 +436,7 @@ CdtvDrive::execute()
 
         case 0x8B:  // Pause, unpause
 
-            paused = playEnd && !(command[1] & 0x80);
-            if (status & PLAYING) audioStatus = paused ? AUDIO_PAUSED : AUDIO_PLAYING;
+            pause(!(command[1] & 0x80));
             status |= FINISHED;
             break;
 

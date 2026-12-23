@@ -35,6 +35,7 @@ void
 Keyboard::_didReset(bool hard)
 {    
     std::memset(keyDown, 0, sizeof(keyDown));
+    std::memset(intercepted, 0, sizeof(intercepted));
     state = KbState::SELFTEST;
     execute();
 }
@@ -134,8 +135,17 @@ Keyboard::press(KeyCode keycode)
         logmsg(LOG_KBD, "Pressing Amiga key %02X\n", keycode);
         
         keyDown[keycode] = true;
-        queue.write(keycode);
-        wakeUp();
+        intercepted[keycode] = isIntercepted(keycode);
+
+        if (intercepted[keycode]) {
+
+            dmac.pressMediaKey(MediaKey(keycode));
+
+        } else {
+
+            queue.write(keycode);
+            wakeUp();
+        }
 
         // Check for reset key combination (CTRL + Amiga Left + Amiga Right)
         if (keyDown[0x63] && keyDown[0x66] && keyDown[0x67]) {
@@ -159,11 +169,22 @@ Keyboard::release(KeyCode keycode)
         logmsg(LOG_KBD, "Releasing Amiga key %02X\n", keycode);
 
         keyDown[keycode] = false;
-        queue.write(keycode | 0x80);
-        wakeUp();
+
+        // If the Amiga hasn't seen the key going down, it must not see it going up
+        if (!std::exchange(intercepted[keycode], false)) {
+
+            queue.write(keycode | 0x80);
+            wakeUp();
+        }
 
         msgQueue.put(Msg::KB_RELEASE, keycode);
     }
+}
+
+bool
+Keyboard::isIntercepted(KeyCode keycode) const
+{
+    return motherboard.isCDTV() && MediaKeyEnum::isValid(keycode) && dmac.getDrive().frontPanelEnabled();
 }
 
 void

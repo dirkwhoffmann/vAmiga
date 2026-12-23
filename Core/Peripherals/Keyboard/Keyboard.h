@@ -64,6 +64,9 @@ private:
     // Marks keys that stay down when release() is called
     bool locked[128] = { };
 
+    // Remembers the media keys that are processed by the CD drive (CDTV)
+    bool intercepted[128] = { };
+
     // Delayed keyboard commands (used, e.g., for auto-typing)
     utl::SortedRingBuffer<Command, 1024> pending;
 
@@ -84,6 +87,7 @@ public:
         CLONE(spHigh)
         CLONE(queue)
         CLONE(pending)
+        CLONE_ARRAY(intercepted)
 
         CLONE(config)
 
@@ -194,7 +198,10 @@ public:
     void abortTyping();
     
 private:
-    
+
+    // Checks whether a key is processed by the CD drive instead of the Amiga
+    bool isIntercepted(KeyCode keycode) const;
+
     // Wake up the keyboard if it has gone idle
     void wakeUp();
     

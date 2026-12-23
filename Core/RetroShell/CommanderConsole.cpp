@@ -1111,6 +1111,27 @@ Console::initCommanderCommands(RSCommand &root)
         }
     });
 
+    root.add({
+
+        .tokens = { "cd0", "press" },
+        .chelp  = { "Presses a media key (CDTV)" },
+        .args   = {
+            { .name = { "key", MediaKeyEnum::argList() } }
+        },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            auto code = KeyCode(parseEnum<MediaKeyEnum>(args.at("key")));
+
+            if (!motherboard.isCDTV()) {
+
+                os << "Media keys are only available in the CDTV." << std::endl;
+                return;
+            }
+            emulator.put(Command(Cmd::KEY_PRESS, KeyCmd { .keycode = code, .delay = 0.0 }));
+            emulator.put(Command(Cmd::KEY_RELEASE, KeyCmd { .keycode = code, .delay = 0.5 }));
+        }
+    });
+
 
     //
     // Peripherals (Hd0, Hd1, Hd2, Hd3)

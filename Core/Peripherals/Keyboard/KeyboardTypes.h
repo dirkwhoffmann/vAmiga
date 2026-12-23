@@ -51,6 +51,50 @@ struct KbStateEnum : utl::Reflectable<KbStateEnum, KbState>
     }
 };
 
+/// Media keys of the CDTV. The values are the key codes sent to the Amiga.
+enum class MediaKey : long
+{
+    STOP    = 0x72,     ///< Stop
+    PLAY    = 0x73,     ///< Play or pause
+    PREV    = 0x74,     ///< Previous track
+    NEXT    = 0x75,     ///< Next track
+    REWIND  = 0x76,     ///< Rewind
+    FORWARD = 0x77      ///< Fast forward
+};
+
+struct MediaKeyEnum : utl::Reflectable<MediaKeyEnum, MediaKey>
+{
+    static constexpr long minVal = long(MediaKey::STOP);
+    static constexpr long maxVal = long(MediaKey::FORWARD);
+
+    static const char *_key(MediaKey value)
+    {
+        switch (value) {
+
+            case MediaKey::STOP:     return "STOP";
+            case MediaKey::PLAY:     return "PLAY";
+            case MediaKey::PREV:     return "PREV";
+            case MediaKey::NEXT:     return "NEXT";
+            case MediaKey::REWIND:   return "REWIND";
+            case MediaKey::FORWARD:  return "FORWARD";
+        }
+        return "???";
+    }
+    static const char *help(MediaKey value)
+    {
+        switch (value) {
+
+            case MediaKey::STOP:     return "Stop";
+            case MediaKey::PLAY:     return "Play or pause";
+            case MediaKey::PREV:     return "Previous track";
+            case MediaKey::NEXT:     return "Next track";
+            case MediaKey::REWIND:   return "Rewind";
+            case MediaKey::FORWARD:  return "Fast forward";
+        }
+        return "???";
+    }
+};
+
 
 //
 // Structures

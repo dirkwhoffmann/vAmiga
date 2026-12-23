@@ -311,6 +311,9 @@ public:
     // Inserts a disc (nullptr = eject). Called by the motherboard.
     void setDisc(std::shared_ptr<CdImage> disc) { drive.setDisc(disc); }
 
+    // Processes a media key. Called by the keyboard.
+    void pressMediaKey(MediaKey key) { drive.pressMediaKey(key); }
+
 private:
 
     // Moves data from the drive into memory

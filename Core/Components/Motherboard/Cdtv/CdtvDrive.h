@@ -11,6 +11,7 @@
 
 #include "CdDriveTypes.h"
 #include "CdImage.h"
+#include "KeyboardTypes.h"
 #include <memory>
 
 namespace vamiga {
@@ -70,6 +71,20 @@ namespace vamiga {
  * changes when playback starts and when it ends. Data tracks can't be played. The
  * drive has a single pickup, which means that each command moving the pickup
  * stops the current operation.
+ *
+ * Command A3 selects who processes the media keys (stop, play, etc.). If the front
+ * panel is enabled, the drive reacts to the keys and the Amiga doesn't see them.
+ * Otherwise, the keys are sent to the Amiga like all other keys. The CD player in
+ * the extended Rom disables the front panel, most games don't. How the real drive
+ * reacts to the keys is not documented. The emulated behavior is an assumption:
+ *
+ *     Stop           : Stops playback
+ *     Play           : Pauses or resumes playback. If no audio is played, playback
+ *                      starts with the first audio track.
+ *     Previous, next : Changes the track while audio is played
+ *     Rewind, fast forward : No effect
+ *
+ * Reading data is never interrupted.
  */
 class CdtvDrive {
 
@@ -234,8 +249,23 @@ public:
 
 
     //
+    // Processing media keys
+    //
+
+    // Called if a media key is pressed while the front panel is enabled
+    void pressMediaKey(MediaKey key);
+
+private:
+
+    // Plays the previous or the next track
+    void skipTrack(isize delta);
+
+
+    //
     // Communicating with the driver
     //
+
+public:
 
     // Transmits a command byte to the drive
     void write(u8 value);
@@ -285,6 +315,9 @@ private:
     // Plays the sectors from 'start' to 'end' - 1
     void play(isize start, isize end);
     void playTrack(isize first, isize last);
+
+    // Pauses or resumes playback
+    void pause(bool value);
 
     // Proceeds to the next audio sector
     void advance();
