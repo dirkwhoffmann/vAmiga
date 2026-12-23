@@ -299,6 +299,18 @@ Motherboard::updateDriveInfo()
     }
 }
 
+void
+Motherboard::playSector(const u8 *sector, double age, isize sectorsPerSecond, float vol1, float vol2)
+{
+    // Determine when the sector has reached the pickup and how long it takes
+    auto pal = agnus.isPAL();
+    auto cyclesPerLine = (pal ? 227.0 : 227.5) * double(DMA_CYCLES(1));
+    auto start = double(agnus.clock) - age * cyclesPerLine;
+    auto duration = double(pal ? 15625 : 15734) / double(sectorsPerSecond) * cyclesPerLine;
+
+    audioPort.cdSampler.append(start, duration, sector, vol1, vol2);
+}
+
 bool
 Motherboard::int2Line() const
 {

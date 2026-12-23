@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "CdDriveTypes.h"
 #include "CdImage.h"
 #include <memory>
 
@@ -32,7 +33,7 @@ namespace vamiga {
  *     81 : Status            1        1
  *     82 : Error             7        6
  *     83 : Model name        7       12
- *     84 : Set mode          7        -     Sector size
+ *     84 : Set mode          7        -     Sector size, error correction
  *     85 : Get mode          1        2
  *     86 : Capacity          1        5
  *     87 : SubQ              7       13     Position information
@@ -65,7 +66,10 @@ namespace vamiga {
  * The drive also accepts 512 and 1024 bytes, but it is not known how sectors
  * are addressed then. Reading data in these modes is not supported.
  *
- * Audio playback is not supported yet.
+ * A play command makes the drive play a range of audio sectors. The status
+ * changes when playback starts and when it ends. Data tracks can't be played. The
+ * drive has a single pickup, which means that each command moving the pickup
+ * stops the current operation.
  */
 class CdtvDrive {
 
@@ -90,6 +94,10 @@ public:
     static constexpr u8 DISC            = 0x40;
 
     // Audio status codes
+    static constexpr u8 AUDIO_PLAYING   = 0x11;
+    static constexpr u8 AUDIO_PAUSED    = 0x12;
+    static constexpr u8 AUDIO_COMPLETED = 0x13;
+    static constexpr u8 AUDIO_ERROR     = 0x14;
     static constexpr u8 AUDIO_NONE      = 0x15;
 
 private:
@@ -146,6 +154,11 @@ private:
     u16 bufferLen = 0;
     u16 bufferPos = 0;
 
+    // Playing audio: The first sector that is not played (0 = off)
+    i32 playEnd = 0;
+    bool paused = false;
+    u8 audioStatus = AUDIO_NONE;
+
 public:
 
     template <class T>
@@ -173,7 +186,10 @@ public:
         << readCount
         << buffer
         << bufferLen
-        << bufferPos;
+        << bufferPos
+        << playEnd
+        << paused
+        << audioStatus;
 
         CdImage::serialize(worker, disc);
     }
@@ -205,6 +221,9 @@ public:
 
     // Checks whether a read command is being processed
     bool isReading() const { return readCount || hasData(); }
+
+    // Returns the current activity (reading data is reported by the DMAC)
+    CdDriveState getState() const;
 
     // Returns the most recent pickup position
     isize getHead() const { return head; }
@@ -238,6 +257,18 @@ public:
     // Fetches the next byte from the sector buffer
     u8 readData() { assert(hasData()); return buffer[bufferPos++]; }
 
+    /* Returns the audio sector the pickup is located at or -1 if no audio is
+     * played. While playback is paused, the drive stays at the same position.
+     */
+    isize currentAudioSector() const { return status & PLAYING ? head : -1; }
+    bool isPaused() const { return paused; }
+
+    // Reads an audio sector
+    bool readAudio(isize lba, u8 (&dst)[CdImage::SECTOR_SIZE]);
+
+    // Returns the number of scanlines that have passed since the last sector
+    double scanlinesSinceSector() const { return double(frameClock) / double(CdImage::SECTORS_PER_SEC); }
+
     /* Turns the disc. This function is called once per scanline. Returns true
      * if a new subcode frame starts.
      */
@@ -251,8 +282,15 @@ private:
     // Reads the next sector into the buffer
     void loadSector();
 
-    // Aborts the current read command
-    void stopReading();
+    // Plays the sectors from 'start' to 'end' - 1
+    void play(isize start, isize end);
+    void playTrack(isize first, isize last);
+
+    // Proceeds to the next audio sector
+    void advance();
+
+    // Aborts the current operation
+    void stop();
 
     // Determines the time to move the pickup
     void seek(isize lba);

@@ -159,7 +159,7 @@ bool
 AudioPort::isMuted() const
 {
     if (volL.isFading() || volR.isFading()) return false;
-    return volL + volR == 0.0f || (!akiko.isPresent() && vol[0] + vol[1] + vol[2] + vol[3] == 0.0f);
+    return volL + volR == 0.0f || (!motherboard.hasCdDrive() && vol[0] + vol[1] + vol[2] + vol[3] == 0.0f);
 }
 
 void

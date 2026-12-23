@@ -87,6 +87,7 @@ class CdtvDmac final : public ZorroBoard {
     static constexpr u8 ISTR_FE_FLG  = 0x01;    // FIFO empty
 
     // Interrupt inputs of the 6525
+    static constexpr isize SBCP = 0;
     static constexpr isize SCOR = 1;
     static constexpr isize STCH = 2;
     static constexpr isize STEN = 3;
@@ -95,6 +96,11 @@ class CdtvDmac final : public ZorroBoard {
      * large enough to empty the sector buffer before the next sector arrives.
      */
     static constexpr isize WORDS_PER_LINE = 16;
+
+    /* Number of subcode symbols per sector. The first two form a sync pattern,
+     * which is signaled on the SCOR line. All others are signaled on the SBCP line.
+     */
+    static constexpr isize SYMBOLS = CdImage::SUBCODE_SIZE + 2;
 
     // Number of scanlines a status line is pulled low
     static constexpr u8 PULSE_LEN = 2;
@@ -115,6 +121,14 @@ class CdtvDmac final : public ZorroBoard {
     // Shift register and latch of the volume control
     u16 volumeShifter = 0;
     u16 volume = 0;
+
+    // Volume at the end of the most recently played sector
+    u16 playedVolume = 0;
+
+    // The subcode data being transmitted and the clock generating the byte rate
+    u8 subcode[CdImage::SUBCODE_SIZE] = {};
+    u8 subcodePos = CdImage::SUBCODE_SIZE;
+    u32 subcodeClock = 0;
 
     // The port chip and the CD drive
     TriPort tpi;
@@ -148,6 +162,10 @@ public:
         CLONE_ARRAY(pulse)
         CLONE(volumeShifter)
         CLONE(volume)
+        CLONE(playedVolume)
+        CLONE_ARRAY(subcode)
+        CLONE(subcodePos)
+        CLONE(subcodeClock)
         CLONE(tpi)
         CLONE(drive)
 
@@ -176,7 +194,11 @@ private:
         << dmaActive
         << pulse
         << volumeShifter
-        << volume;
+        << volume
+        << playedVolume
+        << subcode
+        << subcodePos
+        << subcodeClock;
 
         tpi.serialize(worker);
         drive.serialize(worker);
@@ -294,6 +316,12 @@ private:
     // Moves data from the drive into memory
     void transferData();
     void writeMem(u32 addr, u8 value);
+
+    // Plays a sector and starts transmitting its subcode data
+    void processAudio(isize lba);
+
+    // Transmits the next subcode byte if it is due
+    void transmitSubcode(isize linesPerSecond);
 
     // Pulls one of the status lines low for a short period of time
     void pullLine(isize nr);

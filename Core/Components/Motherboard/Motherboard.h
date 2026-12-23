@@ -243,6 +243,13 @@ public:
     // Determines the state of the drive and informs the GUI about a change
     void updateDriveInfo();
 
+    /* Hands an audio sector over to the audio port. 'age' is the number of
+     * scanlines that have passed since the sector has reached the pickup. The
+     * volume changes gradually from 'vol1' to 'vol2'.
+     */
+    void playSector(const u8 *sector, double age, isize sectorsPerSecond,
+                    float vol1 = 1.0f, float vol2 = 1.0f);
+
 
     //
     // Managing interrupts

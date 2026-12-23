@@ -543,13 +543,7 @@ Akiko::playSector(isize lba)
     u8 sector[CdImage::SECTOR_SIZE];
     if (!drive.readAudio(lba, sector)) return;
 
-    // Determine when the sector has reached the pickup and how long it takes
-    auto pal = agnus.isPAL();
-    auto cyclesPerLine = (pal ? 227.0 : 227.5) * double(DMA_CYCLES(1));
-    auto start = double(agnus.clock) - drive.scanlinesSinceSector() * cyclesPerLine;
-    auto duration = double(pal ? 15625 : 15734) / double(drive.sectorsPerSecond()) * cyclesPerLine;
-
-    audioPort.cdSampler.append(start, duration, sector);
+    motherboard.playSector(sector, drive.scanlinesSinceSector(), drive.sectorsPerSecond());
 }
 
 bool

@@ -29,7 +29,7 @@ void
 CdtvDrive::setDisc(std::shared_ptr<CdImage> disc)
 {
     this->disc = disc;
-    stopReading();
+    stop();
     head = 0;
 
     // Report the removal of the old disc
@@ -48,6 +48,14 @@ CdtvDrive::didLoad()
 {
     // Eject the disc if the image was not found
     if (!disc) setDisc(nullptr);
+}
+
+CdDriveState
+CdtvDrive::getState() const
+{
+    if (!disc) return CdDriveState::NO_DISC;
+    if (playEnd) return paused ? CdDriveState::PAUSED : CdDriveState::PLAYING;
+    return CdDriveState::IDLE;
 }
 
 void
@@ -96,9 +104,21 @@ CdtvDrive::spin(isize linesPerSecond)
             statusChanged = true;
         }
 
+        // Report the start of playback
+        if (seekDelay == 0 && playEnd) {
+
+            status |= PLAYING;
+            audioStatus = paused ? AUDIO_PAUSED : AUDIO_PLAYING;
+            statusChanged = true;
+        }
+
     } else if (readCount && !hasData()) {
 
         loadSector();
+
+    } else if (playEnd && !paused) {
+
+        advance();
     }
     return true;
 }
@@ -110,7 +130,7 @@ CdtvDrive::loadSector()
 
     if (sectorSize < 2048 || !disc->isData(readNext) || !disc->readSector(readNext, sector)) {
 
-        stopReading();
+        stop();
         fail();
         return;
     }
@@ -128,14 +148,77 @@ CdtvDrive::loadSector()
     if (--readCount == 0) status |= FINISHED;
 }
 
+bool
+CdtvDrive::readAudio(isize lba, u8 (&dst)[CdImage::SECTOR_SIZE])
+{
+    return disc && !disc->isData(lba) && disc->readSector(lba, dst);
+}
+
 void
-CdtvDrive::stopReading()
+CdtvDrive::play(isize start, isize end)
+{
+    stop();
+    if (!hasDisc()) { fail(); return; }
+
+    // Playback has to start in an audio track
+    if (!disc->trackAt(start) || disc->isData(start)) {
+
+        fail();
+        audioStatus = AUDIO_ERROR;
+        return;
+    }
+
+    seek(start);
+    head = i32(start);
+    playEnd = i32(std::clamp(end, start + 1, disc->getLeadOut()));
+    status |= MOTOR;
+}
+
+void
+CdtvDrive::playTrack(isize first, isize last)
+{
+    isize start = -1, end = 0;
+
+    if (hasDisc()) {
+
+        // By default, play until the end of the disc
+        end = disc->getLeadOut();
+
+        for (auto &track : disc->getTracks()) {
+
+            if (track.number == first) start = track.start;
+            if (track.number == last) end = track.start;
+        }
+    }
+    play(start, end);
+}
+
+void
+CdtvDrive::advance()
+{
+    if (head + 1 < playEnd && !disc->isData(head + 1)) { head++; return; }
+
+    // Wait until the start of playback has been signaled
+    if (statusChanged) return;
+
+    stop();
+    status |= FINISHED;
+    statusChanged = true;
+    audioStatus = AUDIO_COMPLETED;
+}
+
+void
+CdtvDrive::stop()
 {
     seekDelay = 0;
     seeking = false;
     readCount = 0;
     bufferLen = 0;
     bufferPos = 0;
+    playEnd = 0;
+    paused = false;
+    audioStatus = AUDIO_NONE;
+    status &= ~PLAYING;
 }
 
 void
@@ -223,7 +306,10 @@ CdtvDrive::execute()
 
         case 0x05:  // Motor off
 
-            stopReading();
+            // The driver waits for the end of playback
+            if (status & PLAYING) statusChanged = true;
+
+            stop();
             status &= ~MOTOR;
             status |= FINISHED;
             break;
@@ -248,6 +334,9 @@ CdtvDrive::execute()
             break;
 
         case 0x84:  // Set mode
+
+            // Changing the error correction has no effect
+            if (command[1] & 0x80) { status |= FINISHED; break; }
 
             switch (u16 size = u16(HI_LO(command[2], command[3])); size) {
 
@@ -279,6 +368,8 @@ CdtvDrive::execute()
 
         case 0x8B:  // Pause, unpause
 
+            paused = playEnd && !(command[1] & 0x80);
+            if (status & PLAYING) audioStatus = paused ? AUDIO_PAUSED : AUDIO_PLAYING;
             status |= FINISHED;
             break;
 
@@ -295,7 +386,7 @@ CdtvDrive::execute()
 
         case 0x01:  // Seek
 
-            stopReading();
+            stop();
             if (!hasDisc()) { fail(); break; }
 
             seek(HI_HI_LO(command[2], command[3], command[4]));
@@ -306,7 +397,7 @@ CdtvDrive::execute()
 
         case 0x02:  // Read
 
-            stopReading();
+            stop();
             if (!hasDisc()) { fail(); break; }
 
             readNext = i32(HI_HI_LO(command[1], command[2], command[3]));
@@ -316,10 +407,35 @@ CdtvDrive::execute()
             break;
 
         case 0x09:  // Play (LSN)
+        {
+            isize start = HI_HI_LO(command[1], command[2], command[3]);
+            isize count = HI_HI_LO(command[4], command[5], command[6]);
+
+            play(start, start + count);
+            break;
+        }
         case 0x0A:  // Play (MSF)
+        {
+            // In contrast to the subcode data, the numbers are not BCD coded
+            auto lba = [&](const u8 *p) {
+                return (p[0] * 60 + p[1]) * CdImage::SECTORS_PER_SEC + p[2] - CdImage::LEAD_IN;
+            };
+
+            // If all positions are zero, playback is stopped. The drive reports
+            // this as an error, which makes the driver finish the play request.
+            if (std::all_of(command + 1, command + 7, [](u8 v) { return v == 0; })) {
+
+                stop();
+                fail();
+                break;
+            }
+            play(lba(command + 1), lba(command + 4));
+            break;
+        }
         case 0x0B:  // Play (Track)
 
-            fail();
+            // The index numbers are ignored, because images only contain index 1
+            playTrack(command[1], command[3]);
             break;
 
         case 0x86:  // Capacity
@@ -369,7 +485,7 @@ CdtvDrive::sendPosition()
         if (track) putPosition(head - track->start - (msf ? CdImage::LEAD_IN : 0), msf, rel);
     }
 
-    send({ AUDIO_NONE, u8(q[0] << 4 | q[0] >> 4),
+    send({ audioStatus, u8(q[0] << 4 | q[0] >> 4),
         u8(CdImage::fromBcd(q[1])), u8(CdImage::fromBcd(q[2])),
         0, abs[0], abs[1], abs[2],
         0, rel[0], rel[1], rel[2], 0 });

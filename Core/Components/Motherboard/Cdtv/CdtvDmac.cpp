@@ -59,6 +59,12 @@ CdtvDmac::_dump(Category category, std::ostream &os) const
         os << bol(drive.getLED(), "on", "off") << std::endl;
         os << tab("CD image");
         os << (drive.getDisc() ? drive.getDisc()->getPath().string() : "-") << std::endl;
+        os << tab("CD audio position");
+        if (auto lba = drive.currentAudioSector(); lba >= 0) {
+            os << "LBA " << dec(lba) << (drive.isPaused() ? " (paused)" : "") << std::endl;
+        } else {
+            os << "-" << std::endl;
+        }
         os << tab("CD audio volume");
         os << dec(volume) << std::endl;
         os << tab("Front panel keys");
@@ -71,6 +77,7 @@ CdtvDmac::_didReset(bool hard)
 {
     tpi.reset();
     drive.reset();
+    subcodePos = CdImage::SUBCODE_SIZE;
 
     // Return to autoconfig space
     baseAddr = 0;
@@ -105,8 +112,8 @@ CdtvDmac::pollDriveState()
 {
     auto reading = std::exchange(dataRead, false);
 
-    if (!drive.getDisc()) return CdDriveState::NO_DISC;
-    return reading ? CdDriveState::READING : CdDriveState::IDLE;
+    auto result = drive.getState();
+    return result == CdDriveState::IDLE && reading ? CdDriveState::READING : result;
 }
 
 u8
@@ -276,15 +283,60 @@ CdtvDmac::hsyncHandler()
     // 6525 has been set up to record it.
     if (drive.fetchReplyDue()) pullLine(STEN);
     if (tpi.interruptMode() && drive.fetchStatusChange()) pullLine(STCH);
-    if (drive.spin(agnus.isPAL() ? 15625 : 15734)) {
+    isize linesPerSecond = agnus.isPAL() ? 15625 : 15734;
+
+    if (drive.spin(linesPerSecond)) {
 
         pullLine(SCOR);
+        subcodePos = CdImage::SUBCODE_SIZE;
+        if (auto lba = drive.currentAudioSector(); lba >= 0) processAudio(lba);
         if (++frameCounter % 4 == 0) motherboard.updateDriveInfo();
     }
+
+    transmitSubcode(linesPerSecond);
 
     if (dmaActive) transferData();
 
     updateIrq();
+}
+
+void
+CdtvDmac::processAudio(isize lba)
+{
+    drive.getDisc()->readSubcode(lba, subcode);
+    subcodePos = 0;
+    subcodeClock = 0;
+
+    if (drive.isPaused()) return;
+
+    // Let the volume change gradually to avoid clicks
+    auto vol1 = float(std::exchange(playedVolume, volume)) / 1023.0f;
+    auto vol2 = float(volume) / 1023.0f;
+
+    // The run-ahead instance produces no sound
+    if (isRunAheadInstance()) return;
+
+    u8 sector[CdImage::SECTOR_SIZE];
+    if (!drive.readAudio(lba, sector)) return;
+
+    motherboard.playSector(sector, drive.scanlinesSinceSector(), CdImage::SECTORS_PER_SEC, vol1, vol2);
+}
+
+void
+CdtvDmac::transmitSubcode(isize linesPerSecond)
+{
+    if (subcodePos == CdImage::SUBCODE_SIZE) return;
+
+    subcodeClock += u32(SYMBOLS * CdImage::SECTORS_PER_SEC);
+    if (subcodeClock < u32(linesPerSecond)) return;
+    subcodeClock -= u32(linesPerSecond);
+
+    // Channel P is connected to the lowest bit of port A, channel W to the highest
+    u8 value = subcode[subcodePos++], reversed = 0;
+    for (isize i = 0; i < 8; i++) if (value & (0x80 >> i)) reversed |= u8(1 << i);
+
+    tpi.pinsA = reversed;
+    pullLine(SBCP);
 }
 
 void
@@ -326,7 +378,7 @@ CdtvDmac::pullLine(isize nr)
 {
     tpi.pinsC &= ~u8(1 << nr);
     tpi.trigger(nr);
-    pulse[nr] = PULSE_LEN;
+    pulse[nr] = nr == SBCP ? 1 : PULSE_LEN;
 
     updateIrq();
 }

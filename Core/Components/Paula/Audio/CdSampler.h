@@ -13,7 +13,7 @@
 
 namespace vamiga {
 
-/* This buffer temporarily stores the CD audio data of the CD32. The drive
+/* This buffer temporarily stores the CD audio data of the CD32 or CDTV. The drive
  * delivers the data sector by sector. Each sector is tagged with the point in
  * time when it passes the pickup, which allows the audio port to resample it
  * in the same way as the output of Paula.
@@ -54,8 +54,10 @@ public:
 
     void reset() { first = count = 0; }
 
-    // Adds a sector in CD format (signed 16-bit samples, little endian)
-    void append(double start, double duration, const u8 *data)
+    /* Adds a sector in CD format (signed 16-bit samples, little endian). The
+     * volume (0.0 - 1.0) changes gradually from the first to the last sample.
+     */
+    void append(double start, double duration, const u8 *data, float vol1 = 1.0f, float vol2 = 1.0f)
     {
         if (count == CAPACITY) removeFirst();
 
@@ -65,6 +67,13 @@ public:
 
         for (isize i = 0; i < 2 * SAMPLES; i++) {
             sector.data[i] = i16(data[2 * i] | data[2 * i + 1] << 8);
+        }
+        if (vol1 == 1.0f && vol2 == 1.0f) return;
+
+        for (isize i = 0; i < 2 * SAMPLES; i++) {
+
+            auto vol = vol1 + (vol2 - vol1) * float(i / 2 + 1) / float(SAMPLES);
+            sector.data[i] = i16(float(sector.data[i]) * vol);
         }
     }
 
