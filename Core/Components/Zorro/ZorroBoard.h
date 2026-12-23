@@ -99,10 +99,13 @@ public:
     // Configuring (AutoConfig)
     //
     
-private:
+protected:
 
     u8 peekACF8(u32 addr) const;
     u8 spypeekACF8(u32 addr) const { return peekACF8(addr); }
+
+private:
+
     void pokeACF8(u32 addr, u8 value);
     void pokeACF16(u32 addr, u16 value);
 

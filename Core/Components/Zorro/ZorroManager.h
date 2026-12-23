@@ -13,6 +13,7 @@
 #include "RamExpansion.h"
 #include "Z3RamExpansion.h"
 #include "HdController.h"
+#include "CdtvDmac.h"
 #include "DiagBoard.h"
 
 namespace vamiga {
@@ -34,14 +35,19 @@ class ZorroManager final : public SubComponent {
 public:
 
     // Number of emulated Zorro slots
-    static constexpr isize slotCount = 7;
+    static constexpr isize slotCount = 8;
     
 private:
     
+    /* The Extended Rom of the CDTV expects the DMA controller at $E90000. This is
+     * the first address Kickstart assigns to an I/O board. Therefore, the DMA
+     * controller has to be configured before all other I/O boards.
+     */
     ZorroBoard *slots[slotCount + 1] = {
         
         &ramExpansion,
         &z3RamExpansion,
+        &dmac,
         &hd0con.board,
         &hd1con.board,
         &hd2con.board,

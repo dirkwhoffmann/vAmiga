@@ -13,6 +13,7 @@
 #include "SubComponent.h"
 #include "Akiko.h"
 #include "BatteryRam.h"
+#include "CdtvDmac.h"
 #include "FatGary.h"
 #include "Gayle.h"
 #include "Ramsey.h"
@@ -36,8 +37,9 @@ namespace vamiga {
  *
  *     (1) Following UAE, the A4000 provides the registers of Fat Gary.
  *
- * The CD32 is the only model with an Akiko chip and the CDTV is the only model
- * with battery-backed memory. All other models carry none of these chips.
+ * The CD32 is the only model with an Akiko chip. The CDTV is the only model with
+ * battery-backed memory and the DMA controller for the CD drive, which is seen
+ * as a Zorro II board. All other models carry none of these chips.
  * Furthermore, the model decides about model specific details of the memory map
  * and the width of the data bus.
  *
@@ -75,6 +77,7 @@ public:
     // Model specific chips
     Akiko akiko = Akiko(amiga);
     BatteryRam batteryRam = BatteryRam(amiga);
+    CdtvDmac dmac = CdtvDmac(amiga);
     FatGary fatGary = FatGary(amiga);
     Gayle gayle = Gayle(amiga);
     Ramsey ramsey = Ramsey(amiga);
@@ -97,6 +100,7 @@ public:
 
         CLONE(akiko)
         CLONE(batteryRam)
+        CLONE(dmac)
         CLONE(fatGary)
         CLONE(gayle)
         CLONE(ramsey)
@@ -213,7 +217,7 @@ public:
 
 public:
 
-    // Returns true if the IDE channel requests a level 2 interrupt
+    // Returns true if one of the model specific chips requests a level 2 interrupt
     bool int2Line() const;
 
     // Informs the IDE front end that the interrupt line of the ATA port has changed

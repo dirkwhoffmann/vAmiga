@@ -243,6 +243,7 @@ Headless::reportSize()
     printf("     RemoteManager : %zu bytes\n", sizeof(RemoteManager));
     printf("       Motherboard : %zu bytes\n", sizeof(Motherboard));
     printf("             Akiko : %zu bytes\n", sizeof(Akiko));
+    printf("          CdtvDmac : %zu bytes\n", sizeof(CdtvDmac));
     printf("           FatGary : %zu bytes\n", sizeof(FatGary));
     printf("             Gayle : %zu bytes\n", sizeof(Gayle));
     printf("            Ramsey : %zu bytes\n", sizeof(Ramsey));
@@ -771,6 +772,7 @@ Headless::smokeTestScript[] = {
     "? gayle",
     "? akiko",
     "? batram",
+    "? dmac",
 
     "",
     "? motherboard",

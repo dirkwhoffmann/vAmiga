@@ -678,6 +678,12 @@
 		5A3C1A112F40A00100ABCDEF /* Akiko.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C1A032F40A00100ABCDEF /* Akiko.cpp */; };
 		5A3C1B102F40A00100ABCDEF /* BatteryRam.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C1B032F40A00100ABCDEF /* BatteryRam.cpp */; };
 		5A3C1B112F40A00100ABCDEF /* BatteryRam.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C1B032F40A00100ABCDEF /* BatteryRam.cpp */; };
+		5A3C1C102F40A00100ABCDEF /* CdtvDmac.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C1C032F40A00100ABCDEF /* CdtvDmac.cpp */; };
+		5A3C1C112F40A00100ABCDEF /* CdtvDmac.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C1C032F40A00100ABCDEF /* CdtvDmac.cpp */; };
+		5A3C1C122F40A00100ABCDEF /* CdtvDrive.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C1C052F40A00100ABCDEF /* CdtvDrive.cpp */; };
+		5A3C1C132F40A00100ABCDEF /* CdtvDrive.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C1C052F40A00100ABCDEF /* CdtvDrive.cpp */; };
+		5A3C1C142F40A00100ABCDEF /* TriPort.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C1C082F40A00100ABCDEF /* TriPort.cpp */; };
+		5A3C1C152F40A00100ABCDEF /* TriPort.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C1C082F40A00100ABCDEF /* TriPort.cpp */; };
 		5A3C1A122F40A00100ABCDEF /* Eeprom.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C1A052F40A00100ABCDEF /* Eeprom.cpp */; };
 		5A3C1A132F40A00100ABCDEF /* Eeprom.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C1A052F40A00100ABCDEF /* Eeprom.cpp */; };
 		5A3C1A142F40A00100ABCDEF /* CdDrive.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5A3C1A082F40A00100ABCDEF /* CdDrive.cpp */; };
@@ -1604,6 +1610,13 @@
 		5A3C1B022F40A00100ABCDEF /* BatteryRam.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BatteryRam.h; sourceTree = "<group>"; };
 		5A3C1B032F40A00100ABCDEF /* BatteryRam.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = BatteryRam.cpp; sourceTree = "<group>"; };
 		5A3C1B062F40A00100ABCDEF /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
+		5A3C1C022F40A00100ABCDEF /* CdtvDmac.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CdtvDmac.h; sourceTree = "<group>"; };
+		5A3C1C042F40A00100ABCDEF /* CdtvDrive.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CdtvDrive.h; sourceTree = "<group>"; };
+		5A3C1C072F40A00100ABCDEF /* TriPort.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TriPort.h; sourceTree = "<group>"; };
+		5A3C1C032F40A00100ABCDEF /* CdtvDmac.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CdtvDmac.cpp; sourceTree = "<group>"; };
+		5A3C1C052F40A00100ABCDEF /* CdtvDrive.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CdtvDrive.cpp; sourceTree = "<group>"; };
+		5A3C1C082F40A00100ABCDEF /* TriPort.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = TriPort.cpp; sourceTree = "<group>"; };
+		5A3C1C062F40A00100ABCDEF /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
 		5A3C1A042F40A00100ABCDEF /* Eeprom.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Eeprom.h; sourceTree = "<group>"; };
 		5A3C1A052F40A00100ABCDEF /* Eeprom.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Eeprom.cpp; sourceTree = "<group>"; };
 		5A3C1A072F40A00100ABCDEF /* CdDrive.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CdDrive.h; sourceTree = "<group>"; };
@@ -3404,6 +3417,7 @@
 				5A3C1A012F40A00100ABCDEF /* Akiko */,
 				5A3C0F002F40A00100ABCDEF /* ATA */,
 				5A3C1B012F40A00100ABCDEF /* BatteryRam */,
+				5A3C1C012F40A00100ABCDEF /* Cdtv */,
 				5A3C0E602F40A00100ABCDEF /* FatGary */,
 				5A3C0E712F40A00100ABCDEF /* Gayle */,
 				5A3C0E402F40A00100ABCDEF /* IDEController */,
@@ -3432,6 +3446,20 @@
 				5A3C1B032F40A00100ABCDEF /* BatteryRam.cpp */,
 			);
 			path = BatteryRam;
+			sourceTree = "<group>";
+		};
+		5A3C1C012F40A00100ABCDEF /* Cdtv */ = {
+			isa = PBXGroup;
+			children = (
+				5A3C1C062F40A00100ABCDEF /* CMakeLists.txt */,
+				5A3C1C022F40A00100ABCDEF /* CdtvDmac.h */,
+				5A3C1C032F40A00100ABCDEF /* CdtvDmac.cpp */,
+				5A3C1C042F40A00100ABCDEF /* CdtvDrive.h */,
+				5A3C1C052F40A00100ABCDEF /* CdtvDrive.cpp */,
+				5A3C1C072F40A00100ABCDEF /* TriPort.h */,
+				5A3C1C082F40A00100ABCDEF /* TriPort.cpp */,
+			);
+			path = Cdtv;
 			sourceTree = "<group>";
 		};
 		5A3C1A012F40A00100ABCDEF /* Akiko */ = {
@@ -3879,6 +3907,9 @@
 				5A3C0E652F40A00100ABCDEF /* FatGary.cpp in Sources */,
 				5A3C1A102F40A00100ABCDEF /* Akiko.cpp in Sources */,
 				5A3C1B102F40A00100ABCDEF /* BatteryRam.cpp in Sources */,
+				5A3C1C102F40A00100ABCDEF /* CdtvDmac.cpp in Sources */,
+				5A3C1C122F40A00100ABCDEF /* CdtvDrive.cpp in Sources */,
+				5A3C1C142F40A00100ABCDEF /* TriPort.cpp in Sources */,
 				5A3C1A122F40A00100ABCDEF /* Eeprom.cpp in Sources */,
 				5A3C1A142F40A00100ABCDEF /* CdDrive.cpp in Sources */,
 				5A3C1A162F40A00100ABCDEF /* CdImage.cpp in Sources */,
@@ -4345,6 +4376,9 @@
 				5A3C0E662F40A00100ABCDEF /* FatGary.cpp in Sources */,
 				5A3C1A112F40A00100ABCDEF /* Akiko.cpp in Sources */,
 				5A3C1B112F40A00100ABCDEF /* BatteryRam.cpp in Sources */,
+				5A3C1C112F40A00100ABCDEF /* CdtvDmac.cpp in Sources */,
+				5A3C1C132F40A00100ABCDEF /* CdtvDrive.cpp in Sources */,
+				5A3C1C152F40A00100ABCDEF /* TriPort.cpp in Sources */,
 				5A3C1A132F40A00100ABCDEF /* Eeprom.cpp in Sources */,
 				5A3C1A152F40A00100ABCDEF /* CdDrive.cpp in Sources */,
 				5A3C1A172F40A00100ABCDEF /* CdImage.cpp in Sources */,

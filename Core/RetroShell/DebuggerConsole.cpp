@@ -1247,6 +1247,17 @@ Console::initDebuggerCommands(RSCommand &root)
 
     root.add({
 
+        .tokens = { "?", "dmac" },
+        .ghelp  = { "DMA controller and CD drive (CDTV)" },
+        .chelp  = { "Inspect the internal state" },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            dump(os, dmac, Category::State);
+        }
+    });
+
+    root.add({
+
         .tokens = { "?", "ide" },
         .ghelp  = { "IDE controller" },
         .chelp  = { "Inspect the internal state" },

@@ -9,6 +9,7 @@ Motherboard.cpp
 add_subdirectory(Akiko)
 add_subdirectory(ATA)
 add_subdirectory(BatteryRam)
+add_subdirectory(Cdtv)
 add_subdirectory(FatGary)
 add_subdirectory(Gayle)
 add_subdirectory(IDEController)

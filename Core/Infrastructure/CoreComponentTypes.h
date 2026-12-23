@@ -33,6 +33,7 @@ enum class Class : long
     AudioFilter,
     BatteryRam,
     Blitter,
+    CdtvDmac,
     Copper,
     CopperDebugger,
     CIA,

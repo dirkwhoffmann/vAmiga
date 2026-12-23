@@ -62,6 +62,7 @@ public:
     class RTC &rtc;
     class SerialPort &serialPort;
     class Akiko &akiko;
+    class CdtvDmac &dmac;
     class FatGary &fatGary;
     class Gayle &gayle;
     class SuperDMAC &sdmac;

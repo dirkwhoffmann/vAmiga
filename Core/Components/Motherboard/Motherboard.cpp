@@ -20,6 +20,7 @@ Motherboard::Motherboard(Amiga& ref) : SubComponent(ref)
 
         &akiko,
         &batteryRam,
+        &dmac,
         &fatGary,
         &gayle,
         &ramsey,
@@ -107,6 +108,8 @@ Motherboard::_dump(Category category, std::ostream &os) const
         os << tab("Akiko");
         os << (hasAkiko() ? "Yes" : "-") << std::endl;
         os << tab("Battery-backed memory");
+        os << (isCDTV() ? "Yes" : "-") << std::endl;
+        os << tab("CDTV DMA controller");
         os << (isCDTV() ? "Yes" : "-") << std::endl;
         os << tab("Zorro III");
         os << (hasZorro3() ? "Yes" : "-") << std::endl;
@@ -229,6 +232,7 @@ Motherboard::int2Line() const
     if (hasGayle()) return gayle.ideIrqActive();
     if (hasSdmac()) return sdmac.irqLine();
     if (hasAkiko()) return akiko.irqLine();
+    if (isCDTV()) return dmac.irqLine();
 
     return false;
 }

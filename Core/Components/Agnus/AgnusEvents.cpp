@@ -865,6 +865,7 @@ Agnus::serviceDASEvent(EventID id)
             
             ciab.tod.increment();
             if (motherboard.hasAkiko()) akiko.hsyncHandler();
+            if (motherboard.isCDTV()) dmac.hsyncHandler();
             break;
 
         case DAS_EOL:
