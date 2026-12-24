@@ -9,6 +9,7 @@
 
 #include "vaconfig.h"
 #include "CdImage.h"
+#include "Amiga.h"
 #include "utl/io.h"
 #include <algorithm>
 #include <cstring>
@@ -48,15 +49,15 @@ CdImage::isCompatible(const fs::path &path)
 }
 
 void
-CdImage::serialize(SerCounter &worker, std::shared_ptr<CdImage> &disc)
+CdImage::serialize(SerCounter &worker, std::shared_ptr<CdImage> &disc, Amiga &amiga)
 {
-    worker.count += 8 + (disc ? isize(disc->getPath().string().size()) : 0);
+    worker.count += 8 + (disc ? isize(amiga.snapshotPath(disc->getPath()).size()) : 0);
 }
 
 void
-CdImage::serialize(SerWriter &worker, std::shared_ptr<CdImage> &disc)
+CdImage::serialize(SerWriter &worker, std::shared_ptr<CdImage> &disc, Amiga &amiga)
 {
-    auto path = disc ? disc->getPath().string() : "";
+    auto path = disc ? amiga.snapshotPath(disc->getPath()) : "";
 
     i64 len = i64(path.size());
     worker << len;
@@ -65,11 +66,11 @@ CdImage::serialize(SerWriter &worker, std::shared_ptr<CdImage> &disc)
 }
 
 void
-CdImage::serialize(SerReader &worker, std::shared_ptr<CdImage> &disc)
+CdImage::serialize(SerReader &worker, std::shared_ptr<CdImage> &disc, Amiga &amiga)
 {
     i64 len;
     worker << len;
-    auto path = fs::path(string((const char *)worker.ptr, size_t(len)));
+    auto path = amiga.resolveSnapshotPath(string((const char *)worker.ptr, size_t(len)));
     worker.ptr += len;
 
     // Keep the disc if it is the same

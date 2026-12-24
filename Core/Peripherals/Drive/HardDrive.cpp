@@ -374,7 +374,7 @@ HardDrive::serializeDisk(SerCounter &worker)
 {
     // Counting and writing have to agree, so they ask the same question
     if (fileBacked()) {
-        worker.count += 8 + 8 + isize(image->path.string().size());
+        worker.count += 8 + 8 + isize(amiga.snapshotPath(image->path).size());
     } else if (snapshotable()) {
         worker.count += 8 + size();
     } else {
@@ -405,7 +405,7 @@ HardDrive::serializeDisk(SerWriter &worker)
     if (fileBacked()) {
 
         // Store the path of the file
-        auto path = image->path.string();
+        auto path = amiga.snapshotPath(image->path);
         i64 marker = diskIsPath, len = i64(path.size());
         worker << marker << len;
         std::memcpy(worker.ptr, path.data(), path.size());
@@ -455,7 +455,7 @@ HardDrive::serializeDisk(SerReader &worker)
 
         i64 plen;
         worker << plen;
-        auto path = fs::path(string((const char *)worker.ptr, size_t(plen)));
+        auto path = amiga.resolveSnapshotPath(string((const char *)worker.ptr, size_t(plen)));
         worker.ptr += plen;
 
         // Open the file again, as it is now

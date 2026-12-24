@@ -237,6 +237,9 @@ public:
     // Removes the disc
     void ejectDisc();
 
+    // Continues with a copy of the inserted disc. The emulated machine doesn't notice.
+    void switchDisc(const fs::path &copy);
+
     // Returns the most recently reported state of the drive
     CdDriveInfo getDriveInfo() const;
 

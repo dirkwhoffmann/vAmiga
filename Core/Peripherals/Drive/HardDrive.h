@@ -334,8 +334,8 @@ private:
 
     /* Serializes the disk
      *
-     * A disk that lives in a file is stored as the path of that file and
-     * nothing else. Restoring a snapshot opens the file again, as it is then:
+     * A disk that lives in a file is stored as the path of that file (see
+     * Amiga::snapshotPath) and nothing else. Restoring a snapshot opens the file again, as it is then:
      * changes that were never written to the file are not part of the
      * snapshot. If the file cannot be opened anymore, or no longer covers the
      * geometry, the drive is left without a disk (see _didLoad()).

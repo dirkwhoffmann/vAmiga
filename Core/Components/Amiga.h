@@ -204,6 +204,9 @@ private:
     // The number of snapshots an RVM keeps (the oldest ones go first)
     isize snapshotLimit = defaultSnapshotLimit;
 
+    // Indicates that the snapshot being taken is stored inside the RVM (see snapshotPath)
+    bool snapshotIntoRVM = false;
+
 
     //
     // Static methods
@@ -540,7 +543,19 @@ private:
      * workspace of the previous RVM, or a file outside of any RVM.
      * Memory-backed drives stay in memory.
      */
-    void moveDrivesInto(const retro::vault::RVMFile &rvm);
+    void moveDrivesInto(retro::vault::RVMFile &rvm);
+
+    /* Returns the location of the inserted disc inside an RVM. The disc is
+     * copied into the media folder if the RVM doesn't contain it yet. If that
+     * isn't possible, the location of the original is returned.
+     */
+    fs::path locateDisc(retro::vault::RVMFile &rvm);
+
+    // Lets the CD drive continue on top of the image inside an RVM (see locateDisc)
+    void moveDiscInto(retro::vault::RVMFile &rvm);
+
+    // Checks whether a file is part of an RVM. Returns the path relative to the RVM or an empty path.
+    static fs::path relativeTo(const retro::vault::RVMFile &rvm, const fs::path &path);
 
 public:
 
@@ -583,8 +598,8 @@ private:
      */
     utl::UUID storeSnapshot(retro::vault::RVMFile &rvm, Compressor compressor);
 
-    // Writes the workspace into a folder
-    void writeWorkspace(const fs::path &path);
+    // Writes the workspace into the workspace folder of an RVM
+    void writeWorkspace(retro::vault::RVMFile &rvm);
 
     // Saves the most recent frame, cropped to the largest visible area
     void savePreview(const fs::path &path);
@@ -648,6 +663,14 @@ public:
      * effect when the next snapshot is added.
      */
     isize getSnapshotLimit() const { return snapshotLimit; }
+
+    /* Translates the location of an image file (hard drive or disc) into the
+     * text stored in a snapshot. If the file and the snapshot belong to the same
+     * RVM, the path is stored relative to the RVM. This way, the snapshot
+     * remains valid if the RVM is moved, renamed, or copied.
+     */
+    string snapshotPath(const fs::path &path) const;
+    fs::path resolveSnapshotPath(const string &path) const;
     void setSnapshotLimit(isize limit);
 
     // Services a snapshot event (saves a scheduled snapshot)

@@ -221,7 +221,7 @@ private:
         << vsyncCounter;
 
         eeprom.serialize(worker);
-        drive.serialize(worker);
+        drive.serialize(worker, amiga);
 
     } SERIALIZERS(serialize);
 
@@ -306,6 +306,7 @@ public:
 
     // Inserts a disc (nullptr = eject). Called by the motherboard.
     void setDisc(std::shared_ptr<CdImage> disc) { drive.setDisc(disc); }
+    void switchDisc(std::shared_ptr<CdImage> copy) { drive.switchDisc(copy); }
 
 
     //

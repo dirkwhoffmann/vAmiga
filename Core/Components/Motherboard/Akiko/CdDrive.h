@@ -130,7 +130,7 @@ private:
 public:
 
     template <class T>
-    void serialize(T& worker)
+    void serialize(T& worker, class Amiga &amiga)
     {
         worker
 
@@ -156,7 +156,7 @@ public:
         << replyLen
         << replyPos;
 
-        CdImage::serialize(worker, disc);
+        CdImage::serialize(worker, disc, amiga);
     }
 
 public:
@@ -174,6 +174,9 @@ public:
 
     // Inserts a disc (nullptr = eject)
     void setDisc(std::shared_ptr<CdImage> disc);
+
+    // Continues with a copy of the inserted disc. The drive doesn't notice.
+    void switchDisc(std::shared_ptr<CdImage> copy) { disc = copy; }
 
 private:
 

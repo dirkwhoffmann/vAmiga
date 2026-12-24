@@ -266,6 +266,14 @@ Motherboard::ejectDisc()
     msgQueue.put(Msg::CD_EJECT);
 }
 
+void
+Motherboard::switchDisc(const fs::path &copy)
+{
+    auto disc = std::make_shared<CdImage>(copy);
+    akiko.switchDisc(disc);
+    dmac.switchDisc(disc);
+}
+
 CdDriveInfo
 Motherboard::getDriveInfo() const
 {

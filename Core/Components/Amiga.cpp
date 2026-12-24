@@ -384,8 +384,9 @@ Amiga::saveVmAs(const fs::path &path)
         manifest.name = target.stem().string();
         manifest.platform = Platform::AMIGA;
 
-        // Take the snapshots and screenshots along
+        // Take the media, snapshots and screenshots along
         if (rvm) {
+            newRVM->copyMedia(*rvm);
             newRVM->copySnapshots(*rvm);
             newRVM->copyScreenshots(*rvm);
         }
@@ -419,9 +420,11 @@ Amiga::adoptRVM(std::unique_ptr<retro::vault::RVMFile> newRVM, const string &rea
 }
 
 void
-Amiga::moveDrivesInto(const retro::vault::RVMFile &rvm)
+Amiga::moveDrivesInto(retro::vault::RVMFile &rvm)
 {
     using namespace retro::vault;
+
+    moveDiscInto(rvm);
 
     for (auto *drive : { &hd0, &hd1, &hd2, &hd3 }) {
 
@@ -439,6 +442,78 @@ Amiga::moveDrivesInto(const retro::vault::RVMFile &rvm)
                    long(drive->objid), drive->getPath().string().c_str(), e.what());
         }
     }
+}
+
+fs::path
+Amiga::relativeTo(const retro::vault::RVMFile &rvm, const fs::path &path)
+{
+    std::error_code ec1, ec2;
+    auto file = fs::weakly_canonical(path, ec1);
+    auto root = fs::weakly_canonical(rvm.root(), ec2);
+    if (path.empty() || ec1 || ec2) return {};
+
+    auto result = file.lexically_relative(root);
+    return result.empty() || *result.begin() == ".." ? fs::path() : result;
+}
+
+fs::path
+Amiga::locateDisc(retro::vault::RVMFile &target)
+{
+    using namespace retro::vault;
+
+    auto *disc = motherboard.getDisc();
+    if (!disc) return {};
+
+    // Check if the RVM contains the disc already
+    auto path = disc->getPath();
+    if (!relativeTo(target, path).empty()) return path;
+
+    // If the RVM is a copy of the current one, it contains a copy of the disc
+    if (rvm) {
+        if (auto rel = relativeTo(*rvm, path); !rel.empty() && fs::exists(target.root() / rel)) {
+            return target.root() / rel;
+        }
+    }
+
+    try {
+
+        target.requireWritable();
+        return RVMFile::importDisc(path, target.root() / RVMFile::mediaDir);
+
+    } catch (std::exception &e) {
+
+        logmsg(LOG_WARN, "The disc stays on %s: %s\n", path.string().c_str(), e.what());
+        return path;
+    }
+}
+
+void
+Amiga::moveDiscInto(retro::vault::RVMFile &rvm)
+{
+    auto path = locateDisc(rvm);
+    if (path.empty() || path == motherboard.getDisc()->getPath()) return;
+
+    try {
+        motherboard.switchDisc(path);
+    } catch (std::exception &e) {
+        logmsg(LOG_WARN, "The disc can't be read from %s: %s\n", path.string().c_str(), e.what());
+    }
+}
+
+string
+Amiga::snapshotPath(const fs::path &path) const
+{
+    if (snapshotIntoRVM && rvm) {
+        if (auto rel = relativeTo(*rvm, path); !rel.empty()) return rel.generic_string();
+    }
+    return path.string();
+}
+
+fs::path
+Amiga::resolveSnapshotPath(const string &path) const
+{
+    auto result = fs::path(path);
+    return result.is_relative() && !result.empty() && rvm ? rvm->root() / result : result;
 }
 
 retro::vault::RVMFile &
@@ -557,7 +632,7 @@ Amiga::updateWorkspace(retro::vault::RVMFile &rvm)
     /* No need to clear the folder. writeWorkspace() removes old files itself,
      * but spares the images the hard drives are sitting on.
      */
-    writeWorkspace(rvm.root() / RVMFile::workspaceDir);
+    writeWorkspace(rvm);
 
     // The preview image has been written along with the workspace
     rvm.getManifest().screenshot = "preview.png";
@@ -589,9 +664,18 @@ Amiga::updateSnapshot(retro::vault::RVMFile &rvm, Compressor compressor)
     info.binary     = fs::path(name + ".vasnap");
     info.uuid       = rvm.snapshotUUID(info.binary);
 
+    // The snapshot refers to the disc. Make sure that it remains available.
+    moveDiscInto(rvm);
+
     // Take the screenshot and the snapshot, both of the same moment
     savePreview(folder / info.screenshot);
-    Snapshot(*this, compressor).writeToFile(folder / info.binary);
+    snapshotIntoRVM = true;
+    try { Snapshot(*this, compressor).writeToFile(folder / info.binary); } catch (...) {
+
+        snapshotIntoRVM = false;
+        throw;
+    }
+    snapshotIntoRVM = false;
 
     // Make room by deleting the oldest snapshots (persist() removes their files)
     auto &manifest = rvm.getManifest();
@@ -655,8 +739,9 @@ Amiga::savePreview(const fs::path &path)
 }
 
 void
-Amiga::writeWorkspace(const fs::path &path)
+Amiga::writeWorkspace(retro::vault::RVMFile &rvm)
 {
+    const auto path = rvm.root() / retro::vault::RVMFile::workspaceDir;
     std::stringstream ss, df, hd;
 
     auto exportADF = [&](FloppyDrive& drive, string name) {
@@ -706,7 +791,7 @@ Amiga::writeWorkspace(const fs::path &path)
 
     auto exportPreview = [&]() { savePreview(path / "preview.png"); };
 
-    // The disc image is not copied, because it can be very large
+    // The disc image is stored in the media folder. Older workspaces may contain it, too.
     std::vector<fs::path> discFiles;
     if (auto *disc = motherboard.getDisc()) {
         for (auto &file : disc->getFiles()) discFiles.push_back(fs::weakly_canonical(file));
@@ -796,12 +881,11 @@ Amiga::writeWorkspace(const fs::path &path)
         ss << hd.str();
     }
 
-    // Store the location of the disc (relative if it is part of the workspace)
-    if (auto *disc = motherboard.getDisc()) {
+    // Store the location of the disc (relative to the workspace if it is part of the RVM)
+    if (motherboard.getDisc()) {
 
-        auto file = fs::weakly_canonical(disc->getPath());
-        auto relative = file.lexically_relative(fs::weakly_canonical(path));
-        if (!relative.empty() && *relative.begin() != "..") file = relative;
+        auto file = fs::weakly_canonical(locateDisc(rvm));
+        if (!relativeTo(rvm, file).empty()) file = file.lexically_relative(fs::weakly_canonical(path));
 
         // A brace group is taken literally. Paths containing braces are quoted instead.
         auto arg = "{" + file.string() + "}";

@@ -201,7 +201,7 @@ private:
         << subcodeClock;
 
         tpi.serialize(worker);
-        drive.serialize(worker);
+        drive.serialize(worker, amiga);
 
     } SERIALIZERS(serialize);
 
@@ -310,6 +310,7 @@ public:
 
     // Inserts a disc (nullptr = eject). Called by the motherboard.
     void setDisc(std::shared_ptr<CdImage> disc) { drive.setDisc(disc); }
+    void switchDisc(std::shared_ptr<CdImage> copy) { drive.switchDisc(copy); }
 
     // Processes a media key. Called by the keyboard.
     void pressMediaKey(MediaKey key) { drive.pressMediaKey(key); }

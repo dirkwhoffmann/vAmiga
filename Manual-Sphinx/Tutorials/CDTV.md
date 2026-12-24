@@ -22,7 +22,7 @@ Disc images are supported in ISO, BIN, and CUE format. If a disc contains audio 
 
 If the disc contains audio tracks only, the CDTV starts its built-in CD player. The graphics of CD+G discs are not supported, because the image formats do not contain them.
 
-Workspaces and snapshots store the location of the disc image, but not the image itself. If the image is moved to another folder, the disc needs to be inserted again.
+The disc image is copied into the virtual machine when the machine is saved or a snapshot is taken. After that, the original image is no longer needed. Discs remain in the virtual machine after they have been ejected, because older snapshots may refer to them.
 
 ## Using the remote control
 
