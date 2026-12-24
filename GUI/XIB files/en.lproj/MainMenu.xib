@@ -466,6 +466,13 @@ CQ
                                     <action selector="insertRecentDiskDummyAction:" target="-1" id="RgS-Ne-xue"/>
                                 </connections>
                             </menuItem>
+                            <menuItem title="Included Disks" id="iD0-Md-itm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Included Disks" id="iD0-Md-mnu"/>
+                                <connections>
+                                    <action selector="includedDisksDummyAction:" target="-1" id="iD0-Md-act"/>
+                                </connections>
+                            </menuItem>
                             <menuItem isSeparatorItem="YES" id="wq6-oh-IIt"/>
                             <menuItem title="Eject" id="mVY-LA-phJ">
                                 <modifierMask key="keyEquivalentModifierMask"/>
@@ -516,6 +523,13 @@ CQ
                                 <menu key="submenu" title="Insert Recent" id="zdh-sU-yJe"/>
                                 <connections>
                                     <action selector="insertRecentDiskDummyAction:" target="-1" id="ahJ-0k-TIL"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Included Disks" tag="1" id="iD1-Md-itm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Included Disks" id="iD1-Md-mnu"/>
+                                <connections>
+                                    <action selector="includedDisksDummyAction:" target="-1" id="iD1-Md-act"/>
                                 </connections>
                             </menuItem>
                             <menuItem title="Eject" tag="1" id="lHK-n7-8Hz">
@@ -576,6 +590,13 @@ CQ
                                     <action selector="insertRecentDiskDummyAction:" target="-1" id="XCm-qz-Tls"/>
                                 </connections>
                             </menuItem>
+                            <menuItem title="Included Disks" tag="2" id="iD2-Md-itm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Included Disks" id="iD2-Md-mnu"/>
+                                <connections>
+                                    <action selector="includedDisksDummyAction:" target="-1" id="iD2-Md-act"/>
+                                </connections>
+                            </menuItem>
                             <menuItem isSeparatorItem="YES" id="X6d-pV-1XU"/>
                             <menuItem title="Export..." tag="2" id="h74-u0-iEw" userLabel="Export disk">
                                 <modifierMask key="keyEquivalentModifierMask"/>
@@ -622,6 +643,13 @@ CQ
                                     <action selector="insertRecentDiskDummyAction:" target="-1" id="mEY-Qy-bzO"/>
                                 </connections>
                             </menuItem>
+                            <menuItem title="Included Disks" tag="3" id="iD3-Md-itm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Included Disks" id="iD3-Md-mnu"/>
+                                <connections>
+                                    <action selector="includedDisksDummyAction:" target="-1" id="iD3-Md-act"/>
+                                </connections>
+                            </menuItem>
                             <menuItem title="Eject" tag="3" id="O68-v0-Wo8">
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <connections>
@@ -666,6 +694,13 @@ CQ
                                 <menu key="submenu" title="Insert Recent" id="cD0-Re-mnu"/>
                                 <connections>
                                     <action selector="insertRecentDiscDummyAction:" target="-1" id="cD0-Re-act"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Included Discs" id="iC0-Md-itm">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Included Discs" id="iC0-Md-mnu"/>
+                                <connections>
+                                    <action selector="includedDiscsDummyAction:" target="-1" id="iC0-Md-act"/>
                                 </connections>
                             </menuItem>
                             <menuItem title="Eject" id="cD0-Ej-itm">

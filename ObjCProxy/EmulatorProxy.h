@@ -1075,8 +1075,12 @@ ImageInfo scan(const fs::path &url);
 
 + (instancetype)openWithUrl:(NSURL *)url exception:(ExceptionWrapper *)ex;
 
+// Copies the image of a compact disc into a media folder (see RVMFile::importDisc)
++ (void)importDisc:(NSURL *)url to:(NSURL *)folder exception:(ExceptionWrapper *)ex;
+
 @property (readonly) NSURL *url;
 @property (readonly) NSURL *workspaceUrl;
+@property (readonly) NSURL *mediaUrl;
 @property (readonly) NSURL *screenshotUrl;
 @property (readonly) NSString *name;
 @property (readonly) BOOL isAmiga;

@@ -2901,6 +2901,13 @@ toArray(const OptionList &options)
     return nil;
 }
 
++ (void)importDisc:(NSURL *)url to:(NSURL *)folder exception:(ExceptionWrapper *)ex
+{
+    try {
+        retro::vault::RVMFile::importDisc([url fileSystemRepresentation], [folder fileSystemRepresentation]);
+    } catch (const std::exception &error) { [ex save:error]; }
+}
+
 - (void)dealloc
 {
     delete [self info];
@@ -2914,6 +2921,12 @@ toArray(const OptionList &options)
 - (NSURL *)workspaceUrl
 {
     auto path = [self info]->path / retro::vault::RVMFile::workspaceDir;
+    return [NSURL fileURLWithPath:@(path.c_str())];
+}
+
+- (NSURL *)mediaUrl
+{
+    auto path = [self info]->path / retro::vault::RVMFile::mediaDir;
     return [NSURL fileURLWithPath:@(path.c_str())];
 }
 

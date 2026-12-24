@@ -105,6 +105,20 @@ extension MyController: NSMenuItemValidation {
         case #selector(MyController.remoteControlAction(_:)):
             return isCDTV
 
+        case #selector(MyController.includedDisksDummyAction(_:)):
+            return updateIncludedMedia(item, files: mediaFolder?.files(URL.diskSuffixes) ?? [], image: smallDisk,
+                                       insert: #selector(MyController.insertIncludedDiskAction(_:)),
+                                       add: #selector(MyController.addIncludedDisksAction(_:)))
+
+        case #selector(MyController.includedDiscsDummyAction(_:)):
+            return updateIncludedMedia(item, files: mediaFolder?.discs() ?? [], image: smallDisc,
+                                       insert: #selector(MyController.insertIncludedDiscAction(_:)),
+                                       add: #selector(MyController.addIncludedDiscsAction(_:)))
+
+        case #selector(MyController.addIncludedDisksAction(_:)),
+            #selector(MyController.addIncludedDiscsAction(_:)):
+            return mydocument.rvm?.isReadOnly == false
+
             // Hdn menus
         case #selector(MyController.attachRecentHdrAction(_:)):
             validateURLlist(MediaManager.attachedHardDrives, image: smallHdr)
@@ -709,6 +723,130 @@ extension MyController: NSMenuItemValidation {
             remoteControl = RemoteController(with: self, nibName: "RemoteControl")
             remoteControl?.showAsWindow()
         }
+    }
+
+    //
+    // Action methods (Included media)
+    //
+
+    // The media folder of the virtual machine (nil if the machine has not been saved yet)
+    var mediaFolder: MediaFolder? { mydocument.rvm.map { MediaFolder(url: $0.mediaUrl) } }
+
+    /* Updates one of the submenus listing the media that are kept in the virtual
+     * machine. Returns false if there is nothing to offer: The machine has not
+     * been saved yet, or it is write-protected and contains no media.
+     */
+    func updateIncludedMedia(_ item: NSMenuItem, files: [URL], image: NSImage, insert: Selector, add: Selector) -> Bool {
+
+        item.submenu?.fill(media: files, tag: item.tag, image: image, insert: insert, add: add,
+                           browse: #selector(MyController.browseIncludedMediaAction(_:)))
+
+        return mydocument.rvm.map { !$0.isReadOnly || !files.isEmpty } ?? false
+    }
+
+    @IBAction func browseIncludedMediaAction(_ sender: NSMenuItem!) {
+
+        guard let folder = mediaFolder else { return }
+
+        do {
+            if !FileManager.default.fileExists(atPath: folder.url.path) {
+
+                try folder.create()
+                mydocument.refreshRVM()
+            }
+            NSWorkspace.shared.open(folder.url)
+
+        } catch {
+            showAlert(.cantOpen(url: folder.url), error: error, async: true)
+        }
+    }
+
+    // Lets the user choose media to be kept in the virtual machine
+    func chooseIncludedMedia(_ suffixes: [String], proceed: @escaping ([URL]) -> Void) {
+
+        let openPanel = MyOpenPanel()
+        openPanel.configure(prompt: "Add")
+        openPanel.allowedExtensions = suffixes + ["zip"]
+        openPanel.panel.allowsMultipleSelection = true
+        openPanel.open(for: window, { result in
+
+            // Referring to the object keeps it alive. The panel doesn't own its delegate.
+            let urls = openPanel.panel.urls
+            if result == .OK { DispatchQueue.main.async { proceed(urls) } }
+        })
+    }
+
+    func addIncludedMedia(_ suffixes: [String]) {
+
+        guard let folder = mediaFolder else { return }
+
+        chooseIncludedMedia(suffixes) { urls in
+
+            do {
+                for url in urls { try folder.add(url, suffixes: suffixes) }
+            } catch {
+                self.showAlert(.cantAddMedia, error: error, async: true)
+            }
+
+            // The folder may have been created
+            self.mydocument.refreshRVM()
+        }
+    }
+
+    @IBAction func includedDisksDummyAction(_ sender: NSMenuItem!) {}
+    @IBAction func insertIncludedDiskAction(_ sender: NSMenuItem!) {
+
+        // The media of the virtual machine are not added to the recently used lists
+        if let url = sender.representedObject as? URL {
+
+            mm.open(df: sender.tag, url: url, options: [])
+
+            // The files of the previous disk must not be offered for this one
+            mm.clearRecentlyExportedDiskURLs(df: sender.tag)
+        }
+    }
+
+    @IBAction func addIncludedDisksAction(_ sender: NSMenuItem!) { addIncludedMedia(URL.diskSuffixes) }
+
+    @IBAction func includedDiscsDummyAction(_ sender: NSMenuItem!) {}
+    @IBAction func insertIncludedDiscAction(_ sender: NSMenuItem!) {
+
+        if let url = sender.representedObject as? URL { mm.open(disc: url, options: []) }
+    }
+
+    @IBAction func addIncludedDiscsAction(_ sender: NSMenuItem!) {
+
+        chooseIncludedMedia(URL.discSuffixes) { self.addIncludedDiscs($0) }
+    }
+
+    // Adds compact discs, one after the other
+    private func addIncludedDiscs(_ urls: [URL]) {
+
+        guard let url = urls.first, let folder = mediaFolder?.url else { return }
+
+        func failure(_ error: Error) { showAlert(.cantAddMedia, error: error, async: true) }
+
+        MediaArchive.open(url, suffixes: URL.discSuffixes, window: window, proceed: { file in
+
+            let busy = MediaBusyBox("Copying...", window: self.window)
+
+            Task { @MainActor in
+
+                let error = await Task.detached(priority: .userInitiated) { () -> AppError? in
+
+                    let exception = ExceptionWrapper()
+                    withExtendedLifetime(file) {
+                        RVMProxy.importDisc(file.url, to: folder, exception: exception)
+                    }
+                    return exception.fault == 0 ? nil : AppError(exception)
+                }.value
+
+                busy.close()
+                self.mydocument.refreshRVM()
+                if let error = error { failure(error) } else { self.addIncludedDiscs(Array(urls.dropFirst())) }
+            }
+
+        }, failure: failure)
     }
 
     //

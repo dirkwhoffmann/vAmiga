@@ -14,7 +14,7 @@ extension URL {
     // Name of the application's folder in Application Support
     static let appName = "vAmiga"
 
-    // File types that are extracted from zip and gz archives (vAmiga doesn't unpack archives)
+    // File types that are extracted from gz archives (vAmiga doesn't make use of it)
     static let unpackableTypes: [String] = []
 
     // Suffixes of the media files (the same as in SiAmiga)
