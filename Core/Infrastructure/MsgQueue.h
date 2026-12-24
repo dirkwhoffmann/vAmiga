@@ -9,11 +9,12 @@
 
 #pragma once
 
-/* Configuration of the core framework (corelib). The framework is shared by all
- * emulators and compiled into the namespace of each emulator core.
- */
-#define CORE_NAMESPACE  vamiga
-#define CORE_CONFIG     "vaconfig.h"
-#define CORE_MACHINE    Amiga
-#define CORE_PRODUCT    "vAmiga"
-#define CORE_HOMEPAGE   "dirkwhoffmann.github.io/vAmiga"
+#include "MessageQueue.h"
+#include "MsgQueueTypes.h"
+
+namespace vamiga {
+
+// The framework's message queue, set up for the messages of this emulator
+class MsgQueue final : public corelib::MessageQueue<Message, MsgEnum> { };
+
+}

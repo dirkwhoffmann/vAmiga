@@ -1,25 +1,21 @@
 // -----------------------------------------------------------------------------
-// This file is part of corelib - The emulator core framework
+// This file is part of vAmiga
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
-// This FILE is dual-licensed. You are free to choose between:
+// Licensed under the Mozilla Public License v2
 //
-//     - The GNU General Public License v3 (or any later version)
-//     - The Mozilla Public License v2
-//
-// SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
+// See https://mozilla.org/MPL/2.0 for license information
 // -----------------------------------------------------------------------------
 
 #pragma once
 
-#include "CoreConfig.h"
 #include "CoreObject.h"
 #include "OptionTypes.h"
 #include "utl/abilities/Synchronizable.h"
 #include "utl/concurrency.h"
 #include <map>
 
-namespace CORE_NAMESPACE {
+namespace vamiga {
 
 class Defaults final : public CoreObject, public utl::Synchronizable {
 

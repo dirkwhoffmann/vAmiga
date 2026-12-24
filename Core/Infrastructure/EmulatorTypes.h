@@ -15,6 +15,9 @@
 
 namespace vamiga {
 
+using corelib::ExecState;
+using corelib::ExecStateEnum;
+
 //
 // Structures
 //

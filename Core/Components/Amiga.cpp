@@ -57,7 +57,7 @@ Amiga::snapshotVersion()
     return result;
 }
 
-Amiga::Amiga(class Emulator& ref, isize id) : CoreComponent(ref, id)
+Amiga::Amiga(class Emulator& ref, isize id) : ConfigurableComponent(ref, id)
 {
     subComponents = std::vector<CoreComponent *> {
         
@@ -916,7 +916,7 @@ Amiga::isWorkspaceOption(Opt opt)
 {
     bool result = false;
 
-    postorderWalk([&](CoreComponent *c) {
+    configurableWalk([&](ConfigurableComponent *c) {
         for (auto &o : c->getOptions()) {
             if (o == opt && c->exportsConfig(workspaceExclusions)) result = true;
         }
@@ -1521,7 +1521,7 @@ Amiga::set(ProfilePreset profile)
 Configurable *
 Amiga::routeOption(Opt opt, isize objid)
 {
-    return CoreComponent::routeOption(opt, objid);
+    return ConfigurableComponent::routeOption(opt, objid);
 }
 
 const Configurable *

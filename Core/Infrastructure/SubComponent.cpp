@@ -72,7 +72,7 @@ zorro(ref.zorro)
 {
 };
 
-SubComponent::SubComponent(Amiga& ref, isize id) : CoreComponent(ref.emulator, id), References(ref) { };
+SubComponent::SubComponent(Amiga& ref, isize id) : ConfigurableComponent(ref.emulator, id), References(ref) { };
 
 bool
 SubComponent::isRunAheadInstance() const

@@ -1743,10 +1743,10 @@ Console::initDebuggerCommands(RSCommand &root)
      */
 
     static const std::vector<const std::vector<utl::FlagInfo> *> logTables = {
-        &vamiga::logFlags, &retro::vault::logFlags
+        &vamiga::logFlags, &corelib::logFlags, &retro::vault::logFlags
     };
     static const std::vector<const std::vector<utl::FlagInfo> *> debugTables = {
-        &vamiga::debugFlags, &retro::vault::debugFlags
+        &vamiga::debugFlags, &corelib::debugFlags, &retro::vault::debugFlags
     };
 
     root.add({

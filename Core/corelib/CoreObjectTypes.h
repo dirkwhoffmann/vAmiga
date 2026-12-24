@@ -1,18 +1,22 @@
 // -----------------------------------------------------------------------------
-// This file is part of vAmiga
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
-// Licensed under the Mozilla Public License v2
+// This FILE is dual-licensed. You are free to choose between:
 //
-// See https://mozilla.org/MPL/2.0 for license information
+//     - The GNU General Public License v3 (or any later version)
+//     - The Mozilla Public License v2
+//
+// SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
-/// @file
 
 #pragma once
 
-namespace vamiga {
+namespace corelib {
 
-/// Category of a dump or debug output.
+/* Category of a dump or debug output. The list covers the needs of all
+ * emulators. The framework itself assigns no meaning to the entries.
+ */
 enum class Category : long
 {
     BankMap,
@@ -36,6 +40,7 @@ enum class Category : long
     Geometry,
     Hunks,
     Info,
+    Layout,
     List1,
     List2,
     Parameters,
@@ -50,6 +55,7 @@ enum class Category : long
     State,
     Stats,
     Storage,
+    Summary,
     SwTraps,
     Tod,
     Trace,

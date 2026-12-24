@@ -434,8 +434,8 @@ protected:
     void initNavigatorCommands(RSCommand &root);
     void initCBMNavigatorCommands(RSCommand &root);
     
-    const char *registerComponent(CoreComponent &c, usize flags = 0);
-    const char *registerComponent(CoreComponent &c, RSCommand &root, usize flags = 0);
+    const char *registerComponent(ConfigurableComponent &c, usize flags = 0);
+    const char *registerComponent(ConfigurableComponent &c, RSCommand &root, usize flags = 0);
 
     
     //

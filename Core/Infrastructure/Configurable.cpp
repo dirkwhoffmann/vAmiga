@@ -1,17 +1,13 @@
 // -----------------------------------------------------------------------------
-// This file is part of corelib - The emulator core framework
+// This file is part of vAmiga
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
-// This FILE is dual-licensed. You are free to choose between:
+// Licensed under the Mozilla Public License v2
 //
-//     - The GNU General Public License v3 (or any later version)
-//     - The Mozilla Public License v2
-//
-// SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
+// See https://mozilla.org/MPL/2.0 for license information
 // -----------------------------------------------------------------------------
 
-#include "CoreConfig.h"
-#include CORE_CONFIG
+#include "vaconfig.h"
 #include "Configurable.h"
 #include "Option.h"
 #include "Defaults.h"
@@ -19,7 +15,7 @@
 #include "utl/support/Strings.h"
 #include <algorithm>
 
-namespace CORE_NAMESPACE {
+namespace vamiga {
 
 using namespace utl;
 

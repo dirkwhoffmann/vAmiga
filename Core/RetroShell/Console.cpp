@@ -1308,13 +1308,13 @@ Console::initCommonCommands(RSCommand &root)
 }
 
 const char *
-Console::registerComponent(CoreComponent &c, usize flags)
+Console::registerComponent(ConfigurableComponent &c, usize flags)
 {
     return registerComponent(c, root, flags);
 }
 
 const char *
-Console::registerComponent(CoreComponent &c, RSCommand &root, usize flags)
+Console::registerComponent(ConfigurableComponent &c, RSCommand &root, usize flags)
 {
     // Get the shell name and the options for this component
     auto cmd = c.shellName();

@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include "CoreComponent.h"
+#include "ConfigurableComponent.h"
 
 namespace vamiga {
 
@@ -80,7 +80,7 @@ public:
     References(Amiga& ref);
 };
 
-class SubComponent : public CoreComponent, public References {
+class SubComponent : public ConfigurableComponent, public References {
 
 protected:
 

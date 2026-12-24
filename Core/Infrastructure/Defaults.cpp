@@ -1,21 +1,17 @@
 // -----------------------------------------------------------------------------
-// This file is part of corelib - The emulator core framework
+// This file is part of vAmiga
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
-// This FILE is dual-licensed. You are free to choose between:
+// Licensed under the Mozilla Public License v2
 //
-//     - The GNU General Public License v3 (or any later version)
-//     - The Mozilla Public License v2
-//
-// SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
+// See https://mozilla.org/MPL/2.0 for license information
 // -----------------------------------------------------------------------------
 
-#include "CoreConfig.h"
-#include CORE_CONFIG
+#include "vaconfig.h"
 #include "Defaults.h"
-#include "Emulator.h"
+#include "Amiga.h"
 
-namespace CORE_NAMESPACE {
+namespace vamiga {
 
 /* Returns the key of an option that belongs to a certain component, e.g.,
  * "SID.ENABLE1". If this is the key of another option, the key without the
@@ -216,8 +212,8 @@ Defaults::save(std::stringstream &stream)
         std::map <string, std::map <string, string>> groups;
 
         // Write header
-        stream << "# " << CORE_PRODUCT << " " << CORE_MACHINE::build() << std::endl;
-        stream << "# " << CORE_HOMEPAGE << std::endl;
+        stream << "# " << "vAmiga " << Amiga::build() << std::endl;
+        stream << "# dirkwhoffmann.github.io/vAmiga" << std::endl;
         stream << std::endl;
 
         // Iterate through all known keys

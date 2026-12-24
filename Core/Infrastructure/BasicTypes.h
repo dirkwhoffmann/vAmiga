@@ -1,18 +1,14 @@
 // -----------------------------------------------------------------------------
-// This file is part of corelib - The emulator core framework
+// This file is part of vAmiga
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
-// This FILE is dual-licensed. You are free to choose between:
+// Licensed under the Mozilla Public License v2
 //
-//     - The GNU General Public License v3 (or any later version)
-//     - The Mozilla Public License v2
-//
-// SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
+// See https://mozilla.org/MPL/2.0 for license information
 // -----------------------------------------------------------------------------
 
 #pragma once
 
-#include "CoreConfig.h"
 #include "utl/abilities/Reflectable.h"
 #include "utl/abilities/Compressible.h"
 #include <sys/types.h>
@@ -22,7 +18,7 @@
 // Integers
 //
 
-namespace CORE_NAMESPACE {
+namespace vamiga {
 
 using utl::i8;
 using utl::i16;
@@ -47,7 +43,7 @@ using utl::Compressor;
 //
 
 #include <memory>
-namespace CORE_NAMESPACE { using std::unique_ptr, std::make_unique; }
+namespace vamiga { using std::unique_ptr, std::make_unique; }
 
 
 //
@@ -56,7 +52,7 @@ namespace CORE_NAMESPACE { using std::unique_ptr, std::make_unique; }
 
 #include <string>
 #include <cstring>
-namespace CORE_NAMESPACE { using std::string; using std::string_view; }
+namespace vamiga { using std::string; using std::string_view; }
 
 
 //
@@ -64,7 +60,7 @@ namespace CORE_NAMESPACE { using std::string; using std::string_view; }
 //
 
 #include <vector>
-namespace CORE_NAMESPACE { using std::vector; }
+namespace vamiga { using std::vector; }
 
 
 //
@@ -72,7 +68,7 @@ namespace CORE_NAMESPACE { using std::vector; }
 //
 
 #include <optional>
-namespace CORE_NAMESPACE { using std::optional; }
+namespace vamiga { using std::optional; }
 
 
 //
@@ -80,4 +76,4 @@ namespace CORE_NAMESPACE { using std::optional; }
 //
 
 #include <filesystem>
-namespace CORE_NAMESPACE { namespace fs = std::filesystem; }
+namespace vamiga { namespace fs = std::filesystem; }

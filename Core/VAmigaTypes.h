@@ -14,7 +14,7 @@
 #include "Infrastructure/EmulatorTypes.h"
 #include "Infrastructure/Constants.h"
 #include "Infrastructure/CmdQueueTypes.h"
-#include "Infrastructure/CoreObjectTypes.h"
+#include "CoreObjectTypes.h"
 #include "Infrastructure/CoreComponentTypes.h"
 #include "Infrastructure/GuardListTypes.h"
 #include "HostTypes.h"
@@ -60,3 +60,5 @@
 #include "RemoteServers/RemoteManagerTypes.h"
 #include "RemoteServers/RemoteServerTypes.h"
 #include "RetroShell/RetroShellTypes.h"
+
+namespace vamiga { using corelib::Category; }

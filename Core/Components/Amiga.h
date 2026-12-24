@@ -57,7 +57,7 @@ namespace retro::vault { class RVMFile; }
 
 namespace vamiga {
 
-class Amiga final : public CoreComponent {
+class Amiga final : public ConfigurableComponent {
 
     friend class Emulator;
 

@@ -10,6 +10,7 @@
 #include "vaconfig.h"
 #include "OSDescriptors.h"
 #include "CoreObject.h"
+#include "CoreError.h"
 #include "Macros.h"
 #include "utl/support.h"
 #include "utl/io.h"

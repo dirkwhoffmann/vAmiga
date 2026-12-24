@@ -53,7 +53,8 @@
  * is expanded both into the variable declaration and (in debug builds) into
  * a descriptor table used by RetroShell. To add a flag, add one line here.
  *
- * Note that rvlib maintains its own, independent set of flags (rvdebug.h).
+ * Note that corelib and rvlib maintain their own, independent sets of flags
+ * (coredebug.h and rvdebug.h).
  */
 
 namespace vamiga {
@@ -82,12 +83,8 @@ using utl::isize;
     E(LOG_DEF,            LOG_OFF,  "User defaults")                          \
                                                                               \
     /* Emulator */                                                            \
-    E(LOG_RUN,            LOG_OFF,  "Run loop, component states")             \
     E(LOG_TIM,            LOG_OFF,  "Thread synchronization")                 \
     E(LOG_WARP,           LOG_OFF,  "Warp mode")                              \
-    E(LOG_CMD,            LOG_OFF,  "Command queue")                          \
-    E(LOG_MSG,            LOG_OFF,  "Message queue")                          \
-    E(LOG_SNP,            LOG_OFF,  "Serialization (snapshots)")              \
                                                                               \
     /* Run ahead */                                                           \
     E(LOG_RUA,            LOG_OFF,  "Run-ahead activity")                     \
@@ -208,7 +205,6 @@ using utl::isize;
                                                                                    \
     /* Emulator */                                                                 \
     E(bool,  SNP_DEBUG,           false, "Serialization (snapshots)")              \
-    E(bool,  SNP_VERIFY,          false, "Verify snapshot integrity")              \
                                                                                    \
     /* Run ahead */                                                                \
     E(bool,  RUA_CHECKSUM,        false, "Run-ahead instance integrity")           \
@@ -262,7 +258,6 @@ using utl::isize;
     E(bool,  SNAP_TOO_OLD,        false, "Force a 'snapshot too old' error")       \
     E(bool,  SNAP_TOO_NEW,        false, "Force a 'snapshot too new' error")       \
     E(bool,  SNAP_IS_BETA,        false, "Force a 'beta snapshot' error")          \
-    E(bool,  SNAP_CORRUPTED,      false, "Force a snapshot corruption error")      \
     E(bool,  DISK_INVALID_LAYOUT, false, "Force a disk layout error")              \
     E(bool,  DISK_MODIFIED,       false, "Force the disk-modified flag")           \
     E(bool,  HDR_MODIFIED,        false, "Force the drive-modified flag")

@@ -11,7 +11,7 @@
 
 #include "CdDriveTypes.h"
 #include "CdImage.h"
-#include "Serializable.h"
+#include "utl/abilities/Serializable.h"
 #include <memory>
 
 namespace vamiga {

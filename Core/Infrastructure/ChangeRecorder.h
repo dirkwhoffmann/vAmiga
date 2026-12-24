@@ -13,7 +13,8 @@
 #include "AmigaTypes.h"
 #include "MemoryTypes.h"
 #include "Aliases.h"
-#include "Serializable.h"
+#include "Cloneable.h"
+#include "utl/abilities/Serializable.h"
 #include "utl/storage.h"
 #include "utl/abilities/Streamable.h"
 #include <functional>

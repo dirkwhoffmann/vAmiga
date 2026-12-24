@@ -65,12 +65,9 @@ endif()
 # Add include paths
 target_include_directories(VACore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
-# Core framework
-include(corelib/corelib.cmake)
-add_corelib(VACore)
-
 # Add subdirectories
 add_subdirectory(utlib)
+add_subdirectory(corelib)
 add_subdirectory(Infrastructure)
 add_subdirectory(Components)
 add_subdirectory(Media)
@@ -86,7 +83,7 @@ add_subdirectory(ThirdParty)
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 
-set(VA_CORE_LIBRARIES utlib rvlib Threads::Threads)
+set(VA_CORE_LIBRARIES corelib utlib rvlib Threads::Threads)
 
 if(APPLE)
   find_library(COREMIDI_FRAMEWORK CoreMIDI REQUIRED)
