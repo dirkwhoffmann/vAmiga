@@ -204,6 +204,8 @@
 		506D57BF2EC4BE6800E21501 /* RpcServer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 506D57BD2EC4BE6700E21501 /* RpcServer.cpp */; };
 		506E5B1D2DE8E3C300CEA916 /* Monitor.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 506E5B182DE8D6B000CEA916 /* Monitor.cpp */; };
 		506E5B1E2DE8E3C300CEA916 /* Monitor.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 506E5B182DE8D6B000CEA916 /* Monitor.cpp */; };
+		506E5B222E0A000000CEA916 /* ShaderSettings.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 506E5B212E0A000000CEA916 /* ShaderSettings.cpp */; };
+		506E5B232E0A000000CEA916 /* ShaderSettings.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 506E5B212E0A000000CEA916 /* ShaderSettings.cpp */; };
 		5071B7872621F88800D6FB54 /* CopperDebugger.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5071B7852621F88800D6FB54 /* CopperDebugger.cpp */; };
 		507653CB2216F91E001D26E9 /* AgnusInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 507653CA2216F91E001D26E9 /* AgnusInspector.swift */; };
 		507653CD2216F938001D26E9 /* DeniseInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 507653CC2216F938001D26E9 /* DeniseInspector.swift */; };
@@ -1077,6 +1079,8 @@
 		506D57C12EC4BF2E00E21501 /* json_fwd.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = json_fwd.h; sourceTree = "<group>"; };
 		506E5B172DE8D6A200CEA916 /* Monitor.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Monitor.h; sourceTree = "<group>"; };
 		506E5B182DE8D6B000CEA916 /* Monitor.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Monitor.cpp; sourceTree = "<group>"; };
+		506E5B202E0A000000CEA916 /* ShaderSettings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ShaderSettings.h; sourceTree = "<group>"; };
+		506E5B212E0A000000CEA916 /* ShaderSettings.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ShaderSettings.cpp; sourceTree = "<group>"; };
 		506E5B1B2DE8D6EE00CEA916 /* MonitorTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MonitorTypes.h; sourceTree = "<group>"; };
 		506E5B1C2DE8D73600CEA916 /* CMakeLists.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = CMakeLists.txt; sourceTree = "<group>"; };
 		5071B7852621F88800D6FB54 /* CopperDebugger.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CopperDebugger.cpp; sourceTree = "<group>"; };
@@ -2301,6 +2305,8 @@
 				506E5B1B2DE8D6EE00CEA916 /* MonitorTypes.h */,
 				506E5B172DE8D6A200CEA916 /* Monitor.h */,
 				506E5B182DE8D6B000CEA916 /* Monitor.cpp */,
+				506E5B202E0A000000CEA916 /* ShaderSettings.h */,
+				506E5B212E0A000000CEA916 /* ShaderSettings.cpp */,
 			);
 			path = Monitor;
 			sourceTree = "<group>";
@@ -3888,6 +3894,7 @@
 				50894D822593CF4400C0499D /* HIDExtensions.swift in Sources */,
 				500B0D272E7C9D5B008FC5E1 /* DevicesSettings.swift in Sources */,
 				506E5B1D2DE8E3C300CEA916 /* Monitor.cpp in Sources */,
+				506E5B222E0A000000CEA916 /* ShaderSettings.cpp in Sources */,
 				5043F6C5221972F90047CC30 /* MyToolbar.swift in Sources */,
 				50384C8621FC6B66006E7748 /* Snapshot.cpp in Sources */,
 				502F7DCE2221706000AEEC65 /* Copper.cpp in Sources */,
@@ -4316,6 +4323,7 @@
 				50FC04AB27DA198E00C3E566 /* Blitter.cpp in Sources */,
 				50FC049C27DA197500C3E566 /* Agnus.cpp in Sources */,
 				506E5B1E2DE8E3C300CEA916 /* Monitor.cpp in Sources */,
+				506E5B232E0A000000CEA916 /* ShaderSettings.cpp in Sources */,
 				50FC04A827DA198100C3E566 /* CopperRegs.cpp in Sources */,
 				50FC04CE27DA19E900C3E566 /* IMGFile.cpp in Sources */,
 				50BF4B752F09591C00F1B9F2 /* AnyImage.cpp in Sources */,

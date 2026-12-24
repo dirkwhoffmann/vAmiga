@@ -272,6 +272,20 @@ Amiga::checkOption(Opt opt, i64 value)
 }
 
 void
+Amiga::resetConfigItems(const Defaults &defaults, isize objid)
+{
+    ConfigurableComponent::resetConfigItems(defaults, objid);
+    shaderSettings.reset();
+}
+
+void
+Amiga::exportConfig(std::ostream &ss, bool diff, std::vector<Class> exclude) const
+{
+    ConfigurableComponent::exportConfig(ss, diff, exclude);
+    shaderSettings.exportConfig(ss);
+}
+
+void
 Amiga::setOption(Opt option, i64 value)
 {
     switch (option) {

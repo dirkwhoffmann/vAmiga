@@ -115,6 +115,7 @@ enum class Msg : long
     
     // Monitor
     MON_SETTING,        ///< A monitor setting has changed (value = option, value2 = new value)
+    SHADER_SETTING,     ///< The shader settings have changed (see ShaderSettingsAPI)
     
     // Keyboard
     CTRL_AMIGA_AMIGA,   ///< The reset key combination (Ctrl + both Amiga keys) was pressed
@@ -250,6 +251,7 @@ struct MsgEnum : utl::Reflectable<MsgEnum, Msg>
             case Msg::CD_STATE:              return "CD_STATE";
                 
             case Msg::MON_SETTING:           return "MON_SETTING";
+            case Msg::SHADER_SETTING:        return "SHADER_SETTING";
 
             case Msg::CTRL_AMIGA_AMIGA:      return "CTRL_AMIGA_AMIGA";
             case Msg::KB_PRESS:              return "KB_PRESS";

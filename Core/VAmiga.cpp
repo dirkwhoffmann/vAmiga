@@ -1242,6 +1242,46 @@ VideoPortAPI::findInnerAreaNormalized(double &x1, double &x2, double &y1, double
 //
 
 //
+// Peripherals (Shader settings)
+//
+
+std::map<string, string>
+ShaderSettingsAPI::get() const
+{
+    VAMIGA_PUBLIC
+    return shaderSettings->get();
+}
+
+void
+ShaderSettingsAPI::set(const string &name, const string &value)
+{
+    VAMIGA_PUBLIC
+    shaderSettings->set(name, value);
+}
+
+void
+ShaderSettingsAPI::set(const std::map<string, string> &values)
+{
+    VAMIGA_PUBLIC
+    shaderSettings->set(values);
+}
+
+void
+ShaderSettingsAPI::reset(const string &name)
+{
+    VAMIGA_PUBLIC
+    shaderSettings->reset(name);
+}
+
+void
+ShaderSettingsAPI::reset()
+{
+    VAMIGA_PUBLIC
+    shaderSettings->reset();
+}
+
+
+//
 // Peripherals (Keyboard)
 //
 
@@ -2362,6 +2402,9 @@ VAmiga::VAmiga() {
     
     keyboard.emu = emu;
     keyboard.keyboard = &emu->main.keyboard;
+
+    shaderSettings.emu = emu;
+    shaderSettings.shaderSettings = &emu->main.shaderSettings;
 
     // Misc
 

@@ -650,6 +650,9 @@ extension MyController {
 
         case .MON_SETTING:
             renderer.process(message: msg)
+
+        case .SHADER_SETTING:
+            break // Only used by Silicium
             
         case .CTRL_AMIGA_AMIGA:
             resetAction(self)

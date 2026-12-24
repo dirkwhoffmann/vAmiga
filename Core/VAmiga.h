@@ -17,6 +17,7 @@
 #include "Manifest.h"
 #include <array>
 #include <functional>
+#include <map>
 #include <span>
 
 namespace retro::vault::amiga { class FileSystem; }
@@ -1736,6 +1737,53 @@ public:
 
 
 //
+// Peripherals (Shader settings)
+//
+
+/// API of the shader settings.
+class ShaderSettingsAPI : public API {
+
+    friend class VAmiga;
+
+    class ShaderSettings *shaderSettings = nullptr;
+
+public:
+
+    /** @brief  Returns all shader settings.
+     *
+     *  The core stores the settings of the shaders the GUI applies to the
+     *  emulator texture, but it doesn't interpret them. They are saved in
+     *  workspaces, but they are not part of snapshots. Whenever a setting
+     *  changes, a SHADER_SETTING message is sent.
+     */
+    std::map<string, string> get() const;
+
+    /** @brief  Changes a single setting.
+     *
+     *  @param  name    A name consisting of letters, digits, '.', and '_'. It
+     *                  is converted to upper case.
+     *  @param  value   A number or an identifier.
+     *  @throw  CoreError if the name or the value is malformed.
+     */
+    void set(const string &name, const string &value);
+
+    /** @brief  Replaces all settings.
+     *  @throw  CoreError if a name or a value is malformed. In this case, the
+     *          settings remain unchanged.
+     */
+    void set(const std::map<string, string> &values);
+
+    /** @brief  Removes a single setting.
+     */
+    void reset(const string &name);
+
+    /** @brief  Removes all settings.
+     */
+    void reset();
+};
+
+
+//
 // Peripherals (Keyboard)
 //
 
@@ -2681,6 +2729,8 @@ public:
     CdDriveAPI cd0;
     /// Keyboard
     KeyboardAPI keyboard;
+    /// Shader settings
+    ShaderSettingsAPI shaderSettings;
     
     // Misc
     /// Message queue
