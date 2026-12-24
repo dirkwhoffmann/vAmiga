@@ -17,6 +17,11 @@ extension URL {
     // File types that are extracted from zip and gz archives (vAmiga doesn't unpack archives)
     static let unpackableTypes: [String] = []
 
+    // Suffixes of the media files (the same as in SiAmiga)
+    static let diskSuffixes = ["adf", "adz", "eadf", "img", "st", "dms", "exe"]
+    static let hdSuffixes = ["hdf", "hdz"]
+    static let discSuffixes = ["iso", "cue", "bin"]
+
     var isRVM: Bool { return self.pathExtension.lowercased() == "rvm" }
     var isWorkspace: Bool { return self.lastPathComponent.hasSuffix(".vamiga") }
     var isDiskImage: Bool { DiskImageProxy.about(self).format != .UNKNOWN }

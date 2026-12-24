@@ -712,6 +712,7 @@
 		A5743F268BDAF047C6C1738A /* FpuEnvMath.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 49B21630C3C583D087A01616 /* FpuEnvMath.cpp */; };
 		AAAE8D4C04F1D54EE532E983 /* CartDetector.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4047FA4F9575FD1F2F2E59B8 /* CartDetector.cpp */; };
 		B1D68BE904B36782BBAFFACD /* Data.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38C19BCFB987205CF92C2707 /* Data.swift */; };
+		B5AF6058586D1ED677C5FD35 /* MediaArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24AD09E476920E529C006695 /* MediaArchive.swift */; };
 		B4EDD72363E67C2E720C442D /* Speedometer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A959712047821B8010639B9 /* Speedometer.swift */; };
 		B5F4A8F35C3F2D6A1F65AE20 /* McpServer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E6894D6DEC217623BC276D02 /* McpServer.cpp */; };
 		B730E17A3C16844B13A3F2B9 /* CartManager.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 3AB594D90101B6EB26E99683 /* CartManager.cpp */; };
@@ -1644,6 +1645,7 @@
 		71C97ED0ABEDA1B64EACA2C8 /* LiveTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTextField.swift; sourceTree = "<group>"; };
 		7413968F40DD4F1F5C91F60E /* CGImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CGImage.swift; sourceTree = "<group>"; };
 		7484CAE0ACA6BE8B46C5C3E4 /* NSColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSColor.swift; sourceTree = "<group>"; };
+		24AD09E476920E529C006695 /* MediaArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaArchive.swift; sourceTree = "<group>"; };
 		7A959712047821B8010639B9 /* Speedometer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Speedometer.swift; sourceTree = "<group>"; };
 		7DA98488DC62F3384E098375 /* DispatchTime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DispatchTime.swift; sourceTree = "<group>"; };
 		7E69AAC5C264DDEA8B4777C4 /* BinaryImage.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BinaryImage.h; sourceTree = "<group>"; };
@@ -3522,6 +3524,7 @@
 				2278C9D8656712D26123D0FF /* Alerts.swift */,
 				67C6A0D7A6736FE392C3AE7B /* FilePanels.swift */,
 				05A0076F8215C5E3FFE7ABA7 /* Logging.swift */,
+				24AD09E476920E529C006695 /* MediaArchive.swift */,
 				7A959712047821B8010639B9 /* Speedometer.swift */,
 			);
 			path = Support;
@@ -3974,6 +3977,7 @@
 				50F0BD2622AF883C001F4616 /* UART.cpp in Sources */,
 				501C36322C1C17B1000FA274 /* CmdQueue.cpp in Sources */,
 				50357BB6239123B2007E7563 /* Renderer.swift in Sources */,
+				B5AF6058586D1ED677C5FD35 /* MediaArchive.swift in Sources */,
 				B4EDD72363E67C2E720C442D /* Speedometer.swift in Sources */,
 				F110DCC7F941676287EA2B23 /* Logging.swift in Sources */,
 				C9F5E2BD9D90C3007E81BEE5 /* FilePanels.swift in Sources */,

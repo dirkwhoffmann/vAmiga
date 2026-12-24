@@ -16,6 +16,7 @@
 #import "Images/ImageError.h"
 #import "RomFile.h"
 #import "Roms/RomManager.h"
+#import "utl/storage/ZipArchive.h"
 #import "utl/support/Strings.h"
 #import "utl/support/Strings.h"
 
@@ -2808,6 +2809,77 @@ toArray(const OptionList &options)
 //
 // RVM
 //
+
+@implementation ZipArchiveProxy
+
+- (utl::ZipArchive *)zip
+{
+    return (utl::ZipArchive *)obj;
+}
+
++ (instancetype)openWithUrl:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    try {
+        return [[self alloc] initWith:new utl::ZipArchive([url fileSystemRepresentation])];
+    } catch (const std::exception &error) { [ex save:error]; }
+    return nil;
+}
+
+- (void)dealloc
+{
+    delete [self zip];
+}
+
+- (NSArray<NSString *> *)files
+{
+    NSMutableArray<NSString *> *result = [NSMutableArray new];
+
+    for (const auto &name : [self zip]->listFiles()) {
+
+        // Most archives store the names in UTF-8. Old ones use the code page of the author's computer.
+        NSString *str = [NSString stringWithUTF8String:name.c_str()];
+        if (!str) str = [NSString stringWithCString:name.c_str() encoding:NSISOLatin1StringEncoding];
+
+        // Archives created on Windows may contain backslashes
+        [result addObject:[str stringByReplacingOccurrencesOfString:@"\\" withString:@"/"]];
+    }
+    return result;
+}
+
+- (NSData *)uncompress:(NSInteger)nr limit:(NSInteger)limit exception:(ExceptionWrapper *)ex
+{
+    try {
+
+        [self zip]->sizeLimit = limit;
+        const auto data = [self zip]->uncompress([self zip]->listFiles().at(nr));
+        return [NSData dataWithBytes:data.data() length:data.size()];
+
+    } catch (const std::exception &error) { [ex save:error]; }
+    return nil;
+}
+
+- (BOOL)unpack:(NSInteger)nr to:(NSURL *)url exception:(ExceptionWrapper *)ex
+{
+    try {
+
+        const auto name = [self zip]->listFiles().at(nr);
+        const auto target = fs::path([url fileSystemRepresentation]);
+
+        // The archive decides about the location inside the folder. Move the file up afterwards.
+        const auto folder = target.parent_path() / ".unpacked";
+        fs::create_directories(folder);
+
+        [self zip]->sizeLimit = 1024 * 1024 * 1024;
+        [self zip]->uncompress(name, folder);
+        fs::rename(folder / name, target);
+        fs::remove_all(folder);
+        return YES;
+
+    } catch (const std::exception &error) { [ex save:error]; }
+    return NO;
+}
+
+@end
 
 @implementation RVMProxy
 

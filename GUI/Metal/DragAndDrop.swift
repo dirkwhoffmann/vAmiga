@@ -58,6 +58,8 @@ extension MetalView {
 
     override func draggingExited(_ sender: NSDraggingInfo?) {
     
+        // Report problems only if the archive is dropped
+        parent.renderer.dropZone.archiveError = nil
         parent.renderer.dropZone.close(delay: 0.25)
     }
     

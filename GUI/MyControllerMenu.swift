@@ -146,7 +146,9 @@ extension MyController: NSMenuItemValidation {
             return hdn.url != nil
             
         default:
-            return item.isEnabled
+            // Don't return item.isEnabled. AppKit disables an item if nobody can handle its action
+            // (e.g., if the settings window is in front). The item would stay disabled forever.
+            return true
         }
     }
     
@@ -577,17 +579,13 @@ extension MyController: NSMenuItemValidation {
             // Ask the user if an unsafed disk should be replaced
             if !proceedWithUnsavedFloppyDisk(drive: drive) { return }
             
-            myOpenPanel.configure(types: [.adf, .adz, .img, .dms, .exe ], prompt: "Insert")
-            myOpenPanel.panel.canChooseDirectories = true
+            myOpenPanel.configure(types: [.adf, .adz, .img, .dms, .exe, .zip ], prompt: "Insert")
             myOpenPanel.open(for: window, { result in
                 
                 if result == .OK, let url = self.myOpenPanel.url {
                     
-                    do {
-                        try self.mm.mount(df: sender.tag, url: url)
-                    } catch {
-                        self.showAlert(.cantInsert, error: error, async: true)
-                    }
+                    let nr = sender.tag
+                    DispatchQueue.main.async { self.mm.open(df: nr, url: url) }
                 }
             })
         }
@@ -608,11 +606,7 @@ extension MyController: NSMenuItemValidation {
                 
         if let url = MediaManager.getRecentlyInsertedDiskURL(slot) {
             
-            do {
-                try self.mm.mount(df: n, url: url)
-            } catch {
-                self.showAlert(.cantInsert, error: error)
-            }
+            mm.open(df: n, url: url)
         }
     }
     
@@ -678,31 +672,24 @@ extension MyController: NSMenuItemValidation {
 
     @IBAction func insertDiscAction(_ sender: NSMenuItem!) {
 
-        myOpenPanel.configure(types: [ .iso, .cue, .bin ], prompt: "Insert")
+        myOpenPanel.configure(types: [ .iso, .cue, .bin, .zip ], prompt: "Insert")
         myOpenPanel.open(for: window, { result in
 
-            if result == .OK, let url = self.myOpenPanel.url { self.insertDisc(url: url) }
+            if result == .OK, let url = self.myOpenPanel.url {
+                DispatchQueue.main.async { self.mm.open(disc: url) }
+            }
         })
     }
 
     @IBAction func insertRecentDiscDummyAction(_ sender: NSMenuItem!) {}
     @IBAction func insertRecentDiscAction(_ sender: NSMenuItem!) {
 
-        if let url = MediaManager.getRecentlyInsertedDiscURL(sender.tag) { insertDisc(url: url) }
-    }
-
-    func insertDisc(url: URL) {
-
-        do {
-            try mm.mount(disc: url)
-        } catch {
-            showAlert(.cantInsertDisc, error: error, async: true)
-        }
+        if let url = MediaManager.getRecentlyInsertedDiscURL(sender.tag) { mm.open(disc: url) }
     }
 
     @IBAction func ejectDiscAction(_ sender: NSMenuItem!) {
 
-        emu?.cd0.eject()
+        mm.ejectDisc()
     }
 
     // Presses a media key of the CDTV. The tag contains the key code (see MediaKey).
@@ -755,14 +742,8 @@ extension MyController: NSMenuItemValidation {
                 
                 if result == .OK, let url = self.myOpenPanel.url {
                     
-                    DispatchQueue.main.async {
-                        
-                        do {
-                            try self.mm.mount(hd: sender.tag, url: url)
-                        } catch {
-                            self.showAlert(.cantAttach, error: error, async: true)
-                        }
-                    }
+                    let nr = sender.tag
+                    DispatchQueue.main.async { self.mm.open(hd: nr, url: url) }
                 }
             })
         }
@@ -783,11 +764,7 @@ extension MyController: NSMenuItemValidation {
         
         if let url = MediaManager.getRecentlyAttachedHdrURL(slot) {
             
-            do {
-                try self.mm.mount(hd: n, url: url)
-            } catch {
-                self.showAlert(.cantAttach, error: error)
-            }
+            mm.open(hd: n, url: url)
         }
     }
     

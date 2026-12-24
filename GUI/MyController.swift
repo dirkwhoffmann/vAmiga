@@ -410,10 +410,10 @@ extension MyController {
                         do { try mydocument.importWorkspace(url: url) } catch {
                             showAlert(.cantOpen(url: url), error: error, async: true)
                         }
-                    } else if url.isFloppyDiskImage || url.hasDirectoryPath {
-                        try? mm.mount(df: 0, url: url, options: [.remember, .force])
+                    } else if url.isFloppyDiskImage || MediaArchive.isArchive(url) {
+                        mm.open(df: 0, url: url, options: [.remember, .force])
                     } else if url.isDiscImage {
-                        insertDisc(url: url)
+                        mm.open(disc: url)
                     } else if url.isHardDiskImage {
                         try? mm.mount(hd: 0, url: url, options: [.remember, .force])
                     }

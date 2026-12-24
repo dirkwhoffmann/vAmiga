@@ -58,6 +58,10 @@ class MediaManager {
     // Shared list of recently inserted disc URLs
     static var insertedDiscs: [URL] = []
 
+    // Keeps the media in use that have been unpacked from an archive
+    private var unpackedDisc: MediaFile?
+    private var unpackedHds: [Int: MediaFile] = [:]
+
     // Pictograms used in menu items
     var diskMenuImage = Symbol.get(.floppy35, size: 16)
     var hdrMenuImage = Symbol.get(.harddrive, size: 16)
@@ -248,6 +252,67 @@ class MediaManager {
     // Mouting media files
     //
 
+    /* Inserts or attaches the medium the user has dropped or selected. If it is
+     * an archive or a folder, the user is asked if it contains several suitable
+     * files. The recently used lists remember the archive.
+     */
+    func open(df n: Int, url: URL, options: [Option] = [.remember]) {
+
+        MediaArchive.open(url, suffixes: URL.diskSuffixes, window: mycontroller.window) { file in
+
+            try self.mount(df: n, url: file.url, options: file.isTemporary ? options.filter { $0 != .remember } : options)
+
+            if file.isTemporary && options.contains(.remember) {
+                MediaManager.noteNewRecentlyInsertedDiskURL(file.origin)
+                self.clearRecentlyExportedDiskURLs(df: n)
+            }
+
+        } failure: { self.mycontroller.showAlert(.cantInsert, error: $0, async: true) }
+    }
+
+    func open(disc url: URL, options: [Option] = [.remember]) {
+
+        MediaArchive.open(url, suffixes: URL.discSuffixes, window: mycontroller.window) { file in
+
+            try self.mount(disc: file.url, options: file.isTemporary ? [] : options)
+
+            // The drive reads from the file until the machine is saved (see Amiga::locateDisc)
+            self.unpackedDisc = file
+
+            if file.isTemporary && options.contains(.remember) {
+                MediaManager.noteNewRecentlyInsertedDiscURL(file.origin)
+            }
+
+        } failure: { self.mycontroller.showAlert(.cantInsertDisc, error: $0, async: true) }
+    }
+
+    func open(hd n: Int, url: URL, options: [Option] = [.remember]) {
+
+        MediaArchive.open(url, suffixes: URL.hdSuffixes, window: mycontroller.window) { file in
+
+            // Keep the file as long as the drive lives in it, even if the emulator fails to start
+            defer {
+                func path(_ url: URL?) -> String? { url?.resolvingSymlinksInPath().path }
+                if path(self.emu?.hd(n)?.url) == path(file.url) { self.unpackedHds[n] = file }
+            }
+
+            // Do nothing if the user cancels
+            if try !self.mount(hd: n, url: file.url, options: file.isTemporary ? options.filter { $0 != .remember } : options) { return }
+
+            /* The file will vanish. Keep the disk in memory, as it is done with
+             * HDZ files. Disks that are too large stay in the file until the
+             * machine is saved.
+             */
+            if file.isTemporary { try? self.emu?.hd(n)?.loadIntoMemory() }
+            self.unpackedHds[n] = nil
+
+            if file.isTemporary && options.contains(.remember) {
+                MediaManager.noteNewRecentlyAttachedHdrURL(file.origin)
+            }
+
+        } failure: { self.mycontroller.showAlert(.cantAttach, error: $0, async: true) }
+    }
+
     func mount(df n: Int, url: URL, options: [Option] = [.remember]) throws {
         
         guard let emu = emu else { return }
@@ -284,9 +349,12 @@ class MediaManager {
         }
     }
 
-    func mount(hd n: Int, url: URL, options: [Option] = [.remember]) throws {
+    // Returns false if the user has cancelled the operation
+    @discardableResult
+    func mount(hd n: Int, url: URL, options: [Option] = [.remember]) throws -> Bool {
         
-        guard let emu = emu else { return }
+        guard let emu = emu else { return false }
+        var attached = false
         
         var hdn: HardDriveProxy { return emu.hd(n)! }
         
@@ -294,6 +362,7 @@ class MediaManager {
             
             emu.setAsync(.HDC_CONNECT, drive: n, enable: true)
             try hdn.attach(url: url)
+            attached = true
         }
         
         if options.contains(.force) || proceedWithUnsavedHardDisk(drive: hdn) {
@@ -315,6 +384,7 @@ class MediaManager {
             
             MediaManager.noteNewRecentlyAttachedHdrURL(url)
         }
+        return attached
     }
     
     func importFolder(hd n: Int, url: URL, force: Bool = false) throws {
@@ -329,6 +399,12 @@ class MediaManager {
         }
     }
     
+    func ejectDisc() {
+
+        emu?.cd0.eject()
+        unpackedDisc = nil
+    }
+
     func detach(hd n: Int, force: Bool = false) throws {
         
         guard let emu = emu else { return }

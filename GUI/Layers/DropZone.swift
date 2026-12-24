@@ -41,7 +41,10 @@ class DropZone: Layer {
     var isFloppy525Image: Bool = false
     var isHardDiskImage: Bool = false
     var isDiscImage: Bool = false
-    var isDirectory: Bool = false
+
+    // Set if an archive or a folder is dragged
+    var isArchive: Bool = false
+    var archiveError: Error?
 
     // Image pool
     var dfDisabled: NSImage { return NSImage(named: "dropDisabled")! }
@@ -104,12 +107,33 @@ class DropZone: Layer {
 
         guard let emu = emu else { return }
 
-        let format = DiskImageProxy.about(url).format
-        isDirectory = url.hasDirectoryPath
-        isDiscImage = url.isDiscImage
-        isFloppy35Image = [.ADF, .EADF, .IMG, .ST, .DMS, .EXE].contains(format)
-        isFloppy525Image = [.D64].contains(format)
-        isHardDiskImage = [.HDF, .HDZ].contains(format)
+        isArchive = MediaArchive.isArchive(url)
+        archiveError = nil
+
+        if isArchive {
+
+            // Offer the drives for one kind of media, because there is a single row of zones
+            func has(_ suffixes: [String]) -> Bool { archive?.entries(suffixes).isEmpty == false }
+            var archive: MediaArchive?
+            do { archive = try MediaArchive(url) } catch { archiveError = error }
+
+            isDiscImage = has(URL.discSuffixes) && (emu.cd0.info.isConnected || !has(URL.diskSuffixes + URL.hdSuffixes))
+            isFloppy35Image = !isDiscImage && has(URL.diskSuffixes)
+            isFloppy525Image = false
+            isHardDiskImage = !isDiscImage && !isFloppy35Image && has(URL.hdSuffixes)
+
+            if archive != nil && !isDiscImage && !isFloppy35Image && !isHardDiskImage {
+                archiveError = MediaError("No disks, hard drives, or CDs found.")
+            }
+
+        } else {
+
+            let format = DiskImageProxy.about(url).format
+            isDiscImage = url.isDiscImage
+            isFloppy35Image = [.ADF, .EADF, .IMG, .ST, .DMS, .EXE].contains(format)
+            isFloppy525Image = [.D64].contains(format)
+            isHardDiskImage = [.HDF, .HDZ].contains(format)
+        }
 
         func hasHd(_ n: Int) -> Bool { emu.hd(n)!.info.isConnected }
         func hasDf(_ n: Int) -> Bool { emu.df(n)!.info.isConnected }
@@ -238,12 +262,16 @@ class DropZone: Layer {
             if let nr = metal.dropZone {
 
                 if isDiscImage {
-                    try mm.mount(disc: url, options: [.remember])
+                    mm.open(disc: url)
                 } else if isHardDiskImage {
-                    try mm.mount(hd: nr, url: url, options: [.remember])
+                    mm.open(hd: nr, url: url)
                 } else {
-                    try mm.mount(df: nr, url: url, options: [.remember])
+                    mm.open(df: nr, url: url)
                 }
+
+            } else if let error = archiveError {
+
+                throw error
 
             } else {
                 

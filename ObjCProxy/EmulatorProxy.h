@@ -46,6 +46,7 @@ NS_SWIFT_UI_ACTOR
 @class AnyFileProxy;
 @class BlitterProxy;
 @class RVMProxy;
+@class ZipArchiveProxy;
 @class CIAProxy;
 @class ControlPortProxy;
 @class CopperProxy;
@@ -1047,6 +1048,24 @@ ImageInfo scan(const fs::path &url);
 //
 // RVM
 //
+
+/* Gives access to the files in a zip archive (see class MediaArchive in swiftlib).
+ * The files are addressed by their position in 'files'.
+ */
+@interface ZipArchiveProxy : Proxy { }
+
++ (instancetype)openWithUrl:(NSURL *)url exception:(ExceptionWrapper *)ex;
+
+// The names, including the folders inside the archive
+@property (readonly) NSArray<NSString *> *files;
+
+// Reads a file into memory. Returns nil on error or if the file exceeds the limit (in bytes).
+- (NSData *)uncompress:(NSInteger)nr limit:(NSInteger)limit exception:(ExceptionWrapper *)ex;
+
+// Writes a file to disk without loading it into memory. Returns NO on error.
+- (BOOL)unpack:(NSInteger)nr to:(NSURL *)url exception:(ExceptionWrapper *)ex;
+
+@end
 
 /* The details of an RVM: its path and a copy of its manifest. The object does
  * not change when the RVM is written later. The machine's RVM is described by
