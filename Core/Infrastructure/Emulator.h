@@ -44,6 +44,11 @@ private:
 
     // Counts the number of created clones
     isize clones = 0;
+
+    // Measured CPU frequency
+    double mhz = 0.0;
+    utl::Clock mhzClock;
+    i64 mhzCycle = 0;
     
     // Indicates if the run-ahead instance needs to be updated (only accessed by the emulator thread)
     bool isDirty = true;
@@ -98,6 +103,11 @@ public:
 
     EmulatorInfo cacheInfo() const;
     EmulatorMetrics cacheMetrics() const;
+
+private:
+
+    // Measures the CPU frequency (called periodically by the emulator thread)
+    void measureFrequency();
 
 
     //

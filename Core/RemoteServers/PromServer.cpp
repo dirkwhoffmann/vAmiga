@@ -100,6 +100,10 @@ PromServer::respond(const httplib::Request& request)
                   "gauge", metrics.fps,
                   {{"component","emulator"}});
 
+        translate("vamiga_cpu_mhz", "",
+                  "gauge", metrics.mhz,
+                  {{"component","emulator"}});
+
         translate("vamiga_resyncs", "",
                   "gauge", metrics.resyncs,
                   {{"component","emulator"}});

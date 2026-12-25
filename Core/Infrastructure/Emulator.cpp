@@ -177,6 +177,7 @@ Emulator::cacheMetrics() const
 
     stats.cpuLoad = cpuLoad;
     stats.fps     = fps;
+    stats.mhz     = mhz;
     stats.resyncs = resyncs;
     stats.clones  = clones;
 
@@ -270,6 +271,26 @@ Emulator::update()
 
     // Process all commands
     main.update(cmdQueue);
+
+    measureFrequency();
+}
+
+void
+Emulator::measureFrequency()
+{
+    auto elapsed = mhzClock.getElapsedTime().asSeconds();
+    if (elapsed < 0.2) return;
+
+    auto cycles = main.cpu.getClock() - mhzCycle;
+
+    mhzClock.restart();
+    mhzCycle += cycles;
+
+    // Skip this measurement if the clock has been set back (e.g., by a reset)
+    if (cycles < 0) return;
+
+    // An overclocked CPU executes multiple cycles per clock tick
+    mhz = 0.5 * mhz + 0.5 * double(cycles * std::max(isize(1), isize(main.cpu.getConfig().overclocking))) / elapsed / 1000000.0;
 }
 
 bool

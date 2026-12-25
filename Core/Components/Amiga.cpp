@@ -195,6 +195,10 @@ Amiga::_didReset(bool hard)
         auto delay = cpu.getConfig().startDelay;
         agnus.execute(CPU_AS_DMA_CYCLES(delay));
         cpu.addWaitStates(CPU_CYCLES(delay));
+
+        // Exclude this delay from the measured CIA activity
+        ciaA.cacheMetrics();
+        ciaB.cacheMetrics();
     }
 
     // Schedule initial events
