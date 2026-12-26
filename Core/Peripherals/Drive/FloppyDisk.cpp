@@ -150,23 +150,28 @@ FloppyDisk::writeBlock(const u8 *src, isize nr)
     // Compute the MFM bit stream
     auto mfm = encoder.encodeSector(ByteView(src, bsize()), t, s);
 
-    // Locate the sector inside the track
+    // Locate the data area of the sector inside the track
     auto sector = decoder.seekSector(track[t], s);
 
     if (!sector.has_value())
         throw IOError(DeviceError::SEEK_ERR, "Block " + std::to_string(nr));
 
+    // The data area makes up the last part of the encoded sector
     auto tr = track[t];
-    auto it = track[t].cyclic_begin() + sector->lower;
+    auto header = mfm.size() - sector->size();
+    assert(header == 64 * 8);
 
-    // Replace the sector data
-    assert(mfm.size() == (*sector).size());
+    // Replace the whole sector, including the header with the checksums
+    auto start = (sector->lower - header + tr.size()) % tr.size();
+    auto it = tr.cyclic_begin(start);
     for (isize i = 0; i < mfm.size(); ++i, ++it)
         tr.set(it.offset(), mfm[i]);
 
     // Rectify clock bits
-    encoder.rectifyClockBit(tr, sector->lower);
-    encoder.rectifyClockBit(tr, sector->upper);
+    encoder.rectifyClockBit(tr, start);
+    encoder.rectifyClockBit(tr, (start + mfm.size()) % tr.size());
+
+    setModified(true);
 }
 
 void

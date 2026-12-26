@@ -125,13 +125,15 @@ private:
 
 public:
     
-    // The currently inserted disk (if any)
-    std::unique_ptr<FloppyDisk> disk;
+    /* The currently inserted disk (if any). The pointer is shared with the file
+     * system navigator, which keeps a mounted disk alive when it is ejected.
+     */
+    std::shared_ptr<FloppyDisk> disk;
 
 private:
 
     // A disk waiting to be inserted (if any)
-    std::unique_ptr<FloppyDisk> diskToInsert;
+    std::shared_ptr<FloppyDisk> diskToInsert;
 
     
     //

@@ -825,8 +825,9 @@ Headless::smokeTestScript[] = {
     "? thread",
     "? server",
 
-    // Enter the avigator
-    // "navigator",
+    // Enter the navigator
+    "navigator",
+    "commander",
 
     "shutdown",
 

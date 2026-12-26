@@ -15,7 +15,6 @@
 #include "TextStorage.h"
 #include "FileSystems/Amiga/FileSystem.h"
 #include "FileSystems/CBM/FileSystem.h"
-#include "ADFFile.h"
 #include "D64File.h"
 #include "utl/io.h"
 
@@ -23,12 +22,12 @@ namespace vamiga {
 
 class RetroShell;
 
+using retro::vault::BlockDevice;
 using retro::vault::BlockNr;
 using retro::vault::Volume;
 using retro::vault::amiga::FileSystem;
 using retro::vault::amiga::FSName;
 using retro::vault::amiga::FSBlock;
-using retro::vault::ADFFile;
 using retro::vault::D64File;
 
 class ConsoleDelegate {
@@ -136,10 +135,17 @@ protected:
     // Commander: Indicates if the welcome message has been printed
     bool welcomed = false;
     
-    // Navigator: The imported Amiga volume
-    unique_ptr<ADFFile> adf;
+    /* Navigator: The imported or mounted Amiga volume. An imported volume is a
+     * private copy. A mounted volume sits on top of the disk in the drive. The
+     * navigator shares the ownership of this disk, so that the file system never
+     * refers to a device that is gone.
+     */
+    std::shared_ptr<BlockDevice> amigaDev;
     unique_ptr<Volume> amigaVol;
     unique_ptr<FileSystem> amigaFs;
+
+    // Navigator: The drive with the mounted disk (if any)
+    optional<isize> mountedDrive;
     
     // CBM Navigator: The imported CBM volume
     unique_ptr<D64File> d64;
@@ -504,6 +510,12 @@ protected:
     void navHelp(std::ostream &os, const string &argv, isize tabs);
     string navAutoCompleteFilename(const string &input, usize flags) const;
 
+    // Creates a file system on top of a block device
+    void navOpen(std::shared_ptr<BlockDevice> dev, isize blocks);
+
+    // Converts a leading '/' to the notation used by the file system classes
+    static string navPath(const string &path);
+
     BlockNr navParseBlock(const string &arg);
     BlockNr navParseBlock(const Arguments &argv, const string &token);
     BlockNr navParseBlock(const Arguments &argv, const string &token, BlockNr fallback);
@@ -523,16 +535,28 @@ protected:
     
 public:
 
-    // Imports the file system from a floppy drive or hard drive
+    // Mounts the disk in a floppy drive
+    void navMount(isize n);
+
+    // Closes the current file system
+    void navUnmount();
+
+    // Writes all changes back to the device
+    void navFlush();
+
+    // Checks if the mounted disk is still inserted (always true if nothing is mounted)
+    bool navIsPresent() const;
+
+    // Imports the file system from a floppy drive or hard drive (creates a copy)
     void navImport(const FloppyDrive &dfn);
     void navImport(const HardDrive &hdn, isize part);
     void navImportDf(isize n);
-    void navImportHd(isize n, isize part);
+    void navImportHd(isize n, isize part = 0);
     void navImport(const fs::path &path, bool recursive = true, bool contents = false);
 
     // Throws an exception if the file system fails to match the condition
-    void navRequireFS() const;
-    void navRequireFormattedFS() const;
+    void navRequireFS();
+    void navRequireFormattedFS();
 
     // Exports the file system
     void navExportBlocks(fs::path path);

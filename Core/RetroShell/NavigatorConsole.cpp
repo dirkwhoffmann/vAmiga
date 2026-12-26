@@ -30,12 +30,44 @@ using retro::vault::amiga::FSPath;
 using retro::vault::amiga::FSPattern;
 using retro::vault::amiga::FSTree;
 
+namespace {
+
+// A block device holding a copy of a volume
+class VolumeCopy final : public BlockDevice {
+
+    Buffer<u8> data;
+
+public:
+
+    VolumeCopy(const Volume &vol) : data(vol.size()) {
+
+        vol.readBlocks(data.ptr, { 0, vol.capacity() });
+    }
+
+    isize size() const override { return data.size; }
+    isize bsize() const override { return 512; }
+
+    void read(u8 *dst, isize offset, isize count) const override {
+
+        assert(offset >= 0 && count >= 0 && offset + count <= data.size);
+        std::memcpy(dst, data.ptr + offset, count);
+    }
+
+    void write(const u8 *src, isize offset, isize count) override {
+
+        assert(offset >= 0 && count >= 0 && offset + count <= data.size);
+        std::memcpy(data.ptr + offset, src, count);
+    }
+};
+
+}
+
 string
 Console::navPrompt()
 {
     std::stringstream ss;
 
-    if (amigaFs) {
+    if (amigaFs && navIsPresent()) {
 
         auto &pwd = amigaFs->fetch(amigaFs->pwd());
 
@@ -76,28 +108,27 @@ Console::navAutoCompleteFilename(const string &input, usize flags) const
 {
     try {
 
-        navRequireFormattedFS();
+        if (!amigaFs || !navIsPresent() || !amigaFs->isFormatted()) return input;
 
-        auto path = FSPath(input);
-        auto dir  = path.parentPath();
+        // Keep the directory part exactly as the user has typed it in
+        auto pos = input.find_last_of("/:");
+        auto dir = pos == string::npos ? "" : input.substr(0, pos + 1);
 
         // Find all matching items
-        auto matches = amigaFs->match(input + "*");
+        auto matches = amigaFs->match(navPath(input) + "*");
 
         // Case 1: The completion was unique
         if (matches.size() == 1) {
 
             auto &node = amigaFs->fetch(matches[0]);
-            auto name = dir / node.name();
-            return name.cpp_str() + (node.isDirectory() ? "/" : "");
+            return dir + node.cppName() + (node.isDirectory() ? "/" : "");
         }
 
         // Case 2: Multiple files match
         std::vector<string> names;
         for (auto &it : matches) {
 
-            auto name = dir / amigaFs->fetch(it).name();
-            names.push_back(name.cpp_str());
+            names.push_back(dir + amigaFs->fetch(it).cppName());
         }
 
         // Auto-complete all common characters
@@ -117,7 +148,7 @@ Console::navHelp(std::ostream &os, const string &argv, isize tabs)
         auto [cmd, args] = seekCommand(argv);
 
         // Determine the kind of help to display
-        bool displayFiles = amigaFs && amigaFs->isFormatted() && cmd && cmd->callback && (cmd->flags & rs::ac);
+        bool displayFiles = amigaFs && navIsPresent() && amigaFs->isFormatted() && cmd && cmd->callback && (cmd->flags & rs::ac);
         bool displayCmds  = true;
 
         if (displayCmds) {
@@ -129,7 +160,7 @@ Console::navHelp(std::ostream &os, const string &argv, isize tabs)
         if (displayFiles) {
 
             // Find matching items
-            auto matches = amigaFs->match(args.empty() ? "*" : args.back() + "*");
+            auto matches = amigaFs->match(args.empty() ? "*" : navPath(args.back()) + "*");
 
             // Extract names
             vector<string> dirs, files;
@@ -221,7 +252,7 @@ Console::navParsePath(const Arguments &argv, const string &token)
 
     try {
         // Try to find the directory by name
-        return amigaFs->seek(argv.at(token));
+        return amigaFs->seek(navPath(argv.at(token)));
 
     } catch (...) {
 
@@ -273,26 +304,100 @@ Console::navParseDirectory(const Arguments &argv, const string &token, BlockNr f
     return path;
 }
 
+string
+Console::navPath(const string &path)
+{
+    return path.starts_with('/') ? ":" + path : path;
+}
+
+void
+Console::navOpen(std::shared_ptr<BlockDevice> dev, isize blocks)
+{
+    // Create the new file system first, so that a failure keeps the old one
+    auto vol = make_unique<Volume>(*dev, Range<isize> { 0, blocks });
+    auto fs = make_unique<FileSystem>(*vol);
+
+    // Replace the old file system from top to bottom
+    navUnmount();
+    amigaDev = std::move(dev);
+    amigaVol = std::move(vol);
+    amigaFs = std::move(fs);
+}
+
+void
+Console::navUnmount()
+{
+    amigaFs = nullptr;
+    amigaVol = nullptr;
+    amigaDev = nullptr;
+    mountedDrive = { };
+}
+
+void
+Console::navMount(isize n)
+{
+    assert(n >= 0 && n <= 3);
+
+    auto disk = df[n]->disk;
+    if (!disk) throw DeviceError(DeviceError::DSK_MISSING);
+
+    /* The disk offers space for more cylinders than AmigaDOS uses. Only the
+     * standard cylinders belong to the file system.
+     */
+    auto blocks = 80 * disk->numHeads() * disk->numSectors(0);
+
+    // Make sure that all blocks are readable (throws if not)
+    Buffer<u8> buffer(blocks * disk->bsize());
+    disk->readBlocks(buffer.ptr, { 0, blocks });
+
+    navOpen(disk, blocks);
+    mountedDrive = n;
+
+    /* Read all blocks into the cache. The file system cannot cope with blocks
+     * that become unreadable later, e.g., because the Amiga formats the disk.
+     */
+    for (isize i = 0; i < blocks; i++) amigaFs->fetch(BlockNr(i));
+}
+
+void
+Console::navFlush()
+{
+    amigaFs->flush();
+
+    // Let the run-ahead instance see the changes
+    if (mountedDrive) emulator.markAsDirty();
+}
+
+bool
+Console::navIsPresent() const
+{
+    return !mountedDrive || df[*mountedDrive]->disk == amigaDev;
+}
+
 void
 Console::navImport(const FloppyDrive &dfn)
 {
-    // Later: Directly mount the file system on top of the drive
-
-    // Create a block device
-    adf = Codec::makeADF(dfn);
-
-    // Create a file system on top
-    amigaVol = make_unique<Volume>(*adf);
-    amigaFs = make_unique<FileSystem>(*amigaVol);
+    std::shared_ptr<ADFFile> adf = Codec::makeADF(dfn);
+    navOpen(adf, adf->capacity());
 }
 
 void
 Console::navImport(const HardDrive &hdn, isize part)
 {
-    throw FSError(FSError::FS_UNSUPPORTED);
-    /*
-     FileSystemFactory::initFromHardDrive(*amigaFs, hdn);
-     */
+    if (!hdn.hasDisk()) throw DeviceError(DeviceError::DSK_MISSING);
+
+    if (part < 0 || part >= hdn.numPartitions()) {
+        throw RSError(RSError::GENERIC, "Partition " + std::to_string(part) + " does not exist");
+    }
+
+    // The copy lives in memory, so it must not be too large
+    auto range = hdn.getPartitionDescriptor(part).range();
+    hdn.checkMemoryLimit(range.size() * hdn.bsize());
+
+    // Volume reads from a mutable device, but it is only read here
+    auto vol = Volume(const_cast<HardDrive &>(hdn), range);
+    auto copy = std::make_shared<VolumeCopy>(vol);
+    navOpen(copy, copy->capacity());
 }
 
 void
@@ -312,17 +417,26 @@ Console::navImportHd(isize n, isize part)
 void
 Console::navImport(const fs::path &path, bool recursive, bool contents)
 {
+    navRequireFormattedFS();
+
+    if (!fs::exists(path)) throw IOError(IOError::FILE_NOT_FOUND, path);
     amigaFs->importer.import(path, recursive, contents);
 }
 
 void
-Console::navRequireFS() const
+Console::navRequireFS()
 {
-    if (!amigaFs) throw FSError(FSError::FS_CUSTOM, "No file system present");
+    if (!navIsPresent()) {
+
+        auto n = *mountedDrive;
+        navUnmount();
+        throw RSError(RSError::GENERIC, "The mounted disk has been removed from drive df" + std::to_string(n));
+    }
+    if (!amigaFs) throw RSError(RSError::GENERIC, "No file system present");
 }
 
 void
-Console::navRequireFormattedFS() const
+Console::navRequireFormattedFS()
 {
     navRequireFS();
     amigaFs->require.isFormatted();
@@ -331,6 +445,7 @@ Console::navRequireFormattedFS() const
 void
 Console::navExportBlocks(fs::path path)
 {
+    navRequireFS();
     amigaFs->exporter.exportVolume(path);
 }
 
@@ -351,19 +466,26 @@ Console::navMatchPath(const string &path, Tokens &notFound)
 {
     amigaFs->require.isFormatted();
 
-    auto tokens = utl::split(path, '/');
-    if (!path.empty() && path[0] == '/') { tokens.insert(tokens.begin(), "/"); }
+    // Start at the root directory or at the working directory
+    auto current = FSPath(navPath(path));
+    auto components = std::move(current.components);
+    current.components.clear();
 
-    auto p = amigaFs->pwd();
-    while (!tokens.empty()) {
+    // Descend as far as possible
+    auto p = amigaFs->seek(current);
+    auto it = components.begin();
+    for (; it != components.end(); ++it) {
 
-        auto next = amigaFs->trySeek(tokens.front());
+        current /= *it;
+        auto next = amigaFs->trySeek(current);
         if (!next) break;
 
-        tokens.erase(tokens.begin());
         p = *next;
     }
-    notFound = tokens;
+
+    // Report the missing components
+    notFound.clear();
+    for (; it != components.end(); ++it) notFound.push_back(it->cpp_str());
 
     return p;
 }
@@ -429,6 +551,7 @@ Console::initNavigatorCommands(RSCommand &root)
 
             if (amigaFs) {
 
+                navRequireFS();
                 amigaFs->dumpInfo(os);
 
             } else {
@@ -600,7 +723,7 @@ Console::initNavigatorCommands(RSCommand &root)
 
         .tokens = { "mount", "df[n]" },
         .ghelp  = { "Mount floppy drive n" },
-        .chelp  = { "mount { df0 | df1 | df1 | df2 }" },
+        .chelp  = { "mount { df0 | df1 | df2 | df3 }" },
         .flags  = vAmigaDOS ? rs::disabled : 0
     });
 
@@ -609,13 +732,11 @@ Console::initNavigatorCommands(RSCommand &root)
         root.add({
 
             .tokens = { "mount", "df" + std::to_string(i) },
-            .chelp  = { "Mount floppy drive" + std::to_string(i) },
+            .chelp  = { "Mount floppy drive " + std::to_string(i) },
             .flags  = vAmigaDOS ? rs::disabled : rs::shadowed,
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-                amigaVol = make_unique<Volume>(*df[values[0]]);
-                amigaFs  = make_unique<FileSystem>(*amigaVol);
-
+                navMount(values[0]);
                 amigaFs->dumpInfo(os);
 
             }, .payload = {i}
@@ -631,8 +752,8 @@ Console::initNavigatorCommands(RSCommand &root)
 
             navRequireFS();
 
-            amigaFs->flush();
-            amigaFs = nullptr;
+            navFlush();
+            navUnmount();
         }
     });
 
@@ -645,7 +766,7 @@ Console::initNavigatorCommands(RSCommand &root)
 
             navRequireFS();
 
-            amigaFs->flush();
+            navFlush();
         }
     });
 
@@ -660,14 +781,8 @@ Console::initNavigatorCommands(RSCommand &root)
         },
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-                navRequireFormattedFS();
-
                 auto path = args.at("path");
-                auto hostPath = host.makeAbsolute(args.at("path"));
-                bool recursive = true;
-                bool contents = path.back() == '/';
-                
-                amigaFs->importer.import(amigaFs->pwd(), hostPath, recursive, contents);
+                navImport(host.makeAbsolute(path), true, path.ends_with('/'));
             }
     });
     
@@ -675,7 +790,7 @@ Console::initNavigatorCommands(RSCommand &root)
         
         .tokens = { "import", "df[n]" },
         .ghelp  = { "Import file system from floppy drive n" },
-        .chelp  = { "import { df0 | df1 | df1 | df2 }" },
+        .chelp  = { "import { df0 | df1 | df2 | df3 }" },
         .flags  = vAmigaDOS ? rs::disabled : 0
     });
     
@@ -684,28 +799,22 @@ Console::initNavigatorCommands(RSCommand &root)
         root.add({
             
             .tokens = { "import", "df" + std::to_string(i) },
-            .chelp  = { "Import file system from floppy drive" + std::to_string(i) },
+            .chelp  = { "Import file system from floppy drive " + std::to_string(i) },
             .flags  = vAmigaDOS ? rs::disabled : rs::shadowed,
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
                 
-                auto n = values[0];
-
-                adf = Codec::makeADF(*df[n]);
-                amigaVol = make_unique<Volume>(*adf);
-                amigaFs  = make_unique<FileSystem>(*amigaVol);
-
+                navImportDf(values[0]);
                 amigaFs->dumpInfo(os);
 
             }, .payload = {i}
         });
     }
 
-    /* UNCOMMENT THIS LATER...
     root.add({
         
         .tokens = { "import", "hd[n]" },
         .ghelp  = { "Import file system from hard drive n" },
-        .chelp  = { "import { hd0 | hd1 | hd1 | hd2 }" },
+        .chelp  = { "import { hd0 | hd1 | hd2 | hd3 } [<partition>]" },
         .flags  = vAmigaDOS ? rs::disabled : 0
     });
     
@@ -714,21 +823,19 @@ Console::initNavigatorCommands(RSCommand &root)
         root.add({
             
             .tokens = { "import", "hd" + std::to_string(i) },
-            .chelp  = { "Import file system from hard drive" + std::to_string(i) },
+            .chelp  = { "Import file system from hard drive " + std::to_string(i) },
             .flags  = vAmigaDOS ? rs::disabled : rs::shadowed,
+            .args   = {
+                { .name = { "partition", "Partition number" }, .flags = rs::opt },
+            },
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
                 
-                auto n = values[0];
-
-                auto desc = hd[n]->getPartitionDescriptor(0);
-                dev = make_unique<Device>(desc.geometry());
-                amigaFs = FileSystemFactory::fromHardDrive(*dev, *hd[n]);
+                navImportHd(values[0], parseNum(args, "partition", 0));
                 amigaFs->dumpInfo(os);
 
             }, .payload = {i}
         });
     }
-    */
     
     root.add({
         
@@ -815,7 +922,7 @@ Console::initNavigatorCommands(RSCommand &root)
         
         .tokens = { "export", "df[n]" },
         .ghelp  = { "Export the file system to floppy drive n" },
-        .chelp  = { "export { df0 | df1 | df1 | df2 }" },
+        .chelp  = { "export { df0 | df1 | df2 | df3 }" },
         .flags  = vAmigaDOS ? rs::disabled : 0
     });
     
@@ -824,7 +931,7 @@ Console::initNavigatorCommands(RSCommand &root)
         root.add({
             
             .tokens = { "export", "df" + std::to_string(i) },
-            .chelp  = { "Export the file system to floppy drive" + std::to_string(i) },
+            .chelp  = { "Export the file system to floppy drive " + std::to_string(i) },
             .flags  = vAmigaDOS ? rs::disabled : rs::shadowed,
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
@@ -842,7 +949,7 @@ Console::initNavigatorCommands(RSCommand &root)
         
         .tokens = { "export", "hd[n]" },
         .ghelp  = { "Export the file system to hard drive n" },
-        .chelp  = { "export { hd0 | hd1 | hd1 | hd2 }" },
+        .chelp  = { "export { hd0 | hd1 | hd2 | hd3 }" },
         .flags  = vAmigaDOS ? rs::disabled : 0
     });
     
@@ -851,7 +958,7 @@ Console::initNavigatorCommands(RSCommand &root)
         root.add({
             
             .tokens = { "export", "hd" + std::to_string(i) },
-            .chelp  = { "Export the file system to hard drive" + std::to_string(i) },
+            .chelp  = { "Export the file system to hard drive " + std::to_string(i) },
             .flags  = vAmigaDOS ? rs::disabled : rs::shadowed,
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
@@ -1144,7 +1251,7 @@ Console::initNavigatorCommands(RSCommand &root)
                 navRequireFormattedFS();
 
                 // Find matches
-                vector <BlockNr> matches = amigaFs->match(args.at("name"));
+                vector <BlockNr> matches = amigaFs->match(navPath(args.at("name")));
 
                 // Print the result
                 for (auto &it : matches) { os << amigaFs->fetch(it).absName() << '\n'; }
@@ -1440,10 +1547,6 @@ Console::initNavigatorCommands(RSCommand &root)
                 auto pathNr = navMatchPath(args.at("target"), missing);
                 auto &path = amigaFs->fetch(pathNr);
 
-                printf("%s -> '%s' {", source.absName().c_str(), path.absName().c_str());
-                for (auto &it : missing) printf(" %s", it.c_str());
-                printf(" }\n");
-                
                 if (missing.empty()) {
                     
                     if (path.isFile()) {

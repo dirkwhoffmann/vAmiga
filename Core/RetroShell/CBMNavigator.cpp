@@ -248,7 +248,7 @@ Console::cbmImport(const fs::path &path, bool recursive, bool contents)
 void
 Console::cbmRequireFS() const
 {
-    if (!cbmFs) throw FSError(FSError::FS_CUSTOM, "No file system present");
+    if (!cbmFs) throw RSError(RSError::GENERIC, "No file system present");
 }
 
 void

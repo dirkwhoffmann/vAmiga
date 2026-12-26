@@ -271,9 +271,6 @@ private:
     // Describes a drive of the given geometry, without providing a disk yet
     void setup(const GeometryDescriptor &geometry);
 
-    // Throws if a disk of the given size must not be held in memory
-    void checkMemoryLimit(i64 bytes) const;
-
     // Describes the drive after a file system was built on it, keeping the disk
     void describe(const amiga::FileSystem &fs);
 
@@ -502,6 +499,9 @@ public:
 
     // Returns the current drive state
     HardDriveState getState() const { return state; }
+
+    // Throws if a disk of the given size must not be held in memory
+    void checkMemoryLimit(i64 bytes) const;
 
     /* Loads the disk into memory and lets go of the file it lived in.
      *
