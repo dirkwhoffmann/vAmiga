@@ -343,11 +343,20 @@ FileSystem::createFile(BlockNr at, const FSName &name, const u8 *buf, isize size
     // Create an empty file
     auto fhb = createFile(at, name);
 
-    // Add data
-    replace(fhb, buf, size);
+    try {
 
-    // Return the number of the file header block
-    return fhb;
+        // Add data
+        replace(fhb, buf, size);
+
+        // Return the number of the file header block
+        return fhb;
+
+    } catch(...) {
+
+        // Don't leave an incomplete file behind
+        rm(fhb);
+        throw;
+    }
 }
 
 BlockNr
@@ -468,6 +477,11 @@ FileSystem::replace(BlockNr fhb,
                     std::vector<BlockNr> listBlocks,
                     std::vector<BlockNr> dataBlocks)
 {
+    // Only proceed if the new contents fit. Otherwise, keep the old contents.
+    if (!allocator.allocatable(size, listBlocks, dataBlocks)) {
+        throw FSError(FSError::FS_OUT_OF_SPACE);
+    }
+
     auto &fhbNode = fetch(fhb).mutate();
 
     // Number of data block references held in a file header or list block

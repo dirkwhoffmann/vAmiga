@@ -73,6 +73,17 @@ FSAllocator::allocatable(isize count) const noexcept
     return true;
 }
 
+bool
+FSAllocator::allocatable(isize bytes,
+                         const std::vector<BlockNr> &listBlocks,
+                         const std::vector<BlockNr> &dataBlocks) const noexcept
+{
+    auto missingList = requiredFileListBlocks(bytes) - isize(listBlocks.size());
+    auto missingData = requiredDataBlocks(bytes) - isize(dataBlocks.size());
+
+    return allocatable(std::max(isize(0), missingList) + std::max(isize(0), missingData));
+}
+
 BlockNr
 FSAllocator::allocate()
 {

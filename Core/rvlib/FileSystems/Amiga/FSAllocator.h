@@ -48,6 +48,11 @@ public:
     // Returns true if at least 'count' free blocks are available
     [[nodiscard]] bool allocatable(isize count) const noexcept;
 
+    // Returns true if a file fits, given the blocks it already occupies
+    [[nodiscard]] bool allocatable(isize bytes,
+                                   const std::vector<BlockNr> &listBlocks,
+                                   const std::vector<BlockNr> &dataBlocks) const noexcept;
+
     // Seeks a free block and marks it as allocated
     BlockNr allocate();
 

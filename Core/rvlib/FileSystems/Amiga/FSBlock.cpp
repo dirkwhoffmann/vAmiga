@@ -1656,7 +1656,7 @@ FSBlock::addBitmapBlockRefs(std::vector<BlockNr> &refs)
     auto *ext = getNextBmExtBlock();
     while (ext && it != refs.end()) {
         ext->mutate().addBitmapBlockRefs(refs, it);
-        ext = getNextBmExtBlock();
+        ext = ext->getNextBmExtBlock();
     }
     return it == refs.end();
 }
