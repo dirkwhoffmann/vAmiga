@@ -61,10 +61,6 @@ class Console: Layer {
             // Navigator console
             2: (NSColor(r: 0xDF, g: 0xFF, b: 0xDF, a: 0xFF),
                 NSColor(r: 0x60, g: 0x60, b: 0x60, a: 0xD0)),
-
-            // CBM Navigator console
-            3: (NSColor(r: 0xDF, g: 0xFF, b: 0xDF, a: 0xFF),
-                NSColor(r: 0x60, g: 0x60, b: 0x60, a: 0xD0)),
         ]
         
         guard let emu = emu else { return }

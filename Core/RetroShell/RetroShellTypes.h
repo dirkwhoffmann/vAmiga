@@ -26,14 +26,13 @@ enum class CommandSet
 {
     Commander,      // Commands for controlling the emulator
     Debugger,       // Commands for debugging the emulator
-    Navigator,      // Commands for browsing Amiga file systems
-    CBMNavigator    // Commands for browsing CBM file systems
+    Navigator       // Commands for browsing Amiga file systems
 };
 
 struct CommandSetEnum : utl::Reflectable<CommandSetEnum, CommandSet>
 {
     static constexpr long minVal = 0;
-    static constexpr long maxVal = long(CommandSet::CBMNavigator);
+    static constexpr long maxVal = long(CommandSet::Navigator);
 
     static const char *_key(CommandSet value)
     {
@@ -42,7 +41,6 @@ struct CommandSetEnum : utl::Reflectable<CommandSetEnum, CommandSet>
             case CommandSet::Commander:     return "COMMANDER";
             case CommandSet::Debugger:      return "DEBUGGER";
             case CommandSet::Navigator:     return "NAVIGATOR";
-            case CommandSet::CBMNavigator:  return "CBM_NAVIGATOR";
         }
         return "???";
     }

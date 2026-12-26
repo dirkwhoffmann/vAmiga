@@ -38,10 +38,6 @@
  *
  *    This command set allows to import disks and hard drives and analyze their
  *    Amiga file system.
- *
- * 4. CBM Navigator:
- *
- *    The counterpart of the Navigator for CBM file systems.
  */
 
 namespace vamiga {
@@ -113,7 +109,6 @@ public:
     bool inCommandShell() const { return commandSet() == CommandSet::Commander; }
     bool inDebugShell() const { return commandSet() == CommandSet::Debugger; }
     bool inNavigator() const { return commandSet() == CommandSet::Navigator; }
-    bool inCBMNavigator() const { return commandSet() == CommandSet::CBMNavigator; }
 
     // Returns true while a command is being executed (e.g., inside a script)
     bool isExecuting() const { return running != nullptr; }
@@ -239,7 +234,6 @@ public:
     void enterCommander() { enterConsole(CommandSet::Commander); }
     void enterDebugger() { enterConsole(CommandSet::Debugger); }
     void enterNavigator() { enterConsole(CommandSet::Navigator); }
-    void enterCBMNavigator() { enterConsole(CommandSet::CBMNavigator); }
 
     // Performs a pending command set switch
     void switchConsole();

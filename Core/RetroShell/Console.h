@@ -14,8 +14,6 @@
 #include "RSCommand.h"
 #include "TextStorage.h"
 #include "FileSystems/Amiga/FileSystem.h"
-#include "FileSystems/CBM/FileSystem.h"
-#include "D64File.h"
 #include "utl/io.h"
 
 namespace vamiga {
@@ -28,7 +26,6 @@ using retro::vault::Volume;
 using retro::vault::amiga::FileSystem;
 using retro::vault::amiga::FSName;
 using retro::vault::amiga::FSBlock;
-using retro::vault::D64File;
 
 class ConsoleDelegate {
 
@@ -146,14 +143,6 @@ protected:
 
     // Navigator: The drive with the mounted disk (if any)
     optional<isize> mountedDrive;
-    
-    // CBM Navigator: The imported CBM volume
-    unique_ptr<D64File> d64;
-    unique_ptr<Volume> cbmVol;
-    unique_ptr<retro::vault::cbm::FileSystem> cbmFs;
-    
-    // CBM Navigator: Currently observed block
-    BlockNr cb = 0;
 
     
     //
@@ -438,7 +427,6 @@ protected:
     void initCommanderCommands(RSCommand &root);
     void initDebuggerCommands(RSCommand &root);
     void initNavigatorCommands(RSCommand &root);
-    void initCBMNavigatorCommands(RSCommand &root);
     
     const char *registerComponent(ConfigurableComponent &c, usize flags = 0);
     const char *registerComponent(ConfigurableComponent &c, RSCommand &root, usize flags = 0);
@@ -560,42 +548,6 @@ public:
 
     // Exports the file system
     void navExportBlocks(fs::path path);
-
-    
-    //
-    // Command set: CBM Navigator
-    //
-    
-protected:
-    
-    string cbmPrompt();
-    void cbmAutoComplete(Tokens &argv);
-    void cbmHelp(std::ostream &os, const string &argv, isize tabs);
-    string cbmAutoCompleteFilename(const string &input, usize flags) const;
-
-    BlockNr cbmParseBlock(const string &arg);
-    BlockNr cbmParseBlock(const Arguments &argv, const string &token, BlockNr fallback);
-    BlockNr cbmParseBlock(const Arguments &argv, const string &token);
-    BlockNr cbmParseFile(const string &arg);
-    BlockNr cbmParseFile(const Arguments &argv, const string &token, BlockNr fallback);
-    BlockNr cbmParseFile(const Arguments &argv, const string &token);
-    BlockNr cbmParseFileOrBlock(const string &arg);
-    BlockNr cbmParseFileOrBlock(const Arguments &argv, const string &token, BlockNr fallback);
-    BlockNr cbmParseFileOrBlock(const Arguments &argv, const string &token);
-
-    std::pair<DumpOpt,DumpFmt> cbmParseDumpOpts(const Arguments &argv);
-
-public:
-
-    // Imports the file system from a file
-    void cbmImport(const fs::path &path, bool recursive = true, bool contents = false);
-
-    // Throws an exception if the file system fails to match the condition
-    void cbmRequireFS() const;
-    void cbmRequireFormattedFS() const;
-
-    // Exports the file system
-    void cbmExportBlocks(fs::path path);
 };
 
 }

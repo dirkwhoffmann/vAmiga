@@ -149,7 +149,6 @@ Console::prompt()
         case CommandSet::Commander:     return commanderPrompt();
         case CommandSet::Debugger:      return debuggerPrompt();
         case CommandSet::Navigator:     return navPrompt();
-        case CommandSet::CBMNavigator:  return cbmPrompt();
     }
     return "";
 }
@@ -176,7 +175,6 @@ Console::exportBlocks(const fs::path &path)
     switch (commandSet) {
 
         case CommandSet::Navigator:     navExportBlocks(path); break;
-        case CommandSet::CBMNavigator:  cbmExportBlocks(path); break;
 
         default:
             throw RSError(RSError::GENERIC, "No file system console is active");
@@ -199,7 +197,6 @@ Console::initCommands()
         case CommandSet::Commander:     initCommanderCommands(root); break;
         case CommandSet::Debugger:      initDebuggerCommands(root); break;
         case CommandSet::Navigator:     initNavigatorCommands(root); break;
-        case CommandSet::CBMNavigator:  initCBMNavigatorCommands(root); break;
     }
 }
 
@@ -659,7 +656,6 @@ Console::autoComplete(Tokens &argv)
     switch (commandSet) {
 
         case CommandSet::Navigator:     navAutoComplete(argv); break;
-        case CommandSet::CBMNavigator:  cbmAutoComplete(argv); break;
         default:                        defaultAutoComplete(argv); break;
     }
 }
@@ -1036,7 +1032,6 @@ Console::help(std::ostream &os, const string& userInput, isize tabs)
     switch (commandSet) {
 
         case CommandSet::Navigator:     navHelp(os, userInput, tabs); break;
-        case CommandSet::CBMNavigator:  cbmHelp(os, userInput, tabs); break;
         default:                        defaultHelp(os, userInput, tabs); break;
     }
 }
@@ -1148,18 +1143,6 @@ Console::initCommonCommands(RSCommand &root)
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
                 
                 shell.enterNavigator();
-            }
-        });
-        
-        root.add({
-            
-            .tokens = { "cbmnavigator" },
-            .chelp  = { "Enter the CBM file system console" },
-            .flags  = rs::hidden,
-            
-            .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
-                
-                shell.enterCBMNavigator();
             }
         });
         
