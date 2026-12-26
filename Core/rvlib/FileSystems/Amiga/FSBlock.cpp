@@ -1634,6 +1634,12 @@ FSBlock::writeBootBlock(BootBlockId id, isize page)
 }
 
 bool
+FSBlock::hasValidBitmap() const
+{
+    return type == FSBlockType::ROOT && get32(-50) == 0xFFFFFFFF;
+}
+
+bool
 FSBlock::addBitmapBlockRefs(std::vector<BlockNr> &refs)
 {
     assert(type == FSBlockType::ROOT);

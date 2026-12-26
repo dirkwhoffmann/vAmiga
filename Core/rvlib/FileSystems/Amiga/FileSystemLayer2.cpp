@@ -310,6 +310,10 @@ FileSystem::deleteFromHashTable(BlockNr ref)
             fetch(pred).mutate().setNextHashRef(succ);
             fetch(pred).mutate().updateChecksum();
         }
+
+        // Detach the element from its successors
+        fetch(ref).mutate().setNextHashRef(0);
+        fetch(ref).mutate().updateChecksum();
     }
 }
 
@@ -400,6 +404,7 @@ FileSystem::move(BlockNr item, BlockNr dest, const FSName &name)
 
     // Insert into the destination directory
     link(dest, item);
+    fetch(item).mutate().updateChecksum();
 }
 
 void
@@ -594,10 +599,17 @@ FileSystem::reclaim(BlockNr fhb)
 {
     auto &node = fetch(fhb);
 
+    auto release = [&](BlockNr nr) {
+
+        allocator.markAsFree(nr);
+        allocator.updateChecksum(nr);
+        cache.erase(nr);
+    };
+
     if (node.isDirectory()) {
 
         // Remove user directory block
-        allocator.markAsFree(node.nr); cache.erase(node.nr);
+        release(fhb);
 
     } else if (node.isFile()) {
 
@@ -606,9 +618,9 @@ FileSystem::reclaim(BlockNr fhb)
         auto listBlocks = collectListBlocks(node.nr);
 
         // Remove all blocks
-        allocator.markAsFree(node.nr); cache.erase(node.nr);
-        for (auto &it : dataBlocks) { allocator.markAsFree(it); cache.erase(it); }
-        for (auto &it : listBlocks) { allocator.markAsFree(it); cache.erase(it); }
+        release(fhb);
+        for (auto &it : dataBlocks) { release(it); }
+        for (auto &it : listBlocks) { release(it); }
     }
 }
 
