@@ -69,7 +69,7 @@ FileSystem::formatBAM(FSFormat dos, const PETName<16> &name) {
 
         } else {
 
-            p[0] = (u8)traits.numSectors(k);
+            p[0] = (u8)traits.numSectors(k - 1); // Tracks are counted from 0 here
             p[1] = 0xFF;
             p[2] = 0xFF;
             p[3] = p[0] == 21 ? 0x1F : p[0] == 19 ? 0x07 : p[0] == 18 ? 0x03 : 0x01;
@@ -163,7 +163,16 @@ FileSystem::unlink(BlockNr node)
         for (auto &b : dirBlocks) {
 
             forEachDirEntry(b, [&](FSDirEntry *e) {
-                if (e->firstDataTrack == ts->t && e->firstDataSector == ts->s) *e = {};
+
+                if (e->firstDataTrack == ts->t && e->firstDataSector == ts->s) {
+
+                    // The first entry holds the link to the next directory block
+                    auto track = e->nextDirTrack, sector = e->nextDirSector;
+
+                    *e = {};
+                    e->nextDirTrack  = track;
+                    e->nextDirSector = sector;
+                }
             });
         }
     }

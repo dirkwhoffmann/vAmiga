@@ -126,6 +126,9 @@ FSAllocator::allocate(isize count, std::vector<BlockNr> &result, std::vector<Blo
      * - Guarantees that `result` contains exactly `count` blocks upon return.
      */
 
+    // Blocks that are already part of 'result' have been marked before
+    auto first = isize(result.size());
+
     // Step 1: Use pre-allocated blocks first
     while (!prealloc.empty() && count > 0) {
 
@@ -156,8 +159,8 @@ FSAllocator::allocate(isize count, std::vector<BlockNr> &result, std::vector<Blo
         }
     }
 
-    // Step 3: Mark all blocks as allocated
-    for (const auto &b : result) markAsAllocated(b);
+    // Step 3: Mark the new blocks as allocated
+    for (isize j = first; j < isize(result.size()); j++) markAsAllocated(result[j]);
 
     // Step 4: Advance allocation pointer
     ap = i;
@@ -227,7 +230,7 @@ FSAllocator::allocateFileBlocks(isize bytes,
     isize refsPerBlock          = (traits.bsize / 4) - 56;
     isize refsInHeaderBlock     = std::min(numDataBlocks, refsPerBlock);
     isize refsInListBlocks      = numDataBlocks - refsInHeaderBlock;
-    isize refsInLastListBlock   = refsInListBlocks % refsPerBlock;
+    isize refsInLastListBlock   = refsInListBlocks - std::max(isize(0), numListBlocks - 1) * refsPerBlock;
 
     logmsg(LOG_FS, "                   Data bytes : %td\n", bytes);
     logmsg(LOG_FS, "         Required data blocks : %td\n", numDataBlocks);
@@ -240,6 +243,10 @@ FSAllocator::allocateFileBlocks(isize bytes,
     // Free the surplus list blocks
     freeSurplus(listBlocks, numListBlocks);
     freeSurplus(dataBlocks, numDataBlocks);
+
+    // Make sure that the remaining blocks are not handed out again
+    for (auto &it : listBlocks) markAsAllocated(it);
+    for (auto &it : dataBlocks) markAsAllocated(it);
 
     if (traits.ofs()) {
 
