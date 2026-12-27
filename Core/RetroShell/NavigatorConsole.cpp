@@ -223,7 +223,7 @@ Console::navParseBlock(const string &argv)
         return nr;
     }
 
-    throw CoreError(CoreError::OPT_INV_ARG, "0..." + std::to_string(amigaFs->blocks()));
+    throw CoreError(CoreError::OPT_INV_ARG, "0..." + std::to_string(amigaFs->blocks() - 1));
 }
 
 BlockNr
@@ -238,7 +238,7 @@ Console::navParseBlock(const Arguments &argv, const string &token, BlockNr fallb
     auto nr = argv.contains(token) ? BlockNr(parseNum(argv.at(token))) : fallback;
 
     if (!amigaFs->tryFetch(nr)) {
-        throw CoreError(CoreError::OPT_INV_ARG, "0..." + std::to_string(amigaFs->blocks()));
+        throw CoreError(CoreError::OPT_INV_ARG, "0..." + std::to_string(amigaFs->blocks() - 1));
     }
     return nr;
 }

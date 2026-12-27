@@ -237,6 +237,20 @@ public:
     string disass(const string &fmt, u32 addr, isize *len = nullptr) const;
     string disassRecorded(const string &fmt, isize nr, isize *len = nullptr) const;
 
+    /* Variants that print the numbers in the given format, regardless of
+     * CPU_DASM_NUMBERS. They switch the format temporarily, so the emulator
+     * must be suspended if the caller isn't the emulator thread.
+     */
+    string disass(DasmNumbers numbers, const string &fmt, u32 addr, isize *len = nullptr);
+    string disassRecorded(DasmNumbers numbers, const string &fmt, isize nr, isize *len = nullptr);
+
+private:
+
+    // Runs a function while the disassembler uses the given number format
+    template <class F> auto withNumbers(DasmNumbers numbers, F &&func);
+
+public:
+
 
     // Dumps a portion of the log buffer
     void dumpLogBuffer(std::ostream &os, isize count) const;

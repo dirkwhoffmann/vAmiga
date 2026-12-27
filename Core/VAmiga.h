@@ -733,15 +733,19 @@ public:
      *  @param  symbolic The output format. The flag indicates whether the
      *                   instruction should be be disassembled in symbolic,
      *                   human-readable form or in raw form as a sequence of
-     *                   hexadecimal numbers.
+     *                   numbers.
+     *  @param  numbers  The number format
      */
-    string disassemble(isize list, isize offset, bool symbolic) const;
+    string disassemble(isize list, isize offset, bool symbolic,
+                       DasmNumbers numbers = DasmNumbers::HEX) const;
 
     /** @brief  Disassembles a Copper instruction.
      *  @param  addr     The address of the Cooper instruction in memory.
      *  @param  symbolic Output format.
+     *  @param  numbers  The number format
      */
-    string disassemble(u32 addr, bool symbolic) const;
+    string disassemble(u32 addr, bool symbolic,
+                       DasmNumbers numbers = DasmNumbers::HEX) const;
 
     /** @brief  Checks whether a Copper instruction is illegal.
      *          A Copper instruction is classified as illegal if it is tries
@@ -887,6 +891,15 @@ public:
      */
     string disassemble(u32 addr, const string &fmt, isize *len = nullptr) const;
 
+    /** @brief  Disassembles an instruction in a certain number format.
+     *  @param  numbers Number format of all printed numbers. The other variant
+     *                  uses the format selected by CPU_DASM_NUMBERS for the
+     *                  instruction (%i) and prints everything else, such as
+     *                  addresses (%p) and instruction words (%b), in
+     *                  hexadecimal.
+     */
+    string disassemble(u32 addr, const string &fmt, isize *len, DasmNumbers numbers) const;
+
     /** @brief  Disassembles an instruction from the log buffer.
      *  @param  nr      Index of the instruction in the record buffer
      *  @param  fmt     String defining the output format (see disassemble()).
@@ -897,6 +910,11 @@ public:
      *  @throw  CoreError (CoreError::OPT_INV_ARG) if the format string is invalid.
      */
     string disassembleRecorded(isize nr, const string &fmt, isize *len = nullptr) const;
+
+    /** @brief  Disassembles an instruction from the log buffer in a certain
+     *          number format (see disassemble()).
+     */
+    string disassembleRecorded(isize nr, const string &fmt, isize *len, DasmNumbers numbers) const;
 
     /** @brief  Returns the name of an exception vector
      *  @param  i       Vector number (0 ... 255)

@@ -78,7 +78,7 @@ class CopperTableView: NSTableView {
 
         for i in 0 ..< actualLength {
 
-            instrInRow[i] = copper.disassemble(addr, symbolic: symbolic)
+            instrInRow[i] = copper.disassemble(addr, symbolic: symbolic, numbers: inspector.dasmNumbers)
             illegalInRow[i] = copper.isIllegalInstr(addr)
 
             if breakpoints.isDisabled(at: addr) {

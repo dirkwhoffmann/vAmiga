@@ -1167,21 +1167,21 @@ toArray(const OptionList &options)
     return [self cpu]->debugger.clearLog();
 }
 
-- (NSString *)disassemble:(NSInteger)addr format:(NSString *)fmt length:(NSInteger *)len
+- (NSString *)disassemble:(NSInteger)addr format:(NSString *)fmt length:(NSInteger *)len numbers:(DasmNumbers)numbers
 {
     isize length = 0;
 
-    auto str = [self cpu]->debugger.disassemble((u32)addr, [fmt UTF8String], &length);
+    auto str = [self cpu]->debugger.disassemble((u32)addr, [fmt UTF8String], &length, numbers);
     if (len) *len = (NSInteger)length;
 
     return @(str.c_str());
 }
 
-- (NSString *)disassembleRecorded:(NSInteger)nr format:(NSString *)fmt length:(NSInteger *)len
+- (NSString *)disassembleRecorded:(NSInteger)nr format:(NSString *)fmt length:(NSInteger *)len numbers:(DasmNumbers)numbers
 {
     isize length = 0;
 
-    auto str = [self cpu]->debugger.disassembleRecorded(nr, [fmt UTF8String], &length);
+    auto str = [self cpu]->debugger.disassembleRecorded(nr, [fmt UTF8String], &length, numbers);
     if (len) *len = (NSInteger)length;
 
     return @(str.c_str());
@@ -1456,15 +1456,15 @@ toArray(const OptionList &options)
     return [self copper]->isIllegalInstr((u32)addr);
 }
 
-- (NSString *)disassemble:(NSInteger)addr symbolic:(BOOL)sym
+- (NSString *)disassemble:(NSInteger)addr symbolic:(BOOL)sym numbers:(DasmNumbers)numbers
 {
-    string str = [self copper]->disassemble((u32)addr, sym);
+    string str = [self copper]->disassemble((u32)addr, sym, numbers);
     return @(str.c_str());
 }
 
-- (NSString *)disassemble:(NSInteger)list instr:(NSInteger)offset symbolic:(BOOL)sym
+- (NSString *)disassemble:(NSInteger)list instr:(NSInteger)offset symbolic:(BOOL)sym numbers:(DasmNumbers)numbers
 {
-    string str = [self copper]->disassemble(list, offset, sym);
+    string str = [self copper]->disassemble(list, offset, sym, numbers);
     return @(str.c_str());
 }
 

@@ -460,6 +460,21 @@ CPU::checkOption(Opt opt, i64 value)
     }
 }
 
+// Translates a number format for Moira
+static moira::DasmNumberFormat
+numberFormat(DasmNumbers numbers)
+{
+    const bool hex = numbers == DasmNumbers::HEX;
+
+    return moira::DasmNumberFormat {
+
+        .prefix = hex ? "$" : "",
+        .radix = u8(hex ? 16 : 10),
+        .upperCase = false,
+        .plainZero = false
+    };
+}
+
 void
 CPU::setOption(Opt option, i64 value)
 {
@@ -503,36 +518,14 @@ CPU::setOption(Opt option, i64 value)
         case Opt::CPU_DASM_NUMBERS:
 
             config.dasmNumbers = DasmNumbers(value);
-            
-            switch (config.dasmNumbers) {
-                    
-                case DasmNumbers::HEX:
-                {
-                    auto style = getDasmStyle();
-                    style.numberFormat = moira::DasmNumberFormat {
-                        .prefix = "$",
-                        .radix = 16,
-                        .upperCase = false,
-                        .plainZero = false
-                    };
-                    setDasmStyle(style);
-                    return;
-                }
-                case DasmNumbers::DEC:
-                {
-                    auto style = getDasmStyle();
-                    style.numberFormat = moira::DasmNumberFormat {
-                        .prefix = "",
-                        .radix = 10,
-                        .upperCase = false,
-                        .plainZero = false
-                    };
-                    setDasmStyle(style);
-                    return;
-                }
 
-            }
-            
+        {
+            auto style = getDasmStyle();
+            style.numberFormat = numberFormat(config.dasmNumbers);
+            setDasmStyle(style);
+            return;
+        }
+
         case Opt::CPU_OVERCLOCKING:
 
             config.overclocking = isize(value);
@@ -881,6 +874,43 @@ CPU::disassRecorded(const string &fmt, isize nr, isize *len) const
 
         throw CoreError(CoreError::OPT_INV_ARG, e.what());
     }
+}
+
+template <class F> auto
+CPU::withNumbers(DasmNumbers numbers, F &&func)
+{
+    // Restores the old styles, even if the disassembler throws an exception
+    struct Restore {
+
+        CPU &cpu;
+        moira::DasmStyle instr, data;
+        ~Restore() { cpu.setDasmStyle(instr); cpu.setDataStyle(data); }
+
+    } restore { *this, getDasmStyle(), getDataStyle() };
+
+    // Set the format of the instruction
+    auto instr = restore.instr;
+    instr.numberFormat = numberFormat(numbers);
+    setDasmStyle(instr);
+
+    // Set the format of the address and the instruction words (no prefix)
+    auto data = restore.data;
+    data.numberFormat.radix = instr.numberFormat.radix;
+    setDataStyle(data);
+
+    return func();
+}
+
+string
+CPU::disass(DasmNumbers numbers, const string &fmt, u32 addr, isize *len)
+{
+    return withNumbers(numbers, [&] { return disass(fmt, addr, len); });
+}
+
+string
+CPU::disassRecorded(DasmNumbers numbers, const string &fmt, isize nr, isize *len)
+{
+    return withNumbers(numbers, [&] { return disassRecorded(fmt, nr, len); });
 }
 
 void

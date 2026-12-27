@@ -288,17 +288,17 @@ CopperAPI::getCachedInfo() const
 }
 
 string
-CopperAPI::disassemble(isize list, isize offset, bool symbolic) const
+CopperAPI::disassemble(isize list, isize offset, bool symbolic, DasmNumbers numbers) const
 {
     VAMIGA_PUBLIC_SUSPEND
-    return copper->debugger.disassemble(list, offset, symbolic);
+    return copper->debugger.disassemble(list, offset, symbolic, numbers);
 }
 
 string
-CopperAPI::disassemble(u32 addr, bool symbolic) const
+CopperAPI::disassemble(u32 addr, bool symbolic, DasmNumbers numbers) const
 {
     VAMIGA_PUBLIC_SUSPEND
-    return copper->debugger.disassemble(addr, symbolic);
+    return copper->debugger.disassemble(addr, symbolic, numbers);
 }
 
 bool
@@ -526,10 +526,24 @@ CPUDebuggerAPI::disassemble(u32 addr, const string &fmt, isize *len) const
 }
 
 string
+CPUDebuggerAPI::disassemble(u32 addr, const string &fmt, isize *len, DasmNumbers numbers) const
+{
+    VAMIGA_PUBLIC_SUSPEND
+    return cpu->disass(numbers, fmt, addr, len);
+}
+
+string
 CPUDebuggerAPI::disassembleRecorded(isize nr, const string &fmt, isize *len) const
 {
     VAMIGA_PUBLIC_SUSPEND
     return cpu->disassRecorded(fmt, nr, len);
+}
+
+string
+CPUDebuggerAPI::disassembleRecorded(isize nr, const string &fmt, isize *len, DasmNumbers numbers) const
+{
+    VAMIGA_PUBLIC_SUSPEND
+    return cpu->disassRecorded(numbers, fmt, nr, len);
 }
 
 string

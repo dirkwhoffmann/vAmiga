@@ -141,8 +141,8 @@ public:
     void disassemble(std::ostream &os, isize list, bool symbolic = true, isize maxLines = 128) const;
     
     // Disassembles a single Copper command
-    string disassemble(isize list, isize offset, bool symbolic) const;
-    string disassemble(u32 addr, bool symbolic) const;
+    string disassemble(isize list, isize offset, bool symbolic, DasmNumbers numbers = DasmNumbers::HEX) const;
+    string disassemble(u32 addr, bool symbolic, DasmNumbers numbers = DasmNumbers::HEX) const;
 };
 
 }

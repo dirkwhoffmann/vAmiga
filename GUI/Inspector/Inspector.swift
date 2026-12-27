@@ -84,11 +84,14 @@ class Inspector: DialogController {
             fmt16.radix = hex ? 16 : 10
             fmt24.radix = hex ? 16 : 10
             fmt32.radix = hex ? 16 : 10
-            emu.setAsync(.CPU_DASM_NUMBERS,
-                    value: (hex ? DasmNumbers.HEX : DasmNumbers.DEC).rawValue)
             fullRefresh()
         }
     }
+
+    // The number format for the disassemblers. It is handed over with each
+    // call, because each inspector window has a format of its own
+    var dasmNumbers: DasmNumbers { return hex ? .HEX : .DEC }
+
     var padding = false {
         didSet {
             fmt4.padding = padding

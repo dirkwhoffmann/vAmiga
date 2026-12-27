@@ -42,9 +42,9 @@ class TraceTableView: NSTableView {
         for i in 0 ..< numRows {
             
             var len = 0
-            addrInRow[i] = cpu.disassembleRecorded(i, format: "%p", length: &len)
-            instrInRow[i] = cpu.disassembleRecorded(i, format: "%i", length: &len)
-            flagsInRow[i] = cpu.disassembleRecorded(i, format: "%f", length: &len)
+            addrInRow[i] = cpu.disassembleRecorded(i, format: "%p", length: &len, numbers: inspector.dasmNumbers)
+            instrInRow[i] = cpu.disassembleRecorded(i, format: "%i", length: &len, numbers: inspector.dasmNumbers)
+            flagsInRow[i] = cpu.disassembleRecorded(i, format: "%f", length: &len, numbers: inspector.dasmNumbers)
         }
     }
 

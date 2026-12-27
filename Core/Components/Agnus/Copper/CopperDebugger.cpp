@@ -209,66 +209,67 @@ CopperDebugger::disassemble(std::ostream &os, isize list, bool symbolic, isize m
         os << ": $" << std::setw(4) << word1;
         os << " $" << std::setw(4) << word2;
         
-        if (symbolic) os << "    " << string(disassemble(1, i, true));
+        if (symbolic) os << "    " << string(disassemble(list, i, true));
         os << std::endl;
     }
 }
 
 string
-CopperDebugger::disassemble(isize list, isize offset, bool symbolic) const
+CopperDebugger::disassemble(isize list, isize offset, bool symbolic, DasmNumbers numbers) const
 {
     assert(list == 1 || list == 2);
     
     u32 addr = (u32)((list == 1 ? copper.cop1lc : copper.cop2lc) + 4 * offset);
-    return string(disassemble(addr, symbolic));
+    return disassemble(addr, symbolic, numbers);
 }
 
 string
-CopperDebugger::disassemble(u32 addr, bool symbolic) const
+CopperDebugger::disassemble(u32 addr, bool symbolic, DasmNumbers numbers) const
 {
+    const bool hex = numbers == DasmNumbers::HEX;
+
     if (symbolic) {
         
-        char pos[16];
-        char mask[16];
-        char txt[128];
+        // Prints a number, e.g., "$0C40" or "3136"
+        auto num = [&](u16 value, int digits) {
+            
+            char str[16];
+            if (hex) {
+                snprintf(str, sizeof(str), "$%0*X", digits, value);
+            } else {
+                snprintf(str, sizeof(str), "%d", value);
+            }
+            return string(str);
+        };
+
+        // Prints a beam position or a mask, e.g., "($2A,$04)" or "(42,4)"
+        auto pair = [&](u16 v, u16 h) { return "(" + num(v, 2) + "," + num(h, 2) + ")"; };
         
         if (copper.isMoveCmd(addr)) {
             
-            auto source = copper.getDW(addr);
-            auto target = MemoryDebugger::regName(copper.getRA(addr));
-            snprintf(txt, sizeof(txt), "MOVE $%04X, %s", source, target);
-            
-            return string(txt);
+            auto target = string(MemoryDebugger::regName(copper.getRA(addr)));
+            return "MOVE " + num(copper.getDW(addr), 4) + ", " + target;
         }
         
-        const char *mnemonic = copper.isWaitCmd(addr) ? "WAIT" : "SKIP";
-        const char *suffix = copper.getBFD(addr) ? "" : "b";
+        string result = copper.isWaitCmd(addr) ? "WAIT" : "SKIP";
+        if (!copper.getBFD(addr)) result += "b";
         
-        auto vp = copper.getVP(addr);
-        auto hp = copper.getHP(addr);
-        snprintf(pos, sizeof(pos), "($%02X,$%02X)", vp, hp);
+        result += " " + pair(copper.getVP(addr), copper.getHP(addr));
         
-        if (copper.getVM(addr) == 0xFF && copper.getHM(addr) == 0xFF) {
-            mask[0] = 0;
-        } else {
-            
-            auto hm = copper.getHM(addr);
-            auto vm = copper.getVM(addr);
-            snprintf(mask, sizeof(mask), ", ($%02X,$%02X)", hm, vm);
-        }
+        auto vm = copper.getVM(addr);
+        auto hm = copper.getHM(addr);
+        if (vm != 0xFF || hm != 0xFF) result += ", " + pair(vm, hm);
         
-        snprintf(txt, sizeof(txt), "%s%s %s%s", mnemonic, suffix, pos, mask);
-        return string(txt);
+        return result;
         
     } else {
         
         auto word1 = mem.spypeek16 <Accessor::AGNUS> (addr);
         auto word2 = mem.spypeek16 <Accessor::AGNUS> (addr + 2);
         
-        auto hex1 = utl::hexstr <4> (word1);
-        auto hex2 = utl::hexstr <4> (word2);
+        auto num = [&](u16 value) { return hex ? utl::hexstr <4> (value) : std::to_string(value); };
         
-        return "dc.w " + hex1 + "," + hex2;
+        return "dc.w " + num(word1) + "," + num(word2);
     }
 }
 

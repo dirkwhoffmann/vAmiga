@@ -72,8 +72,8 @@ class InstrTableView: NSTableView {
         for i in 0 ..< numRows {
             
             var bytes = 0
-            instrInRow[i] = cpu.disassemble(addr, format: "%i", length: &bytes)
-            dataInRow[i] = cpu.disassemble(addr, format: "%b", length: &bytes)
+            instrInRow[i] = cpu.disassemble(addr, format: "%i", length: &bytes, numbers: inspector.dasmNumbers)
+            dataInRow[i] = cpu.disassemble(addr, format: "%b", length: &bytes, numbers: inspector.dasmNumbers)
                         
             if breakpoints!.isDisabled(at: addr) {
                 bpInRow[i] = BreakpointType.disabled
@@ -84,7 +84,7 @@ class InstrTableView: NSTableView {
             }
             
             addrInRow[i] = addr
-            addrStrInRow[i] = cpu.disassemble(addr, format: "%p", length: &bytes)
+            addrStrInRow[i] = cpu.disassemble(addr, format: "%p", length: &bytes, numbers: inspector.dasmNumbers)
             rowForAddr[addr] = i
             addr += bytes
         }

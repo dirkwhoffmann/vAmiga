@@ -477,8 +477,8 @@ ImageInfo scan(const fs::path &url);
 @property (readonly) NSInteger loggedInstructions;
 - (void)clearLog;
 
-- (NSString *)disassemble:(NSInteger)addr format:(NSString *)fmt length:(NSInteger *)len;
-- (NSString *)disassembleRecorded:(NSInteger)nr format:(NSString *)fmt length:(NSInteger *)len;
+- (NSString *)disassemble:(NSInteger)addr format:(NSString *)fmt length:(NSInteger *)len numbers:(DasmNumbers)numbers;
+- (NSString *)disassembleRecorded:(NSInteger)nr format:(NSString *)fmt length:(NSInteger *)len numbers:(DasmNumbers)numbers;
 
 - (NSString *)vectorName:(NSInteger)nr;
 
@@ -563,8 +563,8 @@ ImageInfo scan(const fs::path &url);
 @property (readonly) CopperInfo cachedInfo;
 
 - (BOOL)isIllegalInstr:(NSInteger)addr;
-- (NSString *)disassemble:(NSInteger)addr symbolic:(BOOL)sym;
-- (NSString *)disassemble:(NSInteger)list instr:(NSInteger)offset symbolic:(BOOL)sym;
+- (NSString *)disassemble:(NSInteger)addr symbolic:(BOOL)sym numbers:(DasmNumbers)numbers;
+- (NSString *)disassemble:(NSInteger)list instr:(NSInteger)offset symbolic:(BOOL)sym numbers:(DasmNumbers)numbers;
 
 @end
 

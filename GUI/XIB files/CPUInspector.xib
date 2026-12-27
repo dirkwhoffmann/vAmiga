@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="25408" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" customObjectInstantitationMethod="direct">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="25509" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" customObjectInstantitationMethod="direct">
     <dependencies>
         <deployment identifier="macosx"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="25408"/>
-        <capability name="Combo buttons" minToolsVersion="14.0" minSystemVersion="13.0"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="25509"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
@@ -1001,7 +1000,7 @@
                                                                 </textFieldCell>
                                                                 <tableColumnResizingMask key="resizingMask" userResizable="YES"/>
                                                             </tableColumn>
-                                                            <tableColumn identifier="addr" editable="NO" width="56" minWidth="56" maxWidth="1000" id="Smj-2g-qye" userLabel="Address">
+                                                            <tableColumn identifier="addr" editable="NO" width="77.5" minWidth="56" maxWidth="1000" id="Smj-2g-qye" userLabel="Address">
                                                                 <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" alignment="left" title="Address">
                                                                     <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
                                                                     <color key="backgroundColor" white="0.33333299" alpha="1" colorSpace="calibratedWhite"/>
@@ -1464,12 +1463,4 @@
             <point key="canvasLocation" x="143" y="221"/>
         </window>
     </objects>
-    <resources>
-        <image name="NSListViewTemplate" width="21" height="15"/>
-        <image name="play.circle" catalog="system" width="15" height="15"/>
-        <image name="stepFrameTemplate" width="242" height="241"/>
-        <image name="stepIntoTemplate" width="177" height="177"/>
-        <image name="stepLineTemplate" width="242" height="241"/>
-        <image name="stepOverTemplate" width="177" height="176"/>
-    </resources>
 </document>
