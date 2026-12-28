@@ -974,6 +974,11 @@ extension MyController: NSMenuItemValidation {
         emu?.hd(sender)?.persist()
     }
     
+    @IBAction func clearRecentlyInsertedDiscsAction(_ sender: NSMenuItem!) {
+
+        MediaManager.clearRecentlyInsertedDiscURLs()
+    }
+
     @IBAction func clearRecentlyAttachedHdrsAction(_ sender: NSMenuItem!) {
         
         MediaManager.clearRecentlyAttachedHdrURLs()

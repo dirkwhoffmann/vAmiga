@@ -44,7 +44,9 @@ class MediaManager {
     var cd0OpenRecent: NSMenuItem! { return myAppDelegate.cd0OpenRecent }
 
     // Shared list of recently inserted floppy disk URLs
-    static var insertedFloppyDisks: [URL] = []
+    static var insertedFloppyDisks = UserDefaults.standard.recentFiles("Recent.FloppyDisks") {
+        didSet { UserDefaults.standard.setRecentFiles(insertedFloppyDisks, "Recent.FloppyDisks") }
+    }
     
     // Unshared list of export URLs (one for each floppy drive)
     var exportedFloppyDisks0: [URL] = []
@@ -53,10 +55,14 @@ class MediaManager {
     var exportedFloppyDisks3: [URL] = []
     
     // Shared list of recently attached hard drive URLs
-    static var attachedHardDrives: [URL] = []
+    static var attachedHardDrives = UserDefaults.standard.recentFiles("Recent.HardDrives") {
+        didSet { UserDefaults.standard.setRecentFiles(attachedHardDrives, "Recent.HardDrives") }
+    }
     
     // Shared list of recently inserted disc URLs
-    static var insertedDiscs: [URL] = []
+    static var insertedDiscs = UserDefaults.standard.recentFiles("Recent.Discs") {
+        didSet { UserDefaults.standard.setRecentFiles(insertedDiscs, "Recent.Discs") }
+    }
 
     // Keeps the media in use that have been unpacked from an archive
     private var unpackedDisc: MediaFile?
@@ -79,13 +85,16 @@ class MediaManager {
         hdrMenuImage.isTemplate = true
         
         initUrlMenus([df0OpenRecent, df1OpenRecent, df2OpenRecent, df3OpenRecent], count: 10,
-                     action: #selector(MyController.insertRecentDiskAction(_:)))
+                     action: #selector(MyController.insertRecentDiskAction(_:)),
+                     clearAction: #selector(MyController.clearRecentlyInsertedDisksAction(_:)))
         initUrlMenus([df0ExportRecent, df1ExportRecent, df2ExportRecent, df3ExportRecent], count: 1,
                      action: #selector(MyController.exportRecentDiskAction(_:)))
         initUrlMenus([hd0OpenRecent, hd1OpenRecent, hd2OpenRecent, hd3OpenRecent], count: 10,
-                     action: #selector(MyController.attachRecentHdrAction(_:)))
+                     action: #selector(MyController.attachRecentHdrAction(_:)),
+                     clearAction: #selector(MyController.clearRecentlyAttachedHdrsAction(_:)))
         initUrlMenu(cd0OpenRecent, count: 10, tag: 0,
-                    action: #selector(MyController.insertRecentDiscAction(_:)))
+                    action: #selector(MyController.insertRecentDiscAction(_:)),
+                    clearAction: #selector(MyController.clearRecentlyInsertedDiscsAction(_:)))
     }
     
     func initUrlMenus(_ menus: [NSMenuItem], count: Int,
@@ -122,15 +131,13 @@ class MediaManager {
     //
     
     static func noteRecentlyUsedURL(_ url: URL, to list: inout [URL], size: Int) {
-        
-        if !list.contains(url) {
-            
-            // Shorten the list if it is too large
-            if list.count == size { list.remove(at: size - 1) }
-            
-            // Add new item at the beginning
-            list.insert(url, at: 0)
-        }
+
+        // Move the item to the beginning if it is already in the list
+        list.removeAll { $0 == url }
+        list.insert(url, at: 0)
+
+        // Shorten the list if it is too large
+        if list.count > size { list.removeLast(list.count - size) }
     }
     
     static func getRecentlyUsedURL(_ pos: Int, from list: [URL]) -> URL? {
@@ -207,6 +214,10 @@ class MediaManager {
 
     static func getRecentlyInsertedDiscURL(_ pos: Int) -> URL? {
         return insertedDiscs.at(pos)
+    }
+
+    static func clearRecentlyInsertedDiscURLs() {
+        insertedDiscs = []
     }
 
     func noteNewRecentlyOpenedURL(_ url: URL, type: ImageFormat) {
