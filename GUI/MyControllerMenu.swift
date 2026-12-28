@@ -472,6 +472,16 @@ extension MyController: NSMenuItemValidation {
         emu?.stepOver()
     }
     
+    @IBAction func finishLineAction(_ sender: Any!) {
+        
+        emu?.finishLine()
+    }
+    
+    @IBAction func finishFrameAction(_ sender: Any!) {
+        
+        emu?.finishFrame()
+    }
+    
     @IBAction func resetAction(_ sender: Any!) {
         
         emu?.hardResetAsync()
