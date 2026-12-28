@@ -105,7 +105,7 @@ NativeLayout::read(HardDrive &drive, i64 block, isize count, u8 *dst) const
     // Read the remaining blocks from the image
     if (count && drive.loadBlocks(block - rdbBlocks(), count, dst)) {
 
-        return Result::ERROR;
+        return Result::IO_ERROR;
     }
 
     return Result::OK;
@@ -120,7 +120,7 @@ NativeLayout::write(HardDrive &drive, i64 block, isize count, const u8 *src) con
     // Write the blocks into the image
     if (auto error = drive.storeBlocks(block - rdbBlocks(), count, src); error) {
 
-        return error == TDERR_WRITEPROT ? Result::PROTECTED : Result::ERROR;
+        return error == TDERR_WRITEPROT ? Result::PROTECTED : Result::IO_ERROR;
     }
 
     return Result::OK;

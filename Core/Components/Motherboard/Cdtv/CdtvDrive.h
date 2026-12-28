@@ -13,6 +13,7 @@
 #include "CdImage.h"
 #include "KeyboardTypes.h"
 #include <memory>
+#include <utility>
 
 namespace vamiga {
 

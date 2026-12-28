@@ -33,7 +33,7 @@ class NativeLayout {
 public:
 
     // Result of a block access
-    enum class Result { OK, PROTECTED, ERROR };
+    enum class Result { OK, PROTECTED, IO_ERROR };
 
     // The settings this layout was built for
     const void *image = nullptr;

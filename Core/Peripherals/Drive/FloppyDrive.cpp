@@ -32,11 +32,11 @@ FloppyDrive::FloppyDrive(Amiga& ref, isize nr) : Drive(ref, nr)
 FloppyDrive&
 FloppyDrive::operator= (const FloppyDrive& other) {
 
-    auto clone = [&](std::shared_ptr<FloppyDisk> &disk, const std::shared_ptr<FloppyDisk> &other) {
+    auto clone = [&](std::shared_ptr<FloppyDisk> &disk, const std::shared_ptr<FloppyDisk> &source) {
 
-        if (other) {
+        if (source) {
             if (disk == nullptr) disk = std::make_unique<FloppyDisk>();
-            *disk = *other;
+            *disk = *source;
         } else {
             disk = nullptr;
         }

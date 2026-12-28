@@ -25,7 +25,7 @@ static constexpr u8 syncPattern[12] = { 0, 255, 255, 255, 255, 255, 255, 255, 25
 static string
 lowercased(string s)
 {
-    std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return std::tolower(c); });
+    std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return char(std::tolower(c)); });
     return s;
 }
 

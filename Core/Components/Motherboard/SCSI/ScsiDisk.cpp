@@ -716,7 +716,7 @@ ScsiDisk::flushBuffer()
             checkCondition(SCSI_SENSE_DATA_PROTECT, SCSI_ASC_WRITE_PROTECTED, u32(block), true);
             return;
 
-        case NativeLayout::Result::ERROR:
+        case NativeLayout::Result::IO_ERROR:
 
             checkCondition(SCSI_SENSE_MEDIUM_ERROR, SCSI_ASC_WRITE_ERROR, u32(block), true);
             return;

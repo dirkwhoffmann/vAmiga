@@ -730,10 +730,10 @@ Wd33c93::checkService()
 void
 Wd33c93::serviceEvent()
 {
-    auto id = agnus.id[SLOT_SCSI];
+    auto event = agnus.id[SLOT_SCSI];
     agnus.cancel<SLOT_SCSI>();
 
-    switch (id) {
+    switch (event) {
 
         case SCSI_RESET:
 

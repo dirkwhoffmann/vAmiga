@@ -213,7 +213,7 @@ Sequencer::computeBplEvents(isize strt, isize stop, DDFState &state)
                 state.bprun = false;
                 state.lastFu = false;
                 state.bphstop = false;
-                if (!ecs) state.shw = false;
+                if constexpr (!ecs) state.shw = false;
             }
 
             if (state.stopreq) {
