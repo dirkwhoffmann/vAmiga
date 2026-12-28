@@ -749,8 +749,6 @@ class Configuration {
 
     func revertTo(model: Int) {
 
-        print("revertTo \(model)")
-        
         switch model {
             
         case 0:

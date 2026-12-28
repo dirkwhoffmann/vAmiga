@@ -5,7 +5,7 @@
 # Everything below them (components, internals) is deliberately left out.
 
 PROJECT_NAME           = "vAmiga"
-PROJECT_NUMBER         = "v4.0"
+PROJECT_NUMBER         = "v7.0b1"
 PROJECT_BRIEF          = "Commodore Amiga Emulator"
 OUTPUT_DIRECTORY       = build/doxygen
 CREATE_SUBDIRS         = NO

@@ -332,8 +332,6 @@ class LogicAnalyzerInspector: Inspector {
     
     @IBAction func busAddrAction(_ sender: NSTextField!) {
         
-        print("value = \(sender.stringValue) tag = \(sender.tag) ")
-        
         if let addr = Int(sender.stringValue, radix: 16) {
                     
             let probe = Probe.MEMORY.rawValue

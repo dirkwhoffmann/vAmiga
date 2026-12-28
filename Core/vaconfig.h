@@ -13,12 +13,8 @@
 #include "utl/support/Bits.h"
 #include "utl/hints.h"
 #include "utl/abilities/LogMacros.h"
-
-/* Internal code uses the names of utlib, corelib, and rvlib without
- * qualification. The directives live here and not in the public headers, so
- * that they do not leak into the code of API clients.
- */
 #include "utl/common.h"
+
 namespace retro::vault { }
 namespace corelib { }
 namespace vamiga { using namespace utl; using namespace corelib; using namespace retro::vault; }
@@ -34,9 +30,9 @@ static constexpr int VER_SUBMINOR   = 0;
 static constexpr int VER_BETA       = 1;
 
 // Snapshot version number
-static constexpr int SNP_MAJOR      = 6;
+static constexpr int SNP_MAJOR      = 7;
 static constexpr int SNP_MINOR      = 0;
-static constexpr int SNP_SUBMINOR   = 13;
+static constexpr int SNP_SUBMINOR   = 0;
 static constexpr int SNP_BETA       = 1;
 
 

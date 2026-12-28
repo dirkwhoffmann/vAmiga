@@ -132,8 +132,6 @@ class ServerSettingsViewController: SettingsViewController {
 
     @IBAction func enableAction(_ sender: NSButton!) {
 
-        print("enableAction \(sender.integerValue)")
-
         switch sender.tag {
         case 0: config?.rshServerEnable = sender.state == .on
         case 1: config?.rpcServerEnable = sender.state == .on
@@ -145,8 +143,6 @@ class ServerSettingsViewController: SettingsViewController {
     }
 
     @IBAction func portAction(_ sender: NSTextField!) {
-
-        print("portAction \(sender.integerValue)")
 
         switch sender.tag {
         case 0: config?.rshServerPort = sender.integerValue
