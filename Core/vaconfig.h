@@ -28,7 +28,7 @@ namespace vamiga { using namespace utl; using namespace corelib; using namespace
 //
 
 // Version number
-static constexpr int VER_MAJOR      = 6;
+static constexpr int VER_MAJOR      = 7;
 static constexpr int VER_MINOR      = 0;
 static constexpr int VER_SUBMINOR   = 0;
 static constexpr int VER_BETA       = 1;
